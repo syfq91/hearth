@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -30,6 +30,7 @@ from plugins.simkl.store import (
     delete_link,
     delete_token,
     load_link,
+    load_settings,
     load_token,
     save_link,
     save_token,
@@ -38,6 +39,12 @@ from plugins.simkl.store import (
 logger = logging.getLogger("hearth.plugins.simkl")
 
 SYNCABLE_TYPES = ("movie", "series", "season", "episode")
+
+
+class _ScrobbleItem(NamedTuple):
+    media_type: str
+    runtime_seconds: int | None
+    body: dict[str, Any]
 
 
 class SimklConfig(BaseModel):
@@ -154,6 +161,7 @@ class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
         completed_at: datetime,
         *,
         watched: bool = True,
+        source: str = "manual",
     ) -> None:
         """Add or remove one watch event on Simkl."""
         # Simkl refresh tokens rotate on use. Serializing per user keeps two
@@ -163,27 +171,48 @@ class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
             if token is None:
                 return
 
-            payload = await self._build_payload(item_id, completed_at)
-            if payload is None:
+            settings = await load_settings(self.context.sessionmaker, user_id)
+
+            item = await self._build_payload(item_id, completed_at)
+            if item is None:
                 self.context.logger.debug(
-                    "Skipping Simkl sync for unsupported or unmatched item",
+                    "Skipping Simkl sync for unsupported item",
                     extra={"item_id": item_id},
                 )
+                return
+
+            if item.media_type == "movie" and not settings.scrobble_movies:
+                return
+            if item.media_type in ("series", "season", "episode") and not settings.scrobble_shows:
+                return
+            if source == "manual" and not settings.sync_watched_marks:
+                return
+            # A season or series unmark is a bulk change in Hearth. Mirroring it
+            # would wipe a whole show from Simkl, so only single-item unmarks
+            # are sent.
+            if not watched and source == "manual" and item.media_type in ("series", "season"):
+                return
+            if (
+                item.runtime_seconds is not None
+                and item.runtime_seconds < settings.min_length_minutes * 60
+            ):
                 return
 
             try:
                 await self._get_client().sync_history(
                     token,
-                    payload,
+                    item.body,
                     remove=not watched,
                     on_token_refreshed=lambda refreshed: save_token(
                         self.context.sessionmaker, user_id, refreshed
                     ),
                 )
             except SimklAuthError:
-                # Retrying a revoked token cannot help; the user must relink.
+                # Retrying a revoked token cannot help. Drop it so /status asks
+                # the user to link again.
+                await delete_token(self.context.sessionmaker, user_id)
                 self.context.logger.warning(
-                    "Simkl rejected stored credentials",
+                    "Simkl rejected stored credentials; token cleared",
                     extra={"user_id": user_id},
                 )
             except SimklError as exc:
@@ -195,7 +224,7 @@ class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
                 # Let the job worker retry transient HTTP and network failures.
                 raise
 
-    async def _build_payload(self, item_id: str, completed_at: datetime) -> dict[str, Any] | None:
+    async def _build_payload(self, item_id: str, completed_at: datetime) -> _ScrobbleItem | None:
         async with self.context.sessionmaker() as session:
             item = await session.get(MediaItem, item_id)
             if item is None:
@@ -209,7 +238,10 @@ class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
                 season = await session.get(Season, item_id)
                 if season is not None:
                     series_item = await session.get(MediaItem, season.series_id)
-            return build_history_payload(item, series_item, completed_at)
+            body = build_history_payload(item, series_item, completed_at)
+            if body is None:
+                return None
+            return _ScrobbleItem(item.type, item.runtime_seconds, body)
 
     async def queue_full_sync(self, user_id: str) -> int:
         """Queue one job for every watched movie/TV item belonging to a user."""

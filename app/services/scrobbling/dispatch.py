@@ -32,10 +32,13 @@ async def enqueue_watch_events(
     item_ids: list[str],
     watched: bool,
     watched_at: datetime | None = None,
+    source: str = "manual",
 ) -> None:
     """Queue one job per active scrobbler plugin for each changed item.
 
-    Caller commits the session. No job is created when no scrobbler is active.
+    ``source`` distinguishes an auto-watch at the end of playback from a
+    manual toggle. Caller commits the session. No job is created when no
+    scrobbler is active.
     """
     plugins = [
         plugin
@@ -57,6 +60,7 @@ async def enqueue_watch_events(
                         "item_id": item_id,
                         "watched": watched,
                         "watched_at": stamp,
+                        "source": source,
                     },
                     max_attempts=3,
                 )
@@ -109,10 +113,14 @@ async def scrobble_plugin_job(context: JobContext) -> dict[str, Any]:
         datetime.fromisoformat(str(watched_at_raw)) if watched_at_raw else datetime.now(UTC)
     )
     watched = bool(payload.get("watched", True))
+    source = str(payload.get("source") or "manual")
     kwargs: dict[str, Any] = {}
-    if "watched" in inspect.signature(plugin.scrobble).parameters:
+    parameters = inspect.signature(plugin.scrobble).parameters
+    if "watched" in parameters:
         kwargs["watched"] = watched
     elif not watched:
         return {"status": "skipped", "reason": "unwatch_unsupported", "plugin_id": plugin_id}
+    if "source" in parameters:
+        kwargs["source"] = source
     await plugin.scrobble(user_id, item_id, completed_at, **kwargs)
     return {"status": "ok", "plugin_id": plugin_id, "item_id": item_id}

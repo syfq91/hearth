@@ -313,6 +313,7 @@ async def report_progress(
                 item_ids=[item.id],
                 watched=True,
                 watched_at=now,
+                source="playback",
             )
             if item.type == "track" and settings.listenbrainz_enabled:
                 await enqueue_scrobble(session, user.id, item.id)

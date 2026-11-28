@@ -314,9 +314,13 @@ The built-in **Simkl** plugin (`org.hearth.plugins.simkl`) pushes watched movies
 | `POST` | `/api/v1/simkl/link/start` | Start device authorization; returns `user_code` and `verification_uri` |
 | `POST` | `/api/v1/simkl/link/complete` | Poll once; `linked: false, pending: true` while waiting |
 | `DELETE` | `/api/v1/simkl/link` | Unlink, revoke the token, and discard stored credentials |
+| `GET` | `/api/v1/simkl/settings` | Read the current user's mirroring settings |
+| `PUT` | `/api/v1/simkl/settings` | Update `scrobble_movies`, `scrobble_shows`, `sync_watched_marks`, `min_length_minutes` (0–600) |
 | `POST` | `/api/v1/simkl/sync` | Queue one watch event per already-watched movie/TV item |
 
-User tokens are stored in the `settings` table under `simkl.token.<user_id>`, outside the plugin config prefix, so the admin config endpoints never expose them. The plugin sends `title`, `year` and every known external ID (Simkl, IMDb, TMDB, TVDB and anime IDs) so Simkl resolves the item; it uses `POST /sync/history` for watched and `POST /sync/history/remove` for unwatched. Expired tokens refresh transparently once per request.
+User tokens are stored in the `settings` table under `simkl.token.<user_id>`, outside the plugin config prefix, so the admin config endpoints never expose them. Per-user settings live under `simkl.settings.<user_id>`. The plugin sends `title`, `year` and every known external ID (Simkl, IMDb, TMDB, TVDB and anime IDs); when no ID is available it sends only title and year, which Simkl matches against its catalog. Episodes carry their own TVDB/AniDB IDs next to the season and episode number. It uses `POST /sync/history` for watched and `POST /sync/history/remove` for unwatched; HTTP 409 counts as already recorded, and a token Simkl rejects is deleted so `/status` reports unlinked.
+
+Playback auto-watches set `source: "playback"` on the queued job; manual toggles use `"manual"`. Manual mirroring honours `sync_watched_marks`, and a season or series unmark is not mirrored because it would wipe the show from Simkl. Each type also honours `scrobble_movies`, `scrobble_shows` and `min_length_minutes`.
 
 ---
 
@@ -433,6 +437,8 @@ User tokens are stored in the `settings` table under `simkl.token.<user_id>`, ou
 | | `/api/v1/simkl/link/start` | POST | User | Start device authorization |
 | | `/api/v1/simkl/link/complete` | POST | User | Poll for approval and store the token |
 | | `/api/v1/simkl/link` | DELETE | User | Unlink the current user |
+| | `/api/v1/simkl/settings` | GET | User | Read per-user mirroring settings |
+| | `/api/v1/simkl/settings` | PUT | User | Update per-user mirroring settings |
 | | `/api/v1/simkl/sync` | POST | User | Queue a full push of watched items |
 
 ---

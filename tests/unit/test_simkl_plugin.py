@@ -21,16 +21,19 @@ from app.services.scrobbling.dispatch import (
     enqueue_watch_events,
     scrobble_plugin_job,
 )
-from plugins.simkl.client import SimklClient, SimklError, SimklPending
+from plugins.simkl.client import SimklAuthError, SimklClient, SimklError, SimklPending
 from plugins.simkl.mapping import build_history_payload, simkl_ids
 from plugins.simkl.plugin import SimklPlugin
 from plugins.simkl.store import (
     DeviceLink,
     SimklToken,
+    SimklUserSettings,
     delete_token,
     load_link,
+    load_settings,
     load_token,
     save_link,
+    save_settings,
     save_token,
 )
 
@@ -120,7 +123,13 @@ def test_build_history_payload_series_season_episode() -> None:
         {"number": 2, "watched_at": "2026-05-01T20:00:00Z"}
     ]
 
-    episode_item = MediaItem(id="ep-1", type="episode", title="S1E4", sort_title="S1E4")
+    episode_item = MediaItem(
+        id="ep-1",
+        type="episode",
+        title="S1E4",
+        sort_title="S1E4",
+        provider_ids={"tvdb": "123", "imdb": "tt9"},
+    )
     episode_item.episode = Episode(
         item_id="ep-1",
         series_id=series.id,
@@ -130,14 +139,31 @@ def test_build_history_payload_series_season_episode() -> None:
     episode_payload = build_history_payload(episode_item, series, STAMP)
     assert episode_payload is not None
     assert episode_payload["shows"][0]["seasons"] == [
-        {"number": 1, "episodes": [{"number": 4, "watched_at": "2026-05-01T20:00:00Z"}]}
+        {
+            "number": 1,
+            "episodes": [
+                {
+                    "number": 4,
+                    "watched_at": "2026-05-01T20:00:00Z",
+                    "ids": {"tvdb": "123"},
+                }
+            ],
+        }
     ]
 
 
-def test_build_history_payload_skips_unmatched_items() -> None:
-    no_ids = MediaItem(id="x", type="movie", title="Unknown", sort_title="Unknown")
-    assert build_history_payload(no_ids, None, STAMP) is None
+def test_build_history_payload_falls_back_to_title_and_year() -> None:
+    no_ids = MediaItem(id="x", type="movie", title="Unknown", sort_title="Unknown", year=1999)
+    payload = build_history_payload(no_ids, None, STAMP)
+    assert payload is not None
+    assert payload["movies"][0] == {
+        "title": "Unknown",
+        "year": 1999,
+        "watched_at": "2026-05-01T20:00:00Z",
+    }
 
+
+def test_build_history_payload_skips_unsupported_items() -> None:
     book = MediaItem(id="b", type="book", title="Book", sort_title="Book")
     assert build_history_payload(book, None, STAMP) is None
 
@@ -150,7 +176,7 @@ async def test_token_and_link_store_round_trip(db_sessionmaker: Any) -> None:
     token = SimklToken(
         access_token="access-123",
         refresh_token="refresh-456",
-        expires_at=datetime.now(UTC) + timedelta(hours=1),
+        expires_at=datetime.now(UTC) + timedelta(days=8),
         scope="media:read media:write",
     )
     await save_token(db_sessionmaker, "user-1", token)
@@ -214,6 +240,7 @@ async def test_device_flow_client_requests() -> None:
 
     device_request = next(r for r in seen if r.url.path == "/oauth2/device")
     assert device_request.url.params["client_id"] == "cid"
+    assert device_request.headers["simkl-api-key"] == "cid"
     assert device_request.url.params["app-name"] == "Hearth"
     assert "media%3Aread+media%3Awrite" in device_request.content.decode()
     token_request = next(r for r in seen if r.url.path == "/oauth2/token")
@@ -374,6 +401,137 @@ async def test_dispatch_enqueues_and_delivers(db_settings: Any, db_sessionmaker:
         )
     )
     assert received == [("item-1", False)]
+
+
+@pytest.mark.asyncio
+async def test_history_conflict_is_success() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(409, json={"error": "already_watched"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        client = SimklClient(client_id="cid", client=http)
+        await client.sync_history(
+            SimklToken(access_token="access-1"), {"movies": [{"ids": {"imdb": "tt1"}}]}
+        )
+
+
+@pytest.mark.asyncio
+async def test_settings_store_defaults_and_round_trip(db_sessionmaker: Any) -> None:
+    assert await load_settings(db_sessionmaker, "user-1") == SimklUserSettings()
+    settings = SimklUserSettings(
+        scrobble_movies=False, sync_watched_marks=False, min_length_minutes=42
+    )
+    await save_settings(db_sessionmaker, "user-1", settings)
+    assert await load_settings(db_sessionmaker, "user-1") == settings
+    assert SimklUserSettings.from_payload({"min_length_minutes": 9999}).min_length_minutes == 600
+
+
+@pytest.mark.asyncio
+async def test_scrobble_honours_user_settings(
+    db_settings: Any, db_sessionmaker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = SimklPlugin(_context(db_settings, db_sessionmaker), _manifest())
+    await save_token(db_sessionmaker, "user-1", SimklToken(access_token="access-1"))
+    async with db_sessionmaker() as session:
+        session.add(Library(id="lib-1", name="Movies", type="movie"))
+        session.add(
+            MediaItem(
+                id="movie-1",
+                library_id="lib-1",
+                type="movie",
+                title="Dune: Part Two",
+                sort_title="Dune: Part Two",
+                year=2024,
+                runtime_seconds=600,
+                provider_ids={"tmdb": 693134},
+            )
+        )
+        await session.commit()
+
+    calls: list[bool] = []
+
+    async def fake_sync(*args: Any, **kwargs: Any) -> None:
+        calls.append(bool(kwargs.get("remove")))
+
+    monkeypatch.setattr(
+        plugin, "_client", type("FakeClient", (), {"sync_history": staticmethod(fake_sync)})()
+    )
+
+    await save_settings(db_sessionmaker, "user-1", SimklUserSettings(scrobble_movies=False))
+    await plugin.scrobble("user-1", "movie-1", STAMP, source="playback")
+    assert calls == []
+
+    await save_settings(
+        db_sessionmaker,
+        "user-1",
+        SimklUserSettings(sync_watched_marks=False, min_length_minutes=20),
+    )
+    await plugin.scrobble("user-1", "movie-1", STAMP, source="manual")
+    await plugin.scrobble("user-1", "movie-1", STAMP, source="playback")
+    assert calls == []  # playback is still blocked by the 20-minute minimum
+
+    await save_settings(db_sessionmaker, "user-1", SimklUserSettings(sync_watched_marks=False))
+    await plugin.scrobble("user-1", "movie-1", STAMP, source="manual")
+    await plugin.scrobble("user-1", "movie-1", STAMP, source="playback")
+    assert calls == [False]  # only playback pushes when manual mirroring is off
+
+
+@pytest.mark.asyncio
+async def test_bulk_unmark_is_not_mirrored(
+    db_settings: Any, db_sessionmaker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = SimklPlugin(_context(db_settings, db_sessionmaker), _manifest())
+    await save_token(db_sessionmaker, "user-1", SimklToken(access_token="access-1"))
+    async with db_sessionmaker() as session:
+        session.add(Library(id="lib-1", name="Shows", type="tv"))
+        session.add(
+            MediaItem(
+                id="series-1",
+                library_id="lib-1",
+                type="series",
+                title="Show",
+                sort_title="Show",
+                provider_ids={"tvdb": "290272"},
+            )
+        )
+        await session.commit()
+
+    calls: list[bool] = []
+
+    async def fake_sync(*args: Any, **kwargs: Any) -> None:
+        calls.append(bool(kwargs.get("remove")))
+
+    monkeypatch.setattr(
+        plugin, "_client", type("FakeClient", (), {"sync_history": staticmethod(fake_sync)})()
+    )
+
+    await plugin.scrobble("user-1", "series-1", STAMP, watched=False)
+    assert calls == []
+    await plugin.scrobble("user-1", "series-1", STAMP, watched=True)
+    assert calls == [False]
+
+
+@pytest.mark.asyncio
+async def test_auth_error_clears_token(
+    db_settings: Any, db_sessionmaker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = SimklPlugin(_context(db_settings, db_sessionmaker), _manifest())
+    await save_token(db_sessionmaker, "user-1", SimklToken(access_token="access-1"))
+    async with db_sessionmaker() as session:
+        session.add(Library(id="lib-1", name="Movies", type="movie"))
+        session.add(_movie())
+        await session.commit()
+
+    async def failing_sync(*args: Any, **kwargs: Any) -> None:
+        raise SimklAuthError("invalid token")
+
+    monkeypatch.setattr(
+        plugin,
+        "_client",
+        type("FakeClient", (), {"sync_history": staticmethod(failing_sync)})(),
+    )
+    await plugin.scrobble("user-1", "movie-1", STAMP)
+    assert await load_token(db_sessionmaker, "user-1") is None
 
 
 async def _noop_progress(value: float) -> None:

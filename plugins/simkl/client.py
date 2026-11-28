@@ -71,6 +71,7 @@ class SimklClient:
         headers = {
             "User-Agent": f"HearthMediaServer/{self.app_version}",
             "Accept": "application/json",
+            "simkl-api-key": self.client_id,
         }
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -234,8 +235,15 @@ class SimklClient:
                 continue
             if response.status_code == 401:
                 raise SimklAuthError("Simkl rejected the access token; relink required")
+            if response.status_code == 409:
+                # Simkl already has this watch from the last hour; nothing to add.
+                return
             if response.status_code >= 400:
-                raise SimklError(f"Simkl history sync failed: {self._error_detail(response)}")
+                detail = self._error_detail(response)
+                retry_after = response.headers.get("retry-after")
+                if retry_after:
+                    detail = f"{detail}, retry after {retry_after}s"
+                raise SimklError(f"Simkl history sync failed: {detail}")
 
             data = response.json() if response.content else {}
             not_found = data.get("not_found") if isinstance(data, dict) else None

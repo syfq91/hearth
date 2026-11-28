@@ -17,7 +17,12 @@ from app.db.models import Setting
 
 TOKEN_PREFIX = "simkl.token."
 LINK_PREFIX = "simkl.link."
-REFRESH_SKEW_SECONDS = 60
+SETTINGS_PREFIX = "simkl.settings."
+
+# Simkl grants seven-day access tokens; renew a day early so an offline server
+# still has a usable token when it comes back.
+DEFAULT_ACCESS_LIFETIME_SECONDS = 604800
+REFRESH_SKEW_SECONDS = 24 * 3600
 
 
 def _parse_time(value: Any) -> datetime | None:
@@ -49,8 +54,13 @@ class SimklToken:
             return None
         expires_at = _parse_time(data.get("expires_at"))
         expires_in = data.get("expires_in")
-        if expires_at is None and isinstance(expires_in, (int, float)):
-            expires_at = datetime.now(UTC) + timedelta(seconds=float(expires_in))
+        if expires_at is None:
+            lifetime = (
+                float(expires_in)
+                if isinstance(expires_in, (int, float))
+                else float(DEFAULT_ACCESS_LIFETIME_SECONDS)
+            )
+            expires_at = datetime.now(UTC) + timedelta(seconds=lifetime)
         refresh_token = data.get("refresh_token")
         return cls(
             access_token=access_token,
@@ -120,6 +130,49 @@ class DeviceLink:
     @property
     def expired(self) -> bool:
         return self.expires_at <= datetime.now(UTC)
+
+
+def _as_bool(value: Any, default: bool) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return default
+
+
+def _as_minutes(value: Any, default: int) -> int:
+    try:
+        return max(0, min(600, int(value)))
+    except (TypeError, ValueError):
+        return default
+
+
+@dataclass(frozen=True)
+class SimklUserSettings:
+    """Per-user mirroring preferences, stored outside plugin config."""
+
+    scrobble_movies: bool = True
+    scrobble_shows: bool = True
+    sync_watched_marks: bool = True
+    min_length_minutes: int = 5
+
+    @classmethod
+    def from_payload(cls, data: dict[str, Any] | None) -> SimklUserSettings:
+        data = data or {}
+        return cls(
+            scrobble_movies=_as_bool(data.get("scrobble_movies"), True),
+            scrobble_shows=_as_bool(data.get("scrobble_shows"), True),
+            sync_watched_marks=_as_bool(data.get("sync_watched_marks"), True),
+            min_length_minutes=_as_minutes(data.get("min_length_minutes"), 5),
+        )
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "scrobble_movies": self.scrobble_movies,
+            "scrobble_shows": self.scrobble_shows,
+            "sync_watched_marks": self.sync_watched_marks,
+            "min_length_minutes": self.min_length_minutes,
+        }
 
 
 async def _read(sessionmaker: async_sessionmaker[AsyncSession], key: str) -> dict[str, Any] | None:
@@ -199,3 +252,21 @@ async def save_link(
 
 async def delete_link(sessionmaker: async_sessionmaker[AsyncSession], user_id: str) -> None:
     await _delete(sessionmaker, f"{LINK_PREFIX}{user_id}")
+
+
+async def load_settings(
+    sessionmaker: async_sessionmaker[AsyncSession], user_id: str
+) -> SimklUserSettings:
+    return SimklUserSettings.from_payload(await _read(sessionmaker, f"{SETTINGS_PREFIX}{user_id}"))
+
+
+async def save_settings(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    user_id: str,
+    settings: SimklUserSettings,
+) -> None:
+    await _write(sessionmaker, f"{SETTINGS_PREFIX}{user_id}", settings.to_payload())
+
+
+async def delete_settings(sessionmaker: async_sessionmaker[AsyncSession], user_id: str) -> None:
+    await _delete(sessionmaker, f"{SETTINGS_PREFIX}{user_id}")

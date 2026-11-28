@@ -123,8 +123,10 @@ class ScrobblerPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
         completed_at: datetime,
         *,
         watched: bool = True,
+        source: str = "manual",
     ) -> None:
         """Report a watch-state change.
 
         ``watched=False`` asks the service to remove a previous watch event.
+        ``source`` is ``playback`` for an auto-watch and ``manual`` for a toggle.
         """

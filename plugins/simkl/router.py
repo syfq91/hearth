@@ -12,6 +12,7 @@ from app.core.deps import RequireUser
 from app.core.errors import BadRequestError, NotFoundError
 from app.core.plugins.base import PluginStatus
 from plugins.simkl.client import SimklError, SimklPending
+from plugins.simkl.store import SimklUserSettings, load_settings, save_settings
 
 if TYPE_CHECKING:
     from plugins.simkl.plugin import SimklPlugin
@@ -38,6 +39,13 @@ class SimklLinkCompleteResponse(BaseModel):
 
 class SimklSyncResponse(BaseModel):
     queued: int
+
+
+class SimklSettings(BaseModel):
+    scrobble_movies: bool = True
+    scrobble_shows: bool = True
+    sync_watched_marks: bool = True
+    min_length_minutes: int = Field(default=5, ge=0, le=600)
 
 
 def _plugin(request: Request) -> SimklPlugin:
@@ -85,6 +93,19 @@ def create_simkl_router(plugin: SimklPlugin) -> APIRouter:
     async def unlink(request: Request, user: RequireUser) -> Response:
         await _plugin(request).unlink(user.id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @router.get("/settings", response_model=SimklSettings)
+    async def get_settings(request: Request, user: RequireUser) -> SimklSettings:
+        current = await load_settings(_plugin(request).context.sessionmaker, user.id)
+        return SimklSettings(**current.to_payload())
+
+    @router.put("/settings", response_model=SimklSettings)
+    async def put_settings(
+        request: Request, user: RequireUser, body: SimklSettings
+    ) -> SimklSettings:
+        settings = SimklUserSettings(**body.model_dump())
+        await save_settings(_plugin(request).context.sessionmaker, user.id, settings)
+        return SimklSettings(**settings.to_payload())
 
     @router.post("/sync", response_model=SimklSyncResponse)
     async def sync_now(request: Request, user: RequireUser) -> SimklSyncResponse:

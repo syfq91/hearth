@@ -137,3 +137,43 @@ async def test_link_watch_toggle_and_full_sync(
     assert unlink_res.status_code == 204
     status_res = await api_client.get("/api/v1/simkl/status", headers=headers)
     assert status_res.json() == {"linked": False}
+
+
+@pytest.mark.asyncio
+async def test_simkl_user_settings_api(api_client: httpx.AsyncClient) -> None:
+    setup = await api_client.post("/api/v1/auth/setup", json=ADMIN)
+    assert setup.status_code == 201
+    headers = _bearer(setup.json())
+
+    config_res = await api_client.put(
+        f"/api/v1/plugins/{PLUGIN_ID}/config",
+        headers=headers,
+        json={"config": {"client_id": "simkl-client-id"}},
+    )
+    assert config_res.status_code == 200
+
+    defaults = await api_client.get("/api/v1/simkl/settings", headers=headers)
+    assert defaults.status_code == 200
+    assert defaults.json() == {
+        "scrobble_movies": True,
+        "scrobble_shows": True,
+        "sync_watched_marks": True,
+        "min_length_minutes": 5,
+    }
+
+    updated = await api_client.put(
+        "/api/v1/simkl/settings",
+        headers=headers,
+        json={"scrobble_movies": False, "min_length_minutes": 30},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["scrobble_movies"] is False
+    assert updated.json()["min_length_minutes"] == 30
+
+    saved = await api_client.get("/api/v1/simkl/settings", headers=headers)
+    assert saved.json() == updated.json()
+
+    invalid = await api_client.put(
+        "/api/v1/simkl/settings", headers=headers, json={"min_length_minutes": 9999}
+    )
+    assert invalid.status_code == 422

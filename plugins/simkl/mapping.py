@@ -15,8 +15,10 @@ SUPPORTED_ID_KEYS = (
     "mal",
     "anidb",
     "anilist",
-    "kitsu",
 )
+
+# Simkl only accepts these two identifiers on a bare episode entry.
+EPISODE_ID_KEYS = ("tvdb", "anidb")
 
 
 def simkl_ids(provider_ids: dict[str, Any] | None) -> dict[str, Any]:
@@ -36,8 +38,22 @@ def simkl_ids(provider_ids: dict[str, Any] | None) -> dict[str, Any]:
     return ids
 
 
+def episode_ids(provider_ids: dict[str, Any] | None) -> dict[str, str]:
+    """Return episode-level identifiers Simkl accepts next to a season/number."""
+    ids = simkl_ids(provider_ids)
+    return {key: ids[key] for key in EPISODE_ID_KEYS if key in ids}
+
+
 def _stamp(watched_at: datetime) -> str:
     return watched_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _identified(title: str, year: int | None, ids: dict[str, Any]) -> dict[str, Any]:
+    """Simkl falls back to title and year when no usable id is available."""
+    payload: dict[str, Any] = {"title": title, "year": year}
+    if ids:
+        payload["ids"] = ids
+    return payload
 
 
 def build_history_payload(
@@ -54,19 +70,9 @@ def build_history_payload(
     stamp = _stamp(watched_at)
 
     if media_type == "movie":
-        ids = simkl_ids(item.provider_ids)
-        if not ids:
-            return None
-        return {
-            "movies": [
-                {
-                    "ids": ids,
-                    "title": item.title,
-                    "year": item.year,
-                    "watched_at": stamp,
-                }
-            ]
-        }
+        movie = _identified(item.title, item.year, simkl_ids(item.provider_ids))
+        movie["watched_at"] = stamp
+        return {"movies": [movie]}
 
     if media_type not in ("series", "season", "episode"):
         return None
@@ -74,11 +80,8 @@ def build_history_payload(
     show = series_item if series_item is not None else (item if media_type == "series" else None)
     if show is None:
         return None
-    ids = simkl_ids(show.provider_ids)
-    if not ids:
-        return None
 
-    show_object: dict[str, Any] = {"ids": ids, "title": show.title, "year": show.year}
+    show_object: dict[str, Any] = _identified(show.title, show.year, simkl_ids(show.provider_ids))
 
     if media_type == "series":
         show_object["watched_at"] = stamp
@@ -99,10 +102,9 @@ def build_history_payload(
         season_number = episode.season.season_number
     if season_number is None:
         return None
-    show_object["seasons"] = [
-        {
-            "number": season_number,
-            "episodes": [{"number": episode.episode_number, "watched_at": stamp}],
-        }
-    ]
+    entry: dict[str, Any] = {"number": episode.episode_number, "watched_at": stamp}
+    episode_identifiers = episode_ids(item.provider_ids)
+    if episode_identifiers:
+        entry["ids"] = episode_identifiers
+    show_object["seasons"] = [{"number": season_number, "episodes": [entry]}]
     return {"shows": [show_object]}
