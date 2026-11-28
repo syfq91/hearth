@@ -24,7 +24,12 @@ from app.api.v1.items import (
     watch_states,
 )
 from app.api.v1.playback import WatchedRequest, _load_state
-from app.core.deps import RequireUser, require_library_access, user_can_access_library
+from app.core.deps import (
+    PluginManagerDep,
+    RequireUser,
+    require_library_access,
+    user_can_access_library,
+)
 from app.core.errors import NotFoundError
 from app.db.base import utcnow
 from app.db.models import (
@@ -37,6 +42,7 @@ from app.db.models import (
 )
 from app.db.session import SessionDep
 from app.services.media.availability import is_visible
+from app.services.scrobbling.dispatch import enqueue_watch_events
 from app.services.shows import select_next_up_episode
 
 router = APIRouter(tags=["shows"])
@@ -536,6 +542,7 @@ async def mark_season_watched(
     user: RequireUser,
     session: SessionDep,
     body: WatchedRequest,
+    manager: PluginManagerDep,
 ) -> WatchStateResponse:
     """Mark all episodes in a season as watched or unwatched."""
     season_item = await _visible_item(session, season_id)
@@ -563,6 +570,7 @@ async def mark_season_watched(
             state.position_ms = 0
 
     season_state = await _load_state(session, user.id, season_id)
+    status_changed = season_state.played != body.watched
     season_state.played = body.watched
     if body.watched:
         season_state.position_ms = 0
@@ -594,6 +602,15 @@ async def mark_season_watched(
             if series_state.played:
                 series_state.played = False
 
+    if status_changed:
+        await enqueue_watch_events(
+            session,
+            manager,
+            user_id=user.id,
+            item_ids=[season_id],
+            watched=body.watched,
+            watched_at=now,
+        )
     await session.commit()
     await session.refresh(season_state)
     return watch_state_response(season_state)
@@ -605,6 +622,7 @@ async def mark_series_watched(
     user: RequireUser,
     session: SessionDep,
     body: WatchedRequest,
+    manager: PluginManagerDep,
 ) -> WatchStateResponse:
     """Mark all seasons and episodes in a series as watched or unwatched."""
     series_item = await _visible_item(session, series_id)
@@ -647,6 +665,7 @@ async def mark_series_watched(
             season_state.position_ms = 0
 
     series_state = await _load_state(session, user.id, series_id)
+    status_changed = series_state.played != body.watched
     series_state.played = body.watched
     if body.watched:
         series_state.position_ms = 0
@@ -655,6 +674,15 @@ async def mark_series_watched(
     else:
         series_state.position_ms = 0
 
+    if status_changed:
+        await enqueue_watch_events(
+            session,
+            manager,
+            user_id=user.id,
+            item_ids=[series_id],
+            watched=body.watched,
+            watched_at=now,
+        )
     await session.commit()
     await session.refresh(series_state)
     return watch_state_response(series_state)

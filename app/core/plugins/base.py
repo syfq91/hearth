@@ -109,12 +109,22 @@ class ApiAdapterPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
 
 
 class ScrobblerPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
-    """A plugin that reports playback activity to external scrobbling services."""
+    """A plugin that reports watch-state changes to external services."""
 
     @abstractmethod
     async def now_playing(self, user_id: str, item_id: str, position_seconds: float) -> None:
         """Report currently playing item and progress."""
 
     @abstractmethod
-    async def scrobble(self, user_id: str, item_id: str, completed_at: datetime) -> None:
-        """Report completed playback."""
+    async def scrobble(
+        self,
+        user_id: str,
+        item_id: str,
+        completed_at: datetime,
+        *,
+        watched: bool = True,
+    ) -> None:
+        """Report a watch-state change.
+
+        ``watched=False`` asks the service to remove a previous watch event.
+        """

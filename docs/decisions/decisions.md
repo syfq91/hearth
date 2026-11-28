@@ -860,3 +860,21 @@
   - Keep `es2019`: rejected. It preserves old TV engines but downlevels syntax for all users; the measured saving is real.
   - Move to `esnext`: rejected for now. It saved only 888 raw / 86 gzip bytes beyond `es2022` and tracks unstable proposals.
   - Add browserslist-based differential serving: rejected as extra build complexity for a single-node app; revisit if old-TV support is needed again.
+
+## ADR 075: Scrobbler Plugins Receive Durable Watch Events
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:**
+  The plugin subsystem defined a `ScrobblerPlugin` capability contract, but no core code ever called it. Only ListenBrainz received watch events, through a dedicated job enqueued from the playback route and a hardcoded handler. Adding a second scrobbling service would have meant another core job type, another route-specific enqueue, and outbound HTTP on the request path.
+
+- **Decision:**
+  - Extend `ScrobblerPlugin.scrobble()` with a keyword-only `watched` flag. `watched=False` asks the service to remove a previous watch event, so one method covers both directions. `now_playing()` remains available but optional for services that support live progress.
+  - Add one generic job type, `scrobble.plugin`, with payload `plugin_id`, `user_id`, `item_id`, `watched` and `watched_at`. Its handler resolves the plugin through `JobContext.plugin_manager` and calls `scrobble()`.
+  - Enqueue jobs from every watch-state transition: auto-watched playback, the item watched toggle, and the season/series watched endpoints. Rows are inserted in the same transaction as the state change; the worker owns all network I/O.
+  - The Simkl plugin is the first implementation. It maps Hearth items to Simkl history payloads using external IDs and parent-series metadata, and keeps its per-user OAuth credentials in the `settings` table under `simkl.token.<user_id>`, outside the `plugin.` config namespace.
+
+- **Alternatives Considered:**
+  - Broadcast watch changes on the in-memory event bus and let plugins subscribe: rejected because broadcasts are process-local. With separate API and worker processes, an API-only event would never reach a handler running in the worker, and there would be no retry on failure.
+  - Let each plugin register its own job type and handler in `REGISTRY`: rejected because plugin modules load dynamically at startup while the worker imports the registry at module import time. A single core job type keeps plugin loading and job registration independent.
+  - Call plugins directly from the route after commit: rejected because a slow or unavailable service would keep the request open and would lose the event on a server restart. Reuse of the durable queue gives bounded retries and worker-side isolation.

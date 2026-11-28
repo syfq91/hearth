@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Built-in **Simkl** plugin (`plugins/simkl`) that syncs watched movies, series, seasons and episodes to Simkl. Administrators register one AUTH V2 app; each user links their account through `/api/v1/simkl/link/start` and `/api/v1/simkl/link/complete`. Tokens are stored per user outside plugin config and refresh automatically. `POST /api/v1/simkl/sync` queues a push of existing watch state.
+- Durable `scrobble.plugin` jobs: every watched/unwatched transition now fans out to all active `scrobbler` plugins, so network calls run in the worker instead of the request path (ADR 075).
 - Built-in **Jellyfin Compatibility** plugin (`plugins/jellyfin`, `ApiAdapterPlugin` capability `api.router`): exposes Hearth libraries, playback, artwork, and user state over a Jellyfin-compatible HTTP API with configurable server name, advertised version (default `12.4.0`), token TTL, transcoding, unauthenticated images, `/Users/Public` exposure, and `/QuickConnect/Enabled`.
 - `GET /api/v1/hls/{session_id}/stats` endpoint returning live FFmpeg `fps`, `speed`, and `is_paused` for an active HLS session, displayed in the web player's stream info popup.
 - Hybrid software decode + VA-API hardware encode support, GPU `overlay_vaapi` for VA-API bitmap subtitle burn-in, and VA-API `-low_power 1` when `VAEntrypointEncSliceLP` is available.

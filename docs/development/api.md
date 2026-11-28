@@ -302,6 +302,21 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
   - `PUT /api/v1/items/{item_id}/rating` (`{"rating": 5}`)
   - `GET /api/v1/home/favorites` returns the caller's favorites as catalog `ItemSummary` cards. For a favorited `track`, `album_id` holds its parent album and `poster` falls back to the album's cover, so clients can show artwork and link to `/music/album/{album_id}`.
 - **Audio Scrobbling**: Playing an audio track past 50% or 4 minutes automatically queues a scrobble to ListenBrainz if the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
+- **Plugin Watch Sync**: Every transition to watched or unwatched queues one durable `scrobble.plugin` job per active plugin with the `scrobbler` capability. Transitions come from auto-watched playback, `POST /api/v1/items/{item_id}/watched`, `POST /api/v1/seasons/{season_id}/watched`, and `POST /api/v1/series/{series_id}/watched`. Plugins perform outbound requests in the worker, never inside the request or SQLite transaction.
+
+### Simkl Plugin
+
+The built-in **Simkl** plugin (`org.hearth.plugins.simkl`) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/simkl/status` | Whether the current user has a linked Simkl account |
+| `POST` | `/api/v1/simkl/link/start` | Start device authorization; returns `user_code` and `verification_uri` |
+| `POST` | `/api/v1/simkl/link/complete` | Poll once; `linked: false, pending: true` while waiting |
+| `DELETE` | `/api/v1/simkl/link` | Unlink, revoke the token, and discard stored credentials |
+| `POST` | `/api/v1/simkl/sync` | Queue one watch event per already-watched movie/TV item |
+
+User tokens are stored in the `settings` table under `simkl.token.<user_id>`, outside the plugin config prefix, so the admin config endpoints never expose them. The plugin sends `title`, `year` and every known external ID (Simkl, IMDb, TMDB, TVDB and anime IDs) so Simkl resolves the item; it uses `POST /sync/history` for watched and `POST /sync/history/remove` for unwatched. Expired tokens refresh transparently once per request.
 
 ---
 
@@ -414,6 +429,11 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
 | | `/api/v1/plugins/{plugin_id}/enable` | POST | Admin | Enable plugin |
 | | `/api/v1/plugins/{plugin_id}/disable` | POST | Admin | Disable plugin and unload resources |
 | | `/api/v1/plugins/reload` | POST | Admin | Rescan plugin directories from disk |
+| **Simkl** | `/api/v1/simkl/status` | GET | User | Whether the current user is linked to Simkl |
+| | `/api/v1/simkl/link/start` | POST | User | Start device authorization |
+| | `/api/v1/simkl/link/complete` | POST | User | Poll for approval and store the token |
+| | `/api/v1/simkl/link` | DELETE | User | Unlink the current user |
+| | `/api/v1/simkl/sync` | POST | User | Queue a full push of watched items |
 
 ---
 

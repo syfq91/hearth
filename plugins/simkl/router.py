@@ -1,0 +1,96 @@
+"""User-facing account-linking API for the Simkl plugin."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, cast
+
+from fastapi import APIRouter, Request, Response, status
+from pydantic import BaseModel, Field
+
+from app.core.deps import RequireUser
+from app.core.errors import BadRequestError, NotFoundError
+from app.core.plugins.base import PluginStatus
+from plugins.simkl.client import SimklError, SimklPending
+
+if TYPE_CHECKING:
+    from plugins.simkl.plugin import SimklPlugin
+
+PLUGIN_ID = "org.hearth.plugins.simkl"
+
+
+class SimklStatusResponse(BaseModel):
+    linked: bool
+
+
+class SimklLinkStartResponse(BaseModel):
+    user_code: str
+    verification_uri: str
+    verification_uri_complete: str | None = None
+    interval: int = Field(ge=1)
+    expires_in: int = Field(ge=1)
+
+
+class SimklLinkCompleteResponse(BaseModel):
+    linked: bool
+    pending: bool = False
+
+
+class SimklSyncResponse(BaseModel):
+    queued: int
+
+
+def _plugin(request: Request) -> SimklPlugin:
+    manager = getattr(request.app.state, "plugin_manager", None)
+    plugin = manager.get_plugin(PLUGIN_ID) if manager is not None else None
+    if plugin is None or plugin.status != PluginStatus.ACTIVE:
+        raise NotFoundError("Simkl plugin is not available", code="simkl_unavailable")
+    return cast("SimklPlugin", plugin)
+
+
+def create_simkl_router(plugin: SimklPlugin) -> APIRouter:
+    """Create the router mounted by the plugin manager at app startup."""
+    router = APIRouter(prefix="/api/v1/simkl", tags=["simkl"])
+
+    @router.get("/status", response_model=SimklStatusResponse)
+    async def get_status(request: Request, user: RequireUser) -> SimklStatusResponse:
+        return SimklStatusResponse(linked=await _plugin(request).is_linked(user.id))
+
+    @router.post("/link/start", response_model=SimklLinkStartResponse)
+    async def start_link(request: Request, user: RequireUser) -> SimklLinkStartResponse:
+        try:
+            link = await _plugin(request).start_link(user.id)
+        except SimklError as exc:
+            raise BadRequestError(f"Simkl link failed: {exc}", code="simkl_link_failed") from exc
+        remaining = max(1, int((link.expires_at - datetime.now(UTC)).total_seconds()))
+        return SimklLinkStartResponse(
+            user_code=link.user_code,
+            verification_uri=link.verification_uri,
+            verification_uri_complete=link.verification_uri_complete,
+            interval=link.interval,
+            expires_in=remaining,
+        )
+
+    @router.post("/link/complete", response_model=SimklLinkCompleteResponse)
+    async def complete_link(request: Request, user: RequireUser) -> SimklLinkCompleteResponse:
+        try:
+            linked = await _plugin(request).complete_link(user.id)
+        except SimklPending:
+            return SimklLinkCompleteResponse(linked=False, pending=True)
+        except SimklError as exc:
+            raise BadRequestError(f"Simkl link failed: {exc}", code="simkl_link_failed") from exc
+        return SimklLinkCompleteResponse(linked=linked)
+
+    @router.delete("/link", status_code=status.HTTP_204_NO_CONTENT)
+    async def unlink(request: Request, user: RequireUser) -> Response:
+        await _plugin(request).unlink(user.id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @router.post("/sync", response_model=SimklSyncResponse)
+    async def sync_now(request: Request, user: RequireUser) -> SimklSyncResponse:
+        if not await _plugin(request).is_linked(user.id):
+            raise BadRequestError("Link a Simkl account first", code="simkl_not_linked")
+        queued = await _plugin(request).queue_full_sync(user.id)
+        return SimklSyncResponse(queued=queued)
+
+    return router

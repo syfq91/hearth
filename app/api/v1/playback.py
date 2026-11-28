@@ -26,6 +26,7 @@ from app.api.v1.items import (
 from app.core.config import Settings
 from app.core.deps import (
     KeysDep,
+    PluginManagerDep,
     RequireUser,
     SettingsDep,
     user_can_access_library,
@@ -50,6 +51,7 @@ from app.services.libraries import path_is_within_roots
 from app.services.media.probe import ProbeResult, ProbeStream
 from app.services.playback_state import chapters_from_streams, resolve_watch_state
 from app.services.ratings import is_rating_permitted
+from app.services.scrobbling.dispatch import enqueue_watch_events
 from app.services.scrobbling.listenbrainz import enqueue_scrobble
 from app.services.subtitles import (
     decode_subtitle_id,
@@ -265,6 +267,7 @@ async def report_progress(
     user: RequireUser,
     settings: SettingsDep,
     session: SessionDep,
+    manager: PluginManagerDep,
 ) -> ProgressResponse:
     """Store a playback position and auto-mark the item watched when finished.
 
@@ -302,13 +305,17 @@ async def report_progress(
         if body.state is not None or decision.position_ms > 0:
             state.last_played_at = now
 
-        if (
-            item.type == "track"
-            and decision.watched
-            and not was_played
-            and settings.listenbrainz_enabled
-        ):
-            await enqueue_scrobble(session, user.id, item.id)
+        if decision.watched and not was_played:
+            await enqueue_watch_events(
+                session,
+                manager,
+                user_id=user.id,
+                item_ids=[item.id],
+                watched=True,
+                watched_at=now,
+            )
+            if item.type == "track" and settings.listenbrainz_enabled:
+                await enqueue_scrobble(session, user.id, item.id)
 
         if item.type == "track" and item.track and item.track.album_id:
             alb_state = await _load_state(session, user.id, item.track.album_id)
@@ -566,6 +573,7 @@ async def set_watched(
     user: RequireUser,
     session: SessionDep,
     body: WatchedRequest,
+    manager: PluginManagerDep,
 ) -> WatchStateResponse:
     """Mark an item watched or unwatched.
 
@@ -628,12 +636,22 @@ async def set_watched(
                     tr_state.position_ms = 0
 
         state = await _load_state(session, user.id, item.id)
+        status_changed = state.played != body.watched
         state.played = body.watched
         if not body.watched:
             state.position_ms = 0
         elif body.watched:
             state.last_played_at = now
             state.play_count = max(state.play_count, 1)
+        if status_changed:
+            await enqueue_watch_events(
+                session,
+                manager,
+                user_id=user.id,
+                item_ids=[item.id],
+                watched=body.watched,
+                watched_at=now,
+            )
         await _persist(session, state)
     return watch_state_response(state)
 

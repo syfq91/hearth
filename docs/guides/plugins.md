@@ -1,6 +1,6 @@
 # Plugin System Developer Guide
 
-Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers.
+Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers. Built-in examples are the TMDB, MusicBrainz, Open Library, Google Books, Jellyfin Compatibility, and Simkl plugins.
 
 ---
 
@@ -211,7 +211,39 @@ class DiscordNotifierPlugin(BasePlugin[DiscordConfig]):
             await self._send_discord_message(event.payload)
 ```
 
-### 4.3 Client API Adapters (`api.router`)
+### 4.3 Scrobblers (`scrobbler`)
+
+A scrobbler plugin reports watch-state changes to an external service. It may also expose its own account-linking router by combining `ScrobblerPlugin` with `ApiAdapterPlugin`.
+
+```python
+from datetime import datetime
+
+from app.core.plugins.base import ScrobblerPlugin
+
+
+class MyScrobbler(ScrobblerPlugin[MyConfig]):
+    async def now_playing(self, user_id: str, item_id: str, position_seconds: float) -> None:
+        return None  # Optional live playback reporting.
+
+    async def scrobble(
+        self,
+        user_id: str,
+        item_id: str,
+        completed_at: datetime,
+        *,
+        watched: bool = True,
+    ) -> None:
+        if watched:
+            await self.add_history(user_id, item_id, completed_at)
+        else:
+            await self.remove_history(user_id, item_id)
+```
+
+Core queues one durable `scrobble.plugin` job per active scrobbler on every watched/unwatched state change, so the outbound request runs in the worker and never in a request or SQLite transaction. Repeating the same state enqueues nothing. The handler re-reads persisted plugin configuration before each call, so admin changes made through the API reach a worker that started earlier. The job calls `scrobble()` with the media item id and the transition time. A plugin maps that item to its service using `MediaItem.type`, `provider_ids`, and the parent series for seasons and episodes.
+
+The built-in **Simkl** plugin (`plugins/simkl`, `org.hearth.plugins.simkl`) implements this contract. It uses AUTH V2 device authorization with per-user tokens stored under `simkl.token.<user_id>` in the `settings` table (never in plugin config, so secret masking and admin endpoints do not expose them), and pushes to `/sync/history` or `/sync/history/remove`.
+
+### 4.4 Client API Adapters (`api.router`)
 
 Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app. For example, the built-in **Jellyfin Compatibility** plugin (`plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
 
