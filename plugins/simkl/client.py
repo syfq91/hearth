@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -32,6 +33,62 @@ class SimklPending(SimklError):
 
 class SimklExpired(SimklError):
     """Device code expired before approval."""
+
+
+@dataclass(frozen=True)
+class SimklActivities:
+    """The newest watch activity per Simkl list, on Simkl's clock."""
+
+    all: str | None
+    tv_shows: str | None
+    anime: str | None
+    movies: str | None
+
+    @classmethod
+    def from_response(cls, data: Any) -> SimklActivities:
+        if not isinstance(data, dict):
+            return cls(None, None, None, None)
+
+        def latest(bucket: Any) -> str | None:
+            if not isinstance(bucket, dict):
+                return None
+            values = [
+                str(bucket[key])
+                for key in ("watching", "hold", "completed", "dropped", "notinteresting")
+                if isinstance(bucket.get(key), str)
+            ]
+            return max(values) if values else None
+
+        return cls(
+            all=data.get("all") if isinstance(data.get("all"), str) else None,
+            tv_shows=latest(data.get("tv_shows")),
+            anime=latest(data.get("anime")),
+            movies=latest(data.get("movies")),
+        )
+
+
+@dataclass(frozen=True)
+class SimklAllItems:
+    """Raw watch-history buckets returned by ``/sync/all-items``."""
+
+    movies: list[dict[str, Any]]
+    shows: list[dict[str, Any]]
+    anime: list[dict[str, Any]]
+
+    @classmethod
+    def from_response(cls, data: Any) -> SimklAllItems:
+        if not isinstance(data, dict):
+            return cls([], [], [])
+
+        def entries(key: str) -> list[dict[str, Any]]:
+            value = data.get(key)
+            return (
+                [item for item in value if isinstance(item, dict)]
+                if isinstance(value, list)
+                else []
+            )
+
+        return cls(entries("movies"), entries("shows"), entries("anime"))
 
 
 class SimklClient:
@@ -91,14 +148,16 @@ class SimklClient:
         token: str | None = None,
         form: dict[str, str] | None = None,
         payload: dict[str, Any] | None = None,
+        params: dict[str, str] | None = None,
     ) -> httpx.Response:
         url = f"{self.base_url}{path}"
+        query = {**self._params(), **(params or {})}
 
         async def _send(client: httpx.AsyncClient) -> httpx.Response:
             return await client.request(
                 method,
                 url,
-                params=self._params(),
+                params=query,
                 headers=self._headers(token),
                 data=form,
                 json=payload,
@@ -188,6 +247,8 @@ class SimklClient:
                 "refresh_token": token.refresh_token,
             },
         )
+        if response.status_code == 401:
+            raise SimklAuthError("Simkl rejected the refresh token; relink required")
         if response.status_code >= 400:
             raise SimklError(f"Simkl token refresh failed: {self._error_detail(response)}")
         refreshed = SimklToken.from_response(response.json())
@@ -209,6 +270,32 @@ class SimklClient:
         if response.status_code >= 400:
             raise SimklError(f"Simkl revoke failed: {self._error_detail(response)}")
 
+    async def _authorized(
+        self,
+        method: str,
+        path: str,
+        token: SimklToken,
+        on_token_refreshed: Callable[[SimklToken], Awaitable[None]] | None,
+        **kwargs: Any,
+    ) -> httpx.Response:
+        """Send one call, renewing a stale or rejected access token once."""
+        current = token
+        for attempt in range(2):
+            if attempt == 0 and current.needs_refresh:
+                current = await self.refresh(current)
+                if on_token_refreshed is not None:
+                    await on_token_refreshed(current)
+            response = await self._request(method, path, token=current.access_token, **kwargs)
+            if response.status_code == 401 and attempt == 0 and current.refresh_token:
+                current = await self.refresh(current)
+                if on_token_refreshed is not None:
+                    await on_token_refreshed(current)
+                continue
+            if response.status_code == 401:
+                raise SimklAuthError("Simkl rejected the access token; relink required")
+            return response
+        raise SimklAuthError("Simkl rejected the refreshed access token; relink required")
+
     async def sync_history(
         self,
         token: SimklToken,
@@ -219,37 +306,56 @@ class SimklClient:
     ) -> None:
         """Post a history payload, refreshing an expired token at most once."""
         path = "/sync/history/remove" if remove else "/sync/history"
-        current = token
-        for attempt in range(2):
-            if attempt == 0 and current.needs_refresh:
-                current = await self.refresh(current)
-                if on_token_refreshed is not None:
-                    await on_token_refreshed(current)
-            response = await self._request(
-                "POST", path, token=current.access_token, payload=payload
-            )
-            if response.status_code == 401 and attempt == 0 and current.refresh_token:
-                current = await self.refresh(current)
-                if on_token_refreshed is not None:
-                    await on_token_refreshed(current)
-                continue
-            if response.status_code == 401:
-                raise SimklAuthError("Simkl rejected the access token; relink required")
-            if response.status_code == 409:
-                # Simkl already has this watch from the last hour; nothing to add.
-                return
-            if response.status_code >= 400:
-                detail = self._error_detail(response)
-                retry_after = response.headers.get("retry-after")
-                if retry_after:
-                    detail = f"{detail}, retry after {retry_after}s"
-                raise SimklError(f"Simkl history sync failed: {detail}")
-
-            data = response.json() if response.content else {}
-            not_found = data.get("not_found") if isinstance(data, dict) else None
-            if isinstance(not_found, dict) and any(
-                not_found.get(key) for key in ("movies", "shows", "episodes")
-            ):
-                logger.warning("Simkl could not resolve some synced items")
+        response = await self._authorized("POST", path, token, on_token_refreshed, payload=payload)
+        if response.status_code == 409:
+            # Simkl already has this watch from the last hour; nothing to add.
             return
-        raise SimklAuthError("Simkl rejected the refreshed access token; relink required")
+        if response.status_code >= 400:
+            detail = self._error_detail(response)
+            retry_after = response.headers.get("retry-after")
+            if retry_after:
+                detail = f"{detail}, retry after {retry_after}s"
+            raise SimklError(f"Simkl history sync failed: {detail}")
+
+        data = response.json() if response.content else {}
+        not_found = data.get("not_found") if isinstance(data, dict) else None
+        if isinstance(not_found, dict) and any(
+            not_found.get(key) for key in ("movies", "shows", "episodes")
+        ):
+            logger.warning("Simkl could not resolve some synced items")
+
+    async def get_activities(
+        self,
+        token: SimklToken,
+        on_token_refreshed: Callable[[SimklToken], Awaitable[None]] | None = None,
+    ) -> SimklActivities:
+        """Read when each Simkl list last changed."""
+        response = await self._authorized("GET", "/sync/activities", token, on_token_refreshed)
+        if response.status_code >= 400:
+            raise SimklError(f"Simkl activities failed: {self._error_detail(response)}")
+        return SimklActivities.from_response(response.json() if response.content else None)
+
+    async def get_all_items(
+        self,
+        token: SimklToken,
+        *,
+        date_from: str | None = None,
+        on_token_refreshed: Callable[[SimklToken], Awaitable[None]] | None = None,
+    ) -> SimklAllItems:
+        """Read the whole history, or everything changed since ``date_from``."""
+        params = {
+            "extended": "full_anime_seasons",
+            "episode_watched_at": "yes",
+            "episode_tvdb_id": "yes",
+            "include_all_episodes": "yes",
+        }
+        if date_from:
+            params["date_from"] = date_from
+        response = await self._authorized(
+            "GET", "/sync/all-items", token, on_token_refreshed, params=params
+        )
+        if response.status_code == 400:
+            raise SimklError("Simkl refused the import: this history is too large for one request")
+        if response.status_code >= 400:
+            raise SimklError(f"Simkl history import failed: {self._error_detail(response)}")
+        return SimklAllItems.from_response(response.json() if response.content else None)

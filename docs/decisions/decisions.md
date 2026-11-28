@@ -878,3 +878,21 @@
   - Broadcast watch changes on the in-memory event bus and let plugins subscribe: rejected because broadcasts are process-local. With separate API and worker processes, an API-only event would never reach a handler running in the worker, and there would be no retry on failure.
   - Let each plugin register its own job type and handler in `REGISTRY`: rejected because plugin modules load dynamically at startup while the worker imports the registry at module import time. A single core job type keeps plugin loading and job registration independent.
   - Call plugins directly from the route after commit: rejected because a slow or unavailable service would keep the request open and would lose the event on a server restart. Reuse of the durable queue gives bounded retries and worker-side isolation.
+
+## ADR 076: Generic Plugin Tasks and Schedulers
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:**
+  The Simkl plugin needs to pull watch history from Simkl into Hearth on demand and on a per-user interval. The core already owns the durable job queue and the worker process, but `REGISTRY` is imported before dynamic plugins load, so a plugin cannot register its own job type. Running network I/O in a router would put a slow provider on the request path, and a process-local timer in the API would never fire in a worker-only deployment.
+
+- **Decision:**
+  - Add `TaskPlugin` with the `task` capability and one core job type `plugin.task`. Its payload is `plugin_id`, `task`, `user_id` and `options`; the worker handler resolves the plugin and calls `run_task()`. `enqueue_plugin_task()` refuses a duplicate of an equivalent pending job.
+  - Add `ScheduledPlugin` with the `scheduled` capability. The worker starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default). Scheduling lives only in `hearth worker`.
+  - The Simkl plugin implements both. Import cursors and the last result live in the `settings` table under `simkl.import.<user_id>`, separate from tokens and plugin config. Full imports and resets read all history; incremental runs use `/sync/activities` and a `date_from` watermark from `activities.all`. Import only writes played state and never unmarks an item.
+  - Per-user `auto_import` and `auto_import_hours` live beside the other mirroring settings. A manual import, reset or check enqueues the same `plugin.task` job with different options.
+
+- **Alternatives Considered:**
+  - Register a Simkl-specific job type in `REGISTRY`: rejected because the worker imports the registry before plugins are discovered, and it would couple core to one plugin.
+  - Add a provider scheduler setting to `Settings` and a hardcoded scheduler in `app/cli.py`: rejected because every extra integration would need another core branch and a config setting. Plugin capabilities keep the worker generic.
+  - Run the import inline from the management route and report progress in the response: rejected because a full history pull can take minutes and would be lost on a restart.

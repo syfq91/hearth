@@ -1,15 +1,17 @@
 {
   "id": "org.hearth.plugins.simkl",
   "name": "Simkl",
-  "version": "1.0.0",
-  "description": "Sync watched movies, shows, seasons and episodes to Simkl with a per-user device link.",
+  "version": "1.1.0",
+  "description": "Sync watch state with Simkl per user: push watched history and import Simkl history into Hearth.",
   "author": "Hearth Team",
   "category": "Scrobblers",
   "min_hearth_version": "1.0.0",
   "entrypoint": "plugin:SimklPlugin",
   "capabilities": [
     "scrobbler",
-    "api.router"
+    "api.router",
+    "task",
+    "scheduled"
   ],
   "config_schema": {
     "title": "SimklConfig",

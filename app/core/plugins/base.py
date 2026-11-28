@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -130,3 +132,46 @@ class ScrobblerPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
         ``watched=False`` asks the service to remove a previous watch event.
         ``source`` is ``playback`` for an auto-watch and ``manual`` for a toggle.
         """
+
+
+class TaskPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
+    """A plugin that runs named background tasks queued as durable jobs."""
+
+    @abstractmethod
+    async def run_task(
+        self,
+        name: str,
+        user_id: str,
+        options: dict[str, Any] | None = None,
+    ) -> None:
+        """Run one named task for a user. Unknown names are ignored."""
+
+
+class ScheduledPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
+    """A plugin with periodic work, run by the worker process."""
+
+    poll_seconds: int = 300
+
+    @abstractmethod
+    async def tick(self) -> None:
+        """Run one scheduled pass."""
+
+    async def run(self, stop: asyncio.Event) -> None:
+        """Tick until ``stop`` is set, waking often enough to observe shutdown."""
+        self.context.logger.info("plugin scheduler started", extra={"plugin_id": self.manifest.id})
+        try:
+            while not stop.is_set():
+                try:
+                    await self.tick()
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    self.context.logger.exception(
+                        "plugin scheduler tick failed", extra={"plugin_id": self.manifest.id}
+                    )
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(stop.wait(), timeout=self.poll_seconds)
+        finally:
+            self.context.logger.info(
+                "plugin scheduler stopped", extra={"plugin_id": self.manifest.id}
+            )

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Simkl watch-history import: `POST /api/v1/simkl/import`, `/import/reset`, `/import/check` and `GET /api/v1/simkl/import/status`, with per-user cursors, `/sync/activities` + `/sync/all-items` reads, library-index matching by external ID, and an hourly worker scheduler gated by `auto_import`/`auto_import_hours` (ADR 076).
+- Generic plugin `task` and `scheduled` capabilities: durable `plugin.task` jobs and a worker-side scheduler loop for plugins with periodic work.
 - Per-user Simkl mirroring settings (`GET`/`PUT /api/v1/simkl/settings`): scrobble movies, scrobble shows, mirror manual marks, and minimum runtime. Identification falls back to title and year when no external ID exists, and episode IDs are sent on episode entries. Rejected tokens are cleared and HTTP 409 counts as an already-recorded watch.
 - Built-in **Simkl** plugin (`plugins/simkl`) that syncs watched movies, series, seasons and episodes to Simkl. Administrators register one AUTH V2 app; each user links their account through `/api/v1/simkl/link/start` and `/api/v1/simkl/link/complete`. Tokens are stored per user outside plugin config and refresh automatically. `POST /api/v1/simkl/sync` queues a push of existing watch state.
 - Durable `scrobble.plugin` jobs: every watched/unwatched transition now fans out to all active `scrobbler` plugins, so network calls run in the worker instead of the request path (ADR 075).

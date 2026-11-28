@@ -6,7 +6,9 @@ from typing import Any
 from app.services.jobs.types import JobCancelled, JobContext, JobHandler, JobSpec
 from app.services.scanner.jobs import SCAN_JOB_TYPE, scan_library_job
 from app.services.scrobbling.dispatch import (
+    PLUGIN_TASK_JOB_TYPE,
     SCROBBLE_PLUGIN_JOB_TYPE,
+    plugin_task_job,
     scrobble_plugin_job,
 )
 from app.services.scrobbling.listenbrainz import (
@@ -16,6 +18,7 @@ from app.services.scrobbling.listenbrainz import (
 
 __all__ = [
     "LISTENBRAINZ_SCROBBLE_JOB_TYPE",
+    "PLUGIN_TASK_JOB_TYPE",
     "SCROBBLE_PLUGIN_JOB_TYPE",
     "REGISTRY",
     "SCAN_JOB_TYPE",
@@ -48,6 +51,7 @@ REGISTRY: dict[str, JobSpec] = {
     SCAN_JOB_TYPE: JobSpec(handler=scan_library_job, concurrency=1),
     LISTENBRAINZ_SCROBBLE_JOB_TYPE: JobSpec(handler=scrobble_listenbrainz_job, concurrency=2),
     SCROBBLE_PLUGIN_JOB_TYPE: JobSpec(handler=scrobble_plugin_job, concurrency=2),
+    PLUGIN_TASK_JOB_TYPE: JobSpec(handler=plugin_task_job, concurrency=2),
 }
 
 

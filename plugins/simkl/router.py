@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from app.core.deps import RequireUser
 from app.core.errors import BadRequestError, NotFoundError
 from app.core.plugins.base import PluginStatus
+from app.services.scrobbling.dispatch import enqueue_plugin_task
 from plugins.simkl.client import SimklError, SimklPending
 from plugins.simkl.store import SimklUserSettings, load_settings, save_settings
 
@@ -46,6 +47,22 @@ class SimklSettings(BaseModel):
     scrobble_shows: bool = True
     sync_watched_marks: bool = True
     min_length_minutes: int = Field(default=5, ge=0, le=600)
+    auto_import: bool = False
+    auto_import_hours: int = Field(default=24, ge=1, le=168)
+
+
+class SimklImportResponse(BaseModel):
+    queued: bool
+    reason: str | None = None
+
+
+class SimklImportStatus(BaseModel):
+    auto_import: bool
+    auto_import_hours: int
+    last_import_at: str | None = None
+    last_import_summary: str | None = None
+    full_import_at: str | None = None
+    synced_at: str | None = None
 
 
 def _plugin(request: Request) -> SimklPlugin:
@@ -106,6 +123,42 @@ def create_simkl_router(plugin: SimklPlugin) -> APIRouter:
         settings = SimklUserSettings(**body.model_dump())
         await save_settings(_plugin(request).context.sessionmaker, user.id, settings)
         return SimklSettings(**settings.to_payload())
+
+    async def _queue_import(
+        request: Request, user_id: str, options: dict[str, object]
+    ) -> SimklImportResponse:
+        plugin = _plugin(request)
+        if not await plugin.is_linked(user_id):
+            raise BadRequestError("Link a Simkl account first", code="simkl_not_linked")
+        async with plugin.context.sessionmaker() as session:
+            job = await enqueue_plugin_task(
+                session,
+                plugin_id=PLUGIN_ID,
+                task="import",
+                user_id=user_id,
+                options=options,
+            )
+            await session.commit()
+        return SimklImportResponse(
+            queued=job is not None,
+            reason=None if job is not None else "An import is already queued",
+        )
+
+    @router.post("/import", response_model=SimklImportResponse)
+    async def import_full(request: Request, user: RequireUser) -> SimklImportResponse:
+        return await _queue_import(request, user.id, {"full": True})
+
+    @router.post("/import/reset", response_model=SimklImportResponse)
+    async def import_reset(request: Request, user: RequireUser) -> SimklImportResponse:
+        return await _queue_import(request, user.id, {"full": True, "reset": True})
+
+    @router.post("/import/check", response_model=SimklImportResponse)
+    async def import_check(request: Request, user: RequireUser) -> SimklImportResponse:
+        return await _queue_import(request, user.id, {})
+
+    @router.get("/import/status", response_model=SimklImportStatus)
+    async def import_status(request: Request, user: RequireUser) -> SimklImportStatus:
+        return SimklImportStatus(**await _plugin(request).import_status(user.id))
 
     @router.post("/sync", response_model=SimklSyncResponse)
     async def sync_now(request: Request, user: RequireUser) -> SimklSyncResponse:

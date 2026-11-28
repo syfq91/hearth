@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from typing import Any, NamedTuple
 
 from fastapi import APIRouter
@@ -12,10 +14,19 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.core.errors import ConflictError, ValidationError
-from app.core.plugins.base import ApiAdapterPlugin, PluginContext, ScrobblerPlugin
+from app.core.plugins.base import (
+    ApiAdapterPlugin,
+    PluginContext,
+    ScheduledPlugin,
+    ScrobblerPlugin,
+    TaskPlugin,
+)
 from app.core.plugins.manifest import PluginManifest
-from app.db.models import Episode, Job, MediaItem, Season, UserItemState
-from app.services.scrobbling.dispatch import SCROBBLE_PLUGIN_JOB_TYPE
+from app.db.models import Episode, Job, MediaItem, Season, Setting, UserItemState
+from app.services.scrobbling.dispatch import (
+    SCROBBLE_PLUGIN_JOB_TYPE,
+    enqueue_plugin_task,
+)
 from plugins.simkl.client import (
     SimklAuthError,
     SimklClient,
@@ -23,15 +34,21 @@ from plugins.simkl.client import (
     SimklExpired,
     SimklPending,
 )
+from plugins.simkl.importer import apply_import, parse_date
 from plugins.simkl.mapping import build_history_payload
 from plugins.simkl.router import create_simkl_router
 from plugins.simkl.store import (
+    SETTINGS_PREFIX,
     DeviceLink,
+    ImportState,
+    SimklToken,
     delete_link,
     delete_token,
+    load_import_state,
     load_link,
     load_settings,
     load_token,
+    save_import_state,
     save_link,
     save_token,
 )
@@ -47,6 +64,10 @@ class _ScrobbleItem(NamedTuple):
     body: dict[str, Any]
 
 
+def _iso(value: datetime) -> str:
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 class SimklConfig(BaseModel):
     """Administrator-owned Simkl application settings."""
 
@@ -56,8 +77,15 @@ class SimklConfig(BaseModel):
     timeout_seconds: float = Field(default=10.0, ge=1.0, le=60.0)
 
 
-class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
-    """Push Hearth watch-state changes to each linked user's Simkl account."""
+class SimklPlugin(
+    ScrobblerPlugin[SimklConfig],
+    ApiAdapterPlugin[SimklConfig],
+    TaskPlugin[SimklConfig],
+    ScheduledPlugin[SimklConfig],
+):
+    """Sync Hearth watch state with each linked user's Simkl account."""
+
+    poll_seconds = 300
 
     def __init__(self, context: PluginContext, manifest: PluginManifest) -> None:
         super().__init__(context, manifest)
@@ -278,3 +306,139 @@ class SimklPlugin(ScrobblerPlugin[SimklConfig], ApiAdapterPlugin[SimklConfig]):
             session.add_all(jobs)
             await session.commit()
             return len(jobs)
+
+    async def run_task(
+        self,
+        name: str,
+        user_id: str,
+        options: dict[str, Any] | None = None,
+    ) -> None:
+        if name != "import":
+            return
+        options = options or {}
+        await self.import_history(
+            user_id,
+            full=bool(options.get("full")),
+            reset=bool(options.get("reset")),
+            scheduled=bool(options.get("scheduled")),
+        )
+
+    async def tick(self) -> None:
+        """Queue an import for users whose automatic interval has elapsed."""
+        async with self.context.sessionmaker() as session:
+            keys = (
+                await session.scalars(
+                    select(Setting.key).where(Setting.key.startswith(SETTINGS_PREFIX))
+                )
+            ).all()
+            for key in keys:
+                user_id = key[len(SETTINGS_PREFIX) :]
+                settings = await load_settings(self.context.sessionmaker, user_id)
+                if not settings.auto_import:
+                    continue
+                state = await load_import_state(self.context.sessionmaker, user_id)
+                last = parse_date(state.last_auto_run_at)
+                interval = timedelta(hours=settings.auto_import_hours) - timedelta(minutes=5)
+                if last is not None and datetime.now(UTC) - last < interval:
+                    continue
+                await enqueue_plugin_task(
+                    session,
+                    plugin_id=self.manifest.id,
+                    task="import",
+                    user_id=user_id,
+                    options={"scheduled": True},
+                )
+            await session.commit()
+
+    async def import_status(self, user_id: str) -> dict[str, Any]:
+        state = await load_import_state(self.context.sessionmaker, user_id)
+        settings = await load_settings(self.context.sessionmaker, user_id)
+        return {
+            "auto_import": settings.auto_import,
+            "auto_import_hours": settings.auto_import_hours,
+            "last_import_at": state.last_import_at or None,
+            "last_import_summary": state.last_import_summary or None,
+            "full_import_at": state.full_import_at or None,
+            "synced_at": state.synced_at or None,
+        }
+
+    async def import_history(
+        self,
+        user_id: str,
+        *,
+        full: bool = False,
+        reset: bool = False,
+        scheduled: bool = False,
+    ) -> dict[str, Any]:
+        """Pull a user's Simkl history into Jellyfin-style watch state."""
+        async with self._user_lock(user_id):
+            token = await load_token(self.context.sessionmaker, user_id)
+            if token is None:
+                return {"status": "skipped", "reason": "not_linked"}
+
+            state = await load_import_state(self.context.sessionmaker, user_id)
+            account = hashlib.sha256(
+                (token.refresh_token or token.access_token).encode("utf-8")
+            ).hexdigest()
+            if state.cursor_account and state.cursor_account != account:
+                full = True
+            if reset or state.cursor_account != account:
+                state = ImportState()
+
+            now = _iso(datetime.now(UTC))
+            state = replace(state, cursor_account=account, last_import_at=now)
+            if scheduled:
+                state = replace(state, last_auto_run_at=now)
+            await save_import_state(self.context.sessionmaker, user_id, state)
+
+            async def on_refresh(refreshed: SimklToken) -> None:
+                await save_token(self.context.sessionmaker, user_id, refreshed)
+
+            api = self._get_client()
+            try:
+                activities = await api.get_activities(token, on_token_refreshed=on_refresh)
+                changed = full
+                for field, latest in (
+                    ("cursor_shows", activities.tv_shows),
+                    ("cursor_anime", activities.anime),
+                    ("cursor_movies", activities.movies),
+                ):
+                    if latest and (not getattr(state, field) or latest > getattr(state, field)):
+                        changed = True
+
+                counts: dict[str, int] = {"marked": 0, "already_played": 0}
+                if changed:
+                    date_from = None
+                    if not full and state.synced_at:
+                        watermark = parse_date(state.synced_at)
+                        if watermark is not None:
+                            date_from = _iso(watermark - timedelta(seconds=60))
+                    items = await api.get_all_items(
+                        token, date_from=date_from, on_token_refreshed=on_refresh
+                    )
+                    counts = await apply_import(self.context.sessionmaker, user_id, items)
+
+                state = replace(
+                    state,
+                    synced_at=activities.all or state.synced_at,
+                    full_import_at=now if full else state.full_import_at,
+                    cursor_shows=activities.tv_shows or state.cursor_shows,
+                    cursor_anime=activities.anime or state.cursor_anime,
+                    cursor_movies=activities.movies or state.cursor_movies,
+                    last_import_at=now,
+                    last_import_summary=(
+                        f"Marked {counts['marked']} items as played; "
+                        f"{counts['already_played']} already played"
+                    ),
+                )
+                await save_import_state(self.context.sessionmaker, user_id, state)
+                return {"status": "ok", **counts}
+            except SimklAuthError:
+                await delete_token(self.context.sessionmaker, user_id)
+                state = replace(state, last_import_summary="Simkl login expired; link again")
+                await save_import_state(self.context.sessionmaker, user_id, state)
+                return {"status": "unlinked"}
+            except SimklError as exc:
+                state = replace(state, last_import_summary=f"Import failed: {exc}")
+                await save_import_state(self.context.sessionmaker, user_id, state)
+                raise

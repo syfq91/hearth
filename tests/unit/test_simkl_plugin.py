@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -14,24 +15,41 @@ from sqlalchemy import select
 from app.core.plugins.base import PluginContext, PluginStatus
 from app.core.plugins.manager import PluginManager
 from app.core.plugins.storage import save_plugin_state
-from app.db.models import Episode, Job, Library, MediaItem, Season
+from app.db.models import (
+    Episode,
+    Job,
+    Library,
+    LibraryAccess,
+    MediaItem,
+    Season,
+    Series,
+    User,
+    UserItemState,
+)
 from app.services.jobs.types import JobContext
 from app.services.scrobbling.dispatch import (
+    PLUGIN_TASK_JOB_TYPE,
     SCROBBLE_PLUGIN_JOB_TYPE,
+    enqueue_plugin_task,
     enqueue_watch_events,
+    plugin_task_job,
     scrobble_plugin_job,
 )
 from plugins.simkl.client import SimklAuthError, SimklClient, SimklError, SimklPending
+from plugins.simkl.importer import SimklAllItems, apply_import
 from plugins.simkl.mapping import build_history_payload, simkl_ids
 from plugins.simkl.plugin import SimklPlugin
 from plugins.simkl.store import (
     DeviceLink,
+    ImportState,
     SimklToken,
     SimklUserSettings,
     delete_token,
+    load_import_state,
     load_link,
     load_settings,
     load_token,
+    save_import_state,
     save_link,
     save_settings,
     save_token,
@@ -532,6 +550,253 @@ async def test_auth_error_clears_token(
     )
     await plugin.scrobble("user-1", "movie-1", STAMP)
     assert await load_token(db_sessionmaker, "user-1") is None
+
+
+@pytest.mark.asyncio
+async def test_import_client_requests() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path == "/sync/activities":
+            return httpx.Response(
+                200,
+                json={
+                    "all": "2026-05-02T00:00:00Z",
+                    "movies": {"completed": "2026-05-01T20:00:00Z"},
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "movies": [
+                    {
+                        "status": "completed",
+                        "last_watched_at": "2026-05-01T20:00:00Z",
+                        "movie": {"ids": {"imdb": "tt1"}},
+                    }
+                ],
+                "shows": [],
+                "anime": [],
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        client = SimklClient(client_id="cid", client=http)
+        token = SimklToken(access_token="access-1")
+        activities = await client.get_activities(token)
+        assert activities.all == "2026-05-02T00:00:00Z"
+        assert activities.movies == "2026-05-01T20:00:00Z"
+        items = await client.get_all_items(token, date_from="2026-05-01T19:59:00Z")
+        assert len(items.movies) == 1
+
+    all_items_request = next(r for r in seen if r.url.path == "/sync/all-items")
+    assert all_items_request.url.params["extended"] == "full_anime_seasons"
+    assert all_items_request.url.params["include_all_episodes"] == "yes"
+    assert all_items_request.url.params["date_from"] == "2026-05-01T19:59:00Z"
+
+
+@pytest.mark.asyncio
+async def test_apply_import_marks_movies_and_episodes(db_sessionmaker: Any) -> None:
+    async with db_sessionmaker() as session:
+        session.add(User(id="user-1", username="u-1", password_hash="x"))
+        session.add(Library(id="lib-1", name="Media", type="movie"))
+        session.add(LibraryAccess(library_id="lib-1", user_id="user-1"))
+        session.add(
+            MediaItem(
+                id="movie-1",
+                library_id="lib-1",
+                type="movie",
+                title="Dune",
+                sort_title="Dune",
+                provider_ids={"imdb": "tt15239678"},
+            )
+        )
+        session.add(
+            MediaItem(
+                id="series-1",
+                library_id="lib-1",
+                type="series",
+                title="Show",
+                sort_title="Show",
+                provider_ids={"tvdb": "290272"},
+            )
+        )
+        session.add(Series(item_id="series-1"))
+        session.add(
+            MediaItem(
+                id="ep-1",
+                library_id="lib-1",
+                type="episode",
+                title="S1E4",
+                sort_title="S1E4",
+                provider_ids={"tvdb": "123"},
+            )
+        )
+        session.add(
+            Episode(
+                item_id="ep-1",
+                series_id="series-1",
+                season_number=1,
+                episode_number=4,
+            )
+        )
+        await session.commit()
+
+    items = SimklAllItems(
+        movies=[
+            {
+                "status": "completed",
+                "last_watched_at": "2026-05-01T20:00:00Z",
+                "movie": {"ids": {"imdb": "tt15239678"}},
+            },
+            {"status": "plantowatch", "movie": {"ids": {"imdb": "tt999"}}},
+        ],
+        shows=[
+            {
+                "status": "watching",
+                "show": {"ids": {"tvdb": "290272"}},
+                "seasons": [
+                    {
+                        "number": 1,
+                        "episodes": [
+                            {
+                                "number": 4,
+                                "watched_at": "2026-05-01T21:00:00Z",
+                                "ids": {"tvdb_id": 123},
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+        anime=[],
+    )
+    counts = await apply_import(db_sessionmaker, "user-1", items)
+    assert counts == {"marked": 2, "already_played": 0}
+
+    async with db_sessionmaker() as session:
+        movie_state = await session.get(UserItemState, ("user-1", "movie-1"))
+        episode_state = await session.get(UserItemState, ("user-1", "ep-1"))
+        assert movie_state is not None and movie_state.played is True
+        assert episode_state is not None and episode_state.played is True
+        assert episode_state.last_played_at == datetime(2026, 5, 1, 21, 0, tzinfo=UTC)
+
+        counts = await apply_import(db_sessionmaker, "user-1", items)
+        assert counts["already_played"] == 2
+
+
+@pytest.mark.asyncio
+async def test_import_state_round_trip(db_sessionmaker: Any) -> None:
+    assert await load_import_state(db_sessionmaker, "user-1") == ImportState()
+    state = ImportState(
+        full_import_at="2026-05-01T20:00:00Z",
+        synced_at="2026-05-02T00:00:00Z",
+        cursor_movies="2026-05-02T00:00:00Z",
+        cursor_account="abc",
+    )
+    await save_import_state(db_sessionmaker, "user-1", state)
+    assert await load_import_state(db_sessionmaker, "user-1") == state
+
+
+@pytest.mark.asyncio
+async def test_import_history_skips_unchanged_incremental_check(
+    db_settings: Any, db_sessionmaker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = SimklPlugin(_context(db_settings, db_sessionmaker), _manifest())
+    await save_token(db_sessionmaker, "user-1", SimklToken(access_token="access-1"))
+    await save_import_state(
+        db_sessionmaker,
+        "user-1",
+        ImportState(
+            full_import_at="2026-05-01T20:00:00Z",
+            synced_at="2026-05-02T00:00:00Z",
+            cursor_movies="2026-05-02T00:00:00Z",
+            cursor_account=hashlib.sha256(b"access-1").hexdigest(),
+        ),
+    )
+
+    calls: list[str] = []
+
+    class FakeClient:
+        async def get_activities(self, token: Any, on_token_refreshed: Any = None) -> Any:
+            calls.append("activities")
+            from plugins.simkl.client import SimklActivities
+
+            return SimklActivities(
+                all="2026-05-02T00:00:00Z",
+                tv_shows=None,
+                anime=None,
+                movies="2026-05-02T00:00:00Z",
+            )
+
+        async def get_all_items(self, token: Any, **kwargs: Any) -> Any:
+            calls.append("all-items")
+            return SimklAllItems([], [], [])
+
+    monkeypatch.setattr(plugin, "_client", FakeClient())
+    await plugin.import_history("user-1")
+    assert calls == ["activities"]
+
+    await plugin.import_history("user-1", full=True)
+    assert calls == ["activities", "activities", "all-items"]
+    state = await load_import_state(db_sessionmaker, "user-1")
+    assert state.full_import_at != ""
+
+
+@pytest.mark.asyncio
+async def test_plugin_task_job_and_scheduler_tick(db_settings: Any, db_sessionmaker: Any) -> None:
+    plugin = SimklPlugin(_context(db_settings, db_sessionmaker), _manifest())
+    manager = PluginManager(db_settings, db_sessionmaker)
+    manager.plugins[PLUGIN_ID] = plugin
+    await save_plugin_state(db_sessionmaker, PLUGIN_ID, config={"client_id": "cid"})
+    await save_settings(db_sessionmaker, "user-1", SimklUserSettings(auto_import=True))
+
+    async with db_sessionmaker() as session:
+        job = await enqueue_plugin_task(
+            session,
+            plugin_id=PLUGIN_ID,
+            task="import",
+            user_id="user-1",
+            options={"scheduled": True},
+        )
+        assert job is not None
+        await session.commit()
+        again = await enqueue_plugin_task(
+            session,
+            plugin_id=PLUGIN_ID,
+            task="import",
+            user_id="user-1",
+            options={"scheduled": True},
+        )
+        assert again is None
+        await session.commit()
+
+    await plugin.tick()
+    async with db_sessionmaker() as session:
+        jobs = (await session.scalars(select(Job).where(Job.type == PLUGIN_TASK_JOB_TYPE))).all()
+        assert len(jobs) == 1  # a due tick joins the already queued import
+
+    plugin.status = PluginStatus.DISABLED
+    seen: list[str] = []
+
+    async def fake_run_task(name: str, user_id: str, options: Any = None) -> None:
+        seen.append(name)
+
+    plugin.run_task = fake_run_task  # type: ignore[method-assign]
+    result = await plugin_task_job(
+        JobContext(
+            job_id="job-1",
+            payload=job.payload,
+            report_progress=_noop_progress,
+            is_cancelled=_not_cancelled,
+            settings=db_settings,
+            sessionmaker=db_sessionmaker,
+            plugin_manager=manager,
+        )
+    )
+    assert result["status"] == "ok"
+    assert seen == ["import"]
 
 
 async def _noop_progress(value: float) -> None:

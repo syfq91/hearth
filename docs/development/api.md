@@ -315,12 +315,18 @@ The built-in **Simkl** plugin (`org.hearth.plugins.simkl`) pushes watched movies
 | `POST` | `/api/v1/simkl/link/complete` | Poll once; `linked: false, pending: true` while waiting |
 | `DELETE` | `/api/v1/simkl/link` | Unlink, revoke the token, and discard stored credentials |
 | `GET` | `/api/v1/simkl/settings` | Read the current user's mirroring settings |
-| `PUT` | `/api/v1/simkl/settings` | Update `scrobble_movies`, `scrobble_shows`, `sync_watched_marks`, `min_length_minutes` (0–600) |
+| `PUT` | `/api/v1/simkl/settings` | Update `scrobble_movies`, `scrobble_shows`, `sync_watched_marks`, `min_length_minutes` (0–600), `auto_import`, `auto_import_hours` (1–168) |
+| `POST` | `/api/v1/simkl/import` | Queue a full history import |
+| `POST` | `/api/v1/simkl/import/reset` | Queue a full import that clears cursors |
+| `POST` | `/api/v1/simkl/import/check` | Queue an incremental check |
+| `GET` | `/api/v1/simkl/import/status` | Read the last import result and cursors |
 | `POST` | `/api/v1/simkl/sync` | Queue one watch event per already-watched movie/TV item |
 
 User tokens are stored in the `settings` table under `simkl.token.<user_id>`, outside the plugin config prefix, so the admin config endpoints never expose them. Per-user settings live under `simkl.settings.<user_id>`. The plugin sends `title`, `year` and every known external ID (Simkl, IMDb, TMDB, TVDB and anime IDs); when no ID is available it sends only title and year, which Simkl matches against its catalog. Episodes carry their own TVDB/AniDB IDs next to the season and episode number. It uses `POST /sync/history` for watched and `POST /sync/history/remove` for unwatched; HTTP 409 counts as already recorded, and a token Simkl rejects is deleted so `/status` reports unlinked.
 
 Playback auto-watches set `source: "playback"` on the queued job; manual toggles use `"manual"`. Manual mirroring honours `sync_watched_marks`, and a season or series unmark is not mirrored because it would wipe the show from Simkl. Each type also honours `scrobble_movies`, `scrobble_shows` and `min_length_minutes`.
+
+Import runs in the worker as a `plugin.task` job. The first run, a reset, or a changed Simkl account does a full read; later runs use `/sync/activities` to decide which of `tv_shows`, `anime` and `movies` changed, then call `/sync/all-items` with a `date_from` watermark from the previous run's `activities.all` (minus 60 seconds of slack). Entries are matched to library items by provider ID, then by episode TVDB ID or season/episode coordinates. Import only marks items played; it never unmarks or overwrites an existing watched date. Cursors and the last result live under `simkl.import.<user_id>` in the `settings` table. When `auto_import` is on, the plugin scheduler ticks every five minutes and queues a check at the user's `auto_import_hours` interval.
 
 ---
 
@@ -439,6 +445,10 @@ Playback auto-watches set `source: "playback"` on the queued job; manual toggles
 | | `/api/v1/simkl/link` | DELETE | User | Unlink the current user |
 | | `/api/v1/simkl/settings` | GET | User | Read per-user mirroring settings |
 | | `/api/v1/simkl/settings` | PUT | User | Update per-user mirroring settings |
+| | `/api/v1/simkl/import` | POST | User | Queue a full history import |
+| | `/api/v1/simkl/import/reset` | POST | User | Queue a full import that clears cursors |
+| | `/api/v1/simkl/import/check` | POST | User | Queue an incremental import check |
+| | `/api/v1/simkl/import/status` | GET | User | Read last import result |
 | | `/api/v1/simkl/sync` | POST | User | Queue a full push of watched items |
 
 ---

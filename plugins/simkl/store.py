@@ -18,6 +18,7 @@ from app.db.models import Setting
 TOKEN_PREFIX = "simkl.token."
 LINK_PREFIX = "simkl.link."
 SETTINGS_PREFIX = "simkl.settings."
+IMPORT_PREFIX = "simkl.import."
 
 # Simkl grants seven-day access tokens; renew a day early so an offline server
 # still has a usable token when it comes back.
@@ -147,6 +148,13 @@ def _as_minutes(value: Any, default: int) -> int:
         return default
 
 
+def _as_hours(value: Any, default: int) -> int:
+    try:
+        return max(1, min(168, int(value)))
+    except (TypeError, ValueError):
+        return default
+
+
 @dataclass(frozen=True)
 class SimklUserSettings:
     """Per-user mirroring preferences, stored outside plugin config."""
@@ -155,6 +163,8 @@ class SimklUserSettings:
     scrobble_shows: bool = True
     sync_watched_marks: bool = True
     min_length_minutes: int = 5
+    auto_import: bool = False
+    auto_import_hours: int = 24
 
     @classmethod
     def from_payload(cls, data: dict[str, Any] | None) -> SimklUserSettings:
@@ -164,6 +174,8 @@ class SimklUserSettings:
             scrobble_shows=_as_bool(data.get("scrobble_shows"), True),
             sync_watched_marks=_as_bool(data.get("sync_watched_marks"), True),
             min_length_minutes=_as_minutes(data.get("min_length_minutes"), 5),
+            auto_import=_as_bool(data.get("auto_import"), False),
+            auto_import_hours=_as_hours(data.get("auto_import_hours"), 24),
         )
 
     def to_payload(self) -> dict[str, Any]:
@@ -172,6 +184,8 @@ class SimklUserSettings:
             "scrobble_shows": self.scrobble_shows,
             "sync_watched_marks": self.sync_watched_marks,
             "min_length_minutes": self.min_length_minutes,
+            "auto_import": self.auto_import,
+            "auto_import_hours": self.auto_import_hours,
         }
 
 
@@ -270,3 +284,63 @@ async def save_settings(
 
 async def delete_settings(sessionmaker: async_sessionmaker[AsyncSession], user_id: str) -> None:
     await _delete(sessionmaker, f"{SETTINGS_PREFIX}{user_id}")
+
+
+@dataclass(frozen=True)
+class ImportState:
+    """Per-user import cursors and last result, stored outside plugin config."""
+
+    last_import_at: str = ""
+    last_import_summary: str = ""
+    full_import_at: str = ""
+    synced_at: str = ""
+    last_auto_run_at: str = ""
+    cursor_shows: str = ""
+    cursor_anime: str = ""
+    cursor_movies: str = ""
+    cursor_account: str = ""
+
+    @classmethod
+    def from_payload(cls, data: dict[str, Any] | None) -> ImportState:
+        data = data or {}
+        fields = (
+            "last_import_at",
+            "last_import_summary",
+            "full_import_at",
+            "synced_at",
+            "last_auto_run_at",
+            "cursor_shows",
+            "cursor_anime",
+            "cursor_movies",
+            "cursor_account",
+        )
+        return cls(**{key: str(data.get(key) or "") for key in fields})
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "last_import_at": self.last_import_at,
+            "last_import_summary": self.last_import_summary,
+            "full_import_at": self.full_import_at,
+            "synced_at": self.synced_at,
+            "last_auto_run_at": self.last_auto_run_at,
+            "cursor_shows": self.cursor_shows,
+            "cursor_anime": self.cursor_anime,
+            "cursor_movies": self.cursor_movies,
+            "cursor_account": self.cursor_account,
+        }
+
+
+async def load_import_state(
+    sessionmaker: async_sessionmaker[AsyncSession], user_id: str
+) -> ImportState:
+    return ImportState.from_payload(await _read(sessionmaker, f"{IMPORT_PREFIX}{user_id}"))
+
+
+async def save_import_state(
+    sessionmaker: async_sessionmaker[AsyncSession], user_id: str, state: ImportState
+) -> None:
+    await _write(sessionmaker, f"{IMPORT_PREFIX}{user_id}", state.to_payload())
+
+
+async def delete_import_state(sessionmaker: async_sessionmaker[AsyncSession], user_id: str) -> None:
+    await _delete(sessionmaker, f"{IMPORT_PREFIX}{user_id}")

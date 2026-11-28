@@ -7,8 +7,10 @@ from app.core.plugins.base import (
     NotificationPlugin,
     PluginContext,
     PluginStatus,
+    ScheduledPlugin,
     ScrobblerPlugin,
     ServerEvent,
+    TaskPlugin,
 )
 from app.core.plugins.manager import PluginManager
 from app.core.plugins.manifest import (
@@ -39,8 +41,10 @@ __all__ = [
     "PluginManager",
     "PluginManifest",
     "PluginStatus",
+    "ScheduledPlugin",
     "ScrobblerPlugin",
     "ServerEvent",
+    "TaskPlugin",
     "load_all_plugins_state",
     "load_manifest",
     "load_plugin_state",

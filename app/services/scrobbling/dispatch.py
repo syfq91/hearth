@@ -11,9 +11,10 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.plugins.base import PluginStatus, ScrobblerPlugin
+from app.core.plugins.base import PluginStatus, ScrobblerPlugin, TaskPlugin
 from app.core.plugins.manager import PluginManager
 from app.core.plugins.storage import load_plugin_state
 from app.db.models import Job
@@ -22,6 +23,7 @@ from app.services.jobs.types import JobContext
 logger = logging.getLogger("hearth.scrobbling.dispatch")
 
 SCROBBLE_PLUGIN_JOB_TYPE = "scrobble.plugin"
+PLUGIN_TASK_JOB_TYPE = "plugin.task"
 
 
 async def enqueue_watch_events(
@@ -65,6 +67,50 @@ async def enqueue_watch_events(
                     max_attempts=3,
                 )
             )
+
+
+async def enqueue_plugin_task(
+    session: AsyncSession,
+    *,
+    plugin_id: str,
+    task: str,
+    user_id: str,
+    options: dict[str, Any] | None = None,
+    manager: PluginManager | None = None,
+) -> Job | None:
+    """Queue a named plugin task if an equivalent job is not already pending.
+
+    Caller commits the session. Returns ``None`` when the task was already
+    queued, so a periodic plugin can tick without creating duplicate work.
+    ``manager`` is optional for callers such as a plugin scheduler that runs
+    inside the worker and already knows the plugin is installed.
+    """
+    if manager is not None:
+        plugin = manager.get_plugin(plugin_id)
+        if plugin is None or not isinstance(plugin, TaskPlugin):
+            return None
+
+    payload = {
+        "plugin_id": plugin_id,
+        "task": task,
+        "user_id": user_id,
+        "options": options or {},
+    }
+    pending = await session.scalars(
+        select(Job).where(Job.type == PLUGIN_TASK_JOB_TYPE, Job.status == "pending")
+    )
+    for job in pending:
+        if (
+            job.payload.get("plugin_id") == plugin_id
+            and job.payload.get("task") == task
+            and job.payload.get("user_id") == user_id
+            and job.payload.get("options") == (options or {})
+        ):
+            return None
+
+    job = Job(type=PLUGIN_TASK_JOB_TYPE, payload=payload, max_attempts=3)
+    session.add(job)
+    return job
 
 
 async def scrobble_plugin_job(context: JobContext) -> dict[str, Any]:
@@ -124,3 +170,35 @@ async def scrobble_plugin_job(context: JobContext) -> dict[str, Any]:
         kwargs["source"] = source
     await plugin.scrobble(user_id, item_id, completed_at, **kwargs)
     return {"status": "ok", "plugin_id": plugin_id, "item_id": item_id}
+
+
+async def plugin_task_job(context: JobContext) -> dict[str, Any]:
+    """Run a named task on a plugin in the worker process."""
+    payload = context.payload
+    plugin_id = payload.get("plugin_id")
+    task = payload.get("task")
+    user_id = payload.get("user_id")
+    if not plugin_id or not task or not user_id:
+        raise ValueError("Missing plugin_id, task or user_id in plugin task payload")
+
+    plugin = context.plugin_manager.get_plugin(plugin_id)
+    if plugin is None or not isinstance(plugin, TaskPlugin):
+        return {"status": "skipped", "reason": "plugin_unavailable", "plugin_id": plugin_id}
+
+    state = await load_plugin_state(context.sessionmaker, plugin_id)
+    if not state.enabled:
+        return {"status": "skipped", "reason": "plugin_disabled", "plugin_id": plugin_id}
+    try:
+        plugin.apply_configuration(state.config or {})
+        if plugin.status != PluginStatus.ACTIVE:
+            await plugin.initialize()
+            plugin.status = PluginStatus.ACTIVE
+    except Exception as exc:
+        logger.warning(
+            "Plugin unavailable for task job",
+            extra={"plugin_id": plugin_id, "error": str(exc)},
+        )
+        return {"status": "skipped", "reason": "plugin_unavailable", "plugin_id": plugin_id}
+
+    await plugin.run_task(str(task), str(user_id), payload.get("options") or {})
+    return {"status": "ok", "plugin_id": plugin_id, "task": task}

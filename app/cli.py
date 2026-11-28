@@ -15,6 +15,7 @@ import uvicorn
 
 from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
+from app.core.plugins.base import ScheduledPlugin
 from app.core.plugins.manager import PluginManager
 from app.db.migrate import run_migrations, run_migrations_async
 from app.db.session import build_engine, build_sessionmaker
@@ -115,6 +116,13 @@ async def _run_worker(settings: Settings) -> None:
                     LibraryWatcher(settings, sessionmaker).run(stop), name="library-watcher"
                 )
             )
+        for plugin in plugin_manager.get_plugins_with_capability("scheduled"):
+            if isinstance(plugin, ScheduledPlugin):
+                tasks.append(
+                    asyncio.create_task(
+                        plugin.run(stop), name=f"plugin-scheduler-{plugin.manifest.id}"
+                    )
+                )
 
         logger.info(
             "worker started",

@@ -21,6 +21,8 @@ class PluginCapability(StrEnum):
     NOTIFICATION = "notification"
     API_ROUTER = "api.router"
     SCROBBLER = "scrobbler"
+    TASK = "task"
+    SCHEDULED = "scheduled"
 
 
 class ManifestError(Exception):

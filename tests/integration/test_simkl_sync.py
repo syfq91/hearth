@@ -159,6 +159,8 @@ async def test_simkl_user_settings_api(api_client: httpx.AsyncClient) -> None:
         "scrobble_shows": True,
         "sync_watched_marks": True,
         "min_length_minutes": 5,
+        "auto_import": False,
+        "auto_import_hours": 24,
     }
 
     updated = await api_client.put(
@@ -177,3 +179,57 @@ async def test_simkl_user_settings_api(api_client: httpx.AsyncClient) -> None:
         "/api/v1/simkl/settings", headers=headers, json={"min_length_minutes": 9999}
     )
     assert invalid.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_simkl_import_routes(
+    api_client: httpx.AsyncClient,
+    db_sessionmaker: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    setup = await api_client.post("/api/v1/auth/setup", json=ADMIN)
+    assert setup.status_code == 201
+    headers = _bearer(setup.json())
+    await api_client.put(
+        f"/api/v1/plugins/{PLUGIN_ID}/config",
+        headers=headers,
+        json={"config": {"client_id": "simkl-client-id"}},
+    )
+
+    async def fake_start(self: SimklClient) -> Any:
+        from datetime import UTC, datetime, timedelta
+
+        from plugins.simkl.store import DeviceLink
+
+        return DeviceLink(
+            device_code="device-secret",
+            user_code="ABCD-1234",
+            verification_uri="https://simkl.com/pin",
+            verification_uri_complete=None,
+            expires_at=datetime.now(UTC) + timedelta(minutes=15),
+            interval=5,
+        )
+
+    async def fake_exchange(self: SimklClient, device_code: str) -> SimklToken:
+        return SimklToken(access_token="simkl-access")
+
+    monkeypatch.setattr(SimklClient, "start_device_link", fake_start)
+    monkeypatch.setattr(SimklClient, "exchange_device", fake_exchange)
+    await api_client.post("/api/v1/simkl/link/start", headers=headers)
+    await api_client.post("/api/v1/simkl/link/complete", headers=headers)
+
+    queued = await api_client.post("/api/v1/simkl/import", headers=headers)
+    assert queued.status_code == 200
+    assert queued.json()["queued"] is True
+
+    duplicate = await api_client.post("/api/v1/simkl/import", headers=headers)
+    assert duplicate.json()["queued"] is False
+    assert duplicate.json()["reason"] is not None
+
+    status = await api_client.get("/api/v1/simkl/import/status", headers=headers)
+    assert status.status_code == 200
+    assert status.json()["auto_import"] is False
+    assert status.json()["auto_import_hours"] == 24
+
+    check = await api_client.post("/api/v1/simkl/import/check", headers=headers)
+    assert check.json()["queued"] is True

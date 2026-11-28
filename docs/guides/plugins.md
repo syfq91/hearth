@@ -243,7 +243,28 @@ Core queues one durable `scrobble.plugin` job per active scrobbler on every watc
 
 The built-in **Simkl** plugin (`plugins/simkl`, `org.hearth.plugins.simkl`) implements this contract. It uses AUTH V2 device authorization with per-user tokens stored under `simkl.token.<user_id>` in the `settings` table (never in plugin config, so secret masking and admin endpoints do not expose them), and pushes to `/sync/history` or `/sync/history/remove`. Per-user mirroring settings live under `simkl.settings.<user_id>` and are exposed by `GET`/`PUT /api/v1/simkl/settings`: `scrobble_movies`, `scrobble_shows`, `sync_watched_marks` and `min_length_minutes`. Manual toggles honour those settings; a season or series unmark is skipped so it cannot wipe a Simkl show history. Items with no external ID are sent with title and year for Simkl to resolve, and episodes carry their own TVDB/AniDB IDs. A token Simkl rejects is cleared, and HTTP 409 is treated as an already-recorded watch.
 
-### 4.4 Client API Adapters (`api.router`)
+The plugin also imports Simkl history into Hearth. It implements both `task` and `scheduled`: `GET`/`PUT /api/v1/simkl/settings` control `auto_import` and `auto_import_hours`, and `POST /api/v1/simkl/import`, `/import/reset`, `/import/check` and `GET /api/v1/simkl/import/status` manage manual runs. Imports read `/sync/activities` and `/sync/all-items`, match entries by external ID or episode coordinates, and only mark items played. Per-user cursors live under `simkl.import.<user_id>` in the `settings` table.
+
+### 4.4 Background Tasks and Schedulers (`task`, `scheduled`)
+
+A plugin that needs durable background work can combine `TaskPlugin` with the `task` capability. Core registers one `plugin.task` job with payload `plugin_id`, `task`, `user_id` and `options`; its worker handler calls `run_task()`. `enqueue_plugin_task()` skips an identical pending job, so callers can enqueue from a request or a periodic tick without duplicates.
+
+A plugin with periodic work adds `ScheduledPlugin` and the `scheduled` capability. The worker starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default) and can enqueue `plugin.task` jobs. Scheduled plugins never run in the API process.
+
+```python
+class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[MyConfig]):
+    poll_seconds = 300
+
+    async def tick(self) -> None: ...
+
+    async def run_task(
+        self, name: str, user_id: str, options: dict[str, Any] | None = None
+    ) -> None:
+        if name == "import":
+            ...
+```
+
+### 4.5 Client API Adapters (`api.router`)
 
 Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app. For example, the built-in **Jellyfin Compatibility** plugin (`plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
 
