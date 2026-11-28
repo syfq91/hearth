@@ -117,6 +117,36 @@
 	const availableSubtitles = $derived(info?.subtitles ?? []);
 	const availableEmbeddedSubtitles = $derived(info?.embedded_subtitles ?? []);
 
+	/** Chapter markers normalised to content-time percentages. */
+	const chapterMarkers = $derived.by(() => {
+		if (!info || duration <= 0) return [];
+		const rawChapters = (info.chapters ?? []) as {
+			index?: number;
+			start_seconds?: number;
+			end_seconds?: number;
+			title?: string | null;
+		}[];
+		const offset = info.start_time_seconds ?? 0;
+		return rawChapters
+			.filter((c) => typeof c.start_seconds === 'number' && c.start_seconds > 0)
+			.map((c) => ({
+				pct: (Math.max(0, (c.start_seconds ?? 0) - Math.max(0, offset)) / duration) * 100,
+				title: c.title ?? null
+			}))
+			.filter((c) => c.pct > 0 && c.pct < 100);
+	});
+
+	/** Chapter title for the time currently hovered, if any. */
+	const hoverChapterTitle = $derived.by(() => {
+		if (!isHoveringSeekbar || chapterMarkers.length === 0) return null;
+		// Find the latest chapter whose start is before the hover position
+		let best: string | null = null;
+		for (const c of chapterMarkers) {
+			if (c.pct <= hoverPct) best = c.title;
+		}
+		return best;
+	});
+
 	const chrome = createAutoHideChrome({
 		persist: () => isPaused || loading || !!loadError || !!openMenu,
 		onChange: (visible) => {
@@ -725,11 +755,17 @@
 						></div>
 					{/each}
 					<div class="played-bar" style="width: {progressPct}%;"></div>
+					{#each chapterMarkers as marker (marker.pct)}
+						<div class="chapter-marker" style="left: {marker.pct}%;"></div>
+					{/each}
 					<div class="scrub-thumb" style="left: {progressPct}%;"></div>
 				</div>
 
 				{#if isHoveringSeekbar && duration > 0}
 					<div class="hover-tooltip" style="left: {hoverPct}%;">
+						{#if hoverChapterTitle}
+							<span class="hover-chapter">{hoverChapterTitle}</span>
+						{/if}
 						{formatTime(hoverTime)}
 					</div>
 				{/if}
@@ -1190,6 +1226,37 @@
 		color: #fff;
 		pointer-events: none;
 		white-space: nowrap;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.1rem;
+	}
+
+	.hover-chapter {
+		font-family: inherit;
+		font-size: 0.7rem;
+		color: rgba(255, 255, 255, 0.7);
+		max-width: 14rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.chapter-marker {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: rgba(255, 255, 255, 0.55);
+		transform: translateX(-50%);
+		pointer-events: none;
+		border-radius: 1px;
+		transition: background 0.15s ease;
+	}
+
+	.seekbar-container:hover .chapter-marker,
+	.seekbar-container:focus-visible .chapter-marker {
+		background: rgba(255, 255, 255, 0.75);
 	}
 
 	.controls-row {

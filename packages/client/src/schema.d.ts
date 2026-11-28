@@ -4263,6 +4263,10 @@ export interface components {
              * @default false
              */
             burn_in_complex_subtitles: boolean;
+            /** Chapters */
+            chapters?: {
+                [key: string]: unknown;
+            }[];
             /** Command */
             command?: string[] | null;
             /** Embedded Subtitle Format */

@@ -4676,6 +4676,14 @@
             "title": "Burn In Complex Subtitles",
             "type": "boolean"
           },
+          "chapters": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
           "command": {
             "anyOf": [
               {

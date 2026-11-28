@@ -258,6 +258,7 @@ class PlaybackInfoResponse(BaseModel):
     expires_at: datetime | None = None
     plan: TranscodePlan | None = None
     command: list[str] | None = None
+    chapters: list[dict[str, Any]] = Field(default_factory=list)
 
 
 @router.post("/items/{item_id}/progress")
@@ -516,6 +517,7 @@ async def playback_info(
             reasons=plan.reasons,
             expires_at=expires_at,
             plan=plan,
+            chapters=_chapters(item),
         )
 
     # Launch or get HLS transcoding session
@@ -565,6 +567,7 @@ async def playback_info(
         expires_at=expires_at,
         plan=plan,
         command=transcode_session.cmd,
+        chapters=_chapters(item),
     )
 
 
