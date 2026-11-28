@@ -36,6 +36,7 @@ class SimklLinkStartResponse(BaseModel):
 class SimklLinkCompleteResponse(BaseModel):
     linked: bool
     pending: bool = False
+    interval: int | None = Field(default=None, ge=1)
 
 
 class SimklSyncResponse(BaseModel):
@@ -100,11 +101,16 @@ def create_simkl_router(plugin: SimklPlugin) -> APIRouter:
     async def complete_link(request: Request, user: RequireUser) -> SimklLinkCompleteResponse:
         try:
             linked = await _plugin(request).complete_link(user.id)
-        except SimklPending:
-            return SimklLinkCompleteResponse(linked=False, pending=True)
+        except SimklPending as exc:
+            return SimklLinkCompleteResponse(linked=False, pending=True, interval=exc.interval)
         except SimklError as exc:
             raise BadRequestError(f"Simkl link failed: {exc}", code="simkl_link_failed") from exc
         return SimklLinkCompleteResponse(linked=linked)
+
+    @router.post("/link/cancel", status_code=status.HTTP_204_NO_CONTENT)
+    async def cancel_link(request: Request, user: RequireUser) -> Response:
+        await _plugin(request).cancel_link(user.id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @router.delete("/link", status_code=status.HTTP_204_NO_CONTENT)
     async def unlink(request: Request, user: RequireUser) -> Response:

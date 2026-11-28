@@ -805,3 +805,15 @@ async def _noop_progress(value: float) -> None:
 
 async def _not_cancelled() -> bool:
     return False
+
+
+@pytest.mark.asyncio
+async def test_exchange_device_slow_down_carries_interval() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": "slow_down", "interval": 9})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        client = SimklClient(client_id="cid", client=http)
+        with pytest.raises(SimklPending) as exc_info:
+            await client.exchange_device("device-secret")
+    assert exc_info.value.interval == 9

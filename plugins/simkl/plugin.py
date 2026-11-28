@@ -167,6 +167,10 @@ class SimklPlugin(
         await delete_link(self.context.sessionmaker, user_id)
         return True
 
+    async def cancel_link(self, user_id: str) -> None:
+        """Discard a pending device code when the user cancels login."""
+        await delete_link(self.context.sessionmaker, user_id)
+
     async def unlink(self, user_id: str) -> None:
         """Forget all stored credentials for a user."""
         token = await load_token(self.context.sessionmaker, user_id)

@@ -30,6 +30,10 @@ class SimklAuthError(SimklError):
 class SimklPending(SimklError):
     """Device approval has not happened yet."""
 
+    def __init__(self, interval: int | None = None) -> None:
+        super().__init__("Authorization pending")
+        self.interval = interval
+
 
 class SimklExpired(SimklError):
     """Device code expired before approval."""
@@ -217,13 +221,18 @@ class SimklClient:
         )
         if response.status_code == 400:
             try:
-                error = response.json().get("error")
+                data = response.json()
             except ValueError:
-                error = None
+                data = {}
+            error = data.get("error") if isinstance(data, dict) else None
             if error == "authorization_pending":
                 raise SimklPending
             if error == "slow_down":
-                raise SimklPending
+                try:
+                    interval = int(data.get("interval", 0))
+                except (TypeError, ValueError):
+                    interval = 0
+                raise SimklPending(interval if interval > 0 else None)
             if error == "expired_token":
                 raise SimklExpired
             raise SimklError(f"Simkl token request failed: {self._error_detail(response)}")

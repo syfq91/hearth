@@ -88,7 +88,7 @@ async def test_link_watch_toggle_and_full_sync(
 
     complete_res = await api_client.post("/api/v1/simkl/link/complete", headers=headers)
     assert complete_res.status_code == 200
-    assert complete_res.json() == {"linked": True, "pending": False}
+    assert complete_res.json() == {"linked": True, "pending": False, "interval": None}
 
     status_res = await api_client.get("/api/v1/simkl/status", headers=headers)
     assert status_res.json() == {"linked": True}
@@ -233,3 +233,44 @@ async def test_simkl_import_routes(
 
     check = await api_client.post("/api/v1/simkl/import/check", headers=headers)
     assert check.json()["queued"] is True
+
+
+@pytest.mark.asyncio
+async def test_cancel_pending_pin_login(
+    api_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    setup = await api_client.post("/api/v1/auth/setup", json=ADMIN)
+    assert setup.status_code == 201
+    headers = _bearer(setup.json())
+    config_res = await api_client.put(
+        f"/api/v1/plugins/{PLUGIN_ID}/config",
+        headers=headers,
+        json={"config": {"client_id": "simkl-client-id"}},
+    )
+    assert config_res.status_code == 200
+
+    async def fake_start(self: SimklClient) -> Any:
+        from datetime import UTC, datetime, timedelta
+
+        from plugins.simkl.store import DeviceLink
+
+        return DeviceLink(
+            device_code="device-secret",
+            user_code="ABCD-1234",
+            verification_uri="https://simkl.com/pin",
+            verification_uri_complete=None,
+            expires_at=datetime.now(UTC) + timedelta(minutes=15),
+            interval=5,
+        )
+
+    monkeypatch.setattr(SimklClient, "start_device_link", fake_start)
+
+    start_res = await api_client.post("/api/v1/simkl/link/start", headers=headers)
+    assert start_res.status_code == 200
+
+    cancel_res = await api_client.post("/api/v1/simkl/link/cancel", headers=headers)
+    assert cancel_res.status_code == 204
+
+    complete_res = await api_client.post("/api/v1/simkl/link/complete", headers=headers)
+    assert complete_res.status_code == 422
+    assert complete_res.json()["error"]["code"] == "simkl_link_missing"

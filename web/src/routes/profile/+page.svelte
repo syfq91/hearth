@@ -1,10 +1,15 @@
 <script lang="ts">
-	import { api } from '../../lib/api/client';
+	import { onMount } from 'svelte';
+	import { api, ApiError } from '../../lib/api/client';
 	import { reloadUser, session } from '../../lib/auth.svelte';
 	import { COMMON_LANGUAGES } from '../../lib/languages';
 	import { loadReplayGain, playerUi, setReplayGain } from '../../lib/player/ui.svelte';
 
 	let user = $derived(session.user);
+
+	function errorText(error: unknown): string {
+		return error instanceof Error ? error.message : String(error);
+	}
 
 	// The audio dock normally loads this, but the profile page can be reached
 	// directly (and the dock is hidden on video pages), so load it here too.
@@ -112,6 +117,163 @@
 			lbBusy = false;
 		}
 	}
+
+	/* ---- Simkl PIN login ---- */
+	interface SimklPin {
+		user_code: string;
+		verification_uri: string;
+		verification_uri_complete: string | null;
+		interval: number;
+		expires_in: number;
+	}
+
+	let simklAvailable = $state(true);
+	let simklLinked = $state(false);
+	let simklBusy = $state(false);
+	let simklMessage = $state<string | null>(null);
+	let simklError = $state<string | null>(null);
+	let simklPin = $state<SimklPin | null>(null);
+	let simklSeconds = $state(0);
+	let simklDeadline = 0;
+	let simklFailures = 0;
+	let simklAttempt: SimklPin | null = null;
+	let simklPollTimer: ReturnType<typeof setTimeout> | null = null;
+	let simklClockTimer: ReturnType<typeof setInterval> | null = null;
+
+	onMount(() => {
+		void loadSimklStatus();
+		return () => stopSimklTimers();
+	});
+
+	function stopSimklTimers(): void {
+		if (simklPollTimer !== null) {
+			clearTimeout(simklPollTimer);
+			simklPollTimer = null;
+		}
+		if (simklClockTimer !== null) {
+			clearInterval(simklClockTimer);
+			simklClockTimer = null;
+		}
+	}
+
+	async function loadSimklStatus(): Promise<void> {
+		try {
+			const status = await api.get<{ linked: boolean }>('/simkl/status', { cache: false });
+			simklLinked = status.linked;
+			simklAvailable = true;
+		} catch {
+			// Plugin disabled or not configured by an administrator.
+			simklAvailable = false;
+			simklLinked = false;
+		}
+	}
+
+	function resetSimklLogin(): void {
+		stopSimklTimers();
+		simklAttempt = null;
+		simklPin = null;
+	}
+
+	async function startSimklLogin(): Promise<void> {
+		simklBusy = true;
+		simklMessage = null;
+		simklError = null;
+		resetSimklLogin();
+		try {
+			const pin = await api.post<SimklPin>('/simkl/link/start');
+			simklAttempt = pin;
+			simklPin = pin;
+			simklDeadline = Date.now() + pin.expires_in * 1000;
+			simklSeconds = pin.expires_in;
+			simklFailures = 0;
+			simklClockTimer = setInterval(() => {
+				simklSeconds = Math.max(0, Math.round((simklDeadline - Date.now()) / 1000));
+			}, 1000);
+			scheduleSimklPoll(pin, Math.max(5, pin.interval));
+		} catch (e) {
+			simklError = errorText(e);
+		} finally {
+			simklBusy = false;
+		}
+	}
+
+	function scheduleSimklPoll(pin: SimklPin, delay: number): void {
+		if (simklAttempt !== pin) return;
+		simklPollTimer = setTimeout(() => void pollSimklLogin(pin), delay * 1000);
+	}
+
+	function expireSimklLogin(message: string): void {
+		resetSimklLogin();
+		simklError = message;
+	}
+
+	async function pollSimklLogin(pin: SimklPin): Promise<void> {
+		simklPollTimer = null;
+		if (simklAttempt !== pin) return;
+		try {
+			const result = await api.post<{
+				linked: boolean;
+				pending: boolean;
+				interval: number | null;
+			}>('/simkl/link/complete');
+			if (simklAttempt !== pin) return;
+			simklFailures = 0;
+			if (result.linked) {
+				resetSimklLogin();
+				simklLinked = true;
+				simklMessage = 'Simkl connected. Watch status now syncs.';
+				return;
+			}
+			if (simklSeconds <= 0) {
+				expireSimklLogin('The PIN expired. Start again.');
+				return;
+			}
+			scheduleSimklPoll(pin, Math.max(5, result.interval ?? pin.interval));
+		} catch (e) {
+			if (simklAttempt !== pin) return;
+			if (
+				e instanceof ApiError &&
+				(e.code === 'simkl_link_expired' || e.code === 'simkl_link_missing')
+			) {
+				expireSimklLogin('The PIN expired. Start again.');
+				return;
+			}
+			simklFailures += 1;
+			if (simklFailures < 3 && simklSeconds > 0) {
+				scheduleSimklPoll(pin, Math.max(5, pin.interval));
+				return;
+			}
+			const message = errorText(e);
+			resetSimklLogin();
+			simklError = message;
+		}
+	}
+
+	async function cancelSimklLogin(): Promise<void> {
+		resetSimklLogin();
+		simklMessage = 'Simkl login cancelled.';
+		simklError = null;
+		try {
+			await api.post('/simkl/link/cancel');
+		} catch {
+			// Nothing to cancel if the pending code already expired.
+		}
+	}
+
+	async function disconnectSimkl(): Promise<void> {
+		simklBusy = true;
+		simklMessage = null;
+		simklError = null;
+		try {
+			await api.del('/simkl/link');
+			simklLinked = false;
+			simklMessage = 'Simkl disconnected.';
+		} catch (e) {
+			simklError = errorText(e);
+		} finally {
+			simklBusy = false;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -146,7 +308,7 @@
 				<span>Preferred audio language</span>
 				<select bind:value={preferredAudio}>
 					<option value="">Default / Original</option>
-					{#each COMMON_LANGUAGES as lang}
+					{#each COMMON_LANGUAGES as lang (lang.code)}
 						<option value={lang.code}>{lang.label} ({lang.code})</option>
 					{/each}
 				</select>
@@ -155,7 +317,7 @@
 				<span>Preferred subtitle language</span>
 				<select bind:value={preferredSubtitle}>
 					<option value="">None / Off</option>
-					{#each COMMON_LANGUAGES as lang}
+					{#each COMMON_LANGUAGES as lang (lang.code)}
 						<option value={lang.code}>{lang.label} ({lang.code})</option>
 					{/each}
 				</select>
@@ -251,6 +413,54 @@
 		{/if}
 		{#if lbError}
 			<p class="err" role="alert">{lbError}</p>
+		{/if}
+	</section>
+
+	<section class="card" aria-labelledby="simkl-heading">
+		<h2 id="simkl-heading">Simkl</h2>
+		{#if !simklAvailable}
+			<p class="hint">The Simkl plugin is not configured by an administrator.</p>
+		{:else if simklPin}
+			<p class="hint">
+				Open
+				<a href={simklPin.verification_uri} target="_blank" rel="noopener">simkl.com/pin</a>
+				and enter this PIN:
+			</p>
+			<p class="pin" aria-label="Simkl PIN">{simklPin.user_code}</p>
+			{#if simklPin.verification_uri_complete}
+				<p class="hint">
+					<a
+						href={simklPin.verification_uri_complete}
+						target="_blank"
+						rel="noopener">Or open the login with the PIN filled in</a
+					>
+				</p>
+			{/if}
+			<p class="hint" role="status">
+				Waiting for approval. PIN expires in {simklSeconds}s.
+			</p>
+			<button type="button" class="ghost" onclick={cancelSimklLogin}>Cancel</button>
+		{:else if simklLinked}
+			<p class="hint">Watch status syncs to your Simkl account.</p>
+			<div class="row">
+				<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+					{simklBusy ? 'Starting…' : 'Reconnect'}
+				</button>
+				<button type="button" class="ghost" onclick={disconnectSimkl} disabled={simklBusy}>
+					Disconnect
+				</button>
+			</div>
+		{:else}
+			<p class="hint">Connect with a PIN, then approve it on Simkl. This page polls automatically.</p>
+			<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+				{simklBusy ? 'Starting…' : 'Connect with PIN'}
+			</button>
+		{/if}
+		{#if simklMessage}
+			<p class="ok" role="status">{simklMessage}</p>
+		{/if}
+		{#if simklError}
+			<p class="err" role="alert">{simklError}</p>
 		{/if}
 	</section>
 {:else}
@@ -385,6 +595,14 @@
 	.hint {
 		color: var(--muted);
 		font-size: 0.9rem;
+	}
+
+	.pin {
+		font-family: ui-monospace, monospace;
+		font-size: 1.6rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		margin: 0.5rem 0;
 	}
 
 	.ok {
