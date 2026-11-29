@@ -1,6 +1,7 @@
 import { api } from '../api/client.ts';
 import {
 	HlsEngine,
+	hlsStartPosition,
 	isHlsSupported,
 	shouldUseNativeHls
 } from './hls-engine.ts';
@@ -94,10 +95,7 @@ export class HlsAdapter implements MediaAdapter {
 
 		if (!shouldUseNativeHls(video) && isHlsSupported()) {
 			this.engine = new HlsEngine(video, this.options.url, {
-				startPositionSeconds:
-					this.options.startPositionSeconds && this.options.startPositionSeconds > 0
-						? this.options.startPositionSeconds
-						: -1,
+				startPositionSeconds: hlsStartPosition(this.options.startPositionSeconds),
 				maxBitrate: this.options.maxBitrate,
 				debug: this.options.debug,
 				onLevelLoaded: (levels) => this.callbacks.onLevelLoaded?.(levels),

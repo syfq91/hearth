@@ -338,20 +338,25 @@ async def get_media_playlist(
             if line.startswith("#EXT-X-MAP:URI="):
                 line = line.replace('URI="init.mp4"', f'URI="init.mp4{init_suffix}"')
                 lines.append(line)
-                if media_seq > 0 and not inserted_prefix:
+                if not inserted_prefix:
                     inserted_prefix = True
-                    if session.start_offset > 0:
-                        lines.append(f"#EXT-X-START:TIME_OFFSET={session.start_offset:.3f}")
-                    remux_pts = getattr(session, "remux_start_pts", None)
-                    prefix_total = (
-                        remux_pts
-                        if remux_pts is not None and remux_pts > 0
-                        else float(media_seq * session.segment_duration)
-                    )
-                    prefix_dur = prefix_total / media_seq
-                    for i in range(media_seq):
-                        lines.append(f"#EXTINF:{prefix_dur:.6f},")
-                        lines.append(f"seg_{i:03d}.m4s{token_suffix}")
+                    # ffmpeg writes an EVENT playlist with no ENDLIST, which
+                    # hls.js treats as live and starts at the live edge. Tag the
+                    # stream start so a fresh play begins at zero instead of
+                    # wherever ffmpeg has encoded to by the time the client
+                    # loads the playlist.
+                    lines.append(f"#EXT-X-START:TIME_OFFSET={session.start_offset:.3f}")
+                    if media_seq > 0:
+                        remux_pts = getattr(session, "remux_start_pts", None)
+                        prefix_total = (
+                            remux_pts
+                            if remux_pts is not None and remux_pts > 0
+                            else float(media_seq * session.segment_duration)
+                        )
+                        prefix_dur = prefix_total / media_seq
+                        for i in range(media_seq):
+                            lines.append(f"#EXTINF:{prefix_dur:.6f},")
+                            lines.append(f"seg_{i:03d}.m4s{token_suffix}")
                 continue
             if token_suffix and line.endswith(".m4s"):
                 line = f"{line}{token_suffix}"

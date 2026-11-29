@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import Hls from 'hls.js';
 import {
+	hlsStartPosition,
 	isHlsSupported,
 	isNativeHlsSupported,
 	shouldUseNativeHls,
@@ -18,6 +19,12 @@ if (!(globalThis as any).self.location) {
 test('isHlsSupported returns boolean based on environment', () => {
 	const supported = isHlsSupported();
 	assert.strictEqual(typeof supported, 'boolean');
+});
+
+test('hlsStartPosition keeps an explicit zero start instead of the live sentinel', () => {
+	assert.strictEqual(hlsStartPosition(0), 0);
+	assert.strictEqual(hlsStartPosition(17), 17);
+	assert.strictEqual(hlsStartPosition(undefined), -1);
 });
 
 test('isNativeHlsSupported inspects HTMLMediaElement canPlayType', () => {

@@ -42,6 +42,18 @@ export function isHlsSupported(): boolean {
 	return Hls.isSupported();
 }
 
+/**
+ * Map a play start to the hls.js `startPosition` config.
+ *
+ * A fresh play must pass `0`, not hls.js's `-1` sentinel. `-1` makes hls.js
+ * choose the position itself, and for an HLS EVENT playlist (Hearth writes
+ * those for remux sessions) that choice is the live edge: the playhead jumps to
+ * wherever ffmpeg has already encoded. Only an absent value keeps the sentinel.
+ */
+export function hlsStartPosition(seconds?: number): number {
+	return seconds ?? -1;
+}
+
 export function isNativeHlsSupported(video: HTMLVideoElement): boolean {
 	return Boolean(
 		video.canPlayType('application/vnd.apple.mpegurl') ||
