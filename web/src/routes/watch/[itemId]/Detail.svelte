@@ -1,6 +1,7 @@
 <script lang="ts">
 	import VideoPlayer from '../../../lib/components/VideoPlayer.svelte';
 	import { findNextEpisode, type NextEpisode } from '../../../lib/api/next-episode';
+	import { getReturnTarget } from '../../../lib/player/return-navigation';
 	import { goto } from '$app/navigation';
 	import { session } from '../../../lib/auth.svelte';
 	import type { PageProps } from './$types';
@@ -30,23 +31,34 @@
 		}
 	});
 
+	/** Leave the fullscreen player for the page that opened it. */
+	function leavePlayer(): void {
+		void goto(getReturnTarget() ?? '/', { replace: true });
+	}
+
 	async function handleEnded(): Promise<void> {
 		ended = true;
 		returnFocus = document.activeElement as HTMLElement | null;
-		if (data.item.type !== 'episode') return;
+		if (data.item.type !== 'episode') {
+			leavePlayer();
+			return;
+		}
 		const autoPlayMode = session.user?.auto_play_next ?? 'prompt';
 		if (autoPlayMode === 'no') {
 			next = null;
+			leavePlayer();
 			return;
 		}
 		try {
 			next = await findNextEpisode(data.item.id);
-			if (next && autoPlayMode === 'yes') {
-				playNext();
-			}
 		} catch {
 			next = null;
 		}
+		if (!next) {
+			leavePlayer();
+			return;
+		}
+		if (autoPlayMode === 'yes') playNext();
 	}
 
 	function dismiss(): void {
@@ -56,7 +68,9 @@
 
 	function playNext(): void {
 		if (!next) return;
-		void goto(`/watch/${next.id}`);
+		// Replace the finished episode so leaving returns to the entry page,
+		// not to a chain of already-watched episodes.
+		void goto(`/watch/${next.id}`, { replace: true });
 	}
 </script>
 

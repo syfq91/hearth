@@ -84,6 +84,27 @@ test('resume picks up where playback stopped', async ({ page, request }) => {
 		.toBeGreaterThan(stoppedAt - 5);
 });
 
+test('ending a movie leaves the player for the page it opened from', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+
+	await openMovieDetail(page);
+	const detailUrl = page.url();
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState))
+		.toBeGreaterThan(0);
+
+	// The movie has no next item, so `ended` must close the player and return
+	// to the detail page instead of leaving a black frame on screen.
+	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
+	await expect(page).toHaveURL(detailUrl);
+	await expect(page.locator('video')).toHaveCount(0);
+});
+
 test('playback recovers after 503 burst without request storms (T11)', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);

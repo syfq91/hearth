@@ -9,6 +9,7 @@
 	import FullPlayer from '../lib/components/FullPlayer.svelte';
 	import { player, stop } from '../lib/player.svelte';
 	import { closeFullPlayer } from '../lib/player/ui.svelte';
+	import { rememberPage } from '../lib/player/return-navigation';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
@@ -107,6 +108,13 @@
 	const isVideoPlayer = $derived(page.url.pathname.startsWith('/watch/'));
 	const isReader = $derived(/\/books\/[^/]+\/read\/?$/.test(page.url.pathname));
 	const isFullscreenMedia = $derived(isVideoPlayer || isReader);
+
+	// Keep the last non-player page so a finished video can leave the player.
+	// Player URLs are skipped: autoplaying the next episode must not replace the
+	// page the user started from.
+	$effect(() => {
+		rememberPage(`${page.url.pathname}${page.url.search}${page.url.hash}`);
+	});
 
 	$effect(() => {
 		if (isVideoPlayer) {
