@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { contentDuration, contentTime } from './seekbar.ts';
+import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
 
 test('contentTime subtracts the container presentation offset', () => {
 	assert.strictEqual(contentTime(70, 10), 60);
@@ -36,4 +36,20 @@ test('contentDuration returns 0 for unknown or invalid durations', () => {
 	assert.strictEqual(contentDuration(0, 10), 0);
 	assert.strictEqual(contentDuration(-1, 10), 0);
 	assert.strictEqual(contentDuration(Number.POSITIVE_INFINITY, 10), 0);
+});
+
+test('mediaDuration keeps the probed total while an HLS playlist still grows', () => {
+	// Remux/event playlists report the encoded-so-far length until ffmpeg
+	// finishes. The probe duration is the full video, so it must win.
+	assert.strictEqual(mediaDuration(30, 7200), 7200);
+	assert.strictEqual(mediaDuration(7200, 7200), 7200);
+	// A stale probe never shortens a stream that already reports more.
+	assert.strictEqual(mediaDuration(7300, 7200), 7300);
+});
+
+test('mediaDuration falls back to whichever duration is valid', () => {
+	assert.strictEqual(mediaDuration(0, 5400), 5400);
+	assert.strictEqual(mediaDuration(600, 0), 600);
+	assert.strictEqual(mediaDuration(Number.POSITIVE_INFINITY, 900), 900);
+	assert.strictEqual(mediaDuration(0, 0), 0);
 });

@@ -9,7 +9,7 @@ import { DirectPlayAdapter } from './direct-adapter.ts';
 import { HlsAdapter } from './hls-adapter.ts';
 import type { HlsStreamStats } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
-import { contentDuration, contentTime } from './seekbar.ts';
+import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
 import { SubtitleManager } from './subtitles.svelte.ts';
 
 export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
@@ -78,9 +78,7 @@ export class PlaybackController {
 	}
 
 	public get mediaDurationRaw(): number {
-		if (this.rawDuration > 0 && Number.isFinite(this.rawDuration)) return this.rawDuration;
-		if (this.expectedDuration > 0) return this.expectedDuration;
-		return 0;
+		return mediaDuration(this.rawDuration, this.expectedDuration);
 	}
 
 	public get duration(): number {

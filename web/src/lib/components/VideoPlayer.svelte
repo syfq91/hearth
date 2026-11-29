@@ -741,7 +741,7 @@
 				aria-valuemin="0"
 				aria-valuemax={duration}
 				aria-valuenow={currentTime}
-				aria-valuetext={formatTime(currentTime)}
+				aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
 				onkeydown={(e) => {
 					if (e.key === 'ArrowRight') seekBy(5);
 					if (e.key === 'ArrowLeft') seekBy(-5);
