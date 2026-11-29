@@ -539,8 +539,10 @@ export class PlaybackController {
 		const nextTime = Math.max(0, Math.min(maxTime, contentTargetSeconds));
 		const fileTime = nextTime + this.timelineStartSec;
 		this.currentTime = nextTime;
+		// Subtitle repaint waits for the adapter's `seeked` callback. Rendering
+		// here would draw the outgoing frame: an unbuffered HLS seek only moves
+		// the playhead after the server restarts FFmpeg.
 		void this.adapter?.seek(fileTime);
-		this.subtitleManager?.renderManualFrame(true);
 	}
 
 	public seekBy(deltaSeconds: number): void {
