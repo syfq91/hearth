@@ -10,6 +10,7 @@ import { HlsAdapter } from './hls-adapter.ts';
 import type { HlsStreamStats } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
 import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
+import { readStoredSubOffset } from './sub-offset.ts';
 import { SubtitleManager } from './subtitles.svelte.ts';
 
 export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
@@ -116,6 +117,10 @@ export class PlaybackController {
 		this.info = null;
 		this.forceBurnIn = false;
 		this.triedVttFallbackFor.clear();
+		// VideoPlayer stays mounted across episode navigation, so restore this
+		// item's calibration instead of inheriting the previous item's offset.
+		this.currentSubOffset = readStoredSubOffset(itemId);
+		this.subtitleManager?.setOffset(this.currentSubOffset);
 		if (this.videoEl) {
 			void this.startPlayback();
 		}
@@ -249,20 +254,8 @@ export class PlaybackController {
 				video: this.videoEl,
 				onCrash: (err) => this.handleSubtitleCrash(err)
 			});
-			try {
-				if (typeof window !== 'undefined' && window.localStorage) {
-					const saved = window.localStorage.getItem(`hearth_sub_offset_${this.itemId}`);
-					if (saved) {
-						const val = Number.parseFloat(saved);
-						if (!Number.isNaN(val)) {
-							this.currentSubOffset = val;
-							this.subtitleManager.setOffset(val);
-						}
-					}
-				}
-			} catch {
-				/* ignore localStorage errors */
-			}
+			this.currentSubOffset = readStoredSubOffset(this.itemId);
+			this.subtitleManager.setOffset(this.currentSubOffset);
 		}
 		const containerStart = response.start_time_seconds ?? 0;
 		const timelineStart = response.mode === 'direct_play' ? containerStart : 0;

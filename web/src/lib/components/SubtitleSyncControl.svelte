@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { X, RotateCcw } from '@lucide/svelte';
+	import { clampSubOffset, writeStoredSubOffset } from '../player/sub-offset.ts';
 
 	interface Props {
 		itemId: string;
@@ -18,17 +19,10 @@
 	});
 
 	function updateOffset(newOffset: number) {
-		// Clamp between -5.0s and +5.0s, round to 3 decimals
-		const clamped = Math.round(Math.max(-5.0, Math.min(5.0, newOffset)) * 1000) / 1000;
+		const clamped = clampSubOffset(newOffset);
 		offset = clamped;
 		onOffsetChange(clamped);
-		try {
-			if (typeof window !== 'undefined' && window.localStorage) {
-				window.localStorage.setItem(`hearth_sub_offset_${itemId}`, String(clamped));
-			}
-		} catch {
-			/* localStorage quota or privacy restrictions */
-		}
+		writeStoredSubOffset(itemId, clamped);
 	}
 
 	function step(deltaSeconds: number) {
