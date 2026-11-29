@@ -73,8 +73,16 @@ export class PlaybackController {
 		this.onEnded = options.onEnded;
 	}
 
-	public get mediaStartSec(): number {
-		return this.info?.start_time_seconds ?? 0;
+	/**
+	 * Offset between the element timeline and content zero.
+	 *
+	 * Direct play reports raw container PTS, so the probe's start time applies.
+	 * HLS playlists are built from segment 0 and hls.js maps fragment `tfdt` to
+	 * playlist time, so the element is already on the content timeline there.
+	 */
+	public get timelineStartSec(): number {
+		if (this.info?.mode !== 'direct_play') return 0;
+		return this.info.start_time_seconds ?? 0;
 	}
 
 	public get mediaDurationRaw(): number {
@@ -82,7 +90,7 @@ export class PlaybackController {
 	}
 
 	public get duration(): number {
-		return contentDuration(this.mediaDurationRaw, this.mediaStartSec);
+		return contentDuration(this.mediaDurationRaw, this.timelineStartSec);
 	}
 
 	public get progressPct(): number {
@@ -91,7 +99,7 @@ export class PlaybackController {
 	}
 
 	public displayTime(rawSeconds: number): number {
-		return contentTime(rawSeconds, this.mediaStartSec);
+		return contentTime(rawSeconds, this.timelineStartSec);
 	}
 
 	public attachVideo(video: HTMLVideoElement): void {
@@ -256,7 +264,9 @@ export class PlaybackController {
 				/* ignore localStorage errors */
 			}
 		}
-		this.subtitleManager.setMediaStartSeconds(response.start_time_seconds ?? 0);
+		const containerStart = response.start_time_seconds ?? 0;
+		const timelineStart = response.mode === 'direct_play' ? containerStart : 0;
+		this.subtitleManager.setTimingOffsets(timelineStart, containerStart);
 
 		const source = response.mode === 'direct_play' ? response.url : response.hls_url;
 		if (!source) {
@@ -527,7 +537,7 @@ export class PlaybackController {
 	public seek(contentTargetSeconds: number): void {
 		const maxTime = this.duration > 0 ? this.duration : Number.POSITIVE_INFINITY;
 		const nextTime = Math.max(0, Math.min(maxTime, contentTargetSeconds));
-		const fileTime = nextTime + this.mediaStartSec;
+		const fileTime = nextTime + this.timelineStartSec;
 		this.currentTime = nextTime;
 		void this.adapter?.seek(fileTime);
 		this.subtitleManager?.renderManualFrame(true);

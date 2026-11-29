@@ -126,7 +126,7 @@
 			end_seconds?: number;
 			title?: string | null;
 		}[];
-		const offset = info.start_time_seconds ?? 0;
+		const offset = controller.timelineStartSec;
 		return rawChapters
 			.filter((c) => typeof c.start_seconds === 'number' && c.start_seconds > 0)
 			.map((c) => ({

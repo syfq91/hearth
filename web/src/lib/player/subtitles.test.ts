@@ -139,7 +139,7 @@ test('native tracks carry the sync offset and container start offset', async () 
 	const env = mockTrackEnvironment();
 	try {
 		const manager = new SubtitleManager({ video: env.video });
-		manager.setMediaStartSeconds(5);
+		manager.setTimingOffsets(5, 5);
 		manager.setOffset(-0.5);
 		await manager.loadTrack({ id: 'ext:a', url: '/sub.vtt?token=x', format: 'vtt' });
 		assert.strictEqual(env.appended[0].src, '/sub.vtt?token=x&shift_ms=4500');
@@ -210,11 +210,11 @@ test('clearing during a pending load mounts nothing', async () => {
 	}
 });
 
-test('container-aligned embedded tracks do not double-apply mediaStartSeconds', async () => {
+test('container-aligned embedded tracks do not double-apply the container offset', async () => {
 	const env = mockTrackEnvironment();
 	try {
 		const manager = new SubtitleManager({ video: env.video });
-		manager.setMediaStartSeconds(5);
+		manager.setTimingOffsets(5, 5);
 		manager.setOffset(-0.5);
 		await manager.loadTrack({
 			id: 'emb:0',
@@ -223,6 +223,35 @@ test('container-aligned embedded tracks do not double-apply mediaStartSeconds', 
 			isContainerAligned: true
 		});
 		assert.strictEqual(env.appended[0].src, '/api/v1/media/f1/subtitles/0.vtt?token=x&shift_ms=-500');
+	} finally {
+		env.restore();
+	}
+});
+
+test('an HLS timeline pulls container-aligned cues back by the container start', async () => {
+	const env = mockTrackEnvironment();
+	try {
+		const manager = new SubtitleManager({ video: env.video });
+		// HLS playlist time starts at 0, but -copyts cues carry the container PTS.
+		manager.setTimingOffsets(0, 5);
+		manager.setOffset(-0.5);
+		await manager.loadTrack({
+			id: 'emb:0',
+			url: '/api/v1/media/f1/subtitles/0.vtt?token=x',
+			format: 'vtt',
+			isContainerAligned: true
+		});
+		assert.strictEqual(
+			env.appended[0].src,
+			'/api/v1/media/f1/subtitles/0.vtt?token=x&shift_ms=-5500'
+		);
+
+		await manager.loadTrack({
+			id: 'ext:a',
+			url: '/api/v1/subtitles/x.vtt',
+			format: 'vtt'
+		});
+		assert.strictEqual(env.appended[1].src, '/api/v1/subtitles/x.vtt?shift_ms=-500');
 	} finally {
 		env.restore();
 	}

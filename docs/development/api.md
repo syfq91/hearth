@@ -282,6 +282,8 @@ The embedded subtitle endpoints extract text tracks on demand into a revision-ke
 
 Both WebVTT subtitle endpoints — `/api/v1/subtitles/{id}.vtt` and `/api/v1/media/{file_id}/subtitles/{index}.vtt` — accept `shift_ms` (default `0`, range ±60 000). It rewrites every cue boundary by that many milliseconds, positive shifting cues later and clamping at zero; header metadata and cue text are preserved. Native `<track>` elements cannot be shifted at display time, so a client applies its user subtitle calibration by re-fetching the document with `shift_ms` instead of only adjusting `JASSUB.timeOffset`.
 
+`shift_ms` must carry the timeline difference, not just the user calibration. Sidecar cues are 0-based; embedded tracks extracted with `-copyts` carry container PTS. Direct play reports raw container PTS on the media element, while HLS builds its playlist from segment 0 and hls.js maps fragment `tfdt` onto that playlist time. The correct shift is therefore `element_timeline_offset - cue_timeline_offset + user_offset`, where the element offset is `start_time_seconds` for direct play and `0` for HLS.
+
 If a client encounters an unrecoverable client-side subtitle crash, it can re-request playback negotiation with `force_burn_in_subtitles: true` in the `PlaybackInfoRequest` body, which bypasses external subtitle profiles and forces FFmpeg server-side subtitle burn-in.
 
 ---

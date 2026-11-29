@@ -56,8 +56,10 @@ export class SubtitleManager {
 	private activeTrack: SubtitleTrackItem | null = null;
 	private activeFontUrls: string[] = [];
 	private offsetRemountTimer: ReturnType<typeof setTimeout> | null = null;
-	/** Non-zero container start PTS (seconds) subtracted from raw video.currentTime. */
-	private mediaStartSeconds = 0;
+	/** Offset (seconds) between the element timeline and content zero. */
+	private timelineOffsetSeconds = 0;
+	/** Container presentation start PTS (seconds) baked into extracted cues. */
+	private containerStartSeconds = 0;
 	/** Shift (seconds) baked into the currently mounted native track's cues. */
 	private appliedNativeShiftSeconds = 0;
 	private originalCueTimes = new WeakMap<TextTrackCue, { start: number; end: number }>();
@@ -74,13 +76,26 @@ export class SubtitleManager {
 	}
 
 	/**
-	 * Set the container's presentation start offset (in seconds) so 0-based
-	 * subtitle cues align with raw container timestamps on `<video>`.
+	 * Set both timeline origins (in seconds).
+	 *
+	 * ``timelineOffsetSeconds`` shifts the element's ``currentTime`` away from
+	 * content zero (direct play reports raw container PTS). ``containerStartSeconds``
+	 * is the container start PTS already baked into cues extracted with
+	 * ``-copyts``. The cue shift is the difference: an element that starts at
+	 * the container PTS shows container-aligned cues unshifted, while an HLS
+	 * element on the 0-based playlist timeline pulls them back by the start PTS.
 	 */
-	public setMediaStartSeconds(seconds: number): void {
-		const normalized = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
-		if (this.mediaStartSeconds === normalized) return;
-		this.mediaStartSeconds = normalized;
+	public setTimingOffsets(timelineOffsetSeconds: number, containerStartSeconds: number): void {
+		const timeline = Number.isFinite(timelineOffsetSeconds) ? timelineOffsetSeconds : 0;
+		const container = Number.isFinite(containerStartSeconds) ? containerStartSeconds : 0;
+		if (
+			this.timelineOffsetSeconds === timeline &&
+			this.containerStartSeconds === container
+		) {
+			return;
+		}
+		this.timelineOffsetSeconds = timeline;
+		this.containerStartSeconds = container;
 		if (this.jassubInstance) {
 			this.jassubInstance.timeOffset = this.effectiveJassubOffset();
 			this.renderManualFrame(true);
@@ -91,18 +106,19 @@ export class SubtitleManager {
 		}
 	}
 
-	private activeMediaStartSeconds(): number {
-		return this.activeTrack?.isContainerAligned ? 0 : this.mediaStartSeconds;
+	/** Seconds to add to a cue so it lands on the element's timeline. */
+	private cueShiftSeconds(): number {
+		const cueOrigin = this.activeTrack?.isContainerAligned ? this.containerStartSeconds : 0;
+		return this.timelineOffsetSeconds - cueOrigin;
 	}
 
 	/**
-	 * JASSUB evaluates cues at ``mediaTime + timeOffset``. Subtracting both
-	 * ``activeMediaStartSeconds()`` and ``userOffsetSeconds`` aligns 0-based cues
-	 * with raw container timestamps and makes positive user offsets delay
-	 * subtitles (matching SubtitleSyncControl).
+	 * JASSUB evaluates cues at ``mediaTime + timeOffset``. Subtracting the cue
+	 * shift and ``userOffsetSeconds`` aligns cues with the element timeline and
+	 * makes positive user offsets delay subtitles (matching SubtitleSyncControl).
 	 */
 	private effectiveJassubOffset(): number {
-		return -this.activeMediaStartSeconds() - this.userOffsetSeconds;
+		return -this.cueShiftSeconds() - this.userOffsetSeconds;
 	}
 
 	/**
@@ -128,7 +144,7 @@ export class SubtitleManager {
 	private applyNativeCueShift(): boolean {
 		const cues = this.activeTrackElement?.track?.cues;
 		if (!cues || cues.length === 0) return false;
-		const targetShift = this.activeMediaStartSeconds() + this.userOffsetSeconds;
+		const targetShift = this.cueShiftSeconds() + this.userOffsetSeconds;
 		const initialShift = this.appliedNativeShiftSeconds;
 		for (let i = 0; i < cues.length; i++) {
 			const cue = cues[i];
@@ -162,12 +178,14 @@ export class SubtitleManager {
 
 	/**
 	 * Native cue times are adjusted server-side. Positive ``shift_ms`` moves
-	 * cues later, compensating for ``mediaStartSeconds`` and delaying cues when
-	 * ``userOffsetSeconds`` is positive.
+	 * cues later, compensating for the element/cue timeline difference and
+	 * delaying cues when ``userOffsetSeconds`` is positive.
 	 */
 	private nativeTrackUrl(track: SubtitleTrackItem): string {
-		const mediaStart = track.isContainerAligned ? 0 : this.mediaStartSeconds;
-		const shiftMs = Math.round((mediaStart + this.userOffsetSeconds) * 1000);
+		const cueOrigin = track.isContainerAligned ? this.containerStartSeconds : 0;
+		const shiftMs = Math.round(
+			(this.timelineOffsetSeconds - cueOrigin + this.userOffsetSeconds) * 1000
+		);
 		if (shiftMs === 0) return track.url;
 		const separator = track.url.includes('?') ? '&' : '?';
 		return `${track.url}${separator}shift_ms=${shiftMs}`;
@@ -271,7 +289,7 @@ export class SubtitleManager {
 			el.kind = 'subtitles';
 			el.label = track.label || track.language || 'Subtitles';
 			el.srclang = track.language || '';
-			this.appliedNativeShiftSeconds = this.activeMediaStartSeconds() + this.userOffsetSeconds;
+			this.appliedNativeShiftSeconds = this.cueShiftSeconds() + this.userOffsetSeconds;
 			el.src = this.nativeTrackUrl(track);
 			el.default = true;
 			el.addEventListener?.('load', () => {
