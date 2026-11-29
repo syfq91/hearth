@@ -80,3 +80,19 @@ test('edit Simkl sync settings from the profile page', async ({ page, request })
 		auto_import_hours: 8
 	});
 });
+
+test('hide the Simkl section when the plugin is unavailable', async ({ page, request }) => {
+	const pair = await ensureAccount(request);
+	await signIn(page, pair);
+
+	await page.route('**/api/v1/simkl/status', (route) =>
+		route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
+	);
+
+	const status = page.waitForResponse('**/api/v1/simkl/status');
+	await page.goto('/profile');
+	await status;
+
+	await expect(page.getByRole('heading', { name: 'ListenBrainz' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Simkl' })).toHaveCount(0);
+});

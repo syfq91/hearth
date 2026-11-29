@@ -136,7 +136,7 @@
 		auto_import_hours: number;
 	}
 
-	let simklAvailable = $state(true);
+	let simklAvailable = $state(false);
 	let simklLinked = $state(false);
 	let simklBusy = $state(false);
 	let simklMessage = $state<string | null>(null);
@@ -492,107 +492,107 @@
 		{/if}
 	</section>
 
-	<section class="card" aria-labelledby="simkl-heading">
-		<h2 id="simkl-heading">Simkl</h2>
-		{#if !simklAvailable}
-			<p class="hint">The Simkl plugin is not configured by an administrator.</p>
-		{:else if simklPin}
-			<p class="hint">
-				Open
-				<a href={simklPin.verification_uri} target="_blank" rel="noopener">simkl.com/pin</a>
-				and enter this PIN:
-			</p>
-			<p class="pin" aria-label="Simkl PIN">{simklPin.user_code}</p>
-			{#if simklPin.verification_uri_complete}
+	{#if simklAvailable}
+		<section class="card" aria-labelledby="simkl-heading">
+			<h2 id="simkl-heading">Simkl</h2>
+			{#if simklPin}
 				<p class="hint">
-					<a
-						href={simklPin.verification_uri_complete}
-						target="_blank"
-						rel="noopener">Or open the login with the PIN filled in</a
-					>
+					Open
+					<a href={simklPin.verification_uri} target="_blank" rel="noopener">simkl.com/pin</a>
+					and enter this PIN:
 				</p>
-			{/if}
-			<p class="hint" role="status">
-				Waiting for approval. PIN expires in {simklSeconds}s.
-			</p>
-			<button type="button" class="ghost" onclick={cancelSimklLogin}>Cancel</button>
-		{:else if simklLinked}
-			<p class="hint">Watch status syncs to your Simkl account.</p>
-			<div class="row">
-				<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
-					{simklBusy ? 'Starting…' : 'Reconnect'}
-				</button>
-				<button type="button" class="ghost" onclick={disconnectSimkl} disabled={simklBusy}>
-					Disconnect
-				</button>
-			</div>
-			{#if simklSettingsLoaded}
-				<form class="stack simkl-settings" onsubmit={saveSimklSettings}>
-					<h3>Sync settings</h3>
-					<label class="toggle">
-						<input type="checkbox" bind:checked={scrobbleMovies} />
-						<span>
-							<strong>Scrobble movies</strong>
-							<small>Send movie watches to Simkl.</small>
-						</span>
-					</label>
-					<label class="toggle">
-						<input type="checkbox" bind:checked={scrobbleShows} />
-						<span>
-							<strong>Scrobble shows</strong>
-							<small>Send series, season and episode watches to Simkl.</small>
-						</span>
-					</label>
-					<label class="toggle">
-						<input type="checkbox" bind:checked={syncWatchedMarks} />
-						<span>
-							<strong>Mirror manual watched marks</strong>
-							<small>Sync watched/unwatched toggles you make in Hearth.</small>
-						</span>
-					</label>
-					<label class="toggle">
-						<input type="checkbox" bind:checked={autoImport} />
-						<span>
-							<strong>Auto-import Simkl history</strong>
-							<small>Mark items played in Hearth on a fixed interval.</small>
-						</span>
-					</label>
-					<div class="row">
-						<label class="grow">
-							<span>Minimum runtime (minutes)</span>
-							<input type="number" min="0" max="600" bind:value={minLengthMinutes} />
-						</label>
-						<label class="grow">
-							<span>Auto-import interval (hours)</span>
-							<input type="number" min="1" max="168" bind:value={autoImportHours} />
-						</label>
-					</div>
-					<button type="submit" disabled={simklSettingsBusy}>
-						{simklSettingsBusy ? 'Saving…' : 'Save sync settings'}
+				<p class="pin" aria-label="Simkl PIN">{simklPin.user_code}</p>
+				{#if simklPin.verification_uri_complete}
+					<p class="hint">
+						<a
+							href={simklPin.verification_uri_complete}
+							target="_blank"
+							rel="noopener">Or open the login with the PIN filled in</a
+						>
+					</p>
+				{/if}
+				<p class="hint" role="status">
+					Waiting for approval. PIN expires in {simklSeconds}s.
+				</p>
+				<button type="button" class="ghost" onclick={cancelSimklLogin}>Cancel</button>
+			{:else if simklLinked}
+				<p class="hint">Watch status syncs to your Simkl account.</p>
+				<div class="row">
+					<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+						{simklBusy ? 'Starting…' : 'Reconnect'}
 					</button>
-					{#if simklSettingsMessage}
-						<p class="ok" role="status">{simklSettingsMessage}</p>
-					{/if}
-					{#if simklSettingsError}
-						<p class="err" role="alert">{simklSettingsError}</p>
-					{/if}
-				</form>
-			{:else if simklSettingsError}
-				<p class="err" role="alert">{simklSettingsError}</p>
+					<button type="button" class="ghost" onclick={disconnectSimkl} disabled={simklBusy}>
+						Disconnect
+					</button>
+				</div>
+				{#if simklSettingsLoaded}
+					<form class="stack simkl-settings" onsubmit={saveSimklSettings}>
+						<h3>Sync settings</h3>
+						<label class="toggle">
+							<input type="checkbox" bind:checked={scrobbleMovies} />
+							<span>
+								<strong>Scrobble movies</strong>
+								<small>Send movie watches to Simkl.</small>
+							</span>
+						</label>
+						<label class="toggle">
+							<input type="checkbox" bind:checked={scrobbleShows} />
+							<span>
+								<strong>Scrobble shows</strong>
+								<small>Send series, season and episode watches to Simkl.</small>
+							</span>
+						</label>
+						<label class="toggle">
+							<input type="checkbox" bind:checked={syncWatchedMarks} />
+							<span>
+								<strong>Mirror manual watched marks</strong>
+								<small>Sync watched/unwatched toggles you make in Hearth.</small>
+							</span>
+						</label>
+						<label class="toggle">
+							<input type="checkbox" bind:checked={autoImport} />
+							<span>
+								<strong>Auto-import Simkl history</strong>
+								<small>Mark items played in Hearth on a fixed interval.</small>
+							</span>
+						</label>
+						<div class="row">
+							<label class="grow">
+								<span>Minimum runtime (minutes)</span>
+								<input type="number" min="0" max="600" bind:value={minLengthMinutes} />
+							</label>
+							<label class="grow">
+								<span>Auto-import interval (hours)</span>
+								<input type="number" min="1" max="168" bind:value={autoImportHours} />
+							</label>
+						</div>
+						<button type="submit" disabled={simklSettingsBusy}>
+							{simklSettingsBusy ? 'Saving…' : 'Save sync settings'}
+						</button>
+						{#if simklSettingsMessage}
+							<p class="ok" role="status">{simklSettingsMessage}</p>
+						{/if}
+						{#if simklSettingsError}
+							<p class="err" role="alert">{simklSettingsError}</p>
+						{/if}
+					</form>
+				{:else if simklSettingsError}
+					<p class="err" role="alert">{simklSettingsError}</p>
+				{/if}
+			{:else}
+				<p class="hint">Connect with a PIN, then approve it on Simkl. This page polls automatically.</p>
+				<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+					{simklBusy ? 'Starting…' : 'Connect with PIN'}
+				</button>
 			{/if}
-		{:else}
-			<p class="hint">Connect with a PIN, then approve it on Simkl. This page polls automatically.</p>
-			<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
-				{simklBusy ? 'Starting…' : 'Connect with PIN'}
-			</button>
-		{/if}
-		{#if simklMessage}
-			<p class="ok" role="status">{simklMessage}</p>
-		{/if}
-		{#if simklError}
-			<p class="err" role="alert">{simklError}</p>
-		{/if}
-	</section>
+			{#if simklMessage}
+				<p class="ok" role="status">{simklMessage}</p>
+			{/if}
+			{#if simklError}
+				<p class="err" role="alert">{simklError}</p>
+			{/if}
+		</section>
+	{/if}
 {:else}
 	<p class="hint">Sign in to manage your profile.</p>
 {/if}
