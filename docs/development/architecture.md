@@ -78,7 +78,7 @@ app/
     jobs/              handler registry, no-op job, durable worker
   workers/             reserved for future worker-only modules
 plugins/               built-in standalone plugins (TMDB, MusicBrainz, Open Library,
-                       Google Books, Jellyfin Compatibility)
+                       Google Books)
 tests/
   unit/ integration/ security/ e2e/ fixtures/
 docker/                Dockerfile, compose.yaml

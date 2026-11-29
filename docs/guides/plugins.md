@@ -1,6 +1,6 @@
 # Plugin System Developer Guide
 
-Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers. Built-in examples are the TMDB, MusicBrainz, Open Library, Google Books, and Jellyfin Compatibility plugins. External plugins, including Simkl, live in the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository and are installed into the user plugins directory.
+Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers. Built-in examples are the TMDB, MusicBrainz, Open Library, and Google Books plugins. External plugins, including Simkl, OPDS Feed, and Jellyfin Compatibility, live in the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository and are installed into the user plugins directory.
 
 ---
 
@@ -266,7 +266,7 @@ class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[
 
 ### 4.5 Client API Adapters (`api.router`)
 
-Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app. For example, the built-in **Jellyfin Compatibility** plugin (`plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
+Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app. For example, the external **Jellyfin Compatibility** plugin (`hearth-plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
 
 ```python
 from app.core.plugins.base import ApiAdapterPlugin
