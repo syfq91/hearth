@@ -371,6 +371,12 @@
 		</dl>
 	</section>
 
+	<section class="card" aria-labelledby="history-heading">
+		<h2 id="history-heading">History</h2>
+		<p class="hint">See everything you have played or marked as watched.</p>
+		<a class="ghost" href="/profile/history">View history</a>
+	</section>
+
 	<section class="card" aria-labelledby="pref-heading">
 		<h2 id="pref-heading">Playback preferences</h2>
 		<form class="stack" onsubmit={savePreferences}>
@@ -714,6 +720,7 @@
 		border-radius: var(--radius);
 		padding: 0.55rem 1rem;
 		cursor: pointer;
+		text-decoration: none;
 	}
 
 	.simkl-settings {

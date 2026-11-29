@@ -1,21 +1,24 @@
 """Administrator user management."""
 
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.auth import UserResponse
+from app.api.v1.home import _restrict_to_accessible_libraries
+from app.api.v1.items import ItemPage, card_load_options, item_summary
 from app.core.deps import RequireAdmin, RequireUser, SettingsDep
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.passwords import hash_password_async, validate_password, validate_username
-from app.db.models import Library, LibraryAccess, RefreshToken, User
+from app.db.models import Library, LibraryAccess, MediaItem, RefreshToken, User, UserItemState
 from app.db.session import SessionDep
 from app.services.audit import record_audit
+from app.services.media.availability import is_visible
 from app.services.transcode.session import get_session_manager
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -272,6 +275,52 @@ async def get_my_preferences(user: RequireUser) -> UserPreferencesResponse:
         preferred_subtitle_language=user.preferred_subtitle_language,
         subtitle_mode=user.subtitle_mode,
         auto_play_next=user.auto_play_next,
+    )
+
+
+@router.get("/me/history")
+async def get_my_history(
+    user: RequireUser,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> ItemPage:
+    """List the current user's played items, most recently active first.
+
+    History is derived from ``user_item_state``. It records the latest state
+    and a play count, not an immutable log of every play event.
+    """
+    query = (
+        select(MediaItem, UserItemState)
+        .join(UserItemState, UserItemState.item_id == MediaItem.id)
+        .where(
+            UserItemState.user_id == user.id,
+            or_(
+                UserItemState.played.is_(True),
+                UserItemState.play_count > 0,
+                UserItemState.last_played_at.is_not(None),
+            ),
+            is_visible(),
+        )
+    )
+    query = _restrict_to_accessible_libraries(query, user)
+    total = await session.scalar(select(func.count()).select_from(query.subquery()))
+    rows = (
+        await session.execute(
+            query.order_by(
+                UserItemState.last_played_at.desc(),
+                UserItemState.updated_at.desc(),
+                MediaItem.id.desc(),
+            )
+            .options(*card_load_options())
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+    return ItemPage(
+        items=[item_summary(item, state) for item, state in rows],
+        total=total or 0,
+        has_more=offset + len(rows) < (total or 0),
     )
 
 

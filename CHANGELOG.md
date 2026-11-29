@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- User history page at `/profile/history`, backed by `GET /api/v1/users/me/history`: lists played and watched items newest-first with a load-more control. The list is derived from `user_item_state`, so it shows latest state and play counts, not an immutable event log.
 - Simkl sync settings on the user Profile page: linked users can edit scrobble movies, scrobble shows, mirror manual watched marks, minimum runtime, and auto-import interval through the existing `GET`/`PUT /api/v1/simkl/settings` endpoints.
 - Simkl PIN login on the user Profile page: shows the Simkl PIN and verification link, polls approval automatically at Simkl's interval, counts down the code lifetime, and supports Cancel (`POST /api/v1/simkl/link/cancel`) and Disconnect.
 - Simkl watch-history import: `POST /api/v1/simkl/import`, `/import/reset`, `/import/check` and `GET /api/v1/simkl/import/status`, with per-user cursors, `/sync/activities` + `/sync/all-items` reads, library-index matching by external ID, and an hourly worker scheduler gated by `auto_import`/`auto_import_hours` (ADR 076).

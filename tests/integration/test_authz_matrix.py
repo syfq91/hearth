@@ -173,6 +173,7 @@ POLICY: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/users"): "admin",
     ("POST", "/api/v1/users"): "admin",
     ("DELETE", "/api/v1/users/me/listenbrainz"): "auth",
+    ("GET", "/api/v1/users/me/history"): "auth",
     ("GET", "/api/v1/users/me/listenbrainz"): "auth",
     ("PUT", "/api/v1/users/me/listenbrainz"): "auth",
     ("GET", "/api/v1/users/me/preferences"): "auth",

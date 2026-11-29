@@ -93,6 +93,7 @@ ENDPOINT_POLICIES: dict[tuple[str, str], EndpointPolicy] = {
     ("GET", "/api/v1/users/{user_id}"): EndpointPolicy("admin"),
     ("PATCH", "/api/v1/users/{user_id}"): EndpointPolicy("admin"),
     ("POST", "/api/v1/users/{user_id}/password"): EndpointPolicy("admin"),
+    ("GET", "/api/v1/users/me/history"): EndpointPolicy("user"),
     ("GET", "/api/v1/users/me/listenbrainz"): EndpointPolicy("user"),
     ("PUT", "/api/v1/users/me/listenbrainz"): EndpointPolicy("user"),
     ("DELETE", "/api/v1/users/me/listenbrainz"): EndpointPolicy("user"),
