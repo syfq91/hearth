@@ -127,6 +127,15 @@
 		expires_in: number;
 	}
 
+	interface SimklSettings {
+		scrobble_movies: boolean;
+		scrobble_shows: boolean;
+		sync_watched_marks: boolean;
+		min_length_minutes: number;
+		auto_import: boolean;
+		auto_import_hours: number;
+	}
+
 	let simklAvailable = $state(true);
 	let simklLinked = $state(false);
 	let simklBusy = $state(false);
@@ -139,6 +148,17 @@
 	let simklAttempt: SimklPin | null = null;
 	let simklPollTimer: ReturnType<typeof setTimeout> | null = null;
 	let simklClockTimer: ReturnType<typeof setInterval> | null = null;
+
+	let simklSettingsLoaded = $state(false);
+	let scrobbleMovies = $state(true);
+	let scrobbleShows = $state(true);
+	let syncWatchedMarks = $state(true);
+	let minLengthMinutes = $state<number | null>(5);
+	let autoImport = $state(false);
+	let autoImportHours = $state<number | null>(24);
+	let simklSettingsBusy = $state(false);
+	let simklSettingsMessage = $state<string | null>(null);
+	let simklSettingsError = $state<string | null>(null);
 
 	onMount(() => {
 		void loadSimklStatus();
@@ -165,6 +185,52 @@
 			// Plugin disabled or not configured by an administrator.
 			simklAvailable = false;
 			simklLinked = false;
+			simklSettingsLoaded = false;
+			return;
+		}
+		if (simklLinked) await loadSimklSettings();
+	}
+
+	function applySimklSettings(settings: SimklSettings): void {
+		scrobbleMovies = settings.scrobble_movies;
+		scrobbleShows = settings.scrobble_shows;
+		syncWatchedMarks = settings.sync_watched_marks;
+		minLengthMinutes = settings.min_length_minutes;
+		autoImport = settings.auto_import;
+		autoImportHours = settings.auto_import_hours;
+		simklSettingsLoaded = true;
+	}
+
+	async function loadSimklSettings(): Promise<void> {
+		try {
+			applySimklSettings(await api.get<SimklSettings>('/simkl/settings', { cache: false }));
+		} catch (e) {
+			simklSettingsError = errorText(e);
+		}
+	}
+
+	async function saveSimklSettings(event: SubmitEvent): Promise<void> {
+		event.preventDefault();
+		simklSettingsBusy = true;
+		simklSettingsMessage = null;
+		simklSettingsError = null;
+		try {
+			const saved = await api.put<SimklSettings>('/simkl/settings', {
+				body: {
+					scrobble_movies: scrobbleMovies,
+					scrobble_shows: scrobbleShows,
+					sync_watched_marks: syncWatchedMarks,
+					min_length_minutes: minLengthMinutes ?? 0,
+					auto_import: autoImport,
+					auto_import_hours: autoImportHours ?? 1
+				}
+			});
+			applySimklSettings(saved);
+			simklSettingsMessage = 'Simkl sync settings saved.';
+		} catch (e) {
+			simklSettingsError = errorText(e);
+		} finally {
+			simklSettingsBusy = false;
 		}
 	}
 
@@ -221,6 +287,7 @@
 			if (result.linked) {
 				resetSimklLogin();
 				simklLinked = true;
+				void loadSimklSettings();
 				simklMessage = 'Simkl connected. Watch status now syncs.';
 				return;
 			}
@@ -267,6 +334,9 @@
 		try {
 			await api.del('/simkl/link');
 			simklLinked = false;
+			simklSettingsLoaded = false;
+			simklSettingsMessage = null;
+			simklSettingsError = null;
 			simklMessage = 'Simkl disconnected.';
 		} catch (e) {
 			simklError = errorText(e);
@@ -450,6 +520,60 @@
 					Disconnect
 				</button>
 			</div>
+			{#if simklSettingsLoaded}
+				<form class="stack simkl-settings" onsubmit={saveSimklSettings}>
+					<h3>Sync settings</h3>
+					<label class="toggle">
+						<input type="checkbox" bind:checked={scrobbleMovies} />
+						<span>
+							<strong>Scrobble movies</strong>
+							<small>Send movie watches to Simkl.</small>
+						</span>
+					</label>
+					<label class="toggle">
+						<input type="checkbox" bind:checked={scrobbleShows} />
+						<span>
+							<strong>Scrobble shows</strong>
+							<small>Send series, season and episode watches to Simkl.</small>
+						</span>
+					</label>
+					<label class="toggle">
+						<input type="checkbox" bind:checked={syncWatchedMarks} />
+						<span>
+							<strong>Mirror manual watched marks</strong>
+							<small>Sync watched/unwatched toggles you make in Hearth.</small>
+						</span>
+					</label>
+					<label class="toggle">
+						<input type="checkbox" bind:checked={autoImport} />
+						<span>
+							<strong>Auto-import Simkl history</strong>
+							<small>Mark items played in Hearth on a fixed interval.</small>
+						</span>
+					</label>
+					<div class="row">
+						<label class="grow">
+							<span>Minimum runtime (minutes)</span>
+							<input type="number" min="0" max="600" bind:value={minLengthMinutes} />
+						</label>
+						<label class="grow">
+							<span>Auto-import interval (hours)</span>
+							<input type="number" min="1" max="168" bind:value={autoImportHours} />
+						</label>
+					</div>
+					<button type="submit" disabled={simklSettingsBusy}>
+						{simklSettingsBusy ? 'Saving…' : 'Save sync settings'}
+					</button>
+					{#if simklSettingsMessage}
+						<p class="ok" role="status">{simklSettingsMessage}</p>
+					{/if}
+					{#if simklSettingsError}
+						<p class="err" role="alert">{simklSettingsError}</p>
+					{/if}
+				</form>
+			{:else if simklSettingsError}
+				<p class="err" role="alert">{simklSettingsError}</p>
+			{/if}
 		{:else}
 			<p class="hint">Connect with a PIN, then approve it on Simkl. This page polls automatically.</p>
 			<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
@@ -590,6 +714,17 @@
 		border-radius: var(--radius);
 		padding: 0.55rem 1rem;
 		cursor: pointer;
+	}
+
+	.simkl-settings {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.simkl-settings h3 {
+		font-size: 0.95rem;
+		margin: 0;
 	}
 
 	.hint {
