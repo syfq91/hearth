@@ -116,6 +116,12 @@
 	const availableAudio = $derived(info?.audio_streams ?? []);
 	const availableSubtitles = $derived(info?.subtitles ?? []);
 	const availableEmbeddedSubtitles = $derived(info?.embedded_subtitles ?? []);
+	// Server burn-in renders cues into the video, so a client offset cannot apply.
+	const burnInSubtitles = $derived(info?.plan?.subtitle_action === 'burn_in');
+
+	$effect(() => {
+		if (burnInSubtitles) showSubSync = false;
+	});
 
 	/** Chapter markers normalised to content-time percentages. */
 	const chapterMarkers = $derived.by(() => {
@@ -335,7 +341,7 @@
 				break;
 			case 's':
 				event.preventDefault();
-				showSubSync = !showSubSync;
+				if (!burnInSubtitles) showSubSync = !showSubSync;
 				break;
 			case 'i':
 				event.preventDefault();
@@ -681,17 +687,19 @@
 						</button>
 					{/each}
 					<div class="menu-heading" role="presentation">More</div>
-					<button
-						type="button"
-						role="menuitem"
-						class="menu-item"
-						onclick={() => {
-							openMenu = null;
-							showSubSync = true;
-						}}
-					>
-						Subtitle sync
-					</button>
+					{#if !burnInSubtitles}
+						<button
+							type="button"
+							role="menuitem"
+							class="menu-item"
+							onclick={() => {
+								openMenu = null;
+								showSubSync = true;
+							}}
+						>
+							Subtitle sync
+						</button>
+					{/if}
 					{#if info}
 						<button
 							type="button"
@@ -885,7 +893,7 @@
 						<Captions size={19} />
 					</button>
 
-					{#if !isCompact}
+					{#if !isCompact && !burnInSubtitles}
 						<!-- Subtitle Sync Button -->
 						<button
 							type="button"
@@ -992,7 +1000,7 @@
 	</div>
 
 	<!-- Subtitle Sync Control Modal -->
-	{#if showSubSync}
+	{#if showSubSync && !burnInSubtitles}
 		<SubtitleSyncControl
 			{itemId}
 			currentOffset={currentSubOffset}
