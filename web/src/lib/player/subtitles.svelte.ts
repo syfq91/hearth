@@ -199,11 +199,31 @@ export class SubtitleManager {
 	 * an overlapping switch cannot leave two tracks mounted.
 	 */
 	public loadTrack(track: SubtitleTrackItem, fontUrls: string[] = []): Promise<void> {
+		if (this.isTrackMounted(track)) return this.switchChain;
 		const generation = ++this.loadGeneration;
 		this.isLoading = true;
 		const run = this.switchChain.then(() => this.mount(track, fontUrls, generation));
 		this.switchChain = run.catch(() => {});
 		return run;
+	}
+
+	/**
+	 * True when ``track`` is already rendered with current cue timing.
+	 *
+	 * A quality change attaches a new adapter to the same `<video>` element, so
+	 * remounting an identical track only causes a subtitle gap. Track ids also
+	 * stay stable while their tokenized URLs rotate.
+	 */
+	private isTrackMounted(track: SubtitleTrackItem): boolean {
+		const active = this.activeTrack;
+		if (!active || active.id !== track.id) return false;
+		if ((active.format || '').toLowerCase() !== (track.format || '').toLowerCase()) return false;
+		if (Boolean(active.isContainerAligned) !== Boolean(track.isContainerAligned)) return false;
+		if (this.jassubInstance) {
+			return this.jassubInstance.timeOffset === this.effectiveJassubOffset();
+		}
+		if (!this.activeTrackElement) return false;
+		return this.appliedNativeShiftSeconds === this.cueShiftSeconds() + this.userOffsetSeconds;
 	}
 
 	private async mount(

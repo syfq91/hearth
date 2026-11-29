@@ -256,3 +256,21 @@ test('an HLS timeline pulls container-aligned cues back by the container start',
 		env.restore();
 	}
 });
+
+test('re-applying the mounted track keeps it loaded', async () => {
+	const env = mockTrackEnvironment();
+	try {
+		const manager = new SubtitleManager({ video: env.video });
+		await manager.loadTrack({ id: 'ext:a', url: '/sub.vtt?token=one', format: 'vtt' });
+		// A quality change returns the same track with a rotated media token.
+		await manager.loadTrack({ id: 'ext:a', url: '/sub.vtt?token=two', format: 'vtt' });
+		assert.strictEqual(env.appended.length, 1);
+		assert.strictEqual(env.removed.length, 0);
+		// A different track still replaces it.
+		await manager.loadTrack({ id: 'ext:b', url: '/other.vtt', format: 'vtt' });
+		assert.strictEqual(env.appended.length, 2);
+		assert.strictEqual(env.removed.length, 1);
+	} finally {
+		env.restore();
+	}
+});
