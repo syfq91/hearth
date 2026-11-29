@@ -16,8 +16,10 @@ and falls back to CPU transcoding when there is no GPU.
   [ListenBrainz](https://listenbrainz.org/) scrobbling from your profile.
 - **Books and comics** — read EPUB, PDF, and CBZ/CBR in the browser. Reading
   position syncs between your devices.
-- **Simkl sync** — an optional built-in plugin pushes watched movies and TV
-  episodes to your Simkl account, with per-user device linking.
+- **Simkl sync** — an optional external plugin from the
+  [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository pushes
+  watched movies and TV episodes to your Simkl account, with per-user device
+  linking.
 - **A living-room mode** — a 10-foot TV interface with D-pad and arrow-key
   navigation for smart TVs and media PCs.
 - **A place for everyone** — separate accounts, per-user watch and reading

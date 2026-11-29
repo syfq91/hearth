@@ -306,7 +306,7 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
 
 ### Simkl Plugin
 
-The built-in **Simkl** plugin (`org.hearth.plugins.simkl`) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
+The external **Simkl** plugin (`org.hearth.plugins.simkl`, from the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -388,6 +388,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/auth/media-tokens`| POST | User | Mint short-lived HMAC media token |
 | | `/api/v1/auth/logout` | POST | User | Revoke refresh token family |
 | | `/api/v1/auth/me` | GET | User | Current authenticated user profile |
+| | `/api/v1/users/me/history` | GET | User | Played/watched items, newest activity first (`limit`, `offset`); returns `ItemPage` |
 | **Libraries** | `/api/v1/libraries` | GET, POST | User / Admin | List libraries / Create new library |
 | | `/api/v1/libraries/{id}`| GET, PATCH, DELETE | User / Admin | Manage library and roots |
 | | `/api/v1/libraries/{id}/items` | GET | User | Keyset-paginated items in library |
