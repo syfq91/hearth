@@ -19,6 +19,12 @@ export const LIBRARIES = [
 	{ name: 'Books', type: 'book', path: '/media/books' }
 ] as const;
 
+/** TV is seeded only by the series spec, so other specs keep their scan count. */
+export const TV_LIBRARY = { name: 'TV', type: 'tv', path: '/media/series' } as const;
+
+export const SERIES_TITLE = 'Harbour Lights';
+export const EPISODE_TITLE = 'The Arrival';
+
 export const MOVIE_TITLE = 'Embers at Dawn';
 export const ALBUM_TITLE = 'Neon Hollow';
 export const ARTIST_NAME = 'The Static Coast';
@@ -137,4 +143,43 @@ export async function signIn(page: Page, pair: TokenPair): Promise<void> {
 		},
 		{ access_token: pair.access_token, refresh_token: pair.refresh_token }
 	);
+}
+
+/** Create and scan the TV library, returning the seeded series id. */
+export async function seedSeries(request: APIRequestContext, pair: TokenPair): Promise<string> {
+	const libraries = (await (
+		await request.get('/api/v1/libraries', { headers: bearer(pair) })
+	).json()) as { id: string; name: string }[];
+	let id = libraries.find((library) => library.name === TV_LIBRARY.name)?.id;
+	if (!id) {
+		const created = await request.post('/api/v1/libraries', {
+			headers: bearer(pair),
+			data: { name: TV_LIBRARY.name, type: TV_LIBRARY.type, paths: [TV_LIBRARY.path] }
+		});
+		expect(created.ok(), `create TV library: ${created.status()}`).toBe(true);
+		id = ((await created.json()) as { id: string }).id;
+	}
+
+	const scan = await request.post(`/api/v1/admin/libraries/${id}/scan`, { headers: bearer(pair) });
+	expect(scan.ok(), `scan TV: ${scan.status()}`).toBe(true);
+	await expect
+		.poll(
+			async () => {
+				const response = await request.get(`/api/v1/libraries/${id}/items?limit=50`, {
+					headers: bearer(pair)
+				});
+				const body = (await response.json()) as {
+					items?: { id: string; title: string; type: string }[];
+				};
+				return body.items?.find((item) => item.title === SERIES_TITLE)?.id;
+			},
+			{ timeout: 60_000, message: 'TV scan never produced the series' }
+		)
+		.toBeTruthy();
+
+	const response = await request.get(`/api/v1/libraries/${id}/items?limit=50`, {
+		headers: bearer(pair)
+	});
+	const body = (await response.json()) as { items: { id: string; title: string }[] };
+	return body.items.find((item) => item.title === SERIES_TITLE)!.id;
 }

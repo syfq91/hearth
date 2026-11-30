@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Poster from '../../../lib/components/Poster.svelte';
+	import PosterOverlay from '../../../lib/components/PosterOverlay.svelte';
 	import { api } from '../../../lib/api/client';
 	import type { EpisodeDetail, NextUpEpisode } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
@@ -13,6 +14,7 @@
 
 	let selectedSeason = $state<string | null>(null);
 	let episodes = $state<EpisodeDetail[]>([]);
+	let watchedOverrides = $state<Record<string, boolean>>({});
 	let nextUp = $state<NextUpEpisode | null>(null);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
@@ -78,7 +80,10 @@
 		void api
 			.get<EpisodeDetail[]>(`/seasons/${seasonId}/episodes`)
 			.then((list) => {
-				if (!cancelled) episodes = list;
+				if (!cancelled) {
+					episodes = list;
+					watchedOverrides = {};
+				}
 			})
 			.catch((e: unknown) => {
 				if (!cancelled) error = e instanceof Error ? e.message : String(e);
@@ -166,20 +171,31 @@
 			{:else}
 				<ol class="episode-list">
 					{#each episodes as episode (episode.id)}
+						{@const watched = watchedOverrides[episode.id] ?? episode.watch_state?.watched ?? false}
 						<li class="episode">
-							<a class="still" href={`/watch/${episode.id}`} aria-label={`Play ${episode.title}`}>
-								<Poster image={episode.still} alt="" aspect="16 / 9" width={320} />
-								{#if episode.watch_state?.position_ms && !episode.watch_state?.watched}
-									{@const pos = episode.watch_state.position_ms}
-									{@const dur = (episode.runtime_seconds ?? 0) * 1000}
-									{@const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0}
-									{#if pct > 0}
-										<div class="progress" role="presentation">
-											<span style:width="{pct}%"></span>
-										</div>
+							<div class="still poster-wrap">
+								<a class="still-link" href={`/episodes/${episode.id}`} aria-label={`Details for ${episode.title}`}>
+									<Poster image={episode.still} alt="" aspect="16 / 9" width={320} />
+									{#if episode.watch_state?.position_ms && !watched}
+										{@const pos = episode.watch_state.position_ms}
+										{@const dur = (episode.runtime_seconds ?? 0) * 1000}
+										{@const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0}
+										{#if pct > 0}
+											<div class="progress" role="presentation">
+												<span style:width="{pct}%"></span>
+											</div>
+										{/if}
 									{/if}
-								{/if}
-							</a>
+								</a>
+								<PosterOverlay
+									itemId={episode.id}
+									title={episode.title}
+									playHref={`/watch/${episode.id}`}
+									favorite={episode.watch_state?.favorite ?? false}
+									{watched}
+									onWatchedChange={(value) => (watchedOverrides[episode.id] = value)}
+								/>
+							</div>
 							<div class="episode-info">
 								<h3 class="episode-title">
 									<a href={`/watch/${episode.id}`}>
@@ -190,7 +206,7 @@
 									{[runtimeLabel(episode.runtime_seconds), episode.air_date]
 										.filter(Boolean)
 										.join(' · ')}
-									{#if episode.watch_state?.watched}
+									{#if watched}
 										<span class="watched"><Check size={13} /> Watched</span>
 									{/if}
 								</p>
@@ -308,9 +324,13 @@
 
 	.still {
 		position: relative;
-		display: block;
 		border-radius: var(--radius);
 		overflow: hidden;
+	}
+
+	.still-link {
+		position: relative;
+		display: block;
 	}
 
 	.progress {

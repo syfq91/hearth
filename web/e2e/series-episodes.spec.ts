@@ -1,0 +1,44 @@
+/**
+ * Series browsing: episode cards carry the same playback/state controls as
+ * home posters, and episode titles open details instead of starting playback.
+ */
+import { expect, test } from '@playwright/test';
+import {
+	EPISODE_TITLE,
+	seedSeries,
+	seedServer,
+	signIn
+} from './helpers';
+
+test('episode stills offer play, played and favourite controls', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+
+	const row = page
+		.locator('li.episode')
+		.filter({ has: page.getByRole('link', { name: `Details for ${EPISODE_TITLE}` }) });
+	await expect(row).toBeVisible();
+	await expect(row.getByRole('link', { name: `Play ${EPISODE_TITLE}` })).toHaveAttribute(
+		'href',
+		/\/watch\//
+	);
+
+	const still = row.locator('.poster-wrap');
+	await still.hover();
+	const played = row.getByRole('button', {
+		name: new RegExp(`Mark ${EPISODE_TITLE} as (played|unwatched)`)
+	});
+	await expect(played).toHaveAttribute('aria-pressed', 'false');
+	await played.click();
+	await expect(played).toHaveAttribute('aria-pressed', 'true');
+	await expect(row.getByText('Watched')).toBeVisible();
+
+	const favourite = row.getByRole('button', {
+		name: new RegExp(`(Add ${EPISODE_TITLE} to favorites|Remove ${EPISODE_TITLE} from favorites)`)
+	});
+	await expect(favourite).toHaveAttribute('aria-pressed', 'false');
+	await favourite.click();
+	await expect(favourite).toHaveAttribute('aria-pressed', 'true');
+});

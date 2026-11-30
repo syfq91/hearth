@@ -15,7 +15,8 @@ IMAGE="${HEARTH_IMAGE:-hearth:e2e}"
 command -v docker >/dev/null || { echo "docker is required (ffmpeg runs in $IMAGE)" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 
-mkdir -p "$FIXTURES/media/movies" "$FIXTURES/media/music/Neon Hollow" "$FIXTURES/media/books"
+mkdir -p "$FIXTURES/media/movies" "$FIXTURES/media/music/Neon Hollow" "$FIXTURES/media/books" \
+	"$FIXTURES/media/series/Harbour Lights/Season 1"
 
 # --- EPUB: a tiny valid EPUB 3 file (no external tools) ---------------------
 python3 - "$FIXTURES/media/books/Field Notes from Tomorrow.epub" <<'PY'
@@ -125,7 +126,23 @@ docker run --rm -v "$FIXTURES/media:/media" "$IMAGE" sh -c '
     -metadata album="Neon Hollow" \
     -metadata track="1" \
     "/media/music/Neon Hollow/01 - Midnight Signal.mp3"
+  for episode in "01 - The Arrival" "02 - The Departure"; do
+    ffmpeg -hide_banner -loglevel error -y \
+      -f lavfi -i "testsrc2=size=320x180:rate=25:duration=12" \
+      -f lavfi -i "sine=frequency=440:duration=12" \
+      -c:v libx264 -preset veryfast -crf 32 -pix_fmt yuv420p -c:a aac -shortest \
+      "/media/series/Harbour Lights/Season 1/Harbour Lights - S01E${episode}.mp4"
+  done
 '
+cat > "$FIXTURES/media/series/Harbour Lights/Season 1/Harbour Lights - S01E01 - The Arrival.en.srt" <<'SRT'
+1
+00:00:01,000 --> 00:00:04,000
+The harbour was quiet at dawn.
+
+2
+00:00:05,000 --> 00:00:09,000
+Then the lighthouse changed colour.
+SRT
 echo "wrote video + audio fixtures"
 echo "Fixtures in $FIXTURES/media:"
 find "$FIXTURES/media" -type f -exec ls -lh {} \; | awk '{print " ", $9, "("$5")"}'
