@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
 	import { invalidateAll } from '$app/navigation';
-	import type { PluginSummary, PluginConfigResponse } from '../../../lib/api/types';
+	import type { PluginSummary, PluginConfigResponse, UserDetail } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
 	import PluginConfigModal from '../../../lib/components/PluginConfigModal.svelte';
 	import { RefreshCw, Settings, AlertCircle, CheckCircle2, Power, Layers } from '@lucide/svelte';
@@ -94,6 +94,157 @@
 			await invalidateAll();
 		} catch {
 			// Ignore refresh error
+		}
+	}
+
+	/* ---- Simkl linking on behalf of a user ---- */
+	const SIMKL_PLUGIN_ID = 'org.hearth.plugins.simkl';
+
+	interface SimklPin {
+		user_code: string;
+		verification_uri: string;
+		verification_uri_complete: string | null;
+	}
+
+	interface SimklLinkResult {
+		linked: boolean;
+		pending: boolean;
+	}
+
+	const simklInstalled = $derived(plugins.some((plugin) => plugin.id === SIMKL_PLUGIN_ID));
+
+	let simklUsers = $state<UserDetail[]>([]);
+	let simklUserId = $state('');
+	let simklBusy = $state(false);
+	let simklMessage = $state<string | null>(null);
+	let simklError = $state<string | null>(null);
+	let simklPin = $state<SimklPin | null>(null);
+	let simklResult = $state<string | null>(null);
+	let simklPollTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function simklErrorText(e: unknown): string {
+		return e instanceof Error ? e.message : String(e);
+	}
+
+	function simklQuery(): string {
+		return simklUserId ? `?user_id=${encodeURIComponent(simklUserId)}` : '';
+	}
+
+	function stopSimklPoll(): void {
+		if (simklPollTimer !== null) {
+			clearTimeout(simklPollTimer);
+			simklPollTimer = null;
+		}
+	}
+
+	function scheduleSimklPoll(): void {
+		stopSimklPoll();
+		simklPollTimer = setTimeout(() => void pollSimklApproval(), 5000);
+	}
+
+	function resetSimklState(): void {
+		stopSimklPoll();
+		simklPin = null;
+		simklResult = null;
+		simklMessage = null;
+		simklError = null;
+	}
+
+	async function loadSimklUsers(): Promise<void> {
+		try {
+			simklUsers = await api.get<UserDetail[]>('/users', { cache: false });
+			if (!simklUserId && simklUsers.length > 0) simklUserId = simklUsers[0].id;
+		} catch (e) {
+			simklError = simklErrorText(e);
+		}
+	}
+
+	$effect(() => {
+		if (simklInstalled) void loadSimklUsers();
+	});
+
+	$effect(() => () => stopSimklPoll());
+
+	async function startSimklPin(): Promise<void> {
+		simklBusy = true;
+		resetSimklState();
+		const userId = simklUserId;
+		try {
+			const pin = await api.post<SimklPin>(`/simkl/link/start${simklQuery()}`);
+			if (simklUserId !== userId) return;
+			simklPin = pin;
+			simklMessage = 'PIN login started. Ask the user to approve it on Simkl.';
+			scheduleSimklPoll();
+		} catch (e) {
+			simklError = simklErrorText(e);
+		} finally {
+			simklBusy = false;
+		}
+	}
+
+	async function pollSimklApproval(): Promise<void> {
+		stopSimklPoll();
+		const userId = simklUserId;
+		try {
+			const result = await api.post<SimklLinkResult>(`/simkl/link/complete${simklQuery()}`);
+			if (simklUserId !== userId) return;
+			simklResult = result.linked ? 'linked' : result.pending ? 'pending' : 'not pending';
+			if (result.linked) {
+				simklPin = null;
+				simklMessage = 'Simkl linked.';
+			} else if (result.pending) {
+				scheduleSimklPoll();
+			}
+		} catch (e) {
+			if (simklUserId !== userId) return;
+			simklError = simklErrorText(e);
+		}
+	}
+
+	async function cancelSimklPin(): Promise<void> {
+		simklBusy = true;
+		stopSimklPoll();
+		simklError = null;
+		try {
+			await api.post(`/simkl/link/cancel${simklQuery()}`);
+			simklPin = null;
+			simklResult = 'cancelled';
+			simklMessage = 'Simkl login cancelled.';
+		} catch (e) {
+			simklError = simklErrorText(e);
+		} finally {
+			simklBusy = false;
+		}
+	}
+
+	async function disconnectSimklUser(): Promise<void> {
+		simklBusy = true;
+		stopSimklPoll();
+		simklError = null;
+		try {
+			await api.del(`/simkl/link${simklQuery()}`);
+			simklPin = null;
+			simklResult = 'disconnected';
+			simklMessage = 'Simkl disconnected.';
+		} catch (e) {
+			simklError = simklErrorText(e);
+		} finally {
+			simklBusy = false;
+		}
+	}
+
+	async function checkSimklStatus(): Promise<void> {
+		simklBusy = true;
+		simklError = null;
+		try {
+			const status = await api.get<{ linked: boolean }>(`/simkl/status${simklQuery()}`, {
+				cache: false
+			});
+			simklResult = status.linked ? 'linked' : 'not linked';
+		} catch (e) {
+			simklError = simklErrorText(e);
+		} finally {
+			simklBusy = false;
 		}
 	}
 </script>
@@ -226,6 +377,85 @@
 			</article>
 		{/each}
 	</div>
+{/if}
+
+{#if simklInstalled}
+	<section class="card simkl-admin" aria-labelledby="simkl-admin-heading">
+		<h3 id="simkl-admin-heading">Simkl linking</h3>
+		<p class="muted simkl-hint">Start and approve a Simkl PIN on behalf of a user.</p>
+		{#if simklUsers.length === 0}
+			<p class="muted simkl-hint">No users available.</p>
+		{:else}
+			<div class="simkl-row">
+				<label>
+					<span>User</span>
+					<select bind:value={simklUserId} onchange={resetSimklState}>
+						{#each simklUsers as user (user.id)}
+							<option value={user.id}>{user.username}</option>
+						{/each}
+					</select>
+				</label>
+				<button
+					type="button"
+					class="ghost-btn"
+					disabled={simklBusy || !simklUserId}
+					onclick={startSimklPin}
+				>
+					Start Simkl PIN login
+				</button>
+				<button
+					type="button"
+					class="ghost-btn"
+					disabled={simklBusy || !simklUserId}
+					onclick={pollSimklApproval}
+				>
+					Poll approval
+				</button>
+				<button
+					type="button"
+					class="ghost-btn"
+					disabled={simklBusy || !simklUserId}
+					onclick={cancelSimklPin}
+				>
+					Cancel login
+				</button>
+				<button
+					type="button"
+					class="ghost-btn"
+					disabled={simklBusy || !simklUserId}
+					onclick={disconnectSimklUser}
+				>
+					Disconnect
+				</button>
+				<button
+					type="button"
+					class="ghost-btn"
+					disabled={simklBusy || !simklUserId}
+					onclick={checkSimklStatus}
+				>
+					Check status
+				</button>
+			</div>
+			{#if simklPin}
+				<p class="simkl-status">
+					PIN: <span class="pin-code">{simklPin.user_code}</span>
+					·
+					<a href={simklPin.verification_uri} target="_blank" rel="noopener">
+						{simklPin.verification_uri}
+					</a>
+				</p>
+			{/if}
+			{#if simklResult}
+				<p class="simkl-status">Result: {simklResult}</p>
+			{/if}
+			{#if simklMessage}
+				<p class="simkl-msg ok" role="status">{simklMessage}</p>
+			{/if}
+			{#if simklError}
+				<p class="simkl-msg err" role="alert">{simklError}</p>
+			{/if}
+		{/if}
+	</section>
 {/if}
 
 <PluginConfigModal
@@ -534,6 +764,66 @@
 	.ghost-btn:hover:not(:disabled) {
 		background: var(--surface);
 		border-color: var(--text);
+	}
+
+	.simkl-admin h3 {
+		margin: 0 0 0.35rem;
+		font-size: 1.05rem;
+	}
+
+	.simkl-hint {
+		font-size: 0.85rem;
+		margin: 0 0 0.75rem;
+	}
+
+	.simkl-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.5rem;
+	}
+
+	.simkl-row label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	.simkl-row select {
+		font: inherit;
+		font-size: 0.85rem;
+		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.35rem 0.5rem;
+		color: var(--text);
+	}
+
+	.simkl-status,
+	.simkl-msg {
+		font-size: 0.85rem;
+		margin: 0.5rem 0 0;
+	}
+
+	.simkl-status a {
+		overflow-wrap: anywhere;
+	}
+
+	.pin-code {
+		font-family: ui-monospace, monospace;
+		font-size: 1.1rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	.simkl-msg.ok {
+		color: #3fb950;
+	}
+
+	.simkl-msg.err {
+		color: var(--danger);
 	}
 
 	.muted {

@@ -23,6 +23,7 @@ class PluginCapability(StrEnum):
     SCROBBLER = "scrobbler"
     TASK = "task"
     SCHEDULED = "scheduled"
+    EXTERNAL_URL = "external.url"
 
 
 class ManifestError(Exception):

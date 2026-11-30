@@ -12,6 +12,28 @@
 
 	let { item }: Props = $props();
 
+	interface ExternalUrl {
+		name: string;
+		url: string;
+	}
+
+	let externalUrls = $state<ExternalUrl[]>([]);
+
+	$effect(() => {
+		const id = item.id;
+		const controller = new AbortController();
+		externalUrls = [];
+		void api
+			.get<{ urls: ExternalUrl[] }>(`/items/${id}/external-urls`, { signal: controller.signal })
+			.then((result) => {
+				if (!controller.signal.aborted) externalUrls = result.urls ?? [];
+			})
+			.catch(() => {
+				// Older servers may not expose external URLs.
+			});
+		return () => controller.abort();
+	});
+
 	// Local overrides layered on top of the server-provided watch state so a
 	// toggle is instant; the next navigation refetches the authoritative value.
 	let favoriteOverride = $state<boolean | null>(null);
@@ -105,6 +127,14 @@
 					<span class="rating"><Star size={14} class="star-icon" fill="currentColor" /> {item.rating.toFixed(1)}</span>
 				{/if}
 			</p>
+		{/if}
+
+		{#if externalUrls.length > 0}
+			<div class="external-links" aria-label="External links">
+				{#each externalUrls as link (`${link.name}:${link.url}`)}
+					<a href={link.url} target="_blank" rel="noopener">{link.name}</a>
+				{/each}
+			</div>
 		{/if}
 
 		<div class="actions">
@@ -205,6 +235,18 @@
 		gap: 0.35rem;
 		color: var(--muted);
 		margin: 0 0 1rem;
+	}
+
+	.external-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		margin: 0 0 1rem;
+		font-size: 0.85rem;
+	}
+
+	.external-links a {
+		color: var(--accent);
 	}
 
 	.rating {

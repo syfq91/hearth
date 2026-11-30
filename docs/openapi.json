@@ -2479,6 +2479,42 @@
         "title": "EpisodeSummary",
         "type": "object"
       },
+      "ExternalUrlResponse": {
+        "description": "One external link contributed by a plugin.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "ExternalUrlResponse",
+        "type": "object"
+      },
+      "ExternalUrlsResponse": {
+        "description": "External links for one catalog item.",
+        "properties": {
+          "urls": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalUrlResponse"
+            },
+            "title": "Urls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "title": "ExternalUrlsResponse",
+        "type": "object"
+      },
       "FFmpegHealth": {
         "description": "Health and version of the ffmpeg binary.",
         "properties": {
@@ -12803,6 +12839,54 @@
           }
         ],
         "summary": "Get Item",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/v1/items/{item_id}/external-urls": {
+      "get": {
+        "description": "Return external links contributed by active plugins for one item.",
+        "operationId": "get_external_urls_api_v1_items__item_id__external_urls_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalUrlsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get External Urls",
         "tags": [
           "items"
         ]

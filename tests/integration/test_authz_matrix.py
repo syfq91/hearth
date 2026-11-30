@@ -109,6 +109,7 @@ POLICY: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/home/recently-added"): "auth",
     ("GET", "/api/v1/images/{image_id}"): "media",
     ("GET", "/api/v1/items/{item_id}"): "auth",
+    ("GET", "/api/v1/items/{item_id}/external-urls"): "auth",
     ("POST", "/api/v1/items/{item_id}/favorite"): "auth",
     ("POST", "/api/v1/items/{item_id}/match"): "admin",
     ("POST", "/api/v1/items/{item_id}/playback-info"): "auth",

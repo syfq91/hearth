@@ -131,9 +131,29 @@
 		scrobble_movies: boolean;
 		scrobble_shows: boolean;
 		sync_watched_marks: boolean;
+		allow_rewatch: boolean;
 		min_length_minutes: number;
 		auto_import: boolean;
 		auto_import_hours: number;
+	}
+
+	interface SimklAccount {
+		id: number | null;
+		name: string | null;
+		plan: string | null;
+		legacy: boolean;
+	}
+
+	interface SimklImportStatus {
+		auto_import: boolean;
+		auto_import_hours: number;
+		running: boolean;
+		message: string | null;
+		last_import_at: string | null;
+		last_import_summary: string | null;
+		full_import_at: string | null;
+		synced_at: string | null;
+		last_auto_run_at: string | null;
 	}
 
 	let simklAvailable = $state(false);
@@ -148,11 +168,19 @@
 	let simklAttempt: SimklPin | null = null;
 	let simklPollTimer: ReturnType<typeof setTimeout> | null = null;
 	let simklClockTimer: ReturnType<typeof setInterval> | null = null;
+	let simklImportTimer: ReturnType<typeof setTimeout> | null = null;
+
+	let simklAccount = $state<SimklAccount | null>(null);
+	let simklImportStatus = $state<SimklImportStatus | null>(null);
+	let simklActionBusy = $state(false);
+	let simklActionMessage = $state<string | null>(null);
+	let simklActionError = $state<string | null>(null);
 
 	let simklSettingsLoaded = $state(false);
 	let scrobbleMovies = $state(true);
 	let scrobbleShows = $state(true);
 	let syncWatchedMarks = $state(true);
+	let allowRewatch = $state(false);
 	let minLengthMinutes = $state<number | null>(5);
 	let autoImport = $state(false);
 	let autoImportHours = $state<number | null>(24);
@@ -174,6 +202,10 @@
 			clearInterval(simklClockTimer);
 			simklClockTimer = null;
 		}
+		if (simklImportTimer !== null) {
+			clearTimeout(simklImportTimer);
+			simklImportTimer = null;
+		}
 	}
 
 	async function loadSimklStatus(): Promise<void> {
@@ -186,15 +218,81 @@
 			simklAvailable = false;
 			simklLinked = false;
 			simklSettingsLoaded = false;
+			simklAccount = null;
+			simklImportStatus = null;
+			stopSimklTimers();
 			return;
 		}
-		if (simklLinked) await loadSimklSettings();
+		if (simklLinked) {
+			await loadSimklSettings();
+			void loadSimklAccount();
+			void loadSimklImportStatus();
+		}
+	}
+
+	async function loadSimklAccount(): Promise<void> {
+		try {
+			simklAccount = await api.get<SimklAccount>('/simkl/account', { cache: false });
+		} catch {
+			simklAccount = null;
+		}
+	}
+
+	async function loadSimklImportStatus(): Promise<void> {
+		if (simklImportTimer !== null) {
+			clearTimeout(simklImportTimer);
+			simklImportTimer = null;
+		}
+		try {
+			const status = await api.get<SimklImportStatus>('/simkl/import/status', { cache: false });
+			if (!simklLinked) return;
+			simklImportStatus = status;
+			if (status.running) {
+				simklImportTimer = setTimeout(() => void loadSimklImportStatus(), 3000);
+			}
+		} catch {
+			// Older servers may not expose import status.
+			simklImportStatus = null;
+		}
+	}
+
+	async function syncSimkl(): Promise<void> {
+		simklActionBusy = true;
+		simklActionMessage = null;
+		simklActionError = null;
+		try {
+			const result = await api.post<{ queued: number }>('/simkl/sync');
+			simklActionMessage = `Queued ${result.queued} item${result.queued === 1 ? '' : 's'} for Simkl.`;
+		} catch (e) {
+			simklActionError = errorText(e);
+		} finally {
+			simklActionBusy = false;
+		}
+	}
+
+	async function importSimkl(full: boolean): Promise<void> {
+		simklActionBusy = true;
+		simklActionMessage = null;
+		simklActionError = null;
+		try {
+			const path = full ? '/simkl/import' : '/simkl/import/check';
+			const result = await api.post<{ queued: boolean; reason: string | null }>(path);
+			simklActionMessage = result.queued
+				? 'Import queued.'
+				: `Import not queued${result.reason ? `: ${result.reason}` : '.'}`;
+			void loadSimklImportStatus();
+		} catch (e) {
+			simklActionError = errorText(e);
+		} finally {
+			simklActionBusy = false;
+		}
 	}
 
 	function applySimklSettings(settings: SimklSettings): void {
 		scrobbleMovies = settings.scrobble_movies;
 		scrobbleShows = settings.scrobble_shows;
 		syncWatchedMarks = settings.sync_watched_marks;
+		allowRewatch = settings.allow_rewatch;
 		minLengthMinutes = settings.min_length_minutes;
 		autoImport = settings.auto_import;
 		autoImportHours = settings.auto_import_hours;
@@ -220,6 +318,7 @@
 					scrobble_movies: scrobbleMovies,
 					scrobble_shows: scrobbleShows,
 					sync_watched_marks: syncWatchedMarks,
+					allow_rewatch: allowRewatch,
 					min_length_minutes: minLengthMinutes ?? 0,
 					auto_import: autoImport,
 					auto_import_hours: autoImportHours ?? 1
@@ -288,6 +387,8 @@
 				resetSimklLogin();
 				simklLinked = true;
 				void loadSimklSettings();
+				void loadSimklAccount();
+				void loadSimklImportStatus();
 				simklMessage = 'Simkl connected. Watch status now syncs.';
 				return;
 			}
@@ -337,6 +438,11 @@
 			simklSettingsLoaded = false;
 			simklSettingsMessage = null;
 			simklSettingsError = null;
+			simklAccount = null;
+			simklImportStatus = null;
+			simklActionMessage = null;
+			simklActionError = null;
+			stopSimklTimers();
 			simklMessage = 'Simkl disconnected.';
 		} catch (e) {
 			simklError = errorText(e);
@@ -516,7 +622,19 @@
 				</p>
 				<button type="button" class="ghost" onclick={cancelSimklLogin}>Cancel</button>
 			{:else if simklLinked}
-				<p class="hint">Watch status syncs to your Simkl account.</p>
+				<p class="hint">
+					Watch status syncs to your Simkl account.
+					{#if simklAccount}
+						{#if simklAccount.id !== null}
+							Connected as
+							<a href="https://simkl.com/" target="_blank" rel="noopener">
+								{simklAccount.name ?? `Simkl #${simklAccount.id}`}
+							</a>{#if simklAccount.plan} ({simklAccount.plan}){/if}.
+						{:else if simklAccount.name}
+							Connected as {simklAccount.name}{#if simklAccount.plan} ({simklAccount.plan}){/if}.
+						{/if}
+					{/if}
+				</p>
 				<div class="row">
 					<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
 						{simklBusy ? 'Starting…' : 'Reconnect'}
@@ -525,6 +643,46 @@
 						Disconnect
 					</button>
 				</div>
+				<div class="row simkl-actions">
+					<button type="button" onclick={syncSimkl} disabled={simklActionBusy}>
+						Sync now to Simkl
+					</button>
+					<button
+						type="button"
+						class="ghost"
+						onclick={() => void importSimkl(false)}
+						disabled={simklActionBusy}
+					>
+						Import changes since last import
+					</button>
+					<button
+						type="button"
+						class="ghost"
+						onclick={() => void importSimkl(true)}
+						disabled={simklActionBusy}
+					>
+						Reset and re-import fully
+					</button>
+				</div>
+				{#if simklActionMessage}
+					<p class="ok" role="status">{simklActionMessage}</p>
+				{/if}
+				{#if simklActionError}
+					<p class="err" role="alert">{simklActionError}</p>
+				{/if}
+				{#if simklImportStatus}
+					<div class="simkl-import-status" role="status">
+						{#if simklImportStatus.running}
+							<p class="hint">Import running…</p>
+						{/if}
+						{#if simklImportStatus.message}
+							<p class="hint">{simklImportStatus.message}</p>
+						{/if}
+						{#if simklImportStatus.last_import_summary}
+							<p class="hint">Last import: {simklImportStatus.last_import_summary}</p>
+						{/if}
+					</div>
+				{/if}
 				{#if simklSettingsLoaded}
 					<form class="stack simkl-settings" onsubmit={saveSimklSettings}>
 						<h3>Sync settings</h3>
@@ -547,6 +705,13 @@
 							<span>
 								<strong>Mirror manual watched marks</strong>
 								<small>Sync watched/unwatched toggles you make in Hearth.</small>
+							</span>
+						</label>
+						<label class="toggle">
+							<input type="checkbox" bind:checked={allowRewatch} />
+							<span>
+								<strong>Log rewatches</strong>
+								<small>Requires Simkl Pro or VIP.</small>
 							</span>
 						</label>
 						<label class="toggle">
@@ -721,6 +886,16 @@
 		padding: 0.55rem 1rem;
 		cursor: pointer;
 		text-decoration: none;
+	}
+
+	.simkl-actions {
+		margin-top: 0.75rem;
+	}
+
+	.simkl-import-status {
+		margin-top: 0.75rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--border);
 	}
 
 	.simkl-settings {

@@ -119,6 +119,9 @@ ENDPOINT_POLICIES: dict[tuple[str, str], EndpointPolicy] = {
     ("POST", "/api/v1/libraries/{library_id}/scan"): EndpointPolicy("admin"),
     # Items & Playback
     ("GET", "/api/v1/items/{item_id}"): EndpointPolicy("user", library_protected=True),
+    ("GET", "/api/v1/items/{item_id}/external-urls"): EndpointPolicy(
+        "user", library_protected=True
+    ),
     ("POST", "/api/v1/items/{item_id}/playback-info"): EndpointPolicy(
         "user", library_protected=True
     ),

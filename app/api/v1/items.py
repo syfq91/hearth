@@ -4,6 +4,7 @@ import base64
 import binascii
 import hashlib
 import json
+import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -20,6 +21,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from app.core.deps import (
     LibraryAccessDep,
+    PluginManagerDep,
     RequireUser,
     user_can_access_library,
 )
@@ -51,6 +53,7 @@ from app.services.subtitles import (
 )
 
 router = APIRouter(tags=["items"])
+logger = logging.getLogger("app.api.v1.items")
 
 SortKey = Literal["title", "added", "year", "rating"]
 SortOrder = Literal["asc", "desc"]
@@ -105,6 +108,19 @@ class SubtitleResponse(BaseModel):
     format: str
     language: str | None = None
     url: str
+
+
+class ExternalUrlResponse(BaseModel):
+    """One external link contributed by a plugin."""
+
+    name: str
+    url: str
+
+
+class ExternalUrlsResponse(BaseModel):
+    """External links for one catalog item."""
+
+    urls: list[ExternalUrlResponse]
 
 
 class MediaFileResponse(BaseModel):
@@ -524,6 +540,38 @@ async def get_item(
         content=data,
         headers={"ETag": etag, "Cache-Control": "private, no-cache"},
     )
+
+
+@router.get("/items/{item_id}/external-urls", response_model=ExternalUrlsResponse)
+async def get_external_urls(
+    item_id: str,
+    user: RequireUser,
+    session: SessionDep,
+    manager: PluginManagerDep,
+) -> ExternalUrlsResponse:
+    """Return external links contributed by active plugins for one item."""
+    res = await session.execute(select(MediaItem).where(MediaItem.id == item_id, is_visible()))
+    item = res.scalar_one_or_none()
+    if (
+        item is None
+        or not await user_can_access_library(session, user, item.library_id)
+        or not is_rating_permitted(item.content_rating, user.max_rating)
+    ):
+        raise NotFoundError("Item not found", code="item_not_found")
+
+    urls: list[ExternalUrlResponse] = []
+    for plugin in manager.get_plugins_with_capability("external.url"):
+        hook = getattr(plugin, "get_external_urls", None)
+        if hook is None:
+            continue
+        try:
+            contributed = [ExternalUrlResponse.model_validate(entry) for entry in hook(item)]
+        except Exception:
+            plugin_id = getattr(getattr(plugin, "manifest", None), "id", None)
+            logger.exception("plugin external-url hook failed", extra={"plugin_id": plugin_id})
+            continue
+        urls.extend(contributed)
+    return ExternalUrlsResponse(urls=urls)
 
 
 # ------------------------------------------------------------------- helpers

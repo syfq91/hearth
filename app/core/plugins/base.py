@@ -102,6 +102,14 @@ class NotificationPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
         """Handle an incoming server lifecycle or media event."""
 
 
+class ExternalUrlPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
+    """A plugin that contributes external links for catalog items."""
+
+    @abstractmethod
+    def get_external_urls(self, item: Any) -> list[dict[str, str]]:
+        """Return links for ``item`` as dicts with ``name`` and ``url`` keys."""
+
+
 class ApiAdapterPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
     """A plugin that exposes custom HTTP endpoints via a FastAPI APIRouter."""
 

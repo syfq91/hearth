@@ -1,7 +1,11 @@
 """In-memory pub/sub event broadcaster for real-time events."""
 
 import asyncio
+import logging
+from datetime import UTC, datetime
 from typing import Any
+
+logger = logging.getLogger("app.services.events")
 
 
 class EventBroadcaster:
@@ -43,3 +47,26 @@ _GLOBAL_BROADCASTER = EventBroadcaster()
 def get_broadcaster() -> EventBroadcaster:
     """Return the global event broadcaster instance."""
     return _GLOBAL_BROADCASTER
+
+
+async def publish_event(event_type: str, data: dict[str, Any], manager: Any | None = None) -> None:
+    """Publish an event to SSE subscribers and active notification plugins."""
+    get_broadcaster().publish(event_type, data)
+    if manager is None:
+        return
+
+    # Imported here because plugin bases import services that import this module.
+    from app.core.plugins.base import PluginStatus, ServerEvent
+
+    async def deliver(plugin: Any) -> None:
+        try:
+            await plugin.on_event(ServerEvent(event_type, dict(data), datetime.now(UTC)))
+        except Exception:
+            plugin_id = getattr(getattr(plugin, "manifest", None), "id", None)
+            logger.exception("notification plugin event failed", extra={"plugin_id": plugin_id})
+
+    for plugin in manager.get_plugins_with_capability("notification"):
+        if getattr(plugin, "status", PluginStatus.ACTIVE) == PluginStatus.ACTIVE and hasattr(
+            plugin, "on_event"
+        ):
+            asyncio.create_task(deliver(plugin))

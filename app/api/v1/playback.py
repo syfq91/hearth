@@ -46,7 +46,7 @@ from app.db.models import (
     UserItemState,
 )
 from app.db.session import SessionDep
-from app.services.events import get_broadcaster
+from app.services.events import publish_event
 from app.services.libraries import path_is_within_roots
 from app.services.media.probe import ProbeResult, ProbeStream
 from app.services.playback_state import chapters_from_streams, resolve_watch_state
@@ -348,7 +348,13 @@ async def report_progress(
 
     if body.state in {"playing", "paused", "stopped"}:
         event_name = "playback.active" if body.state == "playing" else f"playback.{body.state}"
-        get_broadcaster().publish(
+    elif body.position_ms > 0:
+        event_name = "playback.progress"
+    else:
+        event_name = None
+
+    if event_name is not None:
+        await publish_event(
             event_name,
             {
                 "user_id": user.id,
@@ -360,6 +366,7 @@ async def report_progress(
                 "type": item.type,
                 "state": body.state,
             },
+            manager,
         )
 
     return ProgressResponse(
