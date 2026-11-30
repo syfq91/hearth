@@ -94,22 +94,34 @@ export class HlsAdapter implements MediaAdapter {
 		};
 
 		if (!shouldUseNativeHls(video) && isHlsSupported()) {
-			this.engine = new HlsEngine(video, this.options.url, {
-				startPositionSeconds: hlsStartPosition(this.options.startPositionSeconds),
-				maxBitrate: this.options.maxBitrate,
-				debug: this.options.debug,
-				onLevelLoaded: (levels) => this.callbacks.onLevelLoaded?.(levels),
-				onStats: (stats) => this.callbacks.onStats?.(stats),
-				onError: (err) => {
-					this.callbacks.onError?.(`Playback error: ${err.details || 'stream failure'}`);
-				}
-			});
+			this.engine = this.createEngine(
+				video,
+				this.options.url,
+				hlsStartPosition(this.options.startPositionSeconds)
+			);
 		} else {
 			video.src = this.options.url;
 			if (this.options.startPositionSeconds && this.options.startPositionSeconds > 0) {
 				video.currentTime = this.options.startPositionSeconds;
 			}
 		}
+	}
+
+	protected createEngine(
+		video: HTMLVideoElement,
+		url: string,
+		startPositionSeconds: number | undefined
+	): HlsEngine {
+		return new HlsEngine(video, url, {
+			startPositionSeconds,
+			maxBitrate: this.options.maxBitrate,
+			debug: this.options.debug,
+			onLevelLoaded: (levels) => this.callbacks.onLevelLoaded?.(levels),
+			onStats: (stats) => this.callbacks.onStats?.(stats),
+			onError: (err) => {
+				this.callbacks.onError?.(`Playback error: ${err.details || 'stream failure'}`);
+			}
+		});
 	}
 
 	private isBuffered(seconds: number): boolean {
@@ -151,17 +163,19 @@ export class HlsAdapter implements MediaAdapter {
 		if (this.options.isRemux && this.engine) {
 			// Remux playlists carry variable keyframe #EXTINF durations; reload
 			// the playlist at the new position so hls.js aligns with the new tfdt.
+			const wasPlaying = !this.video.paused;
 			this.engine.destroy();
-			this.engine = new HlsEngine(this.video, this.options.url, {
-				startPositionSeconds: rawTargetSeconds,
-				maxBitrate: this.options.maxBitrate,
-				debug: this.options.debug,
-				onLevelLoaded: (levels) => this.callbacks.onLevelLoaded?.(levels),
-				onStats: (stats) => this.callbacks.onStats?.(stats),
-				onError: (err) => {
-					this.callbacks.onError?.(`Playback error: ${err.details || 'stream failure'}`);
-				}
-			});
+			this.engine = this.createEngine(this.video, this.options.url, rawTargetSeconds);
+
+			// Hls.destroy() detaches the MediaSource via video.load(). load() sets
+			// paused = true without firing a `pause` event, so the controller's
+			// isPaused would stay false. Mirror the reset and resume playback if
+			// the user was playing before the seek.
+			if (wasPlaying) {
+				void this.play().catch(() => this.callbacks.onPlayStateChange?.(true));
+			} else {
+				this.callbacks.onPlayStateChange?.(true);
+			}
 			return;
 		}
 
