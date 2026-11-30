@@ -42,3 +42,22 @@ test('episode stills offer play, played and favourite controls', async ({ page, 
 	await favourite.click();
 	await expect(favourite).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('episode still and title open details, not playback', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+
+	const row = page
+		.locator('li.episode')
+		.filter({ has: page.getByRole('link', { name: `Details for ${EPISODE_TITLE}` }) });
+	await expect(row).toBeVisible();
+	await expect(row.locator('.still-link')).toHaveAttribute('href', /\/episodes\//);
+
+	const title = row.locator('.episode-title a');
+	await expect(title).toHaveAttribute('href', /\/episodes\//);
+	await title.click();
+	await expect(page).toHaveURL(/\/episodes\//);
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(EPISODE_TITLE);
+});

@@ -198,7 +198,7 @@
 							</div>
 							<div class="episode-info">
 								<h3 class="episode-title">
-									<a href={`/watch/${episode.id}`}>
+									<a href={`/episodes/${episode.id}`}>
 										{episode.episode_number}. {episode.title}
 									</a>
 								</h3>
