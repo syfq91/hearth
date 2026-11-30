@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Series episode cards now show play, played and favourite controls over the episode still, matching the home posters. The played toggle updates the episode's watched badge in place.
+- Episode detail pages now offer a subtitle dropdown with an `Off` option and every embedded or sidecar track. The choice carries into the player and overrides automatic subtitle selection for that play.
 - User history page at `/profile/history`, backed by `GET /api/v1/users/me/history`: lists played and watched items newest-first with a load-more control. The list is derived from `user_item_state`, so it shows latest state and play counts, not an immutable event log.
 - Simkl sync settings on the user Profile page: linked users can edit scrobble movies, scrobble shows, mirror manual watched marks, minimum runtime, and auto-import interval through the existing `GET`/`PUT /api/v1/simkl/settings` endpoints.
 - Simkl PIN login on the user Profile page: shows the Simkl PIN and verification link, polls approval automatically at Simkl's interval, counts down the code lifetime, and supports Cancel (`POST /api/v1/simkl/link/cancel`) and Disconnect.
@@ -67,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin **Metadata** tab and `GET`/`PUT /api/v1/admin/metadata/settings` for managing online metadata provider API keys. TMDB and Google Books keys are stored in the database, override environment values, and are picked up by the worker without a restart. `HEARTH_GOOGLE_BOOKS_API_KEY` adds Google Books API-key support.
 
 ### Changed
+- Clicking a series episode still or title now opens the episode detail page. Playback starts only from the play control on the still.
 - Video playback now leaves the fullscreen player when an item finishes with no next episode to play. It returns to the page that opened the player (home, detail, library, or search), or to Home for a direct `/watch` load. Autoplaying through several episodes replaces the history entry instead of stacking them, so leaving still lands on the original page.
 - Web build target raised from `es2019` to `es2022` (ADR 074): modern browsers and 2024+ TVs only. Locally measured all JS/CSS −98,208 raw / −26,093 gzip bytes and first-load preloads −11,278 raw / −3,188 gzip; 2020/2022 Tizen engines are no longer supported.
 - Book reader header now matches the video player: no gradient, frosted pill back/settings buttons and title, and frosted popover menus. Reader footers are unchanged.

@@ -11,6 +11,10 @@ import type { HlsStreamStats } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
 import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
 import { readStoredSubOffset } from './sub-offset.ts';
+import {
+	clearStoredSubtitleChoice,
+	readStoredSubtitleChoice
+} from './subtitle-choice.ts';
 import { SubtitleManager } from './subtitles.svelte.ts';
 
 export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
@@ -60,6 +64,8 @@ export class PlaybackController {
 	public sessionMediaToken: string | null = null;
 
 	private embeddedSubtitleIndex: number | null = null;
+	/** True when the choice came from a detail page or the player controls. */
+	private subtitleExplicit = false;
 	private forceBurnIn = false;
 	private resumePositionMs = 0;
 	private lastReportWallMs = 0;
@@ -72,6 +78,28 @@ export class PlaybackController {
 		this.startAtMs = options.startAtMs ?? 0;
 		this.debug = options.debug ?? false;
 		this.onEnded = options.onEnded;
+		this.applyStoredSubtitleChoice();
+	}
+
+	/** A choice made on the detail page overrides auto-select on first play. */
+	private applyStoredSubtitleChoice(): void {
+		const stored = readStoredSubtitleChoice(this.itemId);
+		this.subtitleExplicit = stored !== null;
+		this.subtitleChoice = stored ?? '';
+	}
+
+	/** Ignore a saved track that disappeared after a rescan. */
+	private hasChosenSubtitle(info: PlaybackInfoResponse): boolean {
+		if (!this.subtitleChoice) return true;
+		if (this.subtitleChoice.startsWith('ext:')) {
+			const id = this.subtitleChoice.slice('ext:'.length);
+			return (info.subtitles ?? []).some((track) => track.id === id);
+		}
+		if (this.subtitleChoice.startsWith('emb:')) {
+			const index = Number.parseInt(this.subtitleChoice.slice('emb:'.length), 10);
+			return (info.embedded_subtitles ?? []).some((stream) => stream.index === index);
+		}
+		return false;
 	}
 
 	/**
@@ -112,7 +140,7 @@ export class PlaybackController {
 		this.itemId = itemId;
 		this.startAtMs = startAtMs;
 		this.audioTrackIndex = null;
-		this.subtitleChoice = '';
+		this.applyStoredSubtitleChoice();
 		this.resumePositionMs = 0;
 		this.info = null;
 		this.forceBurnIn = false;
@@ -181,12 +209,17 @@ export class PlaybackController {
 
 		if (generation !== this.startGeneration || this.destroyed) return;
 		this.info = response;
+		clearStoredSubtitleChoice(this.itemId);
+		if (this.subtitleExplicit && !this.hasChosenSubtitle(response)) {
+			this.subtitleChoice = '';
+			this.subtitleExplicit = false;
+		}
 
 		if (this.audioTrackIndex === null && response.plan?.audio_stream_index != null) {
 			this.audioTrackIndex = response.plan.audio_stream_index;
 		}
 
-		if (this.subtitleChoice === '') {
+		if (!this.subtitleExplicit && this.subtitleChoice === '') {
 			const activeAudio =
 				(response.audio_streams ?? []).find((s) => s.index === this.audioTrackIndex) ??
 				(response.audio_streams ?? []).find((s) => s.is_default) ??
@@ -481,6 +514,7 @@ export class PlaybackController {
 
 	public selectSubtitle(value: string): void {
 		this.subtitleChoice = value;
+		this.subtitleExplicit = true;
 
 		if (this.info?.plan?.subtitle_action === 'burn_in') {
 			this.forceBurnIn = false;

@@ -61,3 +61,46 @@ test('episode still and title open details, not playback', async ({ page, reques
 	await expect(page).toHaveURL(/\/episodes\//);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(EPISODE_TITLE);
 });
+
+test('episode detail preselects or disables subtitles before playback', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+	await page
+		.locator('li.episode')
+		.filter({ has: page.getByRole('link', { name: `Details for ${EPISODE_TITLE}` }) })
+		.locator('.episode-title a')
+		.click();
+	await expect(page).toHaveURL(/\/episodes\//);
+	const detailUrl = page.url();
+
+	const picker = page.getByRole('combobox', { name: 'Subtitles' });
+	await expect(picker).toBeVisible();
+	const options = picker.locator('option');
+	await expect(options).toHaveCount(2);
+	const track = options.filter({ hasText: 'English' });
+	const value = await track.getAttribute('value');
+	expect(value, 'the sidecar subtitle should be offered').toMatch(/^ext:/);
+
+	let payload: { subtitle_id?: string | null } | undefined;
+	await page.route('**/api/v1/items/*/playback-info', async (route) => {
+		payload = route.request().postDataJSON() as typeof payload;
+		await route.continue();
+	});
+
+	await picker.selectOption(value!);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+	await expect(page).toHaveURL(/\/watch\//);
+	await expect.poll(() => payload?.subtitle_id).toBe(value!.slice('ext:'.length));
+
+	await page.goto(detailUrl);
+	payload = undefined;
+	await page.getByRole('combobox', { name: 'Subtitles' }).selectOption('off');
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+	await expect(page).toHaveURL(/\/watch\//);
+	await expect.poll(() => payload?.subtitle_id ?? null).toBeNull();
+});

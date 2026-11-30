@@ -94,7 +94,13 @@ export function formatSubtitle(stream: ProbeStream): string {
 }
 
 function formatExternalSubtitle(subtitle: Subtitle): string {
-	const parts: string[] = [trackName(subtitle.name, subtitle.language)];
+	// Sidecar `name` is a filename (e.g. `Episode.en.srt`); lead with the
+	// language so the subtitle row reads as a language choice.
+	const language = languageLabel(subtitle.language);
+	const name = subtitle.name?.trim();
+	const primary = language ?? name ?? 'Subtitles';
+	const detail = language && name && name.toLowerCase() !== language.toLowerCase() ? ` (${name})` : '';
+	const parts: string[] = [`${primary}${detail}`];
 	const format = codecLabel(subtitle.format);
 	if (format) parts.push(format);
 	return parts.join(' - ');

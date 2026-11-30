@@ -4,6 +4,11 @@
 	import type { ItemDetail } from '../api/types';
 	import { formatRuntime } from '../runtime';
 	import { buildMediaInfo, type MediaTrack } from '../media-info';
+	import {
+		readStoredSubtitleChoice,
+		SUBTITLE_OFF,
+		writeStoredSubtitleChoice
+	} from '../player/subtitle-choice';
 	import { Play, RotateCcw, Heart, Check, Star } from '@lucide/svelte';
 
 	interface Props {
@@ -79,6 +84,30 @@
 		) ?? item.files?.[0]
 	);
 	const media = $derived(buildMediaInfo(mediaFile));
+
+	/** Player choice keys are `emb:<index>` / `ext:<id>`; detail rows use `stream:` / `external:`. */
+	const subtitleOptions = $derived(
+		media.subtitles.map((track) => ({
+			value: track.value
+				.replace(/^stream:/, 'emb:')
+				.replace(/^external:/, 'ext:'),
+			label: track.label
+		}))
+	);
+
+	let selectedSubtitle = $state<string>(SUBTITLE_OFF);
+
+	// Restore any saved choice for the item and drop stale ids left by a rescan.
+	$effect(() => {
+		const id = item.id;
+		const values = subtitleOptions.map((option) => option.value);
+		const saved = readStoredSubtitleChoice(id);
+		selectedSubtitle = saved && values.includes(saved) ? saved : SUBTITLE_OFF;
+	});
+
+	function saveSubtitleChoice(): void {
+		writeStoredSubtitleChoice(item.id, selectedSubtitle);
+	}
 
 	const cast = $derived(
 		(item.people ?? [])
@@ -180,7 +209,24 @@
 					<div class="media-row"><dt>Video</dt><dd>{media.video}</dd></div>
 				{/if}
 				{@render trackRow('Audio', media.audio)}
-				{@render trackRow('Subtitles', media.subtitles)}
+				{#if subtitleOptions.length > 0}
+					<div class="media-row">
+						<dt>Subtitles</dt>
+						<dd>
+							<select
+								aria-label="Subtitles"
+								title="Choose subtitles before playing"
+								bind:value={selectedSubtitle}
+								onchange={saveSubtitleChoice}
+							>
+								<option value={SUBTITLE_OFF}>Off</option>
+								{#each subtitleOptions as option (option.value)}
+									<option value={option.value}>{option.label}</option>
+								{/each}
+							</select>
+						</dd>
+					</div>
+				{/if}
 			</dl>
 		{/if}
 

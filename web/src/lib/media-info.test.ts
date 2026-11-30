@@ -86,3 +86,24 @@ test('buildMediaInfo collects every track and sidecar subtitle', () => {
 	]);
 	assert.deepEqual(buildMediaInfo(null), { video: null, audio: [], subtitles: [] });
 });
+
+test('sidecar subtitle labels lead with the language', () => {
+	const info = buildMediaInfo({
+		id: 'file-2',
+		size_bytes: 1000,
+		missing: false,
+		subtitles: [
+			{
+				id: 'sub-2',
+				name: 'Episode.en.srt',
+				format: 'srt',
+				language: 'en',
+				url: '/sub'
+			}
+		],
+		streams: []
+	});
+	assert.deepEqual(info.subtitles.map((track) => track.label), [
+		'English (Episode.en.srt) - SRT'
+	]);
+});
