@@ -130,7 +130,7 @@ reference document in the repository.
 | [Development](docs/development/development.md) | Running from source, tests, generated artifacts |
 | [Architecture](docs/development/architecture.md) | Runtime topology and module layout |
 | [Decisions](docs/decisions/decisions.md) | Architecture decision records |
-| [Performance Audit](docs/development/performance-audit.md) | Codebase performance review, benchmarks, and resolutions |
+| [Performance Audit](docs/archive/audits/performance-audit.md) | Historical performance review, benchmarks, and resolutions |
 | [Implementation Plan (archive)](docs/archive/plan.md) | Historical phased architecture and agent implementation plan |
 | [Changelog](CHANGELOG.md) | Release history |
 | [Attribution](docs/attribution.md) | TMDB and third-party notices |

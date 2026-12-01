@@ -55,6 +55,9 @@ jobs:
       - name: Check committed OpenAPI schema
         run: uv run python scripts/export_openapi.py --check
 
+      - name: Check committed endpoint index
+        run: uv run python scripts/export_endpoint_index.py --check
+
       - name: Test
         shell: bash
         run: |

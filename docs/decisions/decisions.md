@@ -1,5 +1,124 @@
 # Architecture Decision Records (ADRs)
 
+## ADR index
+
+One line per decision. Read the full ADR only when the line is not enough.
+Numbers 052 and 059 were never assigned.
+
+### Foundations and infrastructure
+
+- [ADR 001: Package and Environment Management with uv](#adr-001-package-and-environment-management-with-uv)
+- [ADR 002: Render Group GID Configuration for Container](#adr-002-render-group-gid-configuration-for-container)
+- [ADR 003: Observable Core Primitives](#adr-003-observable-core-primitives)
+- [ADR 004: Health Endpoint Semantics in Phase 0](#adr-004-health-endpoint-semantics-in-phase-0)
+- [ADR 005: Request ID Trust and Propagation](#adr-005-request-id-trust-and-propagation)
+- [ADR 006: CLI Stub Behavior](#adr-006-cli-stub-behavior)
+- [ADR 007: Container Image and Runtime Hardening](#adr-007-container-image-and-runtime-hardening)
+- [ADR 008: CI Gates and Local Hooks](#adr-008-ci-gates-and-local-hooks)
+- [ADR 009: Async SQLite Foundation, UUIDv7 and Migration Locking](#adr-009-async-sqlite-foundation-uuidv7-and-migration-locking)
+- [ADR 020: OpenAPI Snapshot and Drift Check](#adr-020-openapi-snapshot-and-drift-check)
+- [ADR 035: Developer Test Player Delivery and Scope](#adr-035-developer-test-player-delivery-and-scope)
+- [ADR 070: Move Container Base Image to Debian 13 (Trixie)](#adr-070-move-container-base-image-to-debian-13-trixie)
+
+### Identity and access
+
+- [ADR 010: Phase 1 Identity and Library Schema](#adr-010-phase-1-identity-and-library-schema)
+- [ADR 011: Argon2id Parameters and Credential Input Bounds](#adr-011-argon2id-parameters-and-credential-input-bounds)
+- [ADR 012: Authentication Flow and Token Semantics](#adr-012-authentication-flow-and-token-semantics)
+- [ADR 013: Token Validation Details](#adr-013-token-validation-details)
+- [ADR 014: Media Access Token Format](#adr-014-media-access-token-format)
+- [ADR 015: Library Authorization Returns 404 and Admins Bypass Grants](#adr-015-library-authorization-returns-404-and-admins-bypass-grants)
+- [ADR 016: User Management Safeguards](#adr-016-user-management-safeguards)
+- [ADR 017: Library Path Containment and Visibility](#adr-017-library-path-containment-and-visibility)
+- [ADR 018: Login Throttling and Audit Visibility](#adr-018-login-throttling-and-audit-visibility)
+
+### Jobs, events, and observability
+
+- [ADR 019: Durable Jobs, Claiming and SSE Delivery](#adr-019-durable-jobs-claiming-and-sse-delivery)
+- [ADR 028: Scan Jobs, Scheduling and Watching](#adr-028-scan-jobs-scheduling-and-watching)
+- [ADR 048: Music Play Tracking and ListenBrainz Scrobbling](#adr-048-music-play-tracking-and-listenbrainz-scrobbling)
+- [ADR 062: Administrative Transcode Diagnostics, Session Management, and Log Tailing](#adr-062-administrative-transcode-diagnostics-session-management-and-log-tailing)
+- [ADR 075: Scrobbler Plugins Receive Durable Watch Events](#adr-075-scrobbler-plugins-receive-durable-watch-events)
+- [ADR 076: Generic Plugin Tasks and Schedulers](#adr-076-generic-plugin-tasks-and-schedulers)
+
+### Catalog, scanning, and metadata
+
+- [ADR 021: Typed ffprobe Boundary](#adr-021-typed-ffprobe-boundary)
+- [ADR 022: Catalog Shape, FTS5 and Move Identity](#adr-022-catalog-shape-fts5-and-move-identity)
+- [ADR 023: Scanner Reconciliation and Safeguards](#adr-023-scanner-reconciliation-and-safeguards)
+- [ADR 024: Filename Parsing Rules](#adr-024-filename-parsing-rules)
+- [ADR 025: Metadata Providers and Caching](#adr-025-metadata-providers-and-caching)
+- [ADR 026: Matching, Scoring and Retry Policy](#adr-026-matching-scoring-and-retry-policy)
+- [ADR 027: Artwork Caching and Variants](#adr-027-artwork-caching-and-variants)
+- [ADR 029: Phase 2 Acceptance Fixtures and Real-Probe Measurement](#adr-029-phase-2-acceptance-fixtures-and-real-probe-measurement)
+- [ADR 030: Catalog Read API, Cursor Design and Artwork Authentication](#adr-030-catalog-read-api-cursor-design-and-artwork-authentication)
+- [ADR 037: TV Shows Data Model Hierarchy and MediaFile Linkage](#adr-037-tv-shows-data-model-hierarchy-and-mediafile-linkage)
+- [ADR 038: TV Episode Parsing Rules and Folder Hints](#adr-038-tv-episode-parsing-rules-and-folder-hints)
+- [ADR 039: TMDB TV Metadata Mapping and Episode Groups Policy](#adr-039-tmdb-tv-metadata-mapping-and-episode-groups-policy)
+- [ADR 040: TV Series Scanner, Cascade Reconciliation and Manual Rematch](#adr-040-tv-series-scanner-cascade-reconciliation-and-manual-rematch)
+- [ADR 041: TV Shows API Endpoints, Next-Up Progression, and Shelf Integration](#adr-041-tv-shows-api-endpoints-next-up-progression-and-shelf-integration)
+- [ADR 042: Local TV Metadata Discovery via tvshow.nfo and episode.nfo](#adr-042-local-tv-metadata-discovery-via-tvshownfo-and-episodenfo)
+- [ADR 043: Music Catalog and Playlist Models](#adr-043-music-catalog-and-playlist-models)
+- [ADR 044: Mutagen Tag Reading and Music Scanner Integration](#adr-044-mutagen-tag-reading-and-music-scanner-integration)
+- [ADR 045: MusicBrainz and Cover Art Archive Metadata Enrichment](#adr-045-musicbrainz-and-cover-art-archive-metadata-enrichment)
+- [ADR 046: Native Music and Playlist API Architecture](#adr-046-native-music-and-playlist-api-architecture)
+- [ADR 047: Direct Audio Streaming and Gapless-Friendly Range Support](#adr-047-direct-audio-streaming-and-gapless-friendly-range-support)
+- [ADR 049: Book Catalog and Reading Progress Data Model](#adr-049-book-catalog-and-reading-progress-data-model)
+- [ADR 050: In-Process Book Readers and PDF Cover Extraction Licensing](#adr-050-in-process-book-readers-and-pdf-cover-extraction-licensing)
+- [ADR 051: Open Library and Google Books Metadata Providers](#adr-051-open-library-and-google-books-metadata-providers)
+- [ADR 065: Database-Overridden Metadata Provider API Keys](#adr-065-database-overridden-metadata-provider-api-keys)
+- [ADR 066: Jellyfin-Style Plugin System and Metadata Provider Decoupling](#adr-066-jellyfin-style-plugin-system-and-metadata-provider-decoupling)
+- [ADR 072: Visibility of Soft-Deleted Media](#adr-072-visibility-of-soft-deleted-media)
+
+### Playback and transcoding
+
+- [ADR 031: Direct Streaming, Range Semantics and Path Containment](#adr-031-direct-streaming-range-semantics-and-path-containment)
+- [ADR 032: Playback State Writes and Auto-Watched Semantics](#adr-032-playback-state-writes-and-auto-watched-semantics)
+- [ADR 033: Home Shelf Membership and Ordering](#adr-033-home-shelf-membership-and-ordering)
+- [ADR 034: Subtitle IDs, Live Discovery and WebVTT Conversion](#adr-034-subtitle-ids-live-discovery-and-webvtt-conversion)
+- [ADR 036: Playback-Info Request/Response Contract](#adr-036-playback-info-requestresponse-contract)
+- [ADR 053: VAAPI Capability Probe and Hardware Encoder Verification](#adr-053-vaapi-capability-probe-and-hardware-encoder-verification)
+- [ADR 054: Client Capability Profiles and Preset Resolution](#adr-054-client-capability-profiles-and-preset-resolution)
+- [ADR 055: Pure-Function Playback Decision Engine and Transcode Matrix](#adr-055-pure-function-playback-decision-engine-and-transcode-matrix)
+- [ADR 056: Deterministic FFmpeg Command Builder and Pipeline Snapshots](#adr-056-deterministic-ffmpeg-command-builder-and-pipeline-snapshots)
+- [ADR 057: Transcode Session Manager, Concurrency Caps, and Hardware Crash Fallback](#adr-057-transcode-session-manager-concurrency-caps-and-hardware-crash-fallback)
+- [ADR 058: HLS fMP4 Delivery and Token Propagation](#adr-058-hls-fmp4-delivery-and-token-propagation)
+- [ADR 060: Direct On-the-Fly Music Transcoding Pipeline](#adr-060-direct-on-the-fly-music-transcoding-pipeline)
+- [ADR 061: Developer Test Player Transcoding and HLS Integration](#adr-061-developer-test-player-transcoding-and-hls-integration)
+- [ADR 064: Remove AMD Hardware Transcoding Support](#adr-064-remove-amd-hardware-transcoding-support)
+- [ADR 069: Ordered Conditional Transcode Targets](#adr-069-ordered-conditional-transcode-targets)
+- [ADR 071: Quality Selection via Negotiated Ceilings](#adr-071-quality-selection-via-negotiated-ceilings)
+
+### Web client
+
+- [ADR 063: Frontend Framework Selection (Phase 9, Step 1)](#adr-063-frontend-framework-selection-phase-9-step-1)
+- [ADR 067: Migration from Video.js to Native HTML5 Video, hls.js, and Jellyfin ASS Subtitle Pipeline](#adr-067-migration-from-videojs-to-native-html5-video-hlsjs-and-jellyfin-ass-subtitle-pipeline)
+- [ADR 068: Remove Legacy Compatibility Shims Before Public Release](#adr-068-remove-legacy-compatibility-shims-before-public-release)
+- [ADR 073: ReplayGain Is Opt-In to Preserve Background Playback](#adr-073-replaygain-is-opt-in-to-preserve-background-playback)
+- [ADR 074: Web Build Target ES2022](#adr-074-web-build-target-es2022)
+
+## Current constraints
+
+Check these before proposing a change in the affected area.
+
+- Hidden libraries and items return 404, never 403 (ADR 015).
+- The committed OpenAPI schema is a CI gate; regenerate it with the client
+  types and endpoint index when a route or model changes (ADR 020).
+- AMD VAAPI support was removed; Intel QuickSync and software x264 are the
+  supported transcode paths (ADR 064).
+- Online provider credentials and enabled state come only from plugin config in
+  the `settings` table. No environment-variable fallback and no legacy
+  `/api/v1/admin/metadata/settings` API (ADRs 066, 068).
+- Playback uses native HTML5 video, hls.js, and JASSUB for ASS subtitles.
+  Video.js is removed (ADR 067).
+- Legacy compatibility shims were removed before public release. Do not add
+  aliases, tolerant parsing, or a second source of truth (ADR 068).
+- Plugin network work belongs in durable jobs, not request handlers (ADRs 075,
+  076).
+- Web build target is ES2022 (ADR 074).
+
+---
+
 ## ADR 001: Package and Environment Management with uv
 
 - **Date:** 2026-10-21

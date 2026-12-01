@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin **Metadata** tab and `GET`/`PUT /api/v1/admin/metadata/settings` for managing online metadata provider API keys. TMDB and Google Books keys are stored in the database, override environment values, and are picked up by the worker without a restart. `HEARTH_GOOGLE_BOOKS_API_KEY` adds Google Books API-key support.
 
 ### Changed
+- Documentation reorganized for agent use: `AGENTS.md` is now a short contract, `docs/README.md` routes by task, `docs/development/agent-recipes.md` lists change recipes, ADRs have an index, and historical audits moved to `docs/archive/audits/`. Added a generated endpoint index and `./scripts/verify.sh`.
 - Clicking a series episode still or title now opens the episode detail page. Playback starts only from the play control on the still.
 - Video playback now leaves the fullscreen player when an item finishes with no next episode to play. It returns to the page that opened the player (home, detail, library, or search), or to Home for a direct `/watch` load. Autoplaying through several episodes replaces the history entry instead of stacking them, so leaving still lands on the original page.
 - Web build target raised from `es2019` to `es2022` (ADR 074): modern browsers and 2024+ TVs only. Locally measured all JS/CSS −98,208 raw / −26,093 gzip bytes and first-load preloads −11,278 raw / −3,188 gzip; 2020/2022 Tizen engines are no longer supported.

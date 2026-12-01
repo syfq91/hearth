@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run every local check that CI requires, in CI order.
+#
+#   ./scripts/verify.sh                       full chain
+#   HEARTH_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   backend checks only
+#
+# Run this before opening a pull request. Individual commands remain available
+# in docs/development/development.md when you need a focused check.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+printf '%s\n' '[verify] ruff format'
+uv run ruff format --check
+printf '%s\n' '[verify] ruff check'
+uv run ruff check
+printf '%s\n' '[verify] mypy'
+uv run mypy app
+printf '%s\n' '[verify] OpenAPI schema'
+uv run python scripts/export_openapi.py --check
+printf '%s\n' '[verify] TypeScript client'
+uv run python scripts/generate_client.py --check
+printf '%s\n' '[verify] endpoint index'
+uv run python scripts/export_endpoint_index.py --check
+printf '%s\n' '[verify] pytest'
+uv run pytest -q
+
+if [ "${HEARTH_VERIFY_SKIP_WEB:-0}" != "1" ]; then
+  printf '%s\n' '[verify] web type check and build'
+  (
+    cd web
+    npm run check
+    npm run build
+  )
+else
+  printf '%s\n' '[verify] web checks skipped'
+fi
+
+printf '%s\n' '[verify] all checks passed'

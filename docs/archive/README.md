@@ -15,6 +15,16 @@ For current guidance, start at the [documentation index](../README.md).
 | [Video Player Improvement Plan](video-player-improvement-plan.md) | Web player and ASS subtitle improvements |
 | [Release Checklist](release-checklist.md) | 1.0.0 release acceptance checklist |
 
+Historical audits live in [`audits/`](audits/). They are frozen snapshots, not
+open work items. Verify any finding against current source before acting.
+
+| Audit | Contents |
+| --- | --- |
+| [Backend Bug Audit](audits/backend-bug-audit.md) | Backend code and security review (2026-11-23) |
+| [UI Bug Audit](audits/ui-bug-audit.md) | Web client logic and UI review (2026-11-23) |
+| [Performance Audit](audits/performance-audit.md) | Benchmarks and optimization log (2024-11-09) |
+| [Video Playback & Subtitle Audit](audits/video-playback-subtitle-audit.md) | Playback latency and subtitle sync review |
+
 Current documentation lives in:
 
 - [`guides/`](../guides/) — operator guides

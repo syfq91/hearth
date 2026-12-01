@@ -1,8 +1,9 @@
 # Development Guide
 
 This guide covers running Hearth from source, the test and lint commands, and
-the generated artifacts that must be kept in sync. For the runtime design, see
-[architecture.md](architecture.md); for the HTTP contract, see [api.md](api.md).
+the generated artifacts that must be kept in sync. For common change recipes,
+see [agent-recipes.md](agent-recipes.md); for the runtime design,
+[architecture.md](architecture.md); for the HTTP contract, [api.md](api.md).
 
 ## Prerequisites
 
@@ -73,6 +74,28 @@ use your configured data directory. Hardware tests are marked `vaapi` and
 container-level backup tests are marked `container_e2e` (opt in with
 `HEARTH_CONTAINER_E2E=1`).
 
+### Where to add a test
+
+| Change under test | Layer | Location |
+| --- | --- | --- |
+| Pure logic, contracts with stubs | Unit | `tests/unit/` |
+| DB models, migrations, real ASGI routes and auth | Integration | `tests/integration/` |
+| Security invariant or hardening regression | Security | `tests/security/` |
+| Hardware VAAPI behavior | Integration, marked `vaapi` | `tests/integration/` |
+| Container backup and restore | E2E, marked `container_e2e` | `tests/e2e/` |
+| Browser-visible flow | Playwright | `web/e2e/` |
+
+Shared fixtures in `tests/conftest.py`:
+
+- `db_settings` — isolated `Settings` backed by `tmp_path`.
+- `db_sessionmaker` — migrated async session factory.
+- `db_session` — one session for direct database seeding.
+- `api_client` — ASGI client with lifespan against the real app.
+
+Use fakes from `tests/support.py` or provider-specific fakes. Tests must not
+need network access or production providers. Every bug fix and new contract
+needs a regression test.
+
 Web checks:
 
 ```bash
@@ -88,12 +111,13 @@ cd ..
 
 ## Generated artifacts
 
-Two files are generated and diff-checked in CI. Regenerate both whenever a
-route, schema, or response model changes:
+Three files are generated and diff-checked in CI. Regenerate all three
+whenever a route, request model, or response model changes:
 
 ```bash
-uv run python scripts/export_openapi.py       # docs/openapi.json
-uv run python scripts/generate_client.py      # packages/client/src/schema.d.ts
+uv run python scripts/export_openapi.py          # docs/openapi.json
+uv run python scripts/generate_client.py         # packages/client/src/schema.d.ts
+uv run python scripts/export_endpoint_index.py   # docs/development/endpoint-index.md
 ```
 
 Check them without writing:
@@ -101,10 +125,26 @@ Check them without writing:
 ```bash
 uv run python scripts/export_openapi.py --check
 uv run python scripts/generate_client.py --check
+uv run python scripts/export_endpoint_index.py --check
 ```
 
 The Svelte app imports the generated schema through
-`web/src/lib/api/types.ts` (`@hearth/client`).
+`web/src/lib/api/types.ts` (`@hearth/client`). Do not read `docs/openapi.json`
+or `packages/client/src/schema.d.ts` whole. Use
+[endpoint-index.md](endpoint-index.md) to find a route.
+
+## Verification
+
+Run every check that CI requires with one command:
+
+```bash
+./scripts/verify.sh
+HEARTH_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   # backend checks only
+```
+
+It runs ruff format and lint, mypy, all three artifact checks, pytest, and the
+web type check plus static build. Individual commands above remain available
+for focused runs. `.github/workflows/ci.yml` is the source of truth.
 
 ## Developer test player
 
