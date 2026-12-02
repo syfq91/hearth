@@ -62,6 +62,59 @@ test('episode still and title open details, not playback', async ({ page, reques
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(EPISODE_TITLE);
 });
 
+test('a late next-episode lookup cannot show the previous episode prompt', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+
+	const first = page.getByRole('link', { name: `Play ${EPISODE_TITLE}` });
+	const second = page.getByRole('link', { name: 'Play The Departure' });
+	await expect(first).toBeVisible();
+	await expect(second).toBeVisible();
+	const firstHref = (await first.getAttribute('href'))!;
+	const secondHref = (await second.getAttribute('href'))!;
+
+	await page.goto(firstHref);
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+
+	// Hold the first episode's lookup so navigation happens before it resolves.
+	let releaseLookup: (() => void) | undefined;
+	let delayed = false;
+	await page.route('**/api/v1/episodes/*', async (route) => {
+		if (route.request().method() === 'GET' && !delayed) {
+			delayed = true;
+			await new Promise<void>((resolve) => {
+				releaseLookup = resolve;
+			});
+		}
+		await route.continue();
+	});
+
+	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
+	await expect.poll(() => typeof releaseLookup).toBe('function');
+
+	// An in-app link keeps the watch component mounted, as Play next episode does.
+	await page.evaluate((href) => {
+		const link = document.createElement('a');
+		link.href = href;
+		link.id = 'test-next-link';
+		link.textContent = 'Next episode';
+		document.body.appendChild(link);
+	}, secondHref);
+	await page.locator('#test-next-link').click();
+	await expect(page).toHaveURL(secondHref);
+
+	releaseLookup!();
+	await page.waitForTimeout(1_000);
+	await expect(page).toHaveURL(secondHref);
+	await expect(page.getByRole('dialog', { name: 'Up next' })).toHaveCount(0);
+});
+
 test('episode detail preselects or disables subtitles before playback', async ({
 	page,
 	request

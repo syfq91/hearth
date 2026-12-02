@@ -1,6 +1,6 @@
 <script lang="ts">
 	import VideoPlayer from '../../../lib/components/VideoPlayer.svelte';
-	import { findNextEpisode, type NextEpisode } from '../../../lib/api/next-episode';
+	import { findNextEpisodeForItem, type NextEpisode } from '../../../lib/api/next-episode';
 	import { getReturnTarget } from '../../../lib/player/return-navigation';
 	import { goto } from '$app/navigation';
 	import { session } from '../../../lib/auth.svelte';
@@ -37,6 +37,7 @@
 	}
 
 	async function handleEnded(): Promise<void> {
+		const itemId = data.item.id;
 		ended = true;
 		returnFocus = document.activeElement as HTMLElement | null;
 		if (data.item.type !== 'episode') {
@@ -49,11 +50,16 @@
 			leavePlayer();
 			return;
 		}
+		let found: NextEpisode | null = null;
 		try {
-			next = await findNextEpisode(data.item.id);
+			found = await findNextEpisodeForItem(itemId, () => data.item.id);
 		} catch {
-			next = null;
+			found = null;
 		}
+		// The player stays mounted across episode navigation. A stale lookup
+		// must not set state or navigate away from the item now on screen.
+		if (data.item.id !== itemId) return;
+		next = found;
 		if (!next) {
 			leavePlayer();
 			return;

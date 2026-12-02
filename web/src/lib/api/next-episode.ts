@@ -55,3 +55,17 @@ export async function findNextEpisode(episodeId: string): Promise<NextEpisode | 
 	}
 	return null;
 }
+
+/**
+ * Resolve a next-episode lookup only while the player still shows the episode
+ * that started it. A response arriving after fast navigation must not set the
+ * up-next prompt for the previous episode (UI-019).
+ */
+export async function findNextEpisodeForItem(
+	episodeId: string,
+	currentItemId: () => string,
+	lookup: (id: string) => Promise<NextEpisode | null> = findNextEpisode
+): Promise<NextEpisode | null> {
+	const next = await lookup(episodeId);
+	return currentItemId() === episodeId ? next : null;
+}
