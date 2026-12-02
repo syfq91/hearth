@@ -2,7 +2,7 @@
  * Series browsing: episode cards carry the same playback/state controls as
  * home posters, and episode titles open details instead of starting playback.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
 	EPISODE_TITLE,
 	seedSeries,
@@ -78,11 +78,9 @@ test('a late next-episode lookup cannot show the previous episode prompt', async
 	const firstHref = (await first.getAttribute('href'))!;
 	const secondHref = (await second.getAttribute('href'))!;
 
-	await page.goto(firstHref);
-	const video = page.locator('video');
-	await expect(video).toBeVisible();
-
 	// Hold the first episode's lookup so navigation happens before it resolves.
+	// The pre-roll can start this lookup as soon as playback begins, so install
+	// the route before opening the watch page.
 	let releaseLookup: (() => void) | undefined;
 	let delayed = false;
 	await page.route('**/api/v1/episodes/*', async (route) => {
@@ -94,6 +92,10 @@ test('a late next-episode lookup cannot show the previous episode prompt', async
 		}
 		await route.continue();
 	});
+
+	await page.goto(firstHref);
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
 
 	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
 	await expect.poll(() => typeof releaseLookup).toBe('function');
@@ -113,6 +115,96 @@ test('a late next-episode lookup cannot show the previous episode prompt', async
 	await page.waitForTimeout(1_000);
 	await expect(page).toHaveURL(secondHref);
 	await expect(page.getByRole('dialog', { name: 'Up next' })).toHaveCount(0);
+});
+
+/**
+ * The episode fixture is 12s long. Reporting 40s to the client puts the fixed
+ * 30s up-next threshold at 10s, so the early card can be tested without a new
+ * long-form fixture.
+ */
+async function reportLongDuration(page: Page): Promise<void> {
+	await page.route('**/api/v1/items/*/playback-info', async (route) => {
+		const response = await route.fetch();
+		const body = (await response.json()) as { file: { duration_seconds?: number } };
+		body.file.duration_seconds = 40;
+		await route.fulfill({ response, json: body });
+	});
+}
+
+test('up-next appears near the end, Dismiss hides the early card, end still prompts', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+	const first = page.getByRole('link', { name: `Play ${EPISODE_TITLE}` });
+	await expect(first).toBeVisible();
+	const firstHref = (await first.getAttribute('href'))!;
+	await reportLongDuration(page);
+
+	await page.goto(firstHref);
+	await expect(page).toHaveURL(firstHref);
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+
+	const dialog = page.getByRole('dialog', { name: 'Up next' });
+	await expect(dialog).toHaveCount(0);
+
+	await video.evaluate((el: HTMLVideoElement) => {
+		el.currentTime = 11;
+	});
+	await expect(dialog).toBeVisible({ timeout: 15_000 });
+	await expect(dialog).toContainText('The Departure');
+
+	await dialog.getByRole('button', { name: 'Dismiss' }).click();
+	await expect(dialog).toHaveCount(0);
+	await video.evaluate((el: HTMLVideoElement) => {
+		el.currentTime = 11.5;
+	});
+	await expect(dialog).toHaveCount(0);
+
+	// The end-of-video fallback still offers the prompt after an early dismiss.
+	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
+	await expect(dialog).toBeVisible({ timeout: 15_000 });
+	await expect(dialog).toContainText('The Departure');
+});
+
+test('up-next Play now replaces the episode route', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	const seriesId = await seedSeries(request, pair);
+	await signIn(page, pair);
+	await page.goto(`/series/${seriesId}`);
+	const first = page.getByRole('link', { name: `Play ${EPISODE_TITLE}` });
+	const second = page.getByRole('link', { name: 'Play The Departure' });
+	await expect(first).toBeVisible();
+	await expect(second).toBeVisible();
+	const firstHref = (await first.getAttribute('href'))!;
+	const secondHref = (await second.getAttribute('href'))!;
+	await reportLongDuration(page);
+
+	await page.goto(firstHref);
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await video.evaluate((el: HTMLVideoElement) => {
+		el.currentTime = 11;
+	});
+
+	const dialog = page.getByRole('dialog', { name: 'Up next' });
+	await expect(dialog).toBeVisible({ timeout: 15_000 });
+	await dialog.getByRole('button', { name: 'Play now' }).click();
+	await expect(page).toHaveURL(secondHref);
+
+	// `replace: true` leaves no finished episode in the history stack.
+	await page.goBack();
+	await expect(page).toHaveURL(`/series/${seriesId}`);
 });
 
 test('episode detail preselects or disables subtitles before playback', async ({

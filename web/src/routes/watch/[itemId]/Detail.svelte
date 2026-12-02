@@ -18,6 +18,8 @@
 	let dialogEl = $state<HTMLDivElement | null>(null);
 	/** Focus before the dialog opened, restored on dismiss. */
 	let returnFocus: HTMLElement | null = null;
+	/** In-flight next-episode lookup, shared by the pre-roll and end paths. */
+	let lookupPromise: Promise<void> | null = null;
 
 	// A new episode (or a reload) clears any previous up-next prompt.
 	$effect(() => {
@@ -26,6 +28,7 @@
 		next = null;
 		dismissed = false;
 		lookupStarted = false;
+		lookupPromise = null;
 	});
 
 	// Move focus into the prompt when it appears, so keyboard and D-pad users
@@ -54,16 +57,21 @@
 		next = found;
 	}
 
+	function startLookup(itemId: string): Promise<void> {
+		lookupStarted = true;
+		lookupPromise = lookupNext(itemId);
+		return lookupPromise;
+	}
+
 	async function handleTimeUpdate(currentSeconds: number, durationSeconds: number): Promise<void> {
 		if (data.item.type !== 'episode' || lookupStarted || dismissed || ended) return;
 		if ((session.user?.auto_play_next ?? 'prompt') === 'no') return;
 		if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
 		if (currentSeconds < durationSeconds - UP_NEXT_LEAD_SECONDS) return;
 
-		lookupStarted = true;
 		const itemId = data.item.id;
 		returnFocus = document.activeElement as HTMLElement | null;
-		await lookupNext(itemId);
+		await startLookup(itemId);
 		if (data.item.id === itemId && next) ended = true;
 	}
 
@@ -79,11 +87,9 @@
 			leavePlayer();
 			return;
 		}
-		if (!lookupStarted) {
-			lookupStarted = true;
-			await lookupNext(itemId);
-			if (data.item.id !== itemId) return;
-		}
+		if (!lookupStarted) await startLookup(itemId);
+		else if (lookupPromise) await lookupPromise;
+		if (data.item.id !== itemId) return;
 		if (!next) {
 			leavePlayer();
 			return;
@@ -158,7 +164,8 @@
 		border-radius: var(--radius);
 		padding: 1rem 1.25rem;
 		box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
-		z-index: 30;
+		/* Above the shared player chrome (z-index 40) so its buttons are clickable. */
+		z-index: 50;
 	}
 
 	.kicker {
