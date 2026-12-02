@@ -796,8 +796,19 @@
 						></div>
 					{/each}
 					<div class="played-bar" style="width: {progressPct}%;"></div>
-					{#each chapterMarkers as marker (marker.pct)}
-						<div class="chapter-marker" style="left: {marker.pct}%;"></div>
+					{#each chapterMarkers as marker, index (marker.startSeconds)}
+						<button
+							type="button"
+							class="chapter-marker"
+							style="left: {marker.pct}%;"
+							aria-label="Go to chapter: {marker.title ?? `Chapter ${index + 1}`} at {formatTime(
+								marker.startSeconds
+							)}"
+							onclick={(e) => {
+								e.stopPropagation();
+								seekChapter(index);
+							}}
+						></button>
 					{/each}
 					<div class="scrub-thumb" style="left: {progressPct}%;"></div>
 				</div>
@@ -1329,9 +1340,11 @@
 		top: 0;
 		bottom: 0;
 		width: 2px;
+		padding: 0;
+		border: none;
 		background: rgba(255, 255, 255, 0.55);
 		transform: translateX(-50%);
-		pointer-events: none;
+		cursor: pointer;
 		border-radius: 1px;
 		transition: background 0.15s ease;
 	}
@@ -1339,6 +1352,11 @@
 	.seekbar-container:hover .chapter-marker,
 	.seekbar-container:focus-visible .chapter-marker {
 		background: rgba(255, 255, 255, 0.75);
+	}
+
+	.chapter-marker:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.controls-row {
