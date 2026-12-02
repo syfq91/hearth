@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Episodes now show a coming-up-next card 30 seconds before the end when autoplay is not off. Dismiss hides the early card for that item, the end-of-video prompt remains as a fallback, and Play now replaces the current episode in navigation history. A late next-episode lookup from a previous item is still discarded.
+- The Stream Info control now also opens a compact statistics panel with total bitrate, HLS rendition, bandwidth, segment throughput and encoder fps. The existing playback mode badge stays in place.
 - Video player preferences now persist in `localStorage` under `hearth.player_preferences_v1`: forward and replay skip lengths (1-120 s) plus the chrome hide delay (1000-10000 ms). Skip buttons, keyboard shortcuts and seekbar arrows use the configured lengths; the compact settings menu exposes bounded number inputs for all three.
 - Video players now offer `Contain`, `Cover` and `Fill` aspect ratios in the speed and compact settings menus. The video's `object-fit` follows the choice and subtitle overlays are remeasured on change.
 - Video players with chapter metadata now show previous/next chapter buttons, a chapter list menu, and clickable chapter ticks on the seekbar. `PageUp`/`PageDown` step between chapters. Chapter targets use the same content-time conversion as the seekbar, so direct play and HLS land on the same boundary without renegotiating playback.

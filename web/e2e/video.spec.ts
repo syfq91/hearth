@@ -486,3 +486,39 @@ test('aspect ratio choices change the video object-fit', async ({ page, request 
 		.poll(() => video.evaluate((el: HTMLVideoElement) => getComputedStyle(el).objectFit))
 		.toBe('cover');
 });
+
+test('stream info keeps the mode badge and shows a compact stats panel', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+
+	// The 320x180 fixture normally direct-plays at every quality ceiling.
+	// Drop the client's video codec list so playback-info must transcode and
+	// hls.js reports level and bandwidth stats.
+	await page.route('**/api/v1/items/*/playback-info', async (route) => {
+		const body = route.request().postDataJSON() as Record<string, unknown>;
+		const capabilities = (body['capabilities'] ?? {}) as Record<string, unknown>;
+		body['capabilities'] = { ...capabilities, video_codecs: [] };
+		await route.continue({ postData: JSON.stringify(body) });
+	});
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+
+	await page.mouse.move(10, 10);
+	await page.getByRole('button', { name: 'Stream information' }).click();
+	await expect(page.locator('.mode-headline')).toContainText('Transcoding');
+
+	const stats = page.getByRole('status', { name: 'Stream statistics' });
+	await expect(stats).toBeVisible();
+	await expect(stats).toContainText('Bitrate');
+	await expect(stats).toContainText('Rendition', { timeout: 10_000 });
+	await expect(stats).toContainText('Bandwidth', { timeout: 10_000 });
+});

@@ -1249,6 +1249,28 @@
 					{/if}
 				</span>
 			{/if}
+			<div class="stats-panel" role="status" aria-label="Stream statistics">
+				<span class="stats-label">Bitrate</span>
+				<span class="stats-value">{formatBitrate(streamBitrate)}</span>
+				{#if streamStats && streamStats.levelBitrate > 0}
+					<span class="stats-label">Rendition</span>
+					<span class="stats-value">{formatBitrate(streamStats.levelBitrate)}</span>
+				{/if}
+				{#if streamStats && streamStats.bandwidthEstimate > 0}
+					<span class="stats-label">Bandwidth</span>
+					<span class="stats-value">{formatBitrate(streamStats.bandwidthEstimate)}</span>
+				{/if}
+				{#if streamStats && streamStats.measuredBitrate > 0}
+					<span class="stats-label">Segment</span>
+					<span class="stats-value">{formatBitrate(streamStats.measuredBitrate)}</span>
+				{/if}
+				{#if transcodeStats?.fps != null}
+					<span class="stats-label">Encoder</span>
+					<span class="stats-value">
+						{transcodeStats.fps.toFixed(1)} fps{#if transcodeStats.speed} {transcodeStats.speed}{/if}
+					</span>
+				{/if}
+			</div>
 		</div>
 	{/if}
 </div>
@@ -1784,6 +1806,24 @@
 	.mode-headline {
 		font-weight: 700;
 		color: var(--accent);
+	}
+
+	.stats-panel {
+		display: grid;
+		grid-template-columns: auto auto;
+		gap: 0.12rem 0.75rem;
+		margin-top: 0.3rem;
+		padding-top: 0.3rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.stats-label {
+		color: var(--muted);
+	}
+
+	.stats-value {
+		font-variant-numeric: tabular-nums;
+		text-align: right;
 	}
 
 	.banner {
