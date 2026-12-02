@@ -17,6 +17,7 @@
 		Captions,
 		Gauge,
 		MonitorPlay,
+		ListVideo,
 		Settings2,
 		SkipBack,
 		SkipForward
@@ -66,7 +67,9 @@
 	let transcodeStats = $state<{ fps: number | null; speed: string | null; is_paused: boolean } | null>(
 		null
 	);
-	let openMenu = $state<'audio' | 'subtitle' | 'speed' | 'quality' | 'settings' | null>(null);
+	let openMenu = $state<'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings' | null>(
+		null
+	);
 	let chromeVisible = $state(true);
 	let isFullscreen = $state(false);
 	let isPip = $state(false);
@@ -177,7 +180,9 @@
 		chrome.toggle();
 	}
 
-	function toggleMenu(menu: 'audio' | 'subtitle' | 'speed' | 'quality' | 'settings'): void {
+	function toggleMenu(
+		menu: 'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings'
+	): void {
 		openMenu = openMenu === menu ? null : menu;
 		chrome.reveal();
 	}
@@ -588,11 +593,13 @@
 					? 'Audio tracks'
 					: openMenu === 'subtitle'
 						? 'Subtitle tracks'
-						: openMenu === 'quality'
-							? 'Playback quality'
-							: openMenu === 'settings'
-								? 'Player settings'
-								: 'Playback speed'}
+						: openMenu === 'chapter'
+							? 'Chapters'
+							: openMenu === 'quality'
+								? 'Playback quality'
+								: openMenu === 'settings'
+									? 'Player settings'
+									: 'Playback speed'}
 			>
 				{#if openMenu === 'audio'}
 					<div class="menu-heading" role="presentation">Audio</div>
@@ -726,6 +733,21 @@
 							Stream info
 						</button>
 					{/if}
+				{:else if openMenu === 'chapter'}
+					<div class="menu-heading" role="presentation">Chapters</div>
+					{#each chapterMarkers as marker, index (marker.startSeconds)}
+						<button
+							type="button"
+							role="menuitemradio"
+							aria-checked={index === activeChapter}
+							class="menu-item"
+							class:selected={index === activeChapter}
+							onclick={() => seekChapter(index)}
+						>
+							<span>{marker.title ?? `Chapter ${index + 1}`}</span>
+							<span class="menu-item-detail">{formatTime(marker.startSeconds)}</span>
+						</button>
+					{/each}
 				{:else}
 					<div class="menu-heading" role="presentation">Playback speed</div>
 					{#each PLAYBACK_RATES as rate (rate)}
@@ -898,6 +920,22 @@
 
 			<div class="controls-right">
 				<div class="controls-pill">
+					<!-- Chapters -->
+					{#if chapterMarkers.length > 0}
+						<button
+							type="button"
+							class="icon-btn"
+							class:active={openMenu === 'chapter'}
+							onclick={() => toggleMenu('chapter')}
+							title="Chapters"
+							aria-label="Chapters"
+							aria-haspopup="menu"
+							aria-expanded={openMenu === 'chapter'}
+						>
+							<ListVideo size={18} />
+						</button>
+					{/if}
+
 					<!-- Audio selector -->
 				{#if availableAudio.length > 1}
 					<button
