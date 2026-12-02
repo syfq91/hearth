@@ -17,6 +17,8 @@ export interface AutoHideChrome {
 	/** Hide immediately and cancel the pending timer. */
 	hide(): void;
 	toggle(): void;
+	/** Change the idle delay; an active countdown starts over. */
+	setHideDelayMs(ms: number): void;
 	/** Cancel the pending timer, e.g. on component teardown. */
 	dispose(): void;
 }
@@ -27,7 +29,7 @@ export interface AutoHideChrome {
  * with the repo's plain-Node test runner; owners mirror `visible` into `$state`.
  */
 export function createAutoHideChrome(options: AutoHideChromeOptions): AutoHideChrome {
-	const hideDelayMs = options.hideDelayMs ?? CHROME_HIDE_MS;
+	let hideDelayMs = options.hideDelayMs ?? CHROME_HIDE_MS;
 	let visible = true;
 	let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -71,6 +73,12 @@ export function createAutoHideChrome(options: AutoHideChromeOptions): AutoHideCh
 		else reveal();
 	}
 
+	function setHideDelay(ms: number): void {
+		if (!Number.isFinite(ms) || ms <= 0 || ms === hideDelayMs) return;
+		hideDelayMs = ms;
+		if (visible) scheduleHide();
+	}
+
 	return {
 		get visible() {
 			return visible;
@@ -78,6 +86,7 @@ export function createAutoHideChrome(options: AutoHideChromeOptions): AutoHideCh
 		reveal,
 		hide,
 		toggle,
+		setHideDelayMs: setHideDelay,
 		dispose: clearTimer
 	};
 }

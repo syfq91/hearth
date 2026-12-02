@@ -76,8 +76,10 @@
 	let openMenu = $state<'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings' | null>(
 		null
 	);
+	const initialPreferences = loadPlayerPreferences();
 	let aspectMode = $state<AspectMode>('contain');
-	let preferences = $state<PlayerPreferences>(loadPlayerPreferences());
+	let preferences = $state<PlayerPreferences>(initialPreferences);
+	let pointerHeld = $state(false);
 	let chromeVisible = $state(true);
 	let isFullscreen = $state(false);
 	let isPip = $state(false);
@@ -176,12 +178,15 @@
 	});
 
 	const chrome = createAutoHideChrome({
-		persist: () => isPaused || loading || !!loadError || !!openMenu,
+		hideDelayMs: initialPreferences.chrome_hide_ms,
+		persist: () =>
+			isPaused || loading || !!loadError || !!openMenu || showSubSync || pointerHeld,
 		onChange: (visible) => {
 			chromeVisible = visible;
 		}
 	});
 	$effect(() => () => chrome.dispose());
+	$effect(() => chrome.setHideDelayMs(preferences.chrome_hide_ms));
 
 	$effect(() => {
 		void isPaused;
@@ -565,7 +570,12 @@
 	});
 </script>
 
-<ActivityBridge onactivity={chrome.reveal} />
+<ActivityBridge
+	onactivity={chrome.reveal}
+	onhold={(held) => {
+		pointerHeld = held;
+	}}
+/>
 <svelte:window onkeydown={handleKeydown} />
 
 <div

@@ -7,14 +7,26 @@
 	 */
 	interface Props {
 		onactivity: () => void;
+		/** True while a pointer is held down, so the chrome stays visible. */
+		onhold?: (held: boolean) => void;
 	}
 
-	let { onactivity }: Props = $props();
+	let { onactivity, onhold }: Props = $props();
+
+	function releaseHold(): void {
+		onhold?.(false);
+	}
 </script>
 
 <svelte:window
 	onpointermove={onactivity}
-	onpointerdown={onactivity}
+	onpointerdown={() => {
+		onactivity();
+		onhold?.(true);
+	}}
+	onpointerup={releaseHold}
+	onpointercancel={releaseHold}
+	onblur={releaseHold}
 	onkeydown={onactivity}
 	onfocusin={onactivity}
 />

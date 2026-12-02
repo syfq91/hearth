@@ -417,6 +417,54 @@ test('configured skip length moves playback by the chosen delta', async ({ page,
 		.toBe(true);
 });
 
+test('chrome stays visible while a menu is open or a pointer is held', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	const controls = page.getByRole('toolbar', { name: 'Player controls' });
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await expect(controls).toBeHidden({ timeout: 8_000 });
+
+	await page.mouse.move(10, 10);
+	await page.getByRole('button', { name: 'Playback quality' }).click();
+	await expect(page.getByRole('menu', { name: 'Playback quality' })).toBeVisible();
+	await page.waitForTimeout(3_000);
+	await expect(controls).toBeVisible();
+
+	await page.getByRole('button', { name: 'Playback quality' }).click();
+	// The hover/focus CSS override keeps the bar visible until both clear.
+	await page.mouse.move(10, 10);
+	await video.focus();
+	await expect(controls).toBeHidden({ timeout: 8_000 });
+
+	// The bar is hidden now, so use a CSS locator (role queries skip hidden
+	// elements) to find its box and move the pointer onto it.
+	const rect = await page.locator('.seekbar-container').evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		return { x: box.x, y: box.y, width: box.width, height: box.height };
+	});
+	await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+	const seekbar = page.getByRole('slider', { name: 'Seek timeline' });
+	await expect(seekbar).toBeVisible();
+	await page.mouse.down();
+	await page.waitForTimeout(3_000);
+	await expect(controls).toBeVisible();
+
+	await page.mouse.up();
+	await page.mouse.move(10, 10);
+	await video.focus();
+	await expect(controls).toBeHidden({ timeout: 8_000 });
+});
+
 test('aspect ratio choices change the video object-fit', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);

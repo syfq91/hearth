@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Video player preferences now persist in `localStorage` under `hearth.player_preferences_v1`: forward and replay skip lengths (1-120 s) plus the chrome hide delay (1000-10000 ms). Skip buttons, keyboard shortcuts and seekbar arrows use the configured lengths; the compact settings menu exposes bounded number inputs for all three.
+- Video players now offer `Contain`, `Cover` and `Fill` aspect ratios in the speed and compact settings menus. The video's `object-fit` follows the choice and subtitle overlays are remeasured on change.
 - Video players with chapter metadata now show previous/next chapter buttons, a chapter list menu, and clickable chapter ticks on the seekbar. `PageUp`/`PageDown` step between chapters. Chapter targets use the same content-time conversion as the seekbar, so direct play and HLS land on the same boundary without renegotiating playback.
 - Series episode cards now show play, played and favourite controls over the episode still, matching the home posters. The played toggle updates the episode's watched badge in place.
 - Episode detail pages now offer a subtitle dropdown with an `Off` option and every embedded or sidecar track. The choice carries into the player and overrides automatic subtitle selection for that play.
@@ -125,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `hls_fmp4` client capability flag and the `default_max_bitrate` field on the admin transcoding settings API. Neither ever affected playback: Hearth only emits fMP4 HLS, and no `Settings.default_max_bitrate` existed to read.
 
 ### Fixed
+- Player chrome no longer fades while a pointer is held down or the subtitle sync modal is open. The configured hide delay now reaches the shared auto-hide controller and takes effect immediately when changed.
 - Fast navigation between episodes can no longer show the up-next prompt for the episode just left. The watch route captures the item id before awaiting `findNextEpisode` and discards a response that arrives after the item changes.
 - Space and Enter on a focused player button, link or dialog control now activate that control instead of toggling playback. The window-level shortcut handler now ignores key events whose target is an interactive element, while arrow keys on the video and the volume range input still work.
 - Arrow keys on the video seekbar now seek 5 seconds once instead of 15. The seekbar handled `ArrowLeft`/`ArrowRight` with `seekBy(±5)` but let the event reach the window handler, which added another `±10`; the seekbar now consumes the event so only its own delta applies.

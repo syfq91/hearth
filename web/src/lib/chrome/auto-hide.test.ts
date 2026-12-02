@@ -90,6 +90,27 @@ test('each reveal restarts the countdown', async () => {
 	chrome.dispose();
 });
 
+test('setHideDelayMs restarts the countdown with the new delay', async () => {
+	const { chrome } = harness();
+	chrome.setHideDelayMs(100);
+	chrome.reveal();
+	await delay(60);
+	assert.equal(chrome.visible, true, 'the old 30ms delay must no longer apply');
+	await delay(60);
+	assert.equal(chrome.visible, false);
+	chrome.dispose();
+});
+
+test('setHideDelayMs ignores invalid delays', async () => {
+	const { chrome } = harness();
+	chrome.setHideDelayMs(0);
+	chrome.setHideDelayMs(Number.NaN);
+	chrome.reveal();
+	await settle();
+	assert.equal(chrome.visible, false);
+	chrome.dispose();
+});
+
 test('dispose stops the timer', async () => {
 	const { chrome } = harness();
 
