@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
 	findNextEpisodeForItem,
 	type NextEpisode
-} from './next-episode';
+} from './next-episode.ts';
 
 const next: NextEpisode = { id: 'ep-2', label: 'S1E2', title: 'The Departure' };
 

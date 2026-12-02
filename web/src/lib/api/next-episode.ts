@@ -6,8 +6,8 @@
  * series order regardless of what was just marked watched. That is derived
  * from the season/episode listings instead.
  */
-import { api } from './client';
-import type { EpisodeSummary, SeasonSummary } from './types';
+import { api } from './client.ts';
+import type { EpisodeSummary, SeasonSummary } from './types.ts';
 
 export interface NextEpisode {
 	id: string;

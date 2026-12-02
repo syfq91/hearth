@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { seekbarArrowDelta, type SeekbarKeyEvent } from './seekbar-keys';
+import { seekbarArrowDelta, type SeekbarKeyEvent } from './seekbar-keys.ts';
 
 function fakeEvent(key: string): SeekbarKeyEvent & { prevented: number; stopped: number } {
 	return {

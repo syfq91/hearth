@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shouldIgnorePlayerShortcut, type KeyboardTargetLike } from './keyboard-guard';
+import { shouldIgnorePlayerShortcut, type KeyboardTargetLike } from './keyboard-guard.ts';
 
 /** Stand-in for `closest()` without a DOM renderer. */
 function targetMatching(...selectors: string[]): KeyboardTargetLike {
