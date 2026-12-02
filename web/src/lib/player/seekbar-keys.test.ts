@@ -30,6 +30,15 @@ test('left arrow seeks back five seconds and is consumed', () => {
 	assert.equal(event.stopped, 1);
 });
 
+test('configured skip lengths replace the defaults', () => {
+	const forward = fakeEvent('ArrowRight');
+	const back = fakeEvent('ArrowLeft');
+	assert.equal(seekbarArrowDelta(forward, 30, 20), 30);
+	assert.equal(seekbarArrowDelta(back, 30, 20), -20);
+	assert.equal(forward.stopped, 1);
+	assert.equal(back.stopped, 1);
+});
+
 test('other keys are left for the window handler', () => {
 	for (const key of [' ', 'l', 'j', 'Enter', 'ArrowUp']) {
 		const event = fakeEvent(key);

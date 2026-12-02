@@ -87,10 +87,7 @@ test('Space on a focused control activates it without toggling playback', async 
 	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
 });
 
-test('seekbar arrows seek five seconds without reaching the window handler', async ({
-	page,
-	request
-}) => {
+test('seekbar arrows use the configured skip length once', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);
 	await openMovieDetail(page);
@@ -111,16 +108,17 @@ test('seekbar arrows seek five seconds without reaching the window handler', asy
 	await seekbar.press('ArrowRight');
 	await expect
 		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
-		.toBeGreaterThan(beforeRight + 3);
+		.toBeGreaterThan(beforeRight + 7);
 	const afterRight = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
-	expect(afterRight - beforeRight).toBeLessThan(8);
+	// The window handler must not add a second skip on top of the seekbar's.
+	expect(afterRight - beforeRight).toBeLessThan(14);
 
 	await seekbar.press('ArrowLeft');
 	await expect
 		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
-		.toBeLessThan(afterRight - 3);
+		.toBeLessThan(afterRight - 7);
 	const afterLeft = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
-	expect(afterRight - afterLeft).toBeLessThan(8);
+	expect(afterRight - afterLeft).toBeLessThan(14);
 });
 
 test('resume picks up where playback stopped', async ({ page, request }) => {
@@ -380,6 +378,43 @@ test('chapter controls stay hidden without chapters', async ({ page, request }) 
 	await expect(page.getByRole('button', { name: 'Previous chapter' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Next chapter' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Chapters' })).toHaveCount(0);
+});
+
+test('configured skip length moves playback by the chosen delta', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await page.setViewportSize({ width: 600, height: 800 });
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await video.evaluate((el: HTMLVideoElement) => el.pause());
+	await page.mouse.move(10, 10);
+
+	await page.getByRole('button', { name: 'Player settings' }).click();
+	const menu = page.getByRole('menu', { name: 'Player settings' });
+	await expect(menu).toBeVisible();
+	await menu.getByRole('spinbutton', { name: 'Forward skip seconds' }).fill('30');
+	await page.getByRole('button', { name: 'Player settings' }).click();
+
+	const forward = page.getByRole('button', { name: 'Forward 30 seconds' });
+	await expect(forward).toBeVisible();
+	const before = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+	await forward.click();
+	await expect
+		.poll(
+			() =>
+				video.evaluate(
+					(el: HTMLVideoElement, target: number) => Math.abs(el.currentTime - target) < 4,
+					before + 30
+				),
+			{ timeout: 15_000 }
+		)
+		.toBe(true);
 });
 
 test('aspect ratio choices change the video object-fit', async ({ page, request }) => {

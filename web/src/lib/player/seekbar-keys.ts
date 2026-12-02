@@ -15,11 +15,16 @@ export interface SeekbarKeyEvent {
 
 /**
  * Consume a seekbar arrow key and return its content-time delta in seconds.
- * Returns `null` for every other key, leaving the event untouched.
+ * Defaults to the legacy +/-5s; callers pass configured skip lengths. Returns
+ * `null` for every other key, leaving the event untouched.
  */
-export function seekbarArrowDelta(event: SeekbarKeyEvent): number | null {
+export function seekbarArrowDelta(
+	event: SeekbarKeyEvent,
+	forwardSeconds = 5,
+	backSeconds = 5
+): number | null {
 	if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return null;
 	event.preventDefault();
 	event.stopPropagation();
-	return event.key === 'ArrowRight' ? 5 : -5;
+	return event.key === 'ArrowRight' ? forwardSeconds : -backSeconds;
 }

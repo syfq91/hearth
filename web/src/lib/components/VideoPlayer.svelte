@@ -31,6 +31,12 @@
 		buildChapterMarkers,
 		type RawChapter
 	} from '../player/seekbar';
+	import {
+		clampPreference,
+		loadPlayerPreferences,
+		savePlayerPreferences,
+		type PlayerPreferences
+	} from '../player/preferences';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -71,6 +77,7 @@
 		null
 	);
 	let aspectMode = $state<AspectMode>('contain');
+	let preferences = $state<PlayerPreferences>(loadPlayerPreferences());
 	let chromeVisible = $state(true);
 	let isFullscreen = $state(false);
 	let isPip = $state(false);
@@ -131,6 +138,8 @@
 	const currentSubOffset = $derived(controller.currentSubOffset);
 	const nowMs = $derived(controller.nowMs);
 	const subtitleManager = $derived(controller.subtitleManager);
+	const skipForward = $derived(preferences.skip_forward_seconds);
+	const skipBack = $derived(preferences.skip_back_seconds);
 
 	const availableAudio = $derived(info?.audio_streams ?? []);
 	const availableSubtitles = $derived(info?.subtitles ?? []);
@@ -302,6 +311,14 @@
 		chrome.reveal();
 	}
 
+	function updatePreference<K extends keyof PlayerPreferences>(key: K, raw: string): void {
+		if (raw.trim() === '') return;
+		const value = Number(raw);
+		if (!Number.isFinite(value)) return;
+		preferences = { ...preferences, [key]: clampPreference(key, value) };
+		savePlayerPreferences(preferences);
+	}
+
 	function handleSeekbarClick(e: MouseEvent): void {
 		if (!seekbarEl || duration <= 0) return;
 		const rect = seekbarEl.getBoundingClientRect();
@@ -348,12 +365,12 @@
 			case 'ArrowRight':
 			case 'l':
 				event.preventDefault();
-				seekBy(10);
+				seekBy(skipForward);
 				break;
 			case 'ArrowLeft':
 			case 'j':
 				event.preventDefault();
-				seekBy(-10);
+				seekBy(-skipBack);
 				break;
 			case 'PageUp':
 				event.preventDefault();
@@ -745,6 +762,45 @@
 							{option.label}
 						</button>
 					{/each}
+					<div class="menu-heading" role="presentation">Playback shortcuts</div>
+					<div class="menu-fields">
+						<label class="menu-field">
+							<span>Forward skip (s)</span>
+							<input
+								type="number"
+								min="1"
+								max="120"
+								step="1"
+								value={preferences.skip_forward_seconds}
+								aria-label="Forward skip seconds"
+								oninput={(e) => updatePreference('skip_forward_seconds', e.currentTarget.value)}
+							/>
+						</label>
+						<label class="menu-field">
+							<span>Replay skip (s)</span>
+							<input
+								type="number"
+								min="1"
+								max="120"
+								step="1"
+								value={preferences.skip_back_seconds}
+								aria-label="Replay skip seconds"
+								oninput={(e) => updatePreference('skip_back_seconds', e.currentTarget.value)}
+							/>
+						</label>
+						<label class="menu-field">
+							<span>Chrome delay (ms)</span>
+							<input
+								type="number"
+								min="1000"
+								max="10000"
+								step="100"
+								value={preferences.chrome_hide_ms}
+								aria-label="Chrome hide delay milliseconds"
+								oninput={(e) => updatePreference('chrome_hide_ms', e.currentTarget.value)}
+							/>
+						</label>
+					</div>
 					<div class="menu-heading" role="presentation">More</div>
 					{#if !burnInSubtitles}
 						<button
@@ -838,7 +894,7 @@
 				aria-valuenow={currentTime}
 				aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
 				onkeydown={(e) => {
-					const delta = seekbarArrowDelta(e);
+					const delta = seekbarArrowDelta(e, skipForward, skipBack);
 					if (delta !== null) seekBy(delta);
 				}}
 			>
@@ -902,9 +958,9 @@
 					<button
 						type="button"
 						class="icon-btn"
-						onclick={() => seekBy(-10)}
-						title="Replay 10 seconds (Left Arrow/j)"
-						aria-label="Replay 10 seconds"
+						onclick={() => seekBy(-skipBack)}
+						title="Replay {skipBack} seconds (Left Arrow/j)"
+						aria-label="Replay {skipBack} seconds"
 					>
 						<RotateCcw size={19} />
 					</button>
@@ -912,9 +968,9 @@
 					<button
 						type="button"
 						class="icon-btn"
-						onclick={() => seekBy(10)}
-						title="Forward 10 seconds (Right Arrow/l)"
-						aria-label="Forward 10 seconds"
+						onclick={() => seekBy(skipForward)}
+						title="Forward {skipForward} seconds (Right Arrow/l)"
+						aria-label="Forward {skipForward} seconds"
 					>
 						<RotateCw size={19} />
 					</button>
@@ -1624,6 +1680,32 @@
 		color: var(--muted);
 		font-size: 0.75rem;
 		font-weight: 400;
+	}
+
+	.menu-fields {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding: 0.2rem 0.6rem 0.4rem;
+	}
+
+	.menu-field {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	.menu-field input {
+		width: 4.5rem;
+		padding: 0.2rem 0.35rem;
+		border: 1px solid var(--border);
+		border-radius: 5px;
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--text);
+		font-size: 0.8rem;
 	}
 
 	.buffering-spinner {
