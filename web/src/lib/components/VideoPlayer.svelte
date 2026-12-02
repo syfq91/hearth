@@ -22,6 +22,7 @@
 	import { api } from '../api/client';
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
 	import { seekbarArrowDelta } from '../player/seekbar-keys';
+	import { shouldIgnorePlayerShortcut } from '../player/keyboard-guard';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -298,10 +299,7 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
-		const targetTag = (event.target as HTMLElement)?.tagName?.toLowerCase();
-		if (targetTag === 'input' && (event.target as HTMLInputElement).type !== 'range') {
-			return;
-		}
+		if (shouldIgnorePlayerShortcut(event.target)) return;
 		chrome.reveal();
 
 		switch (event.key) {

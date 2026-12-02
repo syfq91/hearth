@@ -48,6 +48,31 @@ test('play, seek and pause a movie', async ({ page, request }) => {
 	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
 });
 
+test('Space on a focused control activates it without toggling playback', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+
+	const quality = page.getByRole('button', { name: 'Playback quality' });
+	await quality.focus();
+	await quality.press(' ');
+
+	// Space activates the focused button; the window shortcut must not also
+	// consume it and pause the video.
+	await expect(page.getByRole('menu', { name: 'Playback quality' })).toBeVisible();
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+});
+
 test('seekbar arrows seek five seconds without reaching the window handler', async ({
 	page,
 	request
