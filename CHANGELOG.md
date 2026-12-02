@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Video players with chapter metadata now show previous/next chapter buttons, a chapter list menu, and clickable chapter ticks on the seekbar. `PageUp`/`PageDown` step between chapters. Chapter targets use the same content-time conversion as the seekbar, so direct play and HLS land on the same boundary without renegotiating playback.
 - Series episode cards now show play, played and favourite controls over the episode still, matching the home posters. The played toggle updates the episode's watched badge in place.
 - Episode detail pages now offer a subtitle dropdown with an `Off` option and every embedded or sidecar track. The choice carries into the player and overrides automatic subtitle selection for that play.
 - User history page at `/profile/history`, backed by `GET /api/v1/users/me/history`: lists played and watched items newest-first with a load-more control. The list is derived from `user_item_state`, so it shows latest state and play counts, not an immutable event log.

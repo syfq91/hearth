@@ -5,20 +5,34 @@
  * Progress checkpoints (docs/development/api.md §4) are written every 15s of playback and
  * immediately on pause/unload, so each step pauses before navigating away.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { MOVIE_TITLE, seedServer, signIn } from './helpers';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { CHAPTERED_MOVIE_TITLE, MOVIE_TITLE, seedServer, signIn } from './helpers';
 
 /**
  * Open the movie's detail page. Once the movie has progress, Home's "Continue
  * watching" shelf links straight to /watch, so match the detail href directly
  * instead of relying on a title locator's first match.
  */
-async function openMovieDetail(page: Page): Promise<void> {
+async function openMovieDetail(page: Page, title: string = MOVIE_TITLE): Promise<void> {
 	await page.goto('/');
-	const detail = page.locator('a[href^="/movies/"]').filter({ hasText: MOVIE_TITLE }).first();
+	const detail = page.locator('a[href^="/movies/"]').filter({ hasText: title }).first();
 	await expect(detail).toBeVisible();
 	await detail.click();
 	await expect(page).toHaveURL(/\/movies\//);
+}
+
+/** Wait until a seek settled near a chapter start (within a few seconds). */
+async function expectChapterTime(video: Locator, targetSeconds: number): Promise<void> {
+	await expect
+		.poll(
+			() =>
+				video.evaluate(
+					(el: HTMLVideoElement, target: number) => Math.abs(el.currentTime - target) < 3,
+					targetSeconds
+				),
+			{ timeout: 15_000 }
+		)
+		.toBe(true);
 }
 
 test('play, seek and pause a movie', async ({ page, request }) => {
@@ -292,4 +306,78 @@ test('chrome fades after idle, returns on focus, and stays while paused', async 
 	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
 	await page.waitForTimeout(3_000);
 	await expect(controls).toBeVisible();
+});
+
+test('chapter controls seek to boundaries without renegotiating playback', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	// Fixture built from web/e2e/fixtures/chapters.ffmetadata with `ffmpeg`.
+	await openMovieDetail(page, CHAPTERED_MOVIE_TITLE);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await video.evaluate((el: HTMLVideoElement) => el.pause());
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+
+	let playbackInfoPosts = 0;
+	page.on('request', (req) => {
+		if (req.url().includes('/playback-info') && req.method() === 'POST') playbackInfoPosts += 1;
+	});
+
+	const previous = page.getByRole('button', { name: 'Previous chapter' });
+	const next = page.getByRole('button', { name: 'Next chapter' });
+	await page.getByRole('button', { name: /Go to chapter: Opening at 0:00/ }).click();
+	await expectChapterTime(video, 0);
+	await expect(previous).toBeDisabled();
+	await expect(next).toBeEnabled();
+
+	await next.click();
+	await expectChapterTime(video, 25);
+	await next.click();
+	await expectChapterTime(video, 50);
+	await previous.click();
+	await expectChapterTime(video, 25);
+
+	await video.focus();
+	await video.press('PageDown');
+	await expectChapterTime(video, 50);
+	await video.press('PageUp');
+	await expectChapterTime(video, 25);
+
+	await page.getByRole('button', { name: 'Chapters' }).click();
+	const menu = page.getByRole('menu', { name: 'Chapters' });
+	await expect(menu).toBeVisible();
+	await menu.getByRole('menuitemradio', { name: /Finale/ }).click();
+	await expectChapterTime(video, 50);
+
+	await page.getByRole('button', { name: /Go to chapter: Middle at 0:25/ }).click();
+	await expectChapterTime(video, 25);
+
+	// Chapter seeks use the existing adapter; they must not re-POST playback-info.
+	await page.waitForTimeout(500);
+	expect(playbackInfoPosts).toBe(0);
+});
+
+test('chapter controls stay hidden without chapters', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+
+	await expect(page.getByRole('button', { name: 'Previous chapter' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Next chapter' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Chapters' })).toHaveCount(0);
 });

@@ -26,6 +26,7 @@ export const SERIES_TITLE = 'Harbour Lights';
 export const EPISODE_TITLE = 'The Arrival';
 
 export const MOVIE_TITLE = 'Embers at Dawn';
+export const CHAPTERED_MOVIE_TITLE = 'Chaptered Voyage';
 export const ALBUM_TITLE = 'Neon Hollow';
 export const ARTIST_NAME = 'The Static Coast';
 export const TRACK_TITLE = 'Midnight Signal';
