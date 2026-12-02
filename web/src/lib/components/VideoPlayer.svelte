@@ -17,7 +17,9 @@
 		Captions,
 		Gauge,
 		MonitorPlay,
-		Settings2
+		Settings2,
+		SkipBack,
+		SkipForward
 	} from '@lucide/svelte';
 	import { api } from '../api/client';
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
@@ -240,6 +242,17 @@
 		chrome.reveal();
 	};
 	const handleSeek = (targetSeconds: number) => controller.seek(targetSeconds);
+	function seekChapter(index: number): void {
+		const marker = chapterMarkers[index];
+		if (!marker) return;
+		handleSeek(marker.startSeconds);
+		openMenu = null;
+		chrome.reveal();
+	}
+	function stepChapter(direction: -1 | 1): void {
+		if (activeChapter < 0) return;
+		seekChapter(activeChapter + direction);
+	}
 	const toggleMute = () => controller.toggleMute();
 	const handleVolumeInput = (newVol: number) => controller.setVolume(newVol);
 	const handleOffsetSyncChange = (offsetSeconds: number) => controller.setSubOffset(offsetSeconds);
@@ -820,6 +833,31 @@
 					</button>
 				</div>
 
+				{#if chapterMarkers.length > 0}
+					<div class="controls-pill">
+						<button
+							type="button"
+							class="icon-btn"
+							onclick={() => stepChapter(-1)}
+							disabled={activeChapter <= 0}
+							title="Previous chapter (PageUp)"
+							aria-label="Previous chapter"
+						>
+							<SkipBack size={18} />
+						</button>
+						<button
+							type="button"
+							class="icon-btn"
+							onclick={() => stepChapter(1)}
+							disabled={activeChapter >= chapterMarkers.length - 1}
+							title="Next chapter (PageDown)"
+							aria-label="Next chapter"
+						>
+							<SkipForward size={18} />
+						</button>
+					</div>
+				{/if}
+
 				{#if !isCompact}
 					<!-- Volume; the slider reveals on hover or focus -->
 					<div class="volume-group">
@@ -1318,6 +1356,16 @@
 
 	.icon-btn.active {
 		color: var(--accent);
+	}
+
+	.icon-btn:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.icon-btn:disabled:hover {
+		background: transparent;
+		color: #fff;
 	}
 
 	.icon-btn:focus-visible {
