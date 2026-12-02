@@ -8,9 +8,13 @@
 
 	let { data }: { data: Awaited<PageProps['data']['detail']> } = $props();
 
+	/** Show the up-next card this many seconds before the end, once per item. */
+	const UP_NEXT_LEAD_SECONDS = 30;
+
 	let ended = $state(false);
 	let next = $state<NextEpisode | null>(null);
 	let dismissed = $state(false);
+	let lookupStarted = $state(false);
 	let dialogEl = $state<HTMLDivElement | null>(null);
 	/** Focus before the dialog opened, restored on dismiss. */
 	let returnFocus: HTMLElement | null = null;
@@ -21,6 +25,7 @@
 		ended = false;
 		next = null;
 		dismissed = false;
+		lookupStarted = false;
 	});
 
 	// Move focus into the prompt when it appears, so keyboard and D-pad users
@@ -36,20 +41,7 @@
 		void goto(getReturnTarget() ?? '/', { replace: true });
 	}
 
-	async function handleEnded(): Promise<void> {
-		const itemId = data.item.id;
-		ended = true;
-		returnFocus = document.activeElement as HTMLElement | null;
-		if (data.item.type !== 'episode') {
-			leavePlayer();
-			return;
-		}
-		const autoPlayMode = session.user?.auto_play_next ?? 'prompt';
-		if (autoPlayMode === 'no') {
-			next = null;
-			leavePlayer();
-			return;
-		}
+	async function lookupNext(itemId: string): Promise<void> {
 		let found: NextEpisode | null = null;
 		try {
 			found = await findNextEpisodeForItem(itemId, () => data.item.id);
@@ -60,15 +52,52 @@
 		// must not set state or navigate away from the item now on screen.
 		if (data.item.id !== itemId) return;
 		next = found;
+	}
+
+	async function handleTimeUpdate(currentSeconds: number, durationSeconds: number): Promise<void> {
+		if (data.item.type !== 'episode' || lookupStarted || dismissed || ended) return;
+		if ((session.user?.auto_play_next ?? 'prompt') === 'no') return;
+		if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
+		if (currentSeconds < durationSeconds - UP_NEXT_LEAD_SECONDS) return;
+
+		lookupStarted = true;
+		const itemId = data.item.id;
+		returnFocus = document.activeElement as HTMLElement | null;
+		await lookupNext(itemId);
+		if (data.item.id === itemId && next) ended = true;
+	}
+
+	async function handleEnded(): Promise<void> {
+		const itemId = data.item.id;
+		if (data.item.type !== 'episode') {
+			leavePlayer();
+			return;
+		}
+		const autoPlayMode = session.user?.auto_play_next ?? 'prompt';
+		if (autoPlayMode === 'no') {
+			next = null;
+			leavePlayer();
+			return;
+		}
+		if (!lookupStarted) {
+			lookupStarted = true;
+			await lookupNext(itemId);
+			if (data.item.id !== itemId) return;
+		}
 		if (!next) {
 			leavePlayer();
 			return;
 		}
+		returnFocus = document.activeElement as HTMLElement | null;
+		// Dismiss hides the early card only; the end still offers the prompt.
+		dismissed = false;
+		ended = true;
 		if (autoPlayMode === 'yes') playNext();
 	}
 
 	function dismiss(): void {
 		dismissed = true;
+		ended = false;
 		returnFocus?.focus({ preventScroll: true });
 	}
 
@@ -90,6 +119,7 @@
 		startAtMs={data.startAtMs}
 		title={data.item.title}
 		onEnded={handleEnded}
+		onTimeUpdate={handleTimeUpdate}
 	/>
 
 	{#if ended && next && !dismissed}
@@ -100,7 +130,7 @@
 				<p class="label">{next.label}</p>
 			{/if}
 			<div class="actions">
-				<button type="button" class="play" onclick={playNext}>Play next episode</button>
+				<button type="button" class="play" onclick={playNext}>Play now</button>
 				<button type="button" class="ghost" onclick={dismiss}>Dismiss</button>
 			</div>
 		</div>
