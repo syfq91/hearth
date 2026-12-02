@@ -23,6 +23,11 @@
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
 	import { seekbarArrowDelta } from '../player/seekbar-keys';
 	import { shouldIgnorePlayerShortcut } from '../player/keyboard-guard';
+	import {
+		activeChapterIndex,
+		buildChapterMarkers,
+		type RawChapter
+	} from '../player/seekbar';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -125,24 +130,18 @@
 		if (burnInSubtitles) showSubSync = false;
 	});
 
-	/** Chapter markers normalised to content-time percentages. */
+	/** Chapter markers normalised to the content timeline the seekbar uses. */
 	const chapterMarkers = $derived.by(() => {
 		if (!info || duration <= 0) return [];
-		const rawChapters = (info.chapters ?? []) as {
-			index?: number;
-			start_seconds?: number;
-			end_seconds?: number;
-			title?: string | null;
-		}[];
-		const offset = controller.timelineStartSec;
-		return rawChapters
-			.filter((c) => typeof c.start_seconds === 'number' && c.start_seconds > 0)
-			.map((c) => ({
-				pct: (Math.max(0, (c.start_seconds ?? 0) - Math.max(0, offset)) / duration) * 100,
-				title: c.title ?? null
-			}))
-			.filter((c) => c.pct > 0 && c.pct < 100);
+		return buildChapterMarkers(
+			(info.chapters ?? []) as RawChapter[],
+			(rawSeconds) => controller.displayTime(rawSeconds),
+			duration
+		);
 	});
+
+	/** Chapter containing the current content time, or -1 without chapters. */
+	const activeChapter = $derived(activeChapterIndex(chapterMarkers, currentTime));
 
 	/** Chapter title for the time currently hovered, if any. */
 	const hoverChapterTitle = $derived.by(() => {

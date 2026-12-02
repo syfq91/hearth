@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
+import {
+	activeChapterIndex,
+	buildChapterMarkers,
+	contentDuration,
+	contentTime,
+	mediaDuration,
+	type ChapterMarker
+} from './seekbar.ts';
 
 test('contentTime subtracts the container presentation offset', () => {
 	assert.strictEqual(contentTime(70, 10), 60);
@@ -52,4 +59,44 @@ test('mediaDuration falls back to whichever duration is valid', () => {
 	assert.strictEqual(mediaDuration(600, 0), 600);
 	assert.strictEqual(mediaDuration(Number.POSITIVE_INFINITY, 900), 900);
 	assert.strictEqual(mediaDuration(0, 0), 0);
+});
+
+const chapters: ChapterMarker[] = [
+	{ startSeconds: 0, pct: 0, title: 'Opening' },
+	{ startSeconds: 25, pct: 25, title: 'Middle' },
+	{ startSeconds: 50, pct: 50, title: 'Finale' }
+];
+
+test('active chapter switches at its exact start timestamp', () => {
+	assert.strictEqual(activeChapterIndex(chapters, 0), 0);
+	assert.strictEqual(activeChapterIndex(chapters, 24.999), 0);
+	assert.strictEqual(activeChapterIndex(chapters, 25), 1);
+	assert.strictEqual(activeChapterIndex(chapters, 49.999), 1);
+	assert.strictEqual(activeChapterIndex(chapters, 50), 2);
+	assert.strictEqual(activeChapterIndex(chapters, 75), 2);
+});
+
+test('no chapters means no active chapter', () => {
+	assert.strictEqual(activeChapterIndex([], 10), -1);
+});
+
+test('chapter markers use content time and keep the chapter at zero', () => {
+	const markers = buildChapterMarkers(
+		[
+			{ start_seconds: 60, title: 'Middle' },
+			{ start_seconds: 10, title: 'Opening' },
+			{ start_seconds: 130, title: 'Past end' },
+			{ title: 'Missing start' }
+		],
+		(raw) => Math.max(0, raw - 10),
+		120
+	);
+	assert.deepStrictEqual(markers, [
+		{ startSeconds: 0, pct: 0, title: 'Opening' },
+		{ startSeconds: 50, pct: (50 / 120) * 100, title: 'Middle' }
+	]);
+});
+
+test('chapter markers need a finite duration', () => {
+	assert.deepStrictEqual(buildChapterMarkers([{ start_seconds: 1 }], (raw) => raw, 0), []);
 });

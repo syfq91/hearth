@@ -41,3 +41,68 @@ export function mediaDuration(rawDuration: number, expectedDuration: number): nu
 	const expected = Number.isFinite(expectedDuration) && expectedDuration > 0 ? expectedDuration : 0;
 	return Math.max(raw, expected);
 }
+
+/** Chapter as supplied by `playback-info` (raw container timestamps). */
+export interface RawChapter {
+	index?: number;
+	start_seconds?: number;
+	end_seconds?: number;
+	title?: string | null;
+}
+
+/** Chapter normalized to the content timeline used by the seekbar. */
+export interface ChapterMarker {
+	/** Content-time seek target in seconds. */
+	startSeconds: number;
+	/** Position of the tick as a percentage of the content duration. */
+	pct: number;
+	title: string | null;
+}
+
+/**
+ * Normalize probe chapters onto the content timeline.
+ *
+ * `displayTime` is the controller's raw-to-content conversion, so direct play
+ * (which has a container start offset) and HLS (which starts at zero) agree on
+ * the same target. A chapter at content zero is kept: it is the active chapter
+ * from the start of playback.
+ */
+export function buildChapterMarkers(
+	raw: readonly RawChapter[],
+	displayTime: (rawSeconds: number) => number,
+	duration: number
+): ChapterMarker[] {
+	if (!Number.isFinite(duration) || duration <= 0) return [];
+	return raw
+		.filter((chapter) => typeof chapter.start_seconds === 'number' && Number.isFinite(chapter.start_seconds))
+		.map((chapter) => {
+			const startSeconds = displayTime(chapter.start_seconds as number);
+			return {
+				startSeconds,
+				pct: (startSeconds / duration) * 100,
+				title: chapter.title ?? null
+			};
+		})
+		.filter((marker) => marker.startSeconds >= 0 && marker.startSeconds < duration)
+		.sort((a, b) => a.startSeconds - b.startSeconds);
+}
+
+/**
+ * Index of the chapter containing a content-time position.
+ *
+ * The chapter becomes active at its exact start timestamp. Returns -1 when
+ * there are no chapters.
+ */
+export function activeChapterIndex(
+	markers: readonly ChapterMarker[],
+	contentSeconds: number
+): number {
+	if (markers.length === 0) return -1;
+	const time = Number.isFinite(contentSeconds) ? contentSeconds : 0;
+	let active = 0;
+	for (let i = 0; i < markers.length; i += 1) {
+		if (markers[i].startSeconds > time) break;
+		active = i;
+	}
+	return active;
+}
