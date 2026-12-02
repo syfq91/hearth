@@ -335,6 +335,14 @@
 				event.preventDefault();
 				seekBy(-10);
 				break;
+			case 'PageUp':
+				event.preventDefault();
+				stepChapter(-1);
+				break;
+			case 'PageDown':
+				event.preventDefault();
+				stepChapter(1);
+				break;
 			case 'ArrowUp':
 				event.preventDefault();
 				handleVolumeInput(volume + 0.05);
