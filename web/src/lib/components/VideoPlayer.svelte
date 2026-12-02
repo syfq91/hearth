@@ -70,6 +70,7 @@
 	let openMenu = $state<'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings' | null>(
 		null
 	);
+	let aspectMode = $state<AspectMode>('contain');
 	let chromeVisible = $state(true);
 	let isFullscreen = $state(false);
 	let isPip = $state(false);
@@ -81,6 +82,12 @@
 	let lastItemId = itemId;
 
 	const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+	const ASPECT_MODES = [
+		{ value: 'contain', label: 'Contain' },
+		{ value: 'cover', label: 'Cover' },
+		{ value: 'fill', label: 'Fill' }
+	] as const;
+	type AspectMode = (typeof ASPECT_MODES)[number]['value'];
 	const QUALITY_OPTIONS: { value: QualityLevel; label: string; detail: string }[] = [
 		{ value: 'auto', label: 'Auto', detail: 'Best available' },
 		{ value: 'sd', label: 'SD', detail: 'up to 480p' },
@@ -170,6 +177,13 @@
 	$effect(() => {
 		void isPaused;
 		chrome.reveal();
+	});
+
+	// Object-fit changes the rendered video box, so ASS/SSA overlays must be
+	// remeasured. Fullscreen uses the same resize path.
+	$effect(() => {
+		void aspectMode;
+		controller.resizeSubtitles();
 	});
 
 	function toggleVideoControls(): void {
@@ -280,6 +294,12 @@
 	function selectQuality(value: QualityLevel): void {
 		controller.selectQuality(value);
 		openMenu = null;
+	}
+
+	function selectAspectMode(mode: AspectMode): void {
+		aspectMode = mode;
+		openMenu = null;
+		chrome.reveal();
 	}
 
 	function handleSeekbarClick(e: MouseEvent): void {
@@ -553,7 +573,7 @@
 			tabindex="0"
 			playsinline
 			preload="metadata"
-			style="object-fit: contain;"
+			style="object-fit: {aspectMode};"
 			onclick={toggleVideoControls}
 		></video>
 	</div>
@@ -712,6 +732,19 @@
 							<span class="menu-item-detail">{option.detail}</span>
 						</button>
 					{/each}
+					<div class="menu-heading" role="presentation">Aspect ratio</div>
+					{#each ASPECT_MODES as option (option.value)}
+						<button
+							type="button"
+							role="menuitemradio"
+							aria-checked={aspectMode === option.value}
+							class="menu-item"
+							class:selected={aspectMode === option.value}
+							onclick={() => selectAspectMode(option.value)}
+						>
+							{option.label}
+						</button>
+					{/each}
 					<div class="menu-heading" role="presentation">More</div>
 					{#if !burnInSubtitles}
 						<button
@@ -768,6 +801,19 @@
 							onclick={() => selectPlaybackRate(rate)}
 						>
 							{rate}x
+						</button>
+					{/each}
+					<div class="menu-heading" role="presentation">Aspect ratio</div>
+					{#each ASPECT_MODES as option (option.value)}
+						<button
+							type="button"
+							role="menuitemradio"
+							aria-checked={aspectMode === option.value}
+							class="menu-item"
+							class:selected={aspectMode === option.value}
+							onclick={() => selectAspectMode(option.value)}
+						>
+							{option.label}
 						</button>
 					{/each}
 				{/if}

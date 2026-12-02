@@ -381,3 +381,25 @@ test('chapter controls stay hidden without chapters', async ({ page, request }) 
 	await expect(page.getByRole('button', { name: 'Next chapter' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Chapters' })).toHaveCount(0);
 });
+
+test('aspect ratio choices change the video object-fit', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => getComputedStyle(el).objectFit))
+		.toBe('contain');
+
+	await page.mouse.move(10, 10);
+	await page.getByRole('button', { name: 'Playback speed' }).click();
+	const menu = page.getByRole('menu', { name: 'Playback speed' });
+	await expect(menu).toBeVisible();
+	await menu.getByRole('menuitemradio', { name: 'Cover' }).click();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => getComputedStyle(el).objectFit))
+		.toBe('cover');
+});
