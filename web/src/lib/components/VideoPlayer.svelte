@@ -49,9 +49,11 @@
 		title: string;
 		/** Fired once when playback reaches the end of the item. */
 		onEnded?: () => void;
+		/** Content-time progress, used for early up-next prompts. */
+		onTimeUpdate?: (currentSeconds: number, durationSeconds: number) => void;
 	}
 
-	let { itemId, startAtMs = 0, title, onEnded }: Props = $props();
+	let { itemId, startAtMs = 0, title, onEnded, onTimeUpdate }: Props = $props();
 
 	const DEBUG_SEEK =
 		typeof window !== 'undefined' &&
@@ -198,6 +200,10 @@
 	$effect(() => {
 		void aspectMode;
 		controller.resizeSubtitles();
+	});
+
+	$effect(() => {
+		if (duration > 0) onTimeUpdate?.(currentTime, duration);
 	});
 
 	function toggleVideoControls(): void {
