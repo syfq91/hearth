@@ -48,6 +48,42 @@ test('play, seek and pause a movie', async ({ page, request }) => {
 	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
 });
 
+test('seekbar arrows seek five seconds without reaching the window handler', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+
+	// Pause so the only time change is the seek under test.
+	await video.evaluate((el: HTMLVideoElement) => el.pause());
+	const seekbar = page.getByRole('slider', { name: 'Seek timeline' });
+	await seekbar.focus();
+
+	const beforeRight = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+	await seekbar.press('ArrowRight');
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+		.toBeGreaterThan(beforeRight + 3);
+	const afterRight = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+	expect(afterRight - beforeRight).toBeLessThan(8);
+
+	await seekbar.press('ArrowLeft');
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+		.toBeLessThan(afterRight - 3);
+	const afterLeft = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+	expect(afterRight - afterLeft).toBeLessThan(8);
+});
+
 test('resume picks up where playback stopped', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);

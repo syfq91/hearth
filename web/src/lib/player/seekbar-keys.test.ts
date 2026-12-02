@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { seekbarArrowDelta, type SeekbarKeyEvent } from './seekbar-keys';
+
+function fakeEvent(key: string): SeekbarKeyEvent & { prevented: number; stopped: number } {
+	return {
+		key,
+		prevented: 0,
+		stopped: 0,
+		preventDefault() {
+			this.prevented += 1;
+		},
+		stopPropagation() {
+			this.stopped += 1;
+		}
+	};
+}
+
+test('right arrow seeks forward five seconds and is consumed', () => {
+	const event = fakeEvent('ArrowRight');
+	assert.equal(seekbarArrowDelta(event), 5);
+	assert.equal(event.prevented, 1);
+	assert.equal(event.stopped, 1);
+});
+
+test('left arrow seeks back five seconds and is consumed', () => {
+	const event = fakeEvent('ArrowLeft');
+	assert.equal(seekbarArrowDelta(event), -5);
+	assert.equal(event.prevented, 1);
+	assert.equal(event.stopped, 1);
+});
+
+test('other keys are left for the window handler', () => {
+	for (const key of [' ', 'l', 'j', 'Enter', 'ArrowUp']) {
+		const event = fakeEvent(key);
+		assert.equal(seekbarArrowDelta(event), null);
+		assert.equal(event.prevented, 0);
+		assert.equal(event.stopped, 0);
+	}
+});

@@ -21,6 +21,7 @@
 	} from '@lucide/svelte';
 	import { api } from '../api/client';
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
+	import { seekbarArrowDelta } from '../player/seekbar-keys';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -751,8 +752,8 @@
 				aria-valuenow={currentTime}
 				aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
 				onkeydown={(e) => {
-					if (e.key === 'ArrowRight') seekBy(5);
-					if (e.key === 'ArrowLeft') seekBy(-5);
+					const delta = seekbarArrowDelta(e);
+					if (delta !== null) seekBy(delta);
 				}}
 			>
 				<div class="seekbar-track">
