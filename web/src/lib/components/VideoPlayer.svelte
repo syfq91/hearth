@@ -37,6 +37,7 @@
 		savePlayerPreferences,
 		type PlayerPreferences
 	} from '../player/preferences';
+	import { trickplayFrame } from '../player/trickplay';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -179,6 +180,19 @@
 			if (c.pct <= hoverPct) best = c.title;
 		}
 		return best;
+	});
+
+	const trickplay = $derived(info?.trickplay ?? null);
+	const hoverSprite = $derived.by(() => {
+		if (!isHoveringSeekbar || !trickplay) return null;
+		const frame = trickplayFrame(trickplay, hoverTime);
+		if (!frame) return null;
+		return {
+			...frame,
+			url: trickplay.url,
+			width: trickplay.frame_width,
+			height: trickplay.frame_height
+		};
 	});
 
 	const chrome = createAutoHideChrome({
@@ -991,6 +1005,12 @@
 
 				{#if isHoveringSeekbar && duration > 0}
 					<div class="hover-tooltip" style="left: {hoverPct}%;">
+						{#if hoverSprite}
+							<div
+								class="hover-sprite"
+								style="background-image: url('{hoverSprite.url}'); background-position: -{hoverSprite.x}px -{hoverSprite.y}px; width: {hoverSprite.width}px; height: {hoverSprite.height}px;"
+							></div>
+						{/if}
 						{#if hoverChapterTitle}
 							<span class="hover-chapter">{hoverChapterTitle}</span>
 						{/if}
@@ -1531,6 +1551,18 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.hover-sprite {
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		margin-bottom: 0.35rem;
+		background-repeat: no-repeat;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		box-shadow: 0 4px 16px rgb(0 0 0 / 55%);
 	}
 
 	.chapter-marker {

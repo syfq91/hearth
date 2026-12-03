@@ -577,6 +577,57 @@ test('video registers media session metadata, state and actions', async ({ page,
 		.toContain('nexttrack');
 });
 
+test('hover preview appears once the trickplay sprite is generated', async ({
+	page,
+	request
+}) => {
+	test.skip(
+		process.env['HEARTH_TRICKPLAY_ENABLED'] !== '1',
+		'requires HEARTH_TRICKPLAY_ENABLED=1'
+	);
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page, CHAPTERED_MOVIE_TITLE);
+	const itemId = page.url().split('/movies/')[1]?.split('?')[0];
+	expect(itemId).toBeTruthy();
+
+	const headers = { Authorization: `Bearer ${pair.access_token}` };
+	await expect
+		.poll(
+			async () => {
+				const response = await request.post(`/api/v1/items/${itemId}/playback-info`, {
+					headers
+				});
+				if (!response.ok()) return null;
+				const body = (await response.json()) as { trickplay?: { url?: string } | null };
+				return body.trickplay?.url ?? null;
+			},
+			{ timeout: 60_000, message: 'trickplay sprite was never generated' }
+		)
+		.toContain('/trickplay/');
+
+	// Reload so the player receives the now-ready sprite URL.
+	await page.reload();
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await video.evaluate((el: HTMLVideoElement) => el.pause());
+
+	await page.mouse.move(10, 10);
+	const seekbar = page.getByRole('slider', { name: 'Seek timeline' });
+	const box = await seekbar.boundingBox();
+	expect(box).not.toBeNull();
+	await page.mouse.move(box!.x + box!.width * 0.4, box!.y + box!.height / 2);
+
+	const sprite = page.locator('.hover-sprite');
+	await expect(sprite).toBeVisible();
+	await expect(sprite).toHaveAttribute('style', /\/trickplay\//);
+	await expect(sprite).toHaveAttribute('style', /background-position: -/);
+});
+
 test('stream info keeps the mode badge and shows a compact stats panel', async ({
 	page,
 	request

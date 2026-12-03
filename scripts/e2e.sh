@@ -30,6 +30,10 @@ SECRET_KEY="e2e-only-secret-key-0123456789abcdef"
 # make the migration lock fail with EACCES.
 CONFIG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-config.XXXXXX")"
 chmod 0777 "$CONFIG_DIR"
+# The worker generates trickplay sprites and the API serves them, so both must
+# see the same transcode directory (a per-container tmpfs would hide them).
+TRANSCODE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-transcode.XXXXXX")"
+chmod 0777 "$TRANSCODE_DIR"
 
 log() { echo "e2e: $*" >&2; }
 
@@ -48,9 +52,9 @@ _cleanup() {
 	# real test result. Remove the tree as root inside a throwaway container,
 	# then best-effort remove the (now empty) dir from the host. Cleanup must
 	# never fail the job: keep the original exit status.
-	docker run --rm --user root -v "$CONFIG_DIR:/config" "$IMAGE" \
-		find /config -mindepth 1 -delete >/dev/null 2>&1 || true
-	rm -rf "$CONFIG_DIR" 2>/dev/null || true
+	docker run --rm --user root -v "$CONFIG_DIR:/config" -v "$TRANSCODE_DIR:/transcode" "$IMAGE" \
+		find /config /transcode -mindepth 1 -delete >/dev/null 2>&1 || true
+	rm -rf "$CONFIG_DIR" "$TRANSCODE_DIR" 2>/dev/null || true
 	exit "$status"
 }
 trap _cleanup EXIT
@@ -62,12 +66,13 @@ fi
 
 common_args=(
 	--read-only
-	--tmpfs "/transcode:size=256m,mode=1777"
 	--tmpfs "/tmp:size=64m"
 	-v "$CONFIG_DIR:/config"
+	-v "$TRANSCODE_DIR:/transcode"
 	-v "$FIXTURES:/media:ro"
 	-e "HEARTH_SECRET_KEY=$SECRET_KEY"
 	-e HEARTH_LOG_LEVEL=WARNING
+	-e "HEARTH_TRICKPLAY_ENABLED=${HEARTH_TRICKPLAY_ENABLED:-false}"
 )
 
 log "starting worker $WORKER_CONTAINER"
