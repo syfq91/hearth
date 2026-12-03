@@ -487,6 +487,63 @@ test('aspect ratio choices change the video object-fit', async ({ page, request 
 		.toBe('cover');
 });
 
+test('digits and Home/End seek to timeline positions', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+
+	const video = page.locator('video');
+	await expect(video).toBeVisible();
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+		.toBeGreaterThan(1);
+	await video.evaluate((el: HTMLVideoElement) => el.pause());
+	await video.focus();
+
+	// 5 seeks to 50% of the 75s fixture.
+	await video.press('5');
+	await expect
+		.poll(
+			() =>
+				video.evaluate(
+					(el: HTMLVideoElement, target: number) => Math.abs(el.currentTime - target) < 3,
+					37.5
+				),
+			{ timeout: 15_000 }
+		)
+		.toBe(true);
+
+	await video.press('Home');
+	await expect
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15_000 })
+		.toBeLessThan(3);
+
+	// Capture the seek target in-page in case reaching the end leaves the player.
+	await video.evaluate(() => {
+		const element = document.querySelector('video')!;
+		Object.defineProperty(window, '__endSeekTime', { configurable: true, value: null });
+		element.addEventListener('timeupdate', () => {
+			if (element.currentTime > 70) {
+				Object.defineProperty(window, '__endSeekTime', {
+					configurable: true,
+					value: element.currentTime
+				});
+			}
+		});
+	});
+	await video.press('End');
+	await expect
+		.poll(
+			() =>
+				page.evaluate(
+					() => (window as unknown as { __endSeekTime?: number | null }).__endSeekTime ?? null
+				),
+			{ timeout: 15_000 }
+		)
+		.toBeGreaterThan(70);
+});
+
 test('video registers media session metadata, state and actions', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);

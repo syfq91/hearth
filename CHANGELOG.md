@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Video keyboard shortcuts now include digits 0-9 for 0-90% seeks, `Home`/`End` for the timeline ends, `,`/`.` for approximate one-frame steps and `Shift+,`/`Shift+.` for playback-speed steps. All decisions live in a pure resolver with the existing focus guard.
+- Video playback now registers Media Session play, pause, seek and next-track actions with title-only metadata. Next track uses the watch page's next episode, and no token-bearing URL is placed in global metadata.
+- TV mode maps gamepad d-pad buttons onto the existing spatial-focus action by dispatching Arrow keys; polling stays off outside TV mode and reuses edge detection without a second focus algorithm.
 - Episodes now show a coming-up-next card 30 seconds before the end when autoplay is not off. Dismiss hides the early card for that item, the end-of-video prompt remains as a fallback, and Play now replaces the current episode in navigation history. A late next-episode lookup from a previous item is still discarded.
 - The Stream Info control now also opens a compact statistics panel with total bitrate, HLS rendition, bandwidth, segment throughput and encoder fps. The existing playback mode badge stays in place.
 - Video player preferences now persist in `localStorage` under `hearth.player_preferences_v1`: forward and replay skip lengths (1-120 s) plus the chrome hide delay (1000-10000 ms). Skip buttons, keyboard shortcuts and seekbar arrows use the configured lengths; the compact settings menu exposes bounded number inputs for all three.
