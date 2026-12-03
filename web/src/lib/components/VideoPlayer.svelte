@@ -457,8 +457,8 @@
 				handleSeek(0);
 				break;
 			case 'seekToEnd':
-				// Leave a 1 s tail so HLS server-side seeks land on a playable final segment.
-				handleSeek(Math.max(0, duration - 1));
+				// Leave a 5 s tail so HLS server-side seeks land inside the final segment.
+				handleSeek(Math.max(0, duration - 5));
 				break;
 			case 'chapter':
 				stepChapter(action.direction);
