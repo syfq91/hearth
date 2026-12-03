@@ -76,10 +76,14 @@ export function resolvePlayerAction(
 			return input.shiftKey
 				? { type: 'rateStep', direction: -1 }
 				: { type: 'frameStep', frames: -1 };
+		case '<':
+			return { type: 'rateStep', direction: -1 };
 		case '.':
 			return input.shiftKey
 				? { type: 'rateStep', direction: 1 }
 				: { type: 'frameStep', frames: 1 };
+		case '>':
+			return { type: 'rateStep', direction: 1 };
 		case 'm':
 			return { type: 'mute' };
 		case 'f':

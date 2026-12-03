@@ -51,6 +51,8 @@ test('comma and dot frame-step; Shift changes them to speed steps', () => {
 	assert.deepEqual(resolve('.'), { type: 'frameStep', frames: 1 });
 	assert.deepEqual(resolve(',', true), { type: 'rateStep', direction: -1 });
 	assert.deepEqual(resolve('.', true), { type: 'rateStep', direction: 1 });
+	assert.deepEqual(resolve('<', true), { type: 'rateStep', direction: -1 });
+	assert.deepEqual(resolve('>', true), { type: 'rateStep', direction: 1 });
 });
 
 test('Escape closes a menu only when one is open', () => {
