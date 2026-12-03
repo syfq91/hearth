@@ -272,6 +272,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get General Settings
+         * @description Return runtime general and metadata settings.
+         */
+        get: operations["get_general_settings_api_v1_admin_settings_get"];
+        /**
+         * Update General Settings
+         * @description Update runtime general and metadata settings and persist to database.
+         */
+        put: operations["update_general_settings_api_v1_admin_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/system/info": {
         parameters: {
             query?: never;
@@ -401,12 +425,12 @@ export interface paths {
         };
         /**
          * Get Transcode Settings
-         * @description Return runtime transcoding parameters.
+         * @description Return runtime transcoding and trickplay parameters.
          */
         get: operations["get_transcode_settings_api_v1_admin_transcoding_settings_get"];
         /**
          * Update Transcode Settings
-         * @description Update runtime transcoding parameters.
+         * @description Update runtime transcoding and trickplay parameters and persist to database.
          */
         put: operations["update_transcode_settings_api_v1_admin_transcoding_settings_put"];
         post?: never;
@@ -3620,6 +3644,18 @@ export interface components {
             /** Path */
             path: string;
         };
+        /**
+         * GeneralSettingsResponse
+         * @description Active runtime general and metadata settings.
+         */
+        GeneralSettingsResponse: {
+            /** Listenbrainz Enabled */
+            listenbrainz_enabled: boolean;
+            /** Metadata Match Threshold */
+            metadata_match_threshold: number;
+            /** Watched Threshold */
+            watched_threshold: number;
+        };
         /** GenreListResponse */
         GenreListResponse: {
             /** Items */
@@ -4760,6 +4796,14 @@ export interface components {
         ScannerSettingsResponse: {
             /** Scan Interval Hours */
             scan_interval_hours: number;
+            /** Scan Mass Delete Threshold */
+            scan_mass_delete_threshold: number;
+            /** Scan Missing Grace Hours */
+            scan_missing_grace_hours: number;
+            /** Scan Scheduler Enabled */
+            scan_scheduler_enabled: boolean;
+            /** Scan Watch Enabled */
+            scan_watch_enabled: boolean;
         };
         /**
          * SearchPersonResult
@@ -5365,7 +5409,7 @@ export interface components {
         };
         /**
          * TranscodeSettingsResponse
-         * @description Active runtime transcode parameters.
+         * @description Active runtime transcode and trickplay parameters.
          */
         TranscodeSettingsResponse: {
             /** Audio Bitrate Kbps */
@@ -5382,6 +5426,14 @@ export interface components {
             segment_duration_seconds: number;
             /** Transcode Complex Subtitles */
             transcode_complex_subtitles: boolean;
+            /** Trickplay Disk Budget Mb */
+            trickplay_disk_budget_mb: number;
+            /** Trickplay Enabled */
+            trickplay_enabled: boolean;
+            /** Trickplay Interval Seconds */
+            trickplay_interval_seconds: number;
+            /** Trickplay Max Frames */
+            trickplay_max_frames: number;
         };
         /**
          * TranscodeStopResponse
@@ -5484,6 +5536,18 @@ export interface components {
             tmdb_id?: number | null;
         };
         /**
+         * UpdateGeneralSettingsRequest
+         * @description Update runtime general and metadata settings.
+         */
+        UpdateGeneralSettingsRequest: {
+            /** Listenbrainz Enabled */
+            listenbrainz_enabled?: boolean | null;
+            /** Metadata Match Threshold */
+            metadata_match_threshold?: number | null;
+            /** Watched Threshold */
+            watched_threshold?: number | null;
+        };
+        /**
          * UpdatePlaylistRequest
          * @description Update playlist metadata.
          */
@@ -5509,11 +5573,19 @@ export interface components {
              * Scan Interval Hours
              * @description Scan interval in hours
              */
-            scan_interval_hours: number;
+            scan_interval_hours?: number | null;
+            /** Scan Mass Delete Threshold */
+            scan_mass_delete_threshold?: number | null;
+            /** Scan Missing Grace Hours */
+            scan_missing_grace_hours?: number | null;
+            /** Scan Scheduler Enabled */
+            scan_scheduler_enabled?: boolean | null;
+            /** Scan Watch Enabled */
+            scan_watch_enabled?: boolean | null;
         };
         /**
          * UpdateTranscodeSettingsRequest
-         * @description Update runtime transcode settings.
+         * @description Update runtime transcode and trickplay settings.
          */
         UpdateTranscodeSettingsRequest: {
             /** Audio Bitrate Kbps */
@@ -5528,6 +5600,14 @@ export interface components {
             max_sw_sessions?: number | null;
             /** Transcode Complex Subtitles */
             transcode_complex_subtitles?: boolean | null;
+            /** Trickplay Disk Budget Mb */
+            trickplay_disk_budget_mb?: number | null;
+            /** Trickplay Enabled */
+            trickplay_enabled?: boolean | null;
+            /** Trickplay Interval Seconds */
+            trickplay_interval_seconds?: number | null;
+            /** Trickplay Max Frames */
+            trickplay_max_frames?: number | null;
         };
         /** UserCreate */
         UserCreate: {
@@ -6195,6 +6275,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScannerSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_general_settings_api_v1_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSettingsResponse"];
+                };
+            };
+        };
+    };
+    update_general_settings_api_v1_admin_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGeneralSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSettingsResponse"];
                 };
             };
             /** @description Validation Error */

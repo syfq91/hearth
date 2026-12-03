@@ -2623,6 +2623,31 @@
         "title": "FilesystemEntry",
         "type": "object"
       },
+      "GeneralSettingsResponse": {
+        "additionalProperties": false,
+        "description": "Active runtime general and metadata settings.",
+        "properties": {
+          "listenbrainz_enabled": {
+            "title": "Listenbrainz Enabled",
+            "type": "boolean"
+          },
+          "metadata_match_threshold": {
+            "title": "Metadata Match Threshold",
+            "type": "number"
+          },
+          "watched_threshold": {
+            "title": "Watched Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "watched_threshold",
+          "metadata_match_threshold",
+          "listenbrainz_enabled"
+        ],
+        "title": "GeneralSettingsResponse",
+        "type": "object"
+      },
       "GenreListResponse": {
         "properties": {
           "items": {
@@ -5774,10 +5799,30 @@
           "scan_interval_hours": {
             "title": "Scan Interval Hours",
             "type": "number"
+          },
+          "scan_mass_delete_threshold": {
+            "title": "Scan Mass Delete Threshold",
+            "type": "number"
+          },
+          "scan_missing_grace_hours": {
+            "title": "Scan Missing Grace Hours",
+            "type": "number"
+          },
+          "scan_scheduler_enabled": {
+            "title": "Scan Scheduler Enabled",
+            "type": "boolean"
+          },
+          "scan_watch_enabled": {
+            "title": "Scan Watch Enabled",
+            "type": "boolean"
           }
         },
         "required": [
-          "scan_interval_hours"
+          "scan_interval_hours",
+          "scan_scheduler_enabled",
+          "scan_watch_enabled",
+          "scan_missing_grace_hours",
+          "scan_mass_delete_threshold"
         ],
         "title": "ScannerSettingsResponse",
         "type": "object"
@@ -7440,7 +7485,7 @@
       },
       "TranscodeSettingsResponse": {
         "additionalProperties": false,
-        "description": "Active runtime transcode parameters.",
+        "description": "Active runtime transcode and trickplay parameters.",
         "properties": {
           "audio_bitrate_kbps": {
             "title": "Audio Bitrate Kbps",
@@ -7469,6 +7514,22 @@
           "transcode_complex_subtitles": {
             "title": "Transcode Complex Subtitles",
             "type": "boolean"
+          },
+          "trickplay_disk_budget_mb": {
+            "title": "Trickplay Disk Budget Mb",
+            "type": "integer"
+          },
+          "trickplay_enabled": {
+            "title": "Trickplay Enabled",
+            "type": "boolean"
+          },
+          "trickplay_interval_seconds": {
+            "title": "Trickplay Interval Seconds",
+            "type": "integer"
+          },
+          "trickplay_max_frames": {
+            "title": "Trickplay Max Frames",
+            "type": "integer"
           }
         },
         "required": [
@@ -7478,7 +7539,11 @@
           "max_sw_sessions",
           "idle_timeout_seconds",
           "segment_duration_seconds",
-          "audio_bitrate_kbps"
+          "audio_bitrate_kbps",
+          "trickplay_enabled",
+          "trickplay_interval_seconds",
+          "trickplay_max_frames",
+          "trickplay_disk_budget_mb"
         ],
         "title": "TranscodeSettingsResponse",
         "type": "object"
@@ -7770,6 +7835,51 @@
         "title": "UpdateCollectionRequest",
         "type": "object"
       },
+      "UpdateGeneralSettingsRequest": {
+        "additionalProperties": false,
+        "description": "Update runtime general and metadata settings.",
+        "properties": {
+          "listenbrainz_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listenbrainz Enabled"
+          },
+          "metadata_match_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata Match Threshold"
+          },
+          "watched_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched Threshold"
+          }
+        },
+        "title": "UpdateGeneralSettingsRequest",
+        "type": "object"
+      },
       "UpdatePlaylistRequest": {
         "additionalProperties": false,
         "description": "Update playlist metadata.",
@@ -7822,22 +7932,74 @@
         "additionalProperties": false,
         "properties": {
           "scan_interval_hours": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 720.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Scan interval in hours",
-            "exclusiveMinimum": 0.0,
-            "maximum": 720.0,
-            "title": "Scan Interval Hours",
-            "type": "number"
+            "title": "Scan Interval Hours"
+          },
+          "scan_mass_delete_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Mass Delete Threshold"
+          },
+          "scan_missing_grace_hours": {
+            "anyOf": [
+              {
+                "maximum": 720.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Missing Grace Hours"
+          },
+          "scan_scheduler_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Scheduler Enabled"
+          },
+          "scan_watch_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Watch Enabled"
           }
         },
-        "required": [
-          "scan_interval_hours"
-        ],
         "title": "UpdateScannerSettingsRequest",
         "type": "object"
       },
       "UpdateTranscodeSettingsRequest": {
         "additionalProperties": false,
-        "description": "Update runtime transcode settings.",
+        "description": "Update runtime transcode and trickplay settings.",
         "properties": {
           "audio_bitrate_kbps": {
             "anyOf": [
@@ -7912,6 +8074,56 @@
               }
             ],
             "title": "Transcode Complex Subtitles"
+          },
+          "trickplay_disk_budget_mb": {
+            "anyOf": [
+              {
+                "maximum": 8192.0,
+                "minimum": 16.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trickplay Disk Budget Mb"
+          },
+          "trickplay_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trickplay Enabled"
+          },
+          "trickplay_interval_seconds": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trickplay Interval Seconds"
+          },
+          "trickplay_max_frames": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trickplay Max Frames"
           }
         },
         "title": "UpdateTranscodeSettingsRequest",
@@ -9421,6 +9633,78 @@
         ]
       }
     },
+    "/api/v1/admin/settings": {
+      "get": {
+        "description": "Return runtime general and metadata settings.",
+        "operationId": "get_general_settings_api_v1_admin_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get General Settings",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "description": "Update runtime general and metadata settings and persist to database.",
+        "operationId": "update_general_settings_api_v1_admin_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGeneralSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update General Settings",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/system/info": {
       "get": {
         "description": "Comprehensive host environment, memory, disk, and transcoding telemetry.",
@@ -9652,7 +9936,7 @@
     },
     "/api/v1/admin/transcoding/settings": {
       "get": {
-        "description": "Return runtime transcoding parameters.",
+        "description": "Return runtime transcoding and trickplay parameters.",
         "operationId": "get_transcode_settings_api_v1_admin_transcoding_settings_get",
         "responses": {
           "200": {
@@ -9677,7 +9961,7 @@
         ]
       },
       "put": {
-        "description": "Update runtime transcoding parameters.",
+        "description": "Update runtime transcoding and trickplay parameters and persist to database.",
         "operationId": "update_transcode_settings_api_v1_admin_transcoding_settings_put",
         "requestBody": {
           "content": {

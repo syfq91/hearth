@@ -26,11 +26,11 @@ from app.db.session import SessionDep
 from app.services.audit import record_audit
 from app.services.backup import create_backup, restore_backup
 from app.services.media.titles import sort_title
-from app.services.scanner.jobs import enqueue_scan
-from app.services.scanner.settings import (
-    apply_scanner_settings,
-    save_scan_interval_override,
+from app.services.runtime_settings import (
+    apply_runtime_settings,
+    save_runtime_settings,
 )
+from app.services.scanner.jobs import enqueue_scan
 from app.services.transcode.capabilities import (
     ServerTranscodeCapabilities,
     probe_transcode_capabilities,
@@ -220,7 +220,7 @@ class LogEntryResponse(BaseModel):
 
 
 class TranscodeSettingsResponse(BaseModel):
-    """Active runtime transcode parameters."""
+    """Active runtime transcode and trickplay parameters."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -231,10 +231,14 @@ class TranscodeSettingsResponse(BaseModel):
     idle_timeout_seconds: float
     segment_duration_seconds: int
     audio_bitrate_kbps: int
+    trickplay_enabled: bool
+    trickplay_interval_seconds: int
+    trickplay_max_frames: int
+    trickplay_disk_budget_mb: int
 
 
 class UpdateTranscodeSettingsRequest(BaseModel):
-    """Update runtime transcode settings."""
+    """Update runtime transcode and trickplay settings."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -244,6 +248,10 @@ class UpdateTranscodeSettingsRequest(BaseModel):
     max_sw_sessions: int | None = Field(default=None, ge=1, le=32)
     idle_timeout_seconds: float | None = Field(default=None, ge=10.0, le=600.0)
     audio_bitrate_kbps: int | None = Field(default=None, ge=64, le=512)
+    trickplay_enabled: bool | None = None
+    trickplay_interval_seconds: int | None = Field(default=None, ge=1, le=120)
+    trickplay_max_frames: int | None = Field(default=None, ge=1, le=1000)
+    trickplay_disk_budget_mb: int | None = Field(default=None, ge=16, le=8192)
 
 
 class AdminRestoreResponse(BaseModel):
@@ -270,16 +278,45 @@ class ScannerSettingsResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     scan_interval_hours: float
+    scan_scheduler_enabled: bool
+    scan_watch_enabled: bool
+    scan_missing_grace_hours: float
+    scan_mass_delete_threshold: float
 
 
 class UpdateScannerSettingsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    scan_interval_hours: float = Field(
+    scan_interval_hours: float | None = Field(
+        default=None,
         gt=0,
         le=720,
         description="Scan interval in hours",
     )
+    scan_scheduler_enabled: bool | None = None
+    scan_watch_enabled: bool | None = None
+    scan_missing_grace_hours: float | None = Field(default=None, ge=0, le=720)
+    scan_mass_delete_threshold: float | None = Field(default=None, ge=0, le=1)
+
+
+class GeneralSettingsResponse(BaseModel):
+    """Active runtime general and metadata settings."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    watched_threshold: float
+    metadata_match_threshold: float
+    listenbrainz_enabled: bool
+
+
+class UpdateGeneralSettingsRequest(BaseModel):
+    """Update runtime general and metadata settings."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    watched_threshold: float | None = Field(default=None, ge=0.5, le=1.0)
+    metadata_match_threshold: float | None = Field(default=None, ge=0.1, le=1.0)
+    listenbrainz_enabled: bool | None = None
 
 
 @router.get("/audit", response_model=list[AuditEntry])
@@ -359,6 +396,16 @@ async def scan_all_libraries(
     return job_responses
 
 
+def _scanner_settings_response(settings: SettingsDep) -> ScannerSettingsResponse:
+    return ScannerSettingsResponse(
+        scan_interval_hours=settings.scan_interval_hours,
+        scan_scheduler_enabled=settings.scan_scheduler_enabled,
+        scan_watch_enabled=settings.scan_watch_enabled,
+        scan_missing_grace_hours=settings.scan_missing_grace_hours,
+        scan_mass_delete_threshold=settings.scan_mass_delete_threshold,
+    )
+
+
 @router.get("/scanner/settings", response_model=ScannerSettingsResponse)
 async def get_scanner_settings(
     _actor: RequireAdmin,
@@ -366,8 +413,8 @@ async def get_scanner_settings(
     session: SessionDep,
 ) -> ScannerSettingsResponse:
     """Return runtime scanner settings."""
-    await apply_scanner_settings(settings, session)
-    return ScannerSettingsResponse(scan_interval_hours=settings.scan_interval_hours)
+    await apply_runtime_settings(settings, session)
+    return _scanner_settings_response(settings)
 
 
 @router.put("/scanner/settings", response_model=ScannerSettingsResponse)
@@ -378,18 +425,59 @@ async def update_scanner_settings(
     session: SessionDep,
 ) -> ScannerSettingsResponse:
     """Update runtime scanner settings and persist to database."""
-    await save_scan_interval_override(session, body.scan_interval_hours)
-    settings.scan_interval_hours = body.scan_interval_hours
+    updates = body.model_dump(exclude_none=True)
+    await save_runtime_settings(settings, session, updates)
     record_audit(
         session,
         actor_id=actor.id,
         action="scanner.settings_updated",
         target_type="system",
         target_id="scanner",
-        details={"scan_interval_hours": body.scan_interval_hours},
+        details=updates,
     )
     await session.commit()
-    return ScannerSettingsResponse(scan_interval_hours=settings.scan_interval_hours)
+    return _scanner_settings_response(settings)
+
+
+def _general_settings_response(settings: SettingsDep) -> GeneralSettingsResponse:
+    return GeneralSettingsResponse(
+        watched_threshold=settings.watched_threshold,
+        metadata_match_threshold=settings.metadata_match_threshold,
+        listenbrainz_enabled=settings.listenbrainz_enabled,
+    )
+
+
+@router.get("/settings", response_model=GeneralSettingsResponse)
+async def get_general_settings(
+    _actor: RequireAdmin,
+    settings: SettingsDep,
+    session: SessionDep,
+) -> GeneralSettingsResponse:
+    """Return runtime general and metadata settings."""
+    await apply_runtime_settings(settings, session)
+    return _general_settings_response(settings)
+
+
+@router.put("/settings", response_model=GeneralSettingsResponse)
+async def update_general_settings(
+    body: UpdateGeneralSettingsRequest,
+    actor: RequireAdmin,
+    settings: SettingsDep,
+    session: SessionDep,
+) -> GeneralSettingsResponse:
+    """Update runtime general and metadata settings and persist to database."""
+    updates = body.model_dump(exclude_none=True)
+    await save_runtime_settings(settings, session, updates)
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="system.settings_updated",
+        target_type="system",
+        target_id="general",
+        details=updates,
+    )
+    await session.commit()
+    return _general_settings_response(settings)
 
 
 # ------------------------------------------------------------- unmatched queue & rematch
@@ -606,12 +694,7 @@ async def list_admin_logs(
 # ------------------------------------------------------------- transcode settings
 
 
-@router.get("/transcoding/settings", response_model=TranscodeSettingsResponse)
-async def get_transcode_settings(
-    _actor: RequireAdmin,
-    settings: SettingsDep,
-) -> TranscodeSettingsResponse:
-    """Return runtime transcoding parameters."""
+def _transcode_settings_response(settings: SettingsDep) -> TranscodeSettingsResponse:
     return TranscodeSettingsResponse(
         force_software=settings.transcode_force_software,
         transcode_complex_subtitles=settings.transcode_complex_subtitles,
@@ -620,7 +703,22 @@ async def get_transcode_settings(
         idle_timeout_seconds=settings.transcode_idle_timeout_seconds,
         segment_duration_seconds=settings.transcode_segment_duration_seconds,
         audio_bitrate_kbps=settings.transcode_audio_bitrate_kbps,
+        trickplay_enabled=settings.trickplay_enabled,
+        trickplay_interval_seconds=settings.trickplay_interval_seconds,
+        trickplay_max_frames=settings.trickplay_max_frames,
+        trickplay_disk_budget_mb=settings.trickplay_disk_budget_mb,
     )
+
+
+@router.get("/transcoding/settings", response_model=TranscodeSettingsResponse)
+async def get_transcode_settings(
+    _actor: RequireAdmin,
+    settings: SettingsDep,
+    session: SessionDep,
+) -> TranscodeSettingsResponse:
+    """Return runtime transcoding and trickplay parameters."""
+    await apply_runtime_settings(settings, session)
+    return _transcode_settings_response(settings)
 
 
 @router.put("/transcoding/settings", response_model=TranscodeSettingsResponse)
@@ -631,19 +729,18 @@ async def update_transcode_settings(
     settings: SettingsDep,
     session: SessionDep,
 ) -> TranscodeSettingsResponse:
-    """Update runtime transcoding parameters."""
-    if body.force_software is not None:
-        settings.transcode_force_software = body.force_software
-    if body.transcode_complex_subtitles is not None:
-        settings.transcode_complex_subtitles = body.transcode_complex_subtitles
-    if body.max_hw_sessions is not None:
-        settings.transcode_max_hw_sessions = body.max_hw_sessions
-    if body.max_sw_sessions is not None:
-        settings.transcode_max_sw_sessions = body.max_sw_sessions
-    if body.idle_timeout_seconds is not None:
-        settings.transcode_idle_timeout_seconds = body.idle_timeout_seconds
-    if body.audio_bitrate_kbps is not None:
-        settings.transcode_audio_bitrate_kbps = body.audio_bitrate_kbps
+    """Update runtime transcoding and trickplay parameters and persist to database."""
+    field_map = {
+        "force_software": "transcode_force_software",
+        "transcode_complex_subtitles": "transcode_complex_subtitles",
+        "max_hw_sessions": "transcode_max_hw_sessions",
+        "max_sw_sessions": "transcode_max_sw_sessions",
+        "idle_timeout_seconds": "transcode_idle_timeout_seconds",
+        "audio_bitrate_kbps": "transcode_audio_bitrate_kbps",
+    }
+    raw_updates = body.model_dump(exclude_none=True)
+    updates = {field_map.get(k, k): v for k, v in raw_updates.items()}
+    await save_runtime_settings(settings, session, updates)
 
     record_audit(
         session,
@@ -651,19 +748,11 @@ async def update_transcode_settings(
         action="transcoding.settings_updated",
         target_type="system",
         target_id="transcode",
-        details=body.model_dump(exclude_none=True),
+        details=raw_updates,
     )
     await session.commit()
 
-    return TranscodeSettingsResponse(
-        force_software=settings.transcode_force_software,
-        transcode_complex_subtitles=settings.transcode_complex_subtitles,
-        max_hw_sessions=settings.transcode_max_hw_sessions,
-        max_sw_sessions=settings.transcode_max_sw_sessions,
-        idle_timeout_seconds=settings.transcode_idle_timeout_seconds,
-        segment_duration_seconds=settings.transcode_segment_duration_seconds,
-        audio_bitrate_kbps=settings.transcode_audio_bitrate_kbps,
-    )
+    return _transcode_settings_response(settings)
 
 
 # ------------------------------------------------------------- transcode diagnostics

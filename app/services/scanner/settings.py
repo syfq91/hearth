@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.db.models import Setting
+from app.services.runtime_settings import apply_runtime_settings
 
 logger = logging.getLogger("hearth.scanner.settings")
 
@@ -41,7 +42,5 @@ async def save_scan_interval_override(session: AsyncSession, hours: float) -> No
 
 
 async def apply_scanner_settings(settings: Settings, session: AsyncSession) -> None:
-    """Copy stored scanner overrides onto ``settings`` in place."""
-    override = await load_scan_interval_override(session)
-    if override is not None:
-        settings.scan_interval_hours = override
+    """Copy stored runtime overrides (including scanner settings) onto ``settings``."""
+    await apply_runtime_settings(settings, session)
