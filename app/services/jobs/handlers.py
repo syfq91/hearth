@@ -15,11 +15,13 @@ from app.services.scrobbling.listenbrainz import (
     LISTENBRAINZ_SCROBBLE_JOB_TYPE,
     scrobble_listenbrainz_job,
 )
+from app.services.trickplay.jobs import TRICKPLAY_JOB_TYPE, trickplay_generate_job
 
 __all__ = [
     "LISTENBRAINZ_SCROBBLE_JOB_TYPE",
     "PLUGIN_TASK_JOB_TYPE",
     "SCROBBLE_PLUGIN_JOB_TYPE",
+    "TRICKPLAY_JOB_TYPE",
     "REGISTRY",
     "SCAN_JOB_TYPE",
     "JobCancelled",
@@ -52,6 +54,7 @@ REGISTRY: dict[str, JobSpec] = {
     LISTENBRAINZ_SCROBBLE_JOB_TYPE: JobSpec(handler=scrobble_listenbrainz_job, concurrency=2),
     SCROBBLE_PLUGIN_JOB_TYPE: JobSpec(handler=scrobble_plugin_job, concurrency=2),
     PLUGIN_TASK_JOB_TYPE: JobSpec(handler=plugin_task_job, concurrency=2),
+    TRICKPLAY_JOB_TYPE: JobSpec(handler=trickplay_generate_job, concurrency=1),
 }
 
 
