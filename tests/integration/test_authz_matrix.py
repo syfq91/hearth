@@ -169,6 +169,7 @@ POLICY: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/stream/{file_id}"): "media",
     ("GET", "/api/v1/stream/{file_id}/transcode"): "media",
     ("GET", "/api/v1/subtitles/{subtitle_id}.vtt"): "media",
+    ("GET", "/api/v1/trickplay/{file_id}/sprite.jpg"): "media",
     ("GET", "/api/v1/tracks"): "auth",
     ("GET", "/api/v1/tracks/{track_id}"): "auth",
     ("GET", "/api/v1/users"): "admin",

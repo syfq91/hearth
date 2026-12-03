@@ -210,6 +210,9 @@ ENDPOINT_POLICIES: dict[tuple[str, str], EndpointPolicy] = {
     ("GET", "/api/v1/media/{file_id}/subtitles/{stream_index}.ass"): EndpointPolicy(
         "viewer", library_protected=True
     ),
+    ("GET", "/api/v1/trickplay/{file_id}/sprite.jpg"): EndpointPolicy(
+        "viewer", library_protected=True
+    ),
     ("GET", "/api/v1/media/{file_id}/attachments/{attachment_index}"): EndpointPolicy(
         "viewer", library_protected=True
     ),

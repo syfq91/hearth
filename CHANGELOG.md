@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Opt-in trickplay hover previews. When `HEARTH_TRICKPLAY_ENABLED` is on, a cache miss queues a bounded `trickplay.generate` job; the resulting sprite is exposed in `playback-info` and served through a scoped media-token endpoint. The seekbar shows the matching frame above the time tooltip and falls back to the plain tooltip while generation is pending (ADR 077).
 - Video keyboard shortcuts now include digits 0-9 for 0-90% seeks, `Home`/`End` for the timeline ends, `,`/`.` for approximate one-frame steps and `Shift+,`/`Shift+.` for playback-speed steps. All decisions live in a pure resolver with the existing focus guard.
 - Video playback now registers Media Session play, pause, seek and next-track actions with title-only metadata. Next track uses the watch page's next episode, and no token-bearing URL is placed in global metadata.
 - TV mode maps gamepad d-pad buttons onto the existing spatial-focus action by dispatching Arrow keys; polling stays off outside TV mode and reuses edge detection without a second focus algorithm.

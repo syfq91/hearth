@@ -16,7 +16,16 @@ from app.services.trickplay.sprites import is_within, sprite_dir
 router = APIRouter(tags=["trickplay"])
 
 
-@router.get("/trickplay/{file_id}/sprite.jpg", response_class=Response)
+@router.get(
+    "/trickplay/{file_id}/sprite.jpg",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "JPEG sprite sheet",
+            "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
 async def trickplay_sprite(
     file_id: str,
     viewer: ViewerDep,
