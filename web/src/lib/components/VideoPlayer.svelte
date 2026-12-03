@@ -25,7 +25,7 @@
 	import { api } from '../api/client';
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
 	import { seekbarArrowDelta } from '../player/seekbar-keys';
-	import { shouldIgnorePlayerShortcut } from '../player/keyboard-guard';
+	import { resolvePlayerAction } from '../player/input-bindings';
 	import {
 		activeChapterIndex,
 		buildChapterMarkers,
@@ -363,69 +363,74 @@
 		}
 	}
 
+	function stepRate(direction: -1 | 1): void {
+		let index = PLAYBACK_RATES.findIndex((rate) => rate >= playbackRate);
+		if (index < 0) index = PLAYBACK_RATES.length - 1;
+		const next = Math.min(PLAYBACK_RATES.length - 1, Math.max(0, index + direction));
+		controller.setPlaybackRate(PLAYBACK_RATES[next]);
+	}
+
 	function handleKeydown(event: KeyboardEvent): void {
-		if (shouldIgnorePlayerShortcut(event.target)) return;
+		const action = resolvePlayerAction(
+			{ key: event.key, shiftKey: event.shiftKey, target: event.target },
+			{
+				skipForwardSeconds: skipForward,
+				skipBackSeconds: skipBack,
+				hasOpenMenu: !!openMenu,
+				burnInSubtitles
+			}
+		);
+		if (!action) return;
+		event.preventDefault();
 		chrome.reveal();
 
-		switch (event.key) {
-			case ' ':
-			case 'k':
-				event.preventDefault();
+		switch (action.type) {
+			case 'togglePlay':
 				togglePlay();
 				break;
-			case 'ArrowRight':
-			case 'l':
-				event.preventDefault();
-				seekBy(skipForward);
+			case 'seekBy':
+				seekBy(action.seconds);
 				break;
-			case 'ArrowLeft':
-			case 'j':
-				event.preventDefault();
-				seekBy(-skipBack);
+			case 'seekToPercent':
+				handleSeek((action.percent / 100) * duration);
 				break;
-			case 'PageUp':
-				event.preventDefault();
-				stepChapter(-1);
+			case 'seekToStart':
+				handleSeek(0);
 				break;
-			case 'PageDown':
-				event.preventDefault();
-				stepChapter(1);
+			case 'seekToEnd':
+				handleSeek(duration);
 				break;
-			case 'ArrowUp':
-				event.preventDefault();
-				handleVolumeInput(volume + 0.05);
+			case 'chapter':
+				stepChapter(action.direction);
 				break;
-			case 'ArrowDown':
-				event.preventDefault();
-				handleVolumeInput(volume - 0.05);
+			case 'frameStep':
+				// HLS segments do not expose exact frames; a short seek is the
+				// common approximation for both direct play and HLS.
+				seekBy(action.frames / 30);
 				break;
-			case 'm':
-				event.preventDefault();
+			case 'rateStep':
+				stepRate(action.direction);
+				break;
+			case 'volume':
+				handleVolumeInput(volume + action.delta);
+				break;
+			case 'mute':
 				toggleMute();
 				break;
-			case 'f':
-				event.preventDefault();
+			case 'fullscreen':
 				toggleFullscreen();
 				break;
-			case 'p':
-				event.preventDefault();
+			case 'pip':
 				togglePip();
 				break;
-			case 's':
-				event.preventDefault();
-				if (!burnInSubtitles) showSubSync = !showSubSync;
+			case 'subtitleSync':
+				showSubSync = !showSubSync;
 				break;
-			case 'i':
-				event.preventDefault();
+			case 'stats':
 				showModeBadge = !showModeBadge;
 				break;
-			case 'Escape':
-				if (openMenu) {
-					event.preventDefault();
-					openMenu = null;
-				}
-				break;
-			default:
+			case 'closeMenu':
+				openMenu = null;
 				break;
 		}
 	}

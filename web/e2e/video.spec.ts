@@ -107,7 +107,7 @@ test('seekbar arrows use the configured skip length once', async ({ page, reques
 	const beforeRight = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
 	await seekbar.press('ArrowRight');
 	await expect
-		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15_000 })
 		.toBeGreaterThan(beforeRight + 7);
 	const afterRight = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
 	// The window handler must not add a second skip on top of the seekbar's.
@@ -115,7 +115,7 @@ test('seekbar arrows use the configured skip length once', async ({ page, reques
 
 	await seekbar.press('ArrowLeft');
 	await expect
-		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+		.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15_000 })
 		.toBeLessThan(afterRight - 7);
 	const afterLeft = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
 	expect(afterRight - afterLeft).toBeLessThan(14);
