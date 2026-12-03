@@ -1380,6 +1380,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/items/{item_id}/external-urls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get External Urls
+         * @description Return external links contributed by active plugins for one item.
+         */
+        get: operations["get_external_urls_api_v1_items__item_id__external_urls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/items/{item_id}/favorite": {
         parameters: {
             query?: never;
@@ -2520,6 +2540,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trickplay/{file_id}/sprite.jpg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trickplay Sprite
+         * @description Return a generated sprite for a registered, accessible media file.
+         *
+         *     A media token works here, but it is still scoped to the user and item and
+         *     the file must be registered inside a library root. The sprite path is
+         *     derived from the database, never from the URL.
+         */
+        get: operations["trickplay_sprite_api_v1_trickplay__file_id__sprite_jpg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -3512,6 +3556,24 @@ export interface components {
             watch_state: components["schemas"]["WatchStateResponse"];
         };
         /**
+         * ExternalUrlResponse
+         * @description One external link contributed by a plugin.
+         */
+        ExternalUrlResponse: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * ExternalUrlsResponse
+         * @description External links for one catalog item.
+         */
+        ExternalUrlsResponse: {
+            /** Urls */
+            urls: components["schemas"]["ExternalUrlResponse"][];
+        };
+        /**
          * FFmpegHealth
          * @description Health and version of the ffmpeg binary.
          */
@@ -4322,6 +4384,7 @@ export interface components {
             start_time_seconds: number;
             /** Subtitles */
             subtitles?: components["schemas"]["SubtitleResponse"][];
+            trickplay?: components["schemas"]["TrickplayInfo"] | null;
             /** Url */
             url?: string | null;
             video_stream?: components["schemas"]["ProbeStream"] | null;
@@ -5356,6 +5419,26 @@ export interface components {
             max_width?: number | null;
             /** Video Codecs */
             video_codecs?: string[];
+        };
+        /**
+         * TrickplayInfo
+         * @description A ready sprite sheet for hover previews on the seekbar.
+         */
+        TrickplayInfo: {
+            /** Columns */
+            columns: number;
+            /** Count */
+            count: number;
+            /** Frame Height */
+            frame_height: number;
+            /** Frame Width */
+            frame_width: number;
+            /** Interval Seconds */
+            interval_seconds: number;
+            /** Rows */
+            rows: number;
+            /** Url */
+            url: string;
         };
         /**
          * UnmatchedItemResponse
@@ -7996,6 +8079,37 @@ export interface operations {
             };
         };
     };
+    get_external_urls_api_v1_items__item_id__external_urls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalUrlsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_favorite_api_v1_items__item_id__favorite_post: {
         parameters: {
             query?: never;
@@ -9977,6 +10091,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TrackDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trickplay_sprite_api_v1_trickplay__file_id__sprite_jpg_get: {
+        parameters: {
+            query?: {
+                interval?: number;
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

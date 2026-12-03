@@ -4845,6 +4845,16 @@
             "title": "Subtitles",
             "type": "array"
           },
+          "trickplay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrickplayInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "url": {
             "anyOf": [
               {
@@ -7584,6 +7594,50 @@
           }
         },
         "title": "TranscodeTarget",
+        "type": "object"
+      },
+      "TrickplayInfo": {
+        "description": "A ready sprite sheet for hover previews on the seekbar.",
+        "properties": {
+          "columns": {
+            "title": "Columns",
+            "type": "integer"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "frame_height": {
+            "title": "Frame Height",
+            "type": "integer"
+          },
+          "frame_width": {
+            "title": "Frame Width",
+            "type": "integer"
+          },
+          "interval_seconds": {
+            "title": "Interval Seconds",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "interval_seconds",
+          "columns",
+          "rows",
+          "frame_width",
+          "frame_height",
+          "count"
+        ],
+        "title": "TrickplayInfo",
         "type": "object"
       },
       "UnmatchedItemResponse": {
@@ -16717,6 +16771,77 @@
         "summary": "Get Track Detail",
         "tags": [
           "music"
+        ]
+      }
+    },
+    "/api/v1/trickplay/{file_id}/sprite.jpg": {
+      "get": {
+        "description": "Return a generated sprite for a registered, accessible media file.\n\nA media token works here, but it is still scoped to the user and item and\nthe file must be registered inside a library root. The sprite path is\nderived from the database, never from the URL.",
+        "operationId": "trickplay_sprite_api_v1_trickplay__file_id__sprite_jpg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "title": "File Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 120,
+              "minimum": 1,
+              "title": "Interval",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Media access token",
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Media access token",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trickplay Sprite",
+        "tags": [
+          "trickplay"
         ]
       }
     },

@@ -280,6 +280,8 @@ When an embedded subtitle is selected, `PlaybackInfoResponse` may also include `
 
 The embedded subtitle endpoints extract text tracks on demand into a revision-keyed cache (`HEARTH_TRANSCODE_DIR/subtitles/`). All text tracks for a file are produced in a single FFmpeg demux pass and cached by stream revision, so switching tracks or replaying a title does not re-read the whole source file.
 
+When `HEARTH_TRICKPLAY_ENABLED` is on, `PlaybackInfoResponse.trickplay` is present once a sprite sheet is ready. It carries a media-token URL, sampling interval, grid dimensions, frame size and frame count. A cache miss enqueues one durable `trickplay.generate` job for the file's `partial_hash` and interval; playback never waits for it and the field stays null until the sprite exists. Sprites live under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/` and are served by `GET /api/v1/trickplay/{file_id}/sprite.jpg?interval=N&token=...`. The endpoint accepts a scoped media token but still checks that the file belongs to the token's user, is registered inside a library root, and that the sprite path stays under the trickplay cache root.
+
 Both WebVTT subtitle endpoints — `/api/v1/subtitles/{id}.vtt` and `/api/v1/media/{file_id}/subtitles/{index}.vtt` — accept `shift_ms` (default `0`, range ±60 000). It rewrites every cue boundary by that many milliseconds, positive shifting cues later and clamping at zero; header metadata and cue text are preserved. Native `<track>` elements cannot be shifted at display time, so a client applies its user subtitle calibration by re-fetching the document with `shift_ms` instead of only adjusting `JASSUB.timeOffset`.
 
 `shift_ms` must carry the timeline difference, not just the user calibration. Sidecar cues are 0-based; embedded tracks extracted with `-copyts` carry container PTS. Direct play reports raw container PTS on the media element, while HLS builds its playlist from segment 0 and hls.js maps fragment `tfdt` onto that playlist time. The correct shift is therefore `element_timeline_offset - cue_timeline_offset + user_offset`, where the element offset is `start_time_seconds` for direct play and `0` for HLS.
@@ -405,6 +407,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | **Streaming** | `/api/v1/stream/{file_id}` | GET | Viewer | Direct play file stream with Range support |
 | | `/api/v1/stream/audio/{track_id}` | GET | Viewer | Direct audio stream with Range support |
 | | `/api/v1/stream/audio/{track_id}/transcode` | GET | Viewer | Live audio transcoding (Opus, MP3, AAC) |
+| | `/api/v1/trickplay/{file_id}/sprite.jpg` | GET | Viewer | Cached hover-preview sprite sheet (media token accepted) |
 | | `/api/v1/hls/{session_id}/master.m3u8` | GET | Viewer | HLS fMP4 master playlist |
 | | `/api/v1/hls/{session_id}/subtitles.m3u8` | GET | Viewer | HLS subtitles playlist |
 | | `/api/v1/hls/{session_id}/subtitles.vtt` | GET | Viewer | HLS WebVTT subtitle track |

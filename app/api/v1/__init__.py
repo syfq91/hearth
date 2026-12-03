@@ -25,6 +25,7 @@ from app.api.v1 import (
     stream,
     subtitles,
     system,
+    trickplay,
     users,
 )
 
@@ -52,5 +53,6 @@ router.include_router(stream.router)
 router.include_router(hls.router)
 router.include_router(subtitles.router)
 router.include_router(attachments.router)
+router.include_router(trickplay.router)
 
 __all__ = ["router"]

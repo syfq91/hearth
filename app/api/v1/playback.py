@@ -5,6 +5,7 @@ routes only load the item, enforce library access and persist the result.
 """
 
 import asyncio
+import json
 import logging
 from datetime import datetime
 from pathlib import Path
@@ -80,6 +81,8 @@ from app.services.transcode.profile import (
     detect_preset_from_user_agent,
 )
 from app.services.transcode.session import get_session_manager
+from app.services.trickplay.jobs import enqueue_trickplay
+from app.services.trickplay.sprites import frame_count, sprite_dir
 
 router = APIRouter(tags=["playback"])
 logger = logging.getLogger("app.api.v1.playback")
@@ -228,6 +231,18 @@ class EmbeddedSubtitleUrl(BaseModel):
     format: str
 
 
+class TrickplayInfo(BaseModel):
+    """A ready sprite sheet for hover previews on the seekbar."""
+
+    url: str
+    interval_seconds: int
+    columns: int
+    rows: int
+    frame_width: int
+    frame_height: int
+    count: int
+
+
 class PlaybackInfoResponse(BaseModel):
     """A playback decision plus URLs the client can use directly.
 
@@ -259,6 +274,7 @@ class PlaybackInfoResponse(BaseModel):
     plan: TranscodePlan | None = None
     command: list[str] | None = None
     chapters: list[dict[str, Any]] = Field(default_factory=list)
+    trickplay: TrickplayInfo | None = None
 
 
 @router.post("/items/{item_id}/progress")
@@ -422,6 +438,8 @@ async def playback_info(
         item_id=item.id,
     )
     encoded_token = quote(token, safe="")
+    await _maybe_enqueue_trickplay(session, settings, media_file)
+    trickplay = await _trickplay_response(settings, media_file, encoded_token)
 
     # Parse stored streams
     probe_res = _load_stored_probe(media_file)
@@ -525,6 +543,7 @@ async def playback_info(
             expires_at=expires_at,
             plan=plan,
             chapters=_chapters(item),
+            trickplay=trickplay,
         )
 
     # Launch or get HLS transcoding session
@@ -575,6 +594,7 @@ async def playback_info(
         plan=plan,
         command=transcode_session.cmd,
         chapters=_chapters(item),
+        trickplay=trickplay,
     )
 
 
@@ -919,6 +939,71 @@ def _chapters(item: MediaItem) -> list[dict[str, Any]]:
         if chapters:
             return chapters
     return []
+
+
+def _trickplay_target(settings: Settings, media_file: MediaFile) -> Path | None:
+    if not settings.trickplay_enabled:
+        return None
+    frames = frame_count(
+        media_file.duration_seconds or 0.0,
+        settings.trickplay_interval_seconds,
+        settings.trickplay_max_frames,
+    )
+    if frames <= 0:
+        return None
+    return sprite_dir(
+        settings.transcode_dir,
+        media_file.id,
+        media_file.partial_hash,
+        settings.trickplay_interval_seconds,
+    )
+
+
+async def _trickplay_response(
+    settings: Settings, media_file: MediaFile, encoded_token: str
+) -> TrickplayInfo | None:
+    target = _trickplay_target(settings, media_file)
+    if target is None:
+        return None
+    sprite = target / "sprite.jpg"
+    meta = target / "meta.json"
+    if not await asyncio.to_thread(sprite.is_file) or not await asyncio.to_thread(meta.is_file):
+        return None
+    try:
+        raw = json.loads(await asyncio.to_thread(meta.read_text, encoding="utf-8"))
+        return TrickplayInfo(
+            url=(
+                f"/api/v1/trickplay/{media_file.id}/sprite.jpg"
+                f"?interval={settings.trickplay_interval_seconds}&token={encoded_token}"
+            ),
+            interval_seconds=int(raw["interval_seconds"]),
+            columns=int(raw["columns"]),
+            rows=int(raw["rows"]),
+            frame_width=int(raw["frame_width"]),
+            frame_height=int(raw["frame_height"]),
+            count=int(raw["count"]),
+        )
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+async def _maybe_enqueue_trickplay(
+    session: AsyncSession, settings: Settings, media_file: MediaFile
+) -> None:
+    target = _trickplay_target(settings, media_file)
+    if target is None:
+        return
+    sprite = target / "sprite.jpg"
+    if await asyncio.to_thread(sprite.is_file):
+        return
+    _, created = await enqueue_trickplay(
+        session,
+        file_id=media_file.id,
+        partial_hash=media_file.partial_hash,
+        interval_seconds=settings.trickplay_interval_seconds,
+    )
+    if created:
+        await session.commit()
 
 
 __all__ = ["router"]

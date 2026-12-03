@@ -40,6 +40,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 062: Administrative Transcode Diagnostics, Session Management, and Log Tailing](#adr-062-administrative-transcode-diagnostics-session-management-and-log-tailing)
 - [ADR 075: Scrobbler Plugins Receive Durable Watch Events](#adr-075-scrobbler-plugins-receive-durable-watch-events)
 - [ADR 076: Generic Plugin Tasks and Schedulers](#adr-076-generic-plugin-tasks-and-schedulers)
+- [ADR 077: Lazy, Bounded Trickplay Sprites](#adr-077-lazy-bounded-trickplay-sprites)
 
 ### Catalog, scanning, and metadata
 
@@ -1015,3 +1016,44 @@ Check these before proposing a change in the affected area.
   - Register a Simkl-specific job type in `REGISTRY`: rejected because the worker imports the registry before plugins are discovered, and it would couple core to one plugin.
   - Add a provider scheduler setting to `Settings` and a hardcoded scheduler in `app/cli.py`: rejected because every extra integration would need another core branch and a config setting. Plugin capabilities keep the worker generic.
   - Run the import inline from the management route and report progress in the response: rejected because a full history pull can take minutes and would be lost on a restart.
+
+## ADR 077: Lazy, Bounded Trickplay Sprites
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+- **Context:**
+  Jellyfin's seekbar shows sampled frames while hovering. Hearth has one node,
+  one SQLite database and a scratch transcode directory, so previews must not
+  add a second service, fill the disk unnoticed, or expose files outside a
+  library. Generating frames during playback would delay the player, and a
+  sprite keyed only by file id could survive a changed file.
+
+- **Decision:**
+  - Trickplay is opt-in (`HEARTH_TRICKPLAY_ENABLED=false`). A `playback-info`
+    cache miss enqueues one durable `trickplay.generate` job; the response
+    stays null until the worker publishes the sprite. Seeking and playback are
+    never blocked on generation.
+  - Sprites are keyed by the file's `partial_hash` plus sampling interval and
+    live under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/`. Metadata records
+    grid size, frame dimensions, interval and count; publication is atomic.
+  - Generation uses `asyncio.create_subprocess_exec` with an argument list and
+    `asyncio.to_thread` for filesystem work. Files over `trickplay_max_frames`,
+    paths outside library roots and directories over the disk budget are
+    skipped rather than generated.
+  - The sprite endpoint accepts a scoped media token, but still resolves the
+    file from the database, checks item scope, library grants, rating and path
+    containment, and derives the cache path from the database row rather than
+    from request input. Metadata contains only the title, never a token-bearing
+    artwork URL.
+  - The VOD HLS playlist stays video-only; image streams are not added.
+
+- **Alternatives Considered:**
+  - Generate sprites synchronously in `playback-info`: rejected because ffmpeg
+    work would hold the request and the SQLite session open.
+  - Cache by file id alone: rejected because a replaced file at the same id
+    would show stale frames.
+  - Serve sprites from a public static path without a media token: rejected
+    because it would expose library-derived images outside the existing
+    authorization model.
+  - Add image renditions to the HLS master playlist: rejected because ADR 071
+    keeps one VOD rendition per stream and clients would download unused data.
