@@ -4,6 +4,7 @@
 	import type { LibrarySummary } from '../lib/api/types';
 	import { setTvMode, tv } from '../lib/tv.svelte';
 	import { spatialFocus } from '../lib/actions/spatial-focus';
+	import { gamepadFocus } from '../lib/actions/gamepad-focus';
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
 	import AudioBar from '../lib/components/AudioBar.svelte';
 	import FullPlayer from '../lib/components/FullPlayer.svelte';
@@ -266,7 +267,7 @@
 	<title>Hearth</title>
 </svelte:head>
 
-<div class="app" class:fullscreen-app={isFullscreenMedia} use:spatialFocus>
+<div class="app" class:fullscreen-app={isFullscreenMedia} use:spatialFocus use:gamepadFocus>
 	{#if !isFullscreenMedia}
 		<a class="skip-link" href="#main">Skip to content</a>
 		<header class="topbar" class:compact={header.compact} bind:this={topbarRef}>

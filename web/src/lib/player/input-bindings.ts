@@ -5,7 +5,7 @@
  * an action. Focus context comes from the Phase 0 guard: Space/Enter on a
  * focused control must activate that control, not playback.
  */
-import { shouldIgnorePlayerShortcut } from './keyboard-guard';
+import { shouldIgnorePlayerShortcut } from './keyboard-guard.ts';
 
 /** The parts of a keyboard event the resolver needs. */
 export interface PlayerKeyInput {
