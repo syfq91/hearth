@@ -10,6 +10,43 @@
 	let actionMessage = $state<string | null>(null);
 	let actionError = $state<string | null>(null);
 
+	let watchedThreshold = $state<number>(0.9);
+	let metadataMatchThreshold = $state<number>(0.8);
+	let listenbrainzEnabled = $state<boolean>(true);
+	let savingGeneral = $state(false);
+
+	$effect(() => {
+		const g = data.generalSettings;
+		if (!g) return;
+		watchedThreshold = g.watched_threshold;
+		metadataMatchThreshold = g.metadata_match_threshold;
+		listenbrainzEnabled = g.listenbrainz_enabled;
+	});
+
+	async function saveGeneralSettings(event: SubmitEvent): Promise<void> {
+		event.preventDefault();
+		savingGeneral = true;
+		actionMessage = null;
+		actionError = null;
+		try {
+			const res = await api.put<NonNullable<typeof data.generalSettings>>('/admin/settings', {
+				body: {
+					watched_threshold: Number(watchedThreshold),
+					metadata_match_threshold: Number(metadataMatchThreshold),
+					listenbrainz_enabled: listenbrainzEnabled
+				}
+			});
+			watchedThreshold = res.watched_threshold;
+			metadataMatchThreshold = res.metadata_match_threshold;
+			listenbrainzEnabled = res.listenbrainz_enabled;
+			actionMessage = 'General & metadata settings saved.';
+		} catch (e) {
+			actionError = e instanceof Error ? e.message : String(e);
+		} finally {
+			savingGeneral = false;
+		}
+	}
+
 	async function scanAllLibraries(): Promise<void> {
 		scanningAll = true;
 		actionMessage = null;
@@ -92,6 +129,43 @@
 				</div>
 			{/if}
 		</dl>
+	</section>
+{/if}
+
+{#if data.generalSettings}
+	<section class="card" aria-labelledby="general-settings-heading">
+		<h2 id="general-settings-heading">General &amp; Metadata</h2>
+		<form class="settings-grid" onsubmit={saveGeneralSettings}>
+			<label>
+				<span>Watched threshold (0.5–1.0)</span>
+				<input
+					type="number"
+					step="0.05"
+					min="0.5"
+					max="1.0"
+					bind:value={watchedThreshold}
+					required
+				/>
+			</label>
+			<label>
+				<span>Metadata match threshold (0.1–1.0)</span>
+				<input
+					type="number"
+					step="0.05"
+					min="0.1"
+					max="1.0"
+					bind:value={metadataMatchThreshold}
+					required
+				/>
+			</label>
+			<label class="check">
+				<input type="checkbox" bind:checked={listenbrainzEnabled} />
+				<span>Enable ListenBrainz scrobbling</span>
+			</label>
+			<button type="submit" disabled={savingGeneral}>
+				{savingGeneral ? 'Saving…' : 'Save settings'}
+			</button>
+		</form>
 	</section>
 {/if}
 
@@ -214,6 +288,30 @@
 
 	.muted {
 		color: var(--muted);
+	}
+
+	.settings-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 0.75rem;
+		align-items: end;
+	}
+
+	.settings-grid label {
+		display: grid;
+		gap: 0.3rem;
+		font-size: 0.9rem;
+	}
+
+	.settings-grid label.check {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		grid-column: 1 / -1;
+	}
+
+	.settings-grid button {
+		justify-self: start;
 	}
 
 	.banner {

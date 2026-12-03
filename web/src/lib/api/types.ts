@@ -65,6 +65,7 @@ export type MissingFilePage = S['MissingFilePage'];
 export type SearchResultResponse = S['SearchResultResponse'];
 export type TranscodeSettingsResponse = S['TranscodeSettingsResponse'];
 export type ScannerSettingsResponse = S['ScannerSettingsResponse'];
+export type GeneralSettingsResponse = S['GeneralSettingsResponse'];
 export type UpdateScannerSettingsRequest = S['UpdateScannerSettingsRequest'];
 export type ServerTranscodeCapabilities = S['ServerTranscodeCapabilities'];
 export type ItemSummary = S['ItemSummary'];

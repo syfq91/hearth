@@ -190,14 +190,22 @@
 
 	/* ---- scan settings state ---- */
 	let scanIntervalHours = $state<number>(6);
+	let scanSchedulerEnabled = $state<boolean>(true);
+	let scanWatchEnabled = $state<boolean>(true);
+	let scanMissingGraceHours = $state<number>(24);
+	let scanMassDeleteThreshold = $state<number>(0.3);
 	let savingScanSettings = $state(false);
 	let scanSettingsMessage = $state<string | null>(null);
 	let scanSettingsError = $state<string | null>(null);
 
 	$effect(() => {
-		if (data.scannerSettings?.scan_interval_hours != null) {
-			scanIntervalHours = data.scannerSettings.scan_interval_hours;
-		}
+		const s = data.scannerSettings;
+		if (!s) return;
+		scanIntervalHours = s.scan_interval_hours;
+		scanSchedulerEnabled = s.scan_scheduler_enabled;
+		scanWatchEnabled = s.scan_watch_enabled;
+		scanMissingGraceHours = s.scan_missing_grace_hours;
+		scanMassDeleteThreshold = s.scan_mass_delete_threshold;
 	});
 
 	async function saveScanSettings(event: SubmitEvent): Promise<void> {
@@ -207,10 +215,20 @@
 		scanSettingsError = null;
 		try {
 			const res = await api.put<ScannerSettingsResponse>('/admin/scanner/settings', {
-				body: { scan_interval_hours: Number(scanIntervalHours) }
+				body: {
+					scan_interval_hours: Number(scanIntervalHours),
+					scan_scheduler_enabled: scanSchedulerEnabled,
+					scan_watch_enabled: scanWatchEnabled,
+					scan_missing_grace_hours: Number(scanMissingGraceHours),
+					scan_mass_delete_threshold: Number(scanMassDeleteThreshold)
+				}
 			});
 			scanIntervalHours = res.scan_interval_hours;
-			scanSettingsMessage = 'Scan interval updated.';
+			scanSchedulerEnabled = res.scan_scheduler_enabled;
+			scanWatchEnabled = res.scan_watch_enabled;
+			scanMissingGraceHours = res.scan_missing_grace_hours;
+			scanMassDeleteThreshold = res.scan_mass_delete_threshold;
+			scanSettingsMessage = 'Scan settings updated.';
 		} catch (e) {
 			scanSettingsError = e instanceof Error ? e.message : String(e);
 		} finally {
@@ -578,10 +596,42 @@
 				required
 			/>
 		</label>
-		<p class="muted">How often Hearth automatically rescans library folders for new or modified media files.</p>
+		<label>
+			<span>Missing-file grace period (hours)</span>
+			<input
+				type="number"
+				step="any"
+				min="0"
+				max="720"
+				bind:value={scanMissingGraceHours}
+				required
+			/>
+		</label>
+		<label>
+			<span>Mass-delete safeguard threshold (0–1)</span>
+			<input
+				type="number"
+				step="0.05"
+				min="0"
+				max="1"
+				bind:value={scanMassDeleteThreshold}
+				required
+			/>
+		</label>
+		<label class="check">
+			<input type="checkbox" bind:checked={scanSchedulerEnabled} />
+			<span>Enable scheduled scans</span>
+		</label>
+		<label class="check">
+			<input type="checkbox" bind:checked={scanWatchEnabled} />
+			<span>Watch library folders for file changes</span>
+		</label>
+		<p class="muted">
+			Controls how often Hearth rescans library folders, how long missing files wait before removal, and when bulk deletions abort. Toggling scheduler or folder watching requires a worker restart to start or stop background loops.
+		</p>
 
 		<button type="submit" disabled={savingScanSettings}>
-			{savingScanSettings ? 'Saving…' : 'Save scan interval'}
+			{savingScanSettings ? 'Saving…' : 'Save scan settings'}
 		</button>
 	</form>
 
@@ -653,6 +703,12 @@
 	.paths-label {
 		font-size: 0.85rem;
 		color: var(--muted);
+	}
+
+	label.check {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.no-paths-box {

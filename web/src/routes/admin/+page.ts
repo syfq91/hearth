@@ -2,6 +2,7 @@ import { api } from '../../lib/api/client';
 import type {
 	AdminSystemInfoResponse,
 	AuditEntry,
+	GeneralSettingsResponse,
 	JobResponse,
 	ScannerSettingsResponse,
 	TranscodeSessionResponse
@@ -14,9 +15,10 @@ export const load: PageLoad = async () => {
 		api.get<TranscodeSessionResponse[]>('/admin/transcoding/sessions'),
 		api.get<JobResponse[]>('/admin/jobs', { query: { limit: 10 } }),
 		api.get<AuditEntry[]>('/admin/audit', { query: { limit: 10 } }),
-		api.get<ScannerSettingsResponse>('/admin/scanner/settings')
+		api.get<ScannerSettingsResponse>('/admin/scanner/settings'),
+		api.get<GeneralSettingsResponse>('/admin/settings')
 	]);
-	const [system, sessions, jobs, audit, scannerSettings] = results;
+	const [system, sessions, jobs, audit, scannerSettings, generalSettings] = results;
 	const firstFailure = results.find((r) => r.status === 'rejected') as
 		| PromiseRejectedResult
 		| undefined;
@@ -26,6 +28,7 @@ export const load: PageLoad = async () => {
 		jobs: jobs.status === 'fulfilled' ? jobs.value : [],
 		audit: audit.status === 'fulfilled' ? audit.value : [],
 		scannerSettings: scannerSettings.status === 'fulfilled' ? scannerSettings.value : null,
+		generalSettings: generalSettings.status === 'fulfilled' ? generalSettings.value : null,
 		error: firstFailure
 			? firstFailure.reason instanceof Error
 				? firstFailure.reason.message

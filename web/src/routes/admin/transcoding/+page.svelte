@@ -10,6 +10,10 @@
 	let maxSw = $state<number | null>(null);
 	let forceSoftware = $state(false);
 	let transcodeComplexSubtitles = $state(false);
+	let trickplayEnabled = $state(false);
+	let trickplayIntervalSeconds = $state<number | null>(null);
+	let trickplayMaxFrames = $state<number | null>(null);
+	let trickplayDiskBudgetMb = $state<number | null>(null);
 
 	$effect(() => {
 		const settings = data.settings;
@@ -20,6 +24,10 @@
 		maxSw = settings.max_sw_sessions ?? null;
 		forceSoftware = settings.force_software;
 		transcodeComplexSubtitles = settings.transcode_complex_subtitles;
+		trickplayEnabled = settings.trickplay_enabled;
+		trickplayIntervalSeconds = settings.trickplay_interval_seconds ?? null;
+		trickplayMaxFrames = settings.trickplay_max_frames ?? null;
+		trickplayDiskBudgetMb = settings.trickplay_disk_budget_mb ?? null;
 	});
 
 	let saving = $state(false);
@@ -39,10 +47,14 @@
 					max_hw_sessions: maxHw,
 					max_sw_sessions: maxSw,
 					force_software: forceSoftware,
-					transcode_complex_subtitles: transcodeComplexSubtitles
+					transcode_complex_subtitles: transcodeComplexSubtitles,
+					trickplay_enabled: trickplayEnabled,
+					trickplay_interval_seconds: trickplayIntervalSeconds,
+					trickplay_max_frames: trickplayMaxFrames,
+					trickplay_disk_budget_mb: trickplayDiskBudgetMb
 				}
 			});
-			message = 'Transcoding settings saved.';
+			message = 'Transcoding and trickplay settings saved.';
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
 		} finally {
@@ -126,6 +138,22 @@
 			<label class="check">
 				<input type="checkbox" bind:checked={transcodeComplexSubtitles} />
 				<span>Transcode complex subtitles (.ass, .ssa, PGS, VobSub)</span>
+			</label>
+			<label class="check">
+				<input type="checkbox" bind:checked={trickplayEnabled} />
+				<span>Enable trickplay hover previews</span>
+			</label>
+			<label>
+				<span>Trickplay interval (seconds)</span>
+				<input type="number" min={1} max={120} bind:value={trickplayIntervalSeconds} />
+			</label>
+			<label>
+				<span>Trickplay max frames</span>
+				<input type="number" min={1} max={1000} bind:value={trickplayMaxFrames} />
+			</label>
+			<label>
+				<span>Trickplay disk budget (MB)</span>
+				<input type="number" min={16} max={8192} bind:value={trickplayDiskBudgetMb} />
 			</label>
 			<button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save settings'}</button>
 		</form>

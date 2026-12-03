@@ -649,6 +649,48 @@
 />
 <svelte:window onkeydown={handleKeydown} />
 
+{#snippet playbackShortcutFields()}
+	<div class="menu-heading" role="presentation">Playback shortcuts</div>
+	<div class="menu-fields">
+		<label class="menu-field">
+			<span>Forward skip (s)</span>
+			<input
+				type="number"
+				min="1"
+				max="120"
+				step="1"
+				value={preferences.skip_forward_seconds}
+				aria-label="Forward skip seconds"
+				oninput={(e) => updatePreference('skip_forward_seconds', e.currentTarget.value)}
+			/>
+		</label>
+		<label class="menu-field">
+			<span>Replay skip (s)</span>
+			<input
+				type="number"
+				min="1"
+				max="120"
+				step="1"
+				value={preferences.skip_back_seconds}
+				aria-label="Replay skip seconds"
+				oninput={(e) => updatePreference('skip_back_seconds', e.currentTarget.value)}
+			/>
+		</label>
+		<label class="menu-field">
+			<span>Chrome delay (ms)</span>
+			<input
+				type="number"
+				min="1000"
+				max="10000"
+				step="100"
+				value={preferences.chrome_hide_ms}
+				aria-label="Chrome hide delay milliseconds"
+				oninput={(e) => updatePreference('chrome_hide_ms', e.currentTarget.value)}
+			/>
+		</label>
+	</div>
+{/snippet}
+
 <div
 	class="player media-chrome-host"
 	data-chrome-hidden={!chromeVisible}
@@ -843,45 +885,7 @@
 							{option.label}
 						</button>
 					{/each}
-					<div class="menu-heading" role="presentation">Playback shortcuts</div>
-					<div class="menu-fields">
-						<label class="menu-field">
-							<span>Forward skip (s)</span>
-							<input
-								type="number"
-								min="1"
-								max="120"
-								step="1"
-								value={preferences.skip_forward_seconds}
-								aria-label="Forward skip seconds"
-								oninput={(e) => updatePreference('skip_forward_seconds', e.currentTarget.value)}
-							/>
-						</label>
-						<label class="menu-field">
-							<span>Replay skip (s)</span>
-							<input
-								type="number"
-								min="1"
-								max="120"
-								step="1"
-								value={preferences.skip_back_seconds}
-								aria-label="Replay skip seconds"
-								oninput={(e) => updatePreference('skip_back_seconds', e.currentTarget.value)}
-							/>
-						</label>
-						<label class="menu-field">
-							<span>Chrome delay (ms)</span>
-							<input
-								type="number"
-								min="1000"
-								max="10000"
-								step="100"
-								value={preferences.chrome_hide_ms}
-								aria-label="Chrome hide delay milliseconds"
-								oninput={(e) => updatePreference('chrome_hide_ms', e.currentTarget.value)}
-							/>
-						</label>
-					</div>
+					{@render playbackShortcutFields()}
 					<div class="menu-heading" role="presentation">More</div>
 					{#if !burnInSubtitles}
 						<button
@@ -953,6 +957,7 @@
 							{option.label}
 						</button>
 					{/each}
+					{@render playbackShortcutFields()}
 				{/if}
 			</div>
 		{/if}
