@@ -51,9 +51,11 @@
 		onEnded?: () => void;
 		/** Content-time progress, used for early up-next prompts. */
 		onTimeUpdate?: (currentSeconds: number, durationSeconds: number) => void;
+		/** Media Session next-track action, wired to the next episode. */
+		onNextTrack?: () => void;
 	}
 
-	let { itemId, startAtMs = 0, title, onEnded, onTimeUpdate }: Props = $props();
+	let { itemId, startAtMs = 0, title, onEnded, onTimeUpdate, onNextTrack }: Props = $props();
 
 	const DEBUG_SEEK =
 		typeof window !== 'undefined' &&
@@ -204,6 +206,49 @@
 
 	$effect(() => {
 		if (duration > 0) onTimeUpdate?.(currentTime, duration);
+	});
+
+	// OS media controls use title-only metadata: no token-bearing artwork URL
+	// is ever placed in a global Media Session object.
+	$effect(() => {
+		if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+		if (typeof MediaMetadata === 'undefined') return;
+		navigator.mediaSession.metadata = new MediaMetadata({ title });
+	});
+
+	$effect(() => {
+		if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+		navigator.mediaSession.playbackState = isPaused ? 'paused' : 'playing';
+	});
+
+	$effect(() => {
+		if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+		const mediaSession = navigator.mediaSession;
+		const set = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
+			try {
+				mediaSession.setActionHandler(action, handler);
+			} catch {
+				/* action unsupported on this browser */
+			}
+		};
+		set('play', () => {
+			if (isPaused) togglePlay();
+		});
+		set('pause', () => {
+			if (!isPaused) togglePlay();
+		});
+		set('seekto', (details) => {
+			if (details.seekTime != null && Number.isFinite(details.seekTime)) {
+				handleSeek(details.seekTime);
+			}
+		});
+		set('nexttrack', () => onNextTrack?.());
+		return () => {
+			set('play', null);
+			set('pause', null);
+			set('seekto', null);
+			set('nexttrack', null);
+		};
 	});
 
 	function toggleVideoControls(): void {

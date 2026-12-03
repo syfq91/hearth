@@ -487,6 +487,39 @@ test('aspect ratio choices change the video object-fit', async ({ page, request 
 		.toBe('cover');
 });
 
+test('video registers media session metadata, state and actions', async ({ page, request }) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await page.addInitScript(() => {
+		const actions: string[] = [];
+		Object.defineProperty(window, '__mediaActions', { value: actions });
+		const session = navigator.mediaSession;
+		if (!session) return;
+		const original = session.setActionHandler.bind(session);
+		Object.defineProperty(session, 'setActionHandler', {
+			configurable: true,
+			value: (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
+				if (handler) actions.push(action);
+				original(action, handler);
+			}
+		});
+	});
+
+	await openMovieDetail(page);
+	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
+	await expect(page.locator('video')).toBeVisible();
+
+	await expect
+		.poll(() => page.evaluate(() => navigator.mediaSession?.metadata?.title ?? null))
+		.toBe(MOVIE_TITLE);
+	await expect
+		.poll(() => page.evaluate(() => navigator.mediaSession?.playbackState ?? null))
+		.toBe('playing');
+	await expect
+		.poll(() => page.evaluate(() => (window as unknown as { __mediaActions?: string[] }).__mediaActions ?? []))
+		.toContain('nexttrack');
+});
+
 test('stream info keeps the mode badge and shows a compact stats panel', async ({
 	page,
 	request

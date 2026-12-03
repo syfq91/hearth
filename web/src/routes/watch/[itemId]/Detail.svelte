@@ -126,6 +126,9 @@
 		title={data.item.title}
 		onEnded={handleEnded}
 		onTimeUpdate={handleTimeUpdate}
+		onNextTrack={() => {
+			if (next) playNext();
+		}}
 	/>
 
 	{#if ended && next && !dismissed}
