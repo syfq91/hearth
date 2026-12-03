@@ -115,6 +115,19 @@ keys.
 | `HEARTH_TRANSCODE_CAPABILITY_PROBE_RETRY_DELAY_SECONDS` | `5` | Base delay between probe retries; attempt *n* waits *n* x this value |
 | `HEARTH_WATCHED_THRESHOLD` | `0.90` | Fraction of an item that counts as watched |
 | `HEARTH_STREAM_CHUNK_BYTES` | `524288` | Direct-play read size (512 KiB) |
+| `HEARTH_TRICKPLAY_ENABLED` | `false` | Generate hover-preview sprites on demand and expose them in `playback-info` |
+| `HEARTH_TRICKPLAY_INTERVAL_SECONDS` | `10` | Seconds between sprite frames (1-120) |
+| `HEARTH_TRICKPLAY_MAX_FRAMES` | `100` | Maximum frames per sprite; longer files are skipped |
+| `HEARTH_TRICKPLAY_CONCURRENCY` | `1` | In-process cap on simultaneous sprite generation |
+| `HEARTH_TRICKPLAY_DISK_BUDGET_MB` | `512` | Soft cap on total bytes under `HEARTH_TRANSCODE_DIR/trickplay` before new work |
+| `HEARTH_TRICKPLAY_FRAME_WIDTH` | `320` | Sprite frame width in pixels (64-640) |
+| `HEARTH_TRICKPLAY_FRAME_HEIGHT` | `180` | Sprite frame height in pixels (64-640) |
+| `HEARTH_TRICKPLAY_COLUMNS` | `10` | Sprite grid columns (1-20) |
+
+Sprites live under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/` and are keyed by
+the file's `partial_hash` plus the configured interval. They are regenerated if
+either changes. Generation is a durable `trickplay.generate` job; playback does
+not wait for it, and the plain time tooltip is used until a sprite exists.
 
 Session caps and the idle timeout can also be adjusted at runtime from
 **Admin → Transcoding**. Runtime changes are not written to disk and reset when

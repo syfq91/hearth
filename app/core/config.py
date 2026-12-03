@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -63,6 +64,17 @@ class Settings(BaseSettings):
     # to software encoding until the next restart.
     transcode_capability_probe_retries: int = 3
     transcode_capability_probe_retry_delay_seconds: float = 5.0
+
+    # Trickplay sprites. Opt-in: generation is lazy and bounded because it
+    # spends CPU and scratch disk on demand.
+    trickplay_enabled: bool = False
+    trickplay_interval_seconds: int = Field(default=10, ge=1, le=120)
+    trickplay_max_frames: int = Field(default=100, ge=1, le=1000)
+    trickplay_concurrency: int = Field(default=1, ge=1, le=4)
+    trickplay_disk_budget_mb: int = Field(default=512, ge=16, le=8192)
+    trickplay_frame_width: int = Field(default=320, ge=64, le=640)
+    trickplay_frame_height: int = Field(default=180, ge=64, le=640)
+    trickplay_columns: int = Field(default=10, ge=1, le=20)
 
     # Authentication. When secret_key is unset a random key is generated once
     # and persisted in data_dir with mode 0600.
