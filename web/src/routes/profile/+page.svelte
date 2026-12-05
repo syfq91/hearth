@@ -879,6 +879,10 @@
 		cursor: default;
 	}
 
+	.row button[type='submit'] {
+		align-self: flex-end;
+	}
+
 	.ghost {
 		background: var(--surface-2);
 		border: 1px solid var(--border);
