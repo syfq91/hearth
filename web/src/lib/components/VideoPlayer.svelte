@@ -21,7 +21,8 @@
 		Settings,
 		Settings2,
 		SkipBack,
-		SkipForward
+		SkipForward,
+		X
 	} from '@lucide/svelte';
 	import { api } from '../api/client';
 	import { PlaybackController, type QualityLevel } from '../player/playback-controller.svelte';
@@ -207,7 +208,6 @@
 			if (!visible) {
 				openMenu = null;
 				showSubSync = false;
-				showModeBadge = false;
 			}
 		}
 	});
@@ -1323,11 +1323,21 @@
 	{#if showModeBadge && info}
 		<div
 			class="mode-badge-popup"
-			class:hidden={!chromeVisible}
 			role="status"
 			title={(info.reasons ?? []).join('\n')}
 		>
-			<span class="mode-line mode-headline">{playbackModeDetail()}</span>
+			<div class="mode-badge-header">
+				<span class="mode-line mode-headline">{playbackModeDetail()}</span>
+				<button
+					type="button"
+					class="mode-badge-close"
+					onclick={() => (showModeBadge = false)}
+					aria-label="Close stream information"
+					title="Close"
+				>
+					<X size={14} />
+				</button>
+			</div>
 			<span class="mode-line">{videoStreamDetail()}</span>
 			<span class="mode-line">{audioStreamDetail()}</span>
 			{#if info.mode === 'transcode_hls'}
@@ -1874,15 +1884,39 @@
 		backdrop-filter: blur(8px);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 		pointer-events: auto;
-		transition:
-			opacity 0.25s ease,
-			transform 0.25s ease;
 	}
 
-	.mode-badge-popup.hidden {
-		opacity: 0;
-		pointer-events: none;
-		transform: translateY(-0.5rem);
+	.mode-badge-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.mode-badge-close {
+		background: transparent;
+		border: none;
+		color: var(--muted);
+		cursor: pointer;
+		padding: 0.15rem;
+		border-radius: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		transition:
+			color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	.mode-badge-close:hover {
+		color: #fff;
+		background: var(--surface-2);
+	}
+
+	.mode-badge-close:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.mode-line {
