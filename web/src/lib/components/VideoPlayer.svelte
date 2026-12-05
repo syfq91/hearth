@@ -325,8 +325,6 @@
 		return 0;
 	});
 
-	const streamThroughput = $derived(streamStats?.measuredBitrate ?? 0);
-
 	const endsAt = $derived.by(() => {
 		if (duration <= 0) return '';
 		const rate = playbackRate > 0 ? playbackRate : 1;
@@ -1308,11 +1306,6 @@
 			<span class="mode-line mode-headline">{playbackModeDetail()}</span>
 			<span class="mode-line">{videoStreamDetail()}</span>
 			<span class="mode-line">{audioStreamDetail()}</span>
-			<span class="mode-line">
-				{formatBitrate(streamBitrate)}{#if streamThroughput}
-					· net {formatBitrate(streamThroughput)}
-				{/if}
-			</span>
 			{#if info.mode === 'transcode_hls'}
 				<span class="mode-line">
 					{#if transcodeStats?.is_paused}
