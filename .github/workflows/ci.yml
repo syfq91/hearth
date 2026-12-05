@@ -58,6 +58,9 @@ jobs:
       - name: Check committed endpoint index
         run: uv run python scripts/export_endpoint_index.py --check
 
+      - name: Check committed API client types
+        run: uv run python scripts/generate_client.py --check
+
       - name: Test
         shell: bash
         run: |
@@ -97,6 +100,10 @@ jobs:
 
       - name: Type check
         run: npm run check
+        working-directory: web
+
+      - name: Unit tests
+        run: npm run test:unit
         working-directory: web
 
       - name: Build static SPA

@@ -99,24 +99,24 @@ def test_criterion_1_decision_matrix_and_snapshots() -> None:
 # -----------------------------------------------------------------------------
 # Criterion 2: VAAPI 4K HEVC HDR to 1080p H.264 SDR Performance
 # -----------------------------------------------------------------------------
+@pytest.mark.vaapi
 @pytest.mark.asyncio
 async def test_criterion_2_vaapi_4k_hdr_transcode_speed(
     tmp_path: Path,
+    db_settings: Settings,
 ) -> None:
     """Verify 4K HEVC HDR fixture transcodes to 1080p H.264 SDR at faster than 1.0x speed."""
     real_device = Path("/dev/dri/renderD128")
     if not real_device.exists():
         pytest.skip("VAAPI render device /dev/dri/renderD128 not present on this host")
 
-    from app.core.config import get_settings
-
-    settings = get_settings()
+    settings = db_settings
     server_caps = await probe_transcode_capabilities(settings, force_refresh=True)
     if not server_caps.available or not server_caps.can_vaapi_encode("h264"):
         pytest.skip("VAAPI hardware encoding not available on this host")
 
     # Generate short 4K HEVC HDR fixture if not present
-    fixture_path = Path("/tmp/hevc_4k_hdr10.mkv")
+    fixture_path = tmp_path / "hevc_4k_hdr10.mkv"
     if not fixture_path.exists():
         gen_cmd = [
             settings.ffmpeg_binary,

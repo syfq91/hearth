@@ -4,7 +4,6 @@ import hashlib
 import hmac
 import secrets
 from dataclasses import dataclass
-from pathlib import Path
 
 from app.core.config import Settings
 
@@ -54,8 +53,3 @@ def load_keys(settings: Settings) -> Keys:
         jwt=derive_key(secret, "hearth/jwt/v1"),
         media=derive_key(secret, "hearth/media/v1"),
     )
-
-
-def secret_file_path(settings: Settings) -> Path:
-    """Expose the secret path for diagnostics without revealing the secret."""
-    return settings.data_dir / _SECRET_FILE

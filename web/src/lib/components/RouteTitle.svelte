@@ -18,12 +18,18 @@
 
 	$effect(() => {
 		const pending = value;
+		let cancelled = false;
 		title = appName;
 		void pending
 			.then((resolved) => {
-				title = `${label(resolved)} · ${appName}`;
+				if (!cancelled) {
+					title = `${label(resolved)} · ${appName}`;
+				}
 			})
 			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
 	});
 </script>
 

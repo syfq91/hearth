@@ -151,6 +151,14 @@ async def create_collection(
     in the database whose provider_ids contain matching tmdb_collection_id
     will automatically be included.
     """
+    if body.item_ids:
+        existing_media = set(
+            await session.scalars(select(MediaItem.id).where(MediaItem.id.in_(set(body.item_ids))))
+        )
+        missing = [iid for iid in body.item_ids if iid not in existing_media]
+        if missing:
+            raise NotFoundError("Media item not found", code="item_not_found")
+
     now = utcnow()
     collection = Collection(
         name=body.name.strip(),
@@ -168,6 +176,16 @@ async def create_collection(
     # Auto-collect by TMDB collection ID if provided and item_ids empty
     if not item_ids_to_add and body.tmdb_id is not None:
         item_ids_to_add = await _auto_collect_item_ids(session, body.tmdb_id)
+
+    if item_ids_to_add:
+        existing_media = set(
+            await session.scalars(
+                select(MediaItem.id).where(MediaItem.id.in_(set(item_ids_to_add)))
+            )
+        )
+        missing = [iid for iid in item_ids_to_add if iid not in existing_media]
+        if missing:
+            raise NotFoundError("Media item not found", code="item_not_found")
 
     # Add items
     for pos, iid in enumerate(item_ids_to_add):
@@ -265,6 +283,14 @@ async def add_collection_items(
             )
         )
     )
+
+    if body.item_ids:
+        existing_media = set(
+            await session.scalars(select(MediaItem.id).where(MediaItem.id.in_(set(body.item_ids))))
+        )
+        missing = [iid for iid in body.item_ids if iid not in existing_media]
+        if missing:
+            raise NotFoundError("Media item not found", code="item_not_found")
 
     now = utcnow()
     next_pos = max_pos + 1

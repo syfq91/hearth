@@ -1,39 +1,15 @@
 <script lang="ts">
 	import Poster from '../../../../lib/components/Poster.svelte';
-	import { playQueue, player, type PlayerTrack } from '../../../../lib/player.svelte';
-	import type { TrackSummary } from '../../../../lib/api/types';
+	import { formatDuration, toPlayerTrack } from '../../../../lib/music-play';
+	import { playQueue, player } from '../../../../lib/player.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: { data: Awaited<PageProps['data']['detail']> } = $props();
 
-	function toPlayerTrack(track: TrackSummary): PlayerTrack {
-		return {
-			id: track.id,
-			title: track.title,
-			artistName: track.artist_name ?? null,
-			albumTitle: track.album_title ?? null,
-			streamUrl: track.stream_url,
-			albumId: track.album_id ?? null,
-			favorite: track.watch_state?.favorite ?? false,
-			durationSeconds: track.duration_seconds,
-			replayGainTrackGain: track.replaygain_track_gain,
-			replayGainTrackPeak: track.replaygain_track_peak,
-			replayGainAlbumGain: track.replaygain_album_gain,
-			replayGainAlbumPeak: track.replaygain_album_peak
-		};
-	}
-
 	/** Top tracks play as their own queue, starting at the clicked row. */
 	function playTracks(startIndex: number): void {
-		const queue = data.artist.top_tracks.map(toPlayerTrack);
+		const queue = data.artist.top_tracks.map((track) => toPlayerTrack(track));
 		if (queue.length > 0) void playQueue(queue, startIndex);
-	}
-
-	function formatDuration(seconds: number | null | undefined): string {
-		if (!seconds || seconds <= 0) return '';
-		const m = Math.floor(seconds / 60);
-		const s = Math.floor(seconds % 60);
-		return `${m}:${s.toString().padStart(2, '0')}`;
 	}
 </script>
 

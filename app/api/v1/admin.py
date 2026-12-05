@@ -1,6 +1,7 @@
 """Administrator controls, system diagnostics, and audit logs."""
 
 import asyncio
+import logging
 import os
 import platform
 import resource
@@ -37,6 +38,7 @@ from app.services.transcode.capabilities import (
 )
 from app.services.transcode.session import get_session_manager
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
@@ -1035,9 +1037,11 @@ async def browse_filesystem(
             except (OSError, PermissionError):
                 continue
     except (OSError, PermissionError) as exc:
-        raise ForbiddenError(
-            f"Directory is not accessible: {exc}", code="permission_denied"
-        ) from exc
+        logger.warning(
+            "Filesystem browse permission denied",
+            extra={"path": str(target), "error": str(exc)},
+        )
+        raise ForbiddenError("Directory is not accessible", code="permission_denied") from exc
 
     entries.sort(key=lambda e: e.name.lower())
     return FilesystemBrowseResponse(

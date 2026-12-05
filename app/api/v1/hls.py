@@ -75,7 +75,7 @@ def _get_validated_session(
     if session is None:
         raise NotFoundError("Transcoding session not found", code="session_not_found")
     if viewer.user.id != session.user_id and viewer.user.role != "admin":
-        raise ForbiddenError("Session access denied", code="session_access_denied")
+        raise NotFoundError("Transcoding session not found", code="session_not_found")
     if viewer.session_id and viewer.session_id != session.id:
         raise ForbiddenError("Media token not valid for this session", code="invalid_media_token")
     if viewer.item_id and viewer.item_id != session.item_id:
@@ -730,7 +730,7 @@ async def stop_hls_session(
     if session is None:
         return SessionStopResponse(stopped=True)
     if viewer.user.id != session.user_id and viewer.user.role != "admin":
-        raise ForbiddenError("Session access denied", code="session_access_denied")
+        raise NotFoundError("Transcoding session not found", code="session_not_found")
     if viewer.session_id and viewer.session_id != session.id:
         raise ForbiddenError("Media token not valid for this session", code="invalid_media_token")
     if viewer.item_id and viewer.item_id != session.item_id:

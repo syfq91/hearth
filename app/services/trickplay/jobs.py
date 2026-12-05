@@ -100,30 +100,31 @@ async def trickplay_generate_job(context: JobContext) -> dict[str, Any]:
         raise ValueError("trickplay.generate requires a positive interval")
 
     settings = context.settings
-    async with (
-        _semaphore(max(1, settings.trickplay_concurrency)),
-        context.sessionmaker() as session,
-    ):
-        media_file = await session.get(MediaFile, file_id)
-        if media_file is None or media_file.missing_since is not None:
-            return {"status": "file_missing", "file_id": file_id}
-        if payload.get("partial_hash") not in (None, media_file.partial_hash):
-            return {"status": "stale", "file_id": file_id}
+    async with _semaphore(max(1, settings.trickplay_concurrency)):
+        async with context.sessionmaker() as session:
+            media_file = await session.get(MediaFile, file_id)
+            if media_file is None or media_file.missing_since is not None:
+                return {"status": "file_missing", "file_id": file_id}
+            if payload.get("partial_hash") not in (None, media_file.partial_hash):
+                return {"status": "stale", "file_id": file_id}
 
-        item = await session.get(MediaItem, media_file.item_id)
-        if item is None:
-            return {"status": "item_missing", "file_id": file_id}
-        roots = list(
-            await session.scalars(
-                select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+            item = await session.get(MediaItem, media_file.item_id)
+            if item is None:
+                return {"status": "item_missing", "file_id": file_id}
+            roots = list(
+                await session.scalars(
+                    select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+                )
             )
-        )
-        source = Path(media_file.path)
-        if not path_is_within_roots(source, roots):
-            return {"status": "outside_library", "file_id": file_id}
+            source = Path(media_file.path)
+            if not path_is_within_roots(source, roots):
+                return {"status": "outside_library", "file_id": file_id}
+
+            partial_hash = media_file.partial_hash
+            duration_seconds = media_file.duration_seconds or 0.0
 
         frames = frame_count(
-            media_file.duration_seconds or 0.0,
+            duration_seconds,
             interval,
             settings.trickplay_max_frames,
         )
@@ -133,7 +134,7 @@ async def trickplay_generate_job(context: JobContext) -> dict[str, Any]:
         target = sprite_dir(
             settings.transcode_dir,
             file_id,
-            media_file.partial_hash,
+            partial_hash,
             interval,
         )
         sprite_root = settings.transcode_dir / "trickplay"
@@ -181,39 +182,41 @@ async def trickplay_generate_job(context: JobContext) -> dict[str, Any]:
             "1",
             str(output),
         ]
-        if await context.is_cancelled():
-            raise JobCancelled
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
         try:
-            _, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=_GENERATION_TIMEOUT_SECONDS
+            if await context.is_cancelled():
+                raise JobCancelled
+            process = await asyncio.create_subprocess_exec(
+                *command,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
             )
-        except TimeoutError:
-            process.kill()
-            await process.wait()
-            raise
-        if await context.is_cancelled():
-            raise JobCancelled
-        if process.returncode != 0 or not await asyncio.to_thread(output.is_file):
-            await asyncio.to_thread(shutil.rmtree, temp_dir, True)
-            raise RuntimeError(
-                f"ffmpeg trickplay generation failed: {stderr.decode(errors='replace').strip()}"
-            )
+            try:
+                _, stderr = await asyncio.wait_for(
+                    process.communicate(), timeout=_GENERATION_TIMEOUT_SECONDS
+                )
+            except (TimeoutError, asyncio.CancelledError):
+                process.kill()
+                await process.wait()
+                raise
+            if await context.is_cancelled():
+                raise JobCancelled
+            if process.returncode != 0 or not await asyncio.to_thread(output.is_file):
+                raise RuntimeError(
+                    f"ffmpeg trickplay generation failed: {stderr.decode(errors='replace').strip()}"
+                )
 
-        metadata: dict[str, Any] = {
-            "interval_seconds": interval,
-            "columns": columns,
-            "rows": rows,
-            "frame_width": width,
-            "frame_height": height,
-            "count": frames,
-            "partial_hash": media_file.partial_hash,
-        }
-        await asyncio.to_thread(_publish, temp_dir, target, metadata)
+            metadata: dict[str, Any] = {
+                "interval_seconds": interval,
+                "columns": columns,
+                "rows": rows,
+                "frame_width": width,
+                "frame_height": height,
+                "count": frames,
+                "partial_hash": partial_hash,
+            }
+            await asyncio.to_thread(_publish, temp_dir, target, metadata)
+        finally:
+            await asyncio.to_thread(shutil.rmtree, temp_dir, True)
         await context.report_progress(1.0)
         logger.info(
             "trickplay sprite generated",

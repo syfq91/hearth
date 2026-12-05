@@ -135,11 +135,6 @@ async def scan_library(
     library = await session.get(Library, library_id)
     if library is None:
         raise NotFoundError("Library not found", code="library_not_found")
-    if library.type not in ("movie", "tv", "music", "book"):
-        raise ValidationError(
-            "Only movie, tv, music and book libraries can be scanned in this phase",
-            code="unsupported_library_type",
-        )
 
     job, created = await enqueue_scan(session, library.id)
     record_audit(

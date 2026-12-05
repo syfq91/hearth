@@ -2,10 +2,12 @@
 
 import asyncio
 import logging
-from datetime import UTC, datetime
 from typing import Any
 
+from app.db.base import utcnow
+
 logger = logging.getLogger("app.services.events")
+_background_tasks: set[asyncio.Task[None]] = set()
 
 
 class EventBroadcaster:
@@ -60,7 +62,7 @@ async def publish_event(event_type: str, data: dict[str, Any], manager: Any | No
 
     async def deliver(plugin: Any) -> None:
         try:
-            await plugin.on_event(ServerEvent(event_type, dict(data), datetime.now(UTC)))
+            await plugin.on_event(ServerEvent(event_type, dict(data), utcnow()))
         except Exception:
             plugin_id = getattr(getattr(plugin, "manifest", None), "id", None)
             logger.exception("notification plugin event failed", extra={"plugin_id": plugin_id})
@@ -69,4 +71,6 @@ async def publish_event(event_type: str, data: dict[str, Any], manager: Any | No
         if getattr(plugin, "status", PluginStatus.ACTIVE) == PluginStatus.ACTIVE and hasattr(
             plugin, "on_event"
         ):
-            asyncio.create_task(deliver(plugin))
+            task = asyncio.create_task(deliver(plugin))
+            _background_tasks.add(task)
+            task.add_done_callback(_background_tasks.discard)

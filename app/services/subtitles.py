@@ -277,6 +277,7 @@ async def extract_embedded_subtitle(
         muxer,
         str(output_path) if output_path else "-",
     ]
+    proc: asyncio.subprocess.Process | None = None
     try:
         proc = await asyncio.create_subprocess_exec(
             *cmd,
@@ -293,11 +294,17 @@ async def extract_embedded_subtitle(
                 stderr.decode("utf-8", errors="replace"),
             )
             return empty
-        if output_path and output_path.exists():
+        if output_path is not None and await asyncio.to_thread(Path.exists, output_path):
             return await asyncio.to_thread(output_path.read_text, "utf-8", "replace")
         return stdout.decode("utf-8", errors="replace") if stdout else empty
+    except asyncio.CancelledError:
+        if proc is not None and proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
+            await proc.wait()
+        raise
     except (OSError, TimeoutError) as exc:
-        if isinstance(exc, TimeoutError):
+        if isinstance(exc, TimeoutError) and proc is not None:
             with contextlib.suppress(ProcessLookupError):
                 proc.kill()
             await proc.wait()
@@ -489,6 +496,11 @@ async def _run_subtitle_ffmpeg(cmd: list[str], *, timeout: float) -> None:
                 proc.returncode,
                 stderr.decode("utf-8", errors="replace")[:1000],
             )
+    except asyncio.CancelledError:
+        if proc is not None and proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        raise
     except TimeoutError:
         if proc is not None and proc.returncode is None:
             proc.kill()
@@ -501,7 +513,7 @@ async def _run_subtitle_ffmpeg(cmd: list[str], *, timeout: float) -> None:
 async def read_embedded_subtitle(cache_dir: Path, ordinal: int, fmt: str) -> str | None:
     """Read a cached subtitle document, or return ``None`` when absent."""
     path = embedded_subtitle_cache_path(cache_dir, ordinal, fmt)
-    if not path.is_file():
+    if not await asyncio.to_thread(path.is_file):
         return None
     try:
         return await asyncio.to_thread(path.read_text, "utf-8", "replace")

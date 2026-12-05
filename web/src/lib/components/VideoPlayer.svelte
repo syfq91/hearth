@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import {
 		ArrowLeft,
 		Play,
@@ -63,10 +64,10 @@
 		new URLSearchParams(window.location.search).has('debugseek');
 
 	const controller = new PlaybackController({
-		itemId,
-		startAtMs,
+		itemId: untrack(() => itemId),
+		startAtMs: untrack(() => startAtMs),
 		debug: DEBUG_SEEK,
-		onEnded
+		onEnded: () => onEnded?.()
 	});
 
 	let containerEl = $state<HTMLDivElement | null>(null);
@@ -93,7 +94,7 @@
 	let hoverPct = $state(0);
 	let focusTaken = false;
 	let attached = false;
-	let lastItemId = itemId;
+	let lastItemId = untrack(() => itemId);
 
 	const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 	const ASPECT_MODES = [

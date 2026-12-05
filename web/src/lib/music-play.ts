@@ -9,9 +9,18 @@ import { api } from './api/client';
 import type { AlbumDetail, ArtistDetail, S, TrackSummary } from './api/types';
 import { addTracksToQueue, playQueue, type PlayerTrack } from './player.svelte';
 
-function toPlayerTrack(
+/** Format track duration in `m:ss` (empty string when missing/zero). */
+export function formatDuration(seconds: number | null | undefined): string {
+	if (!seconds || seconds <= 0) return '';
+	const m = Math.floor(seconds / 60);
+	const s = Math.floor(seconds % 60);
+	return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+export function toPlayerTrack(
 	track: TrackSummary | S['TrackDetail'],
-	artworkUrl?: string | null
+	artworkUrl?: string | null,
+	fallbackAlbumId?: string | null
 ): PlayerTrack {
 	return {
 		id: track.id,
@@ -20,7 +29,7 @@ function toPlayerTrack(
 		albumTitle: track.album_title ?? null,
 		streamUrl: track.stream_url,
 		artworkUrl,
-		albumId: track.album_id ?? null,
+		albumId: track.album_id ?? fallbackAlbumId ?? null,
 		favorite: track.watch_state?.favorite ?? false,
 		durationSeconds: track.duration_seconds,
 		replayGainTrackGain: track.replaygain_track_gain,

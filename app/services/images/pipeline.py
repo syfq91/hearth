@@ -320,13 +320,13 @@ class ImagePipeline:
         """Render a variant if missing and return its path."""
         _, pillow_format = self._validate_variant(width, image_format)
         target = self.variant_path(image_id, width=width, image_format=image_format)
-        if target.is_file():
+        if await asyncio.to_thread(target.is_file):
             return target
 
         source = Path(local_path)
-        if not source.is_file():
+        if not await asyncio.to_thread(source.is_file):
             raise ValidationError("Artwork original is missing", code="image_missing")
-        target.parent.mkdir(parents=True, exist_ok=True)
+        await asyncio.to_thread(target.parent.mkdir, parents=True, exist_ok=True)
         temporary = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
         try:
             await _run_in_pool(
@@ -338,9 +338,9 @@ class ImagePipeline:
                 self.settings.image_variant_quality,
                 max_workers=self.settings.image_process_workers,
             )
-            os.replace(temporary, target)
+            await asyncio.to_thread(os.replace, temporary, target)
         except Exception:
-            temporary.unlink(missing_ok=True)
+            await asyncio.to_thread(temporary.unlink, True)
             raise
         return target
 
@@ -379,7 +379,7 @@ class ImagePipeline:
                 if self._client is None:
                     self._client = httpx.AsyncClient(
                         timeout=self.settings.image_download_timeout_seconds,
-                        follow_redirects=True,
+                        follow_redirects=False,
                         headers={"User-Agent": "Hearth/0.1 (+https://github.com/hearth)"},
                     )
         return self._client
@@ -417,9 +417,10 @@ class ImagePipeline:
 
     async def _read_local(self, path: Path) -> tuple[bytes, str] | None:
         try:
-            if not path.is_file():
-                return None
-            if path.stat().st_size > self.settings.image_max_download_bytes:
+            is_file, size_bytes = await asyncio.to_thread(
+                lambda: (path.is_file(), path.stat().st_size) if path.is_file() else (False, 0)
+            )
+            if not is_file or size_bytes > self.settings.image_max_download_bytes:
                 return None
         except OSError:
             return None

@@ -1573,17 +1573,22 @@ class LibraryScanner:
             await session.commit()
 
         if pending_artworks:
+            owns_pipeline = self.matcher is None or self.matcher.artwork is None
             artwork_handler = (
                 self.matcher.artwork
                 if self.matcher is not None and self.matcher.artwork is not None
                 else ImagePipeline(self.settings, self.sessionmaker)
             )
-            for target_id, prov_name, imgs in pending_artworks:
-                try:
-                    stored_count = await artwork_handler(target_id, prov_name, imgs)
-                    stats.images_stored += stored_count or 0
-                except Exception as exc:
-                    logger.debug("Failed to store artwork for %s: %s", target_id, exc)
+            try:
+                for target_id, prov_name, imgs in pending_artworks:
+                    try:
+                        stored_count = await artwork_handler(target_id, prov_name, imgs)
+                        stats.images_stored += stored_count or 0
+                    except Exception as exc:
+                        logger.debug("Failed to store artwork for %s: %s", target_id, exc)
+            finally:
+                if owns_pipeline and isinstance(artwork_handler, ImagePipeline):
+                    await artwork_handler.close()
 
     @staticmethod
     def _apply_probe(row: MediaFile, outcome: _ProbeOutcome | None) -> None:

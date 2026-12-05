@@ -103,9 +103,10 @@
 
 	$effect(() => {
 		const index = player.index;
+		let cancelled = false;
 		void (async () => {
 			const src = await nextTrackSrc();
-			if (!src || player.index !== index) return;
+			if (cancelled || !src || player.index !== index) return;
 			const next = new Audio();
 			next.preload = 'metadata';
 			next.src = src;
@@ -113,6 +114,12 @@
 			preloader?.removeAttribute('src');
 			preloader = next;
 		})();
+		return () => {
+			cancelled = true;
+			preloader?.pause();
+			preloader?.removeAttribute('src');
+			preloader = null;
+		};
 	});
 
 	// Media Session: OS-level metadata, playback state and media-key actions.
@@ -186,6 +193,9 @@
 		const element = audio;
 		if (element && playerUi.replayGain) replayGain.connect(element);
 		else replayGain.disconnect();
+		return () => {
+			replayGain.disconnect();
+		};
 	});
 
 	$effect(() => {

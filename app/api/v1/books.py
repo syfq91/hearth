@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -27,15 +28,19 @@ from app.db.models import (
     BookSeries,
     Library,
     LibraryAccess,
+    LibraryPath,
     MediaFile,
     MediaItem,
     User,
     UserItemState,
 )
 from app.db.session import SessionDep
+from app.services.libraries import path_is_within_roots
 from app.services.media.availability import is_visible
 from app.services.media.books import extract_comic_page
+from app.services.ratings import is_rating_permitted
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["books"])
 
 DEFAULT_LIMIT = 50
@@ -609,6 +614,9 @@ async def get_comic_page(
     width: Annotated[int | None, Query(ge=50, le=4000)] = None,
 ) -> Response:
     """Extract and serve the nth (1-indexed) page from a comic with caching and resizing."""
+    if viewer.item_id is not None and viewer.item_id != book_id:
+        raise NotFoundError("Book not found", code="book_not_found")
+
     q = (
         select(MediaItem)
         .where(is_visible())
@@ -617,7 +625,7 @@ async def get_comic_page(
     )
     q = _restrict_to_accessible_libraries(q, viewer.user)
     item = await session.scalar(q)
-    if item is None:
+    if item is None or not is_rating_permitted(item.content_rating, viewer.user.max_rating):
         raise NotFoundError("Book not found", code="book_not_found")
 
     candidate_files = [
@@ -628,19 +636,24 @@ async def get_comic_page(
 
     media_file = candidate_files[0]
     file_path = Path(media_file.path)
-    if not file_path.is_file():
+    roots = list(
+        await session.scalars(
+            select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+        )
+    )
+    if not path_is_within_roots(file_path, roots) or not await asyncio.to_thread(file_path.is_file):
         raise NotFoundError("Comic file missing on disk", code="file_not_found")
 
     # Cache file path
     cache_dir = settings.comic_cache_dir / book_id
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(cache_dir.mkdir, parents=True, exist_ok=True)
     cache_file = (
         cache_dir / f"p{page_number}_w{width}.jpg"
         if width is not None
         else cache_dir / f"p{page_number}.bin"
     )
 
-    if cache_file.is_file():
+    if await asyncio.to_thread(cache_file.is_file):
         cached_data = await asyncio.to_thread(cache_file.read_bytes)
         return Response(
             content=cached_data,
@@ -653,9 +666,11 @@ async def get_comic_page(
     except IndexError:
         raise NotFoundError(f"Page {page_number} not found", code="page_not_found") from None
     except Exception as exc:
-        raise NotFoundError(
-            f"Failed to extract page: {exc}", code="page_extraction_error"
-        ) from None
+        logger.warning(
+            "Failed to extract comic page",
+            extra={"book_id": book_id, "page_number": page_number, "error": str(exc)},
+        )
+        raise NotFoundError("Failed to extract page", code="page_extraction_error") from None
 
     if width is not None:
         data, mime = await asyncio.to_thread(_resize_image_page, data, width)

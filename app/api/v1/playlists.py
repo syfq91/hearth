@@ -6,7 +6,7 @@ from fastapi import APIRouter, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 
-from app.api.v1.items import ItemSummary, item_summary, watch_states
+from app.api.v1.items import ItemSummary, card_load_options, item_summary, watch_states
 from app.api.v1.music import TrackSummary, _track_summary
 from app.core.deps import RequireUser
 from app.core.errors import NotFoundError, ValidationError
@@ -15,6 +15,7 @@ from app.db.base import utcnow
 from app.db.models import LibraryAccess, MediaItem, Playlist, PlaylistItem
 from app.db.session import SessionDep
 from app.services.media.availability import is_visible
+from app.services.ratings import apply_rating_filter
 
 router = APIRouter(prefix="/playlists", tags=["playlists"])
 
@@ -151,6 +152,14 @@ async def create_playlist(
     if not clean_name:
         raise ValidationError("Playlist name cannot be empty", code="empty_playlist_name")
 
+    if body.item_ids:
+        existing_media = set(
+            await session.scalars(select(MediaItem.id).where(MediaItem.id.in_(set(body.item_ids))))
+        )
+        missing = [iid for iid in body.item_ids if iid not in existing_media]
+        if missing:
+            raise NotFoundError("Media item not found", code="item_not_found")
+
     now = utcnow()
     playlist = Playlist(
         id=new_id(),
@@ -284,6 +293,13 @@ async def add_playlist_items(
     ids_to_add = [iid for iid in (body.item_ids or body.track_ids) if iid.strip()]
     if not ids_to_add:
         raise ValidationError("No item IDs provided", code="no_item_ids")
+
+    existing_media = set(
+        await session.scalars(select(MediaItem.id).where(MediaItem.id.in_(set(ids_to_add))))
+    )
+    missing = [iid for iid in ids_to_add if iid not in existing_media]
+    if missing:
+        raise NotFoundError("Media item not found", code="item_not_found")
 
     max_pos = (
         await session.scalar(
@@ -429,7 +445,12 @@ async def _get_playlist_detail(
             updated_at=playlist.updated_at,
         )
 
-    media_query = select(MediaItem).where(MediaItem.id.in_(item_ids), is_visible())
+    media_query = (
+        select(MediaItem)
+        .options(*card_load_options())
+        .where(MediaItem.id.in_(item_ids), is_visible())
+    )
+    media_query = apply_rating_filter(media_query, user)
     if user.role != "admin":
         media_query = media_query.join(
             LibraryAccess,

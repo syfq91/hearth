@@ -1,5 +1,6 @@
 """Serve cached artwork originals as on-demand variants."""
 
+import asyncio
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -15,6 +16,7 @@ from app.core.errors import NotFoundError
 from app.db.models import Image as ImageModel
 from app.db.models import MediaItem
 from app.db.session import SessionDep
+from app.services.ratings import is_rating_permitted
 
 router = APIRouter(prefix="/images", tags=["images"])
 
@@ -55,11 +57,15 @@ async def get_image(
         raise NotFoundError("Artwork not found", code="image_not_found")
 
     item = await session.get(MediaItem, image.item_id)
-    if item is None or not await user_can_access_library(session, viewer.user, item.library_id):
+    if (
+        item is None
+        or not await user_can_access_library(session, viewer.user, item.library_id)
+        or not is_rating_permitted(item.content_rating, viewer.user.max_rating)
+    ):
         raise NotFoundError("Artwork not found", code="image_not_found")
 
     original = Path(image.local_path)
-    if not original.is_file():
+    if not await asyncio.to_thread(original.is_file):
         raise NotFoundError("Artwork not found", code="image_not_found")
 
     variant = await pipeline.ensure_variant(

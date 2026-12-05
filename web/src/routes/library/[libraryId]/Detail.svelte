@@ -71,6 +71,8 @@
 		page = 1;
 	});
 
+	let pageRequestId = 0;
+
 	$effect(() => {
 		void loadPage();
 	});
@@ -82,6 +84,7 @@
 	async function loadPage(): Promise<void> {
 		// Read every input before the await so Svelte tracks them: any filter or
 		// page change reloads the list.
+		const requestId = ++pageRequestId;
 		const currentPage = page;
 		const currentSort = sort;
 		const currentOrder = order;
@@ -106,17 +109,21 @@
 					folder: isBookLibrary && currentFolder ? currentFolder : undefined
 				}
 			});
+			if (requestId !== pageRequestId) return;
 			items = result.items;
 			total = result.total;
 			// Filters can shrink the result set while an older page is selected.
 			const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
 			if (currentPage > lastPage && page === currentPage) page = lastPage;
 		} catch (e) {
+			if (requestId !== pageRequestId) return;
 			error = e instanceof Error ? e.message : String(e);
 			items = [];
 			total = 0;
 		} finally {
-			loading = false;
+			if (requestId === pageRequestId) {
+				loading = false;
+			}
 		}
 	}
 

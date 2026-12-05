@@ -349,13 +349,7 @@ def build_ffmpeg_hls_command(
         cmd.extend(["-start_number", str(start_number)])
 
     # Merge HLS flags (temp_file ensures atomic segment writes, INV-5)
-    if "-hls_flags" in cmd:
-        idx = cmd.index("-hls_flags")
-        cmd[idx + 1] = _merge_hls_flags(
-            cmd[idx + 1], "temp_file", *(hls_flags.split("+") if hls_flags else [])
-        )
-    else:
-        cmd.extend(["-hls_flags", _merge_hls_flags(hls_flags, "temp_file")])
+    cmd.extend(["-hls_flags", _merge_hls_flags(hls_flags, "temp_file")])
 
     cmd.extend(
         [

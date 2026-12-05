@@ -192,6 +192,7 @@ class MetadataMatcher:
         self.artwork = artwork
         self.clock = clock
         self._provider_calls = 0
+        self._write_lock = asyncio.Lock()
 
         if registry is not None:
             self.registry = registry
@@ -209,26 +210,6 @@ class MetadataMatcher:
     @property
     def local_provider(self) -> MetadataProvider | None:
         return self.registry.get_provider("local")
-
-    @property
-    def remote_providers(self) -> list[MetadataProvider]:
-        return [p for p in self.registry.all_providers() if p.name != "local"]
-
-    @property
-    def _tmdb(self) -> MetadataProvider | None:
-        return self.registry.get_provider("tmdb")
-
-    @property
-    def _musicbrainz(self) -> MetadataProvider | None:
-        return self.registry.get_provider("musicbrainz")
-
-    @property
-    def _openlibrary(self) -> MetadataProvider | None:
-        return self.registry.get_provider("openlibrary")
-
-    @property
-    def _googlebooks(self) -> MetadataProvider | None:
-        return self.registry.get_provider("googlebooks")
 
     def get_providers_for(
         self,
@@ -746,7 +727,7 @@ class MetadataMatcher:
             raise ProviderError(f"Provider {provider_name!r} has no season {season_number}")
 
         now = self.clock()
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item not found")
@@ -799,7 +780,7 @@ class MetadataMatcher:
             raise ProviderError(f"Provider {provider_name!r} has no episode {episode_number}")
 
         now = self.clock()
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item not found")
@@ -1029,7 +1010,7 @@ class MetadataMatcher:
         score: float | None,
     ) -> MatchResult:
         now = self.clock()
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item not found")
@@ -1219,7 +1200,63 @@ class MetadataMatcher:
 
         child_images: list[tuple[str, Sequence[ProviderImage]]] = []
         now = self.clock()
+
         async with self.sessionmaker() as session:
+            item_exists = await session.scalar(
+                select(MediaItem.id).where(MediaItem.id == snapshot.id)
+            )
+            if item_exists is None:
+                return MatchResult(item_id=snapshot.id, state="pending", error="Item not found")
+            seasons_meta_targets = list(
+                await session.execute(
+                    select(Season.item_id, Season.season_number).where(
+                        Season.series_id == snapshot.id
+                    )
+                )
+            )
+            unseasoned_air_dates = list(
+                await session.scalars(
+                    select(Episode.air_date).where(
+                        Episode.series_id == snapshot.id,
+                        Episode.season_id.is_(None),
+                        Episode.air_date.is_not(None),
+                    )
+                )
+            )
+
+        async def fetch_season(season_number: int) -> SeasonMetadata | None:
+            self._provider_calls += 1
+            try:
+                return await provider.fetch_tv_season(provider_id, season_number)
+            except ProviderError:
+                return None
+
+        season_metas_by_number: dict[int, SeasonMetadata | None] = {}
+        if seasons_meta_targets:
+            fetched_seasons = await asyncio.gather(
+                *(fetch_season(season_number) for _, season_number in seasons_meta_targets)
+            )
+            for (_, season_number), season_meta in zip(
+                seasons_meta_targets, fetched_seasons, strict=True
+            ):
+                season_metas_by_number[season_number] = season_meta
+
+        unseasoned_years: list[int] = sorted(
+            {
+                int(air_date[:4])
+                for air_date in unseasoned_air_dates
+                if air_date and len(air_date) >= 4 and air_date[:4].isdigit()
+            }
+        )
+        unseasoned_metas_by_year: dict[int, SeasonMetadata | None] = {}
+        if unseasoned_years:
+            fetched_unseasoned = await asyncio.gather(
+                *(fetch_season(year) for year in unseasoned_years)
+            )
+            for year, season_meta in zip(unseasoned_years, fetched_unseasoned, strict=True):
+                unseasoned_metas_by_year[year] = season_meta
+
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item not found")
@@ -1251,21 +1288,12 @@ class MetadataMatcher:
             await self._apply_genres(session, item.id, series_meta.genres)
             await self._apply_credits(session, item.id, series_meta.credits)
 
-            # Match seasons and episodes: fetch all season payloads concurrently,
-            # then apply them in a deterministic order.
+            # Match seasons and episodes using pre-fetched season payloads.
             seasons = list(
                 await session.scalars(select(Season).where(Season.series_id == snapshot.id))
             )
-
-            async def fetch_season(season: Season) -> SeasonMetadata | None:
-                self._provider_calls += 1
-                try:
-                    return await provider.fetch_tv_season(provider_id, season.season_number)
-                except ProviderError:
-                    return None
-
-            season_metas = await asyncio.gather(*(fetch_season(season) for season in seasons))
-            for season, season_meta in zip(seasons, season_metas, strict=True):
+            for season in seasons:
+                season_meta = season_metas_by_number.get(season.season_number)
                 sea_item = await session.get(MediaItem, season.item_id)
                 if season_meta is not None:
                     if sea_item:
@@ -1298,7 +1326,9 @@ class MetadataMatcher:
                         elif self.local_provider is not None and ep.file:
                             try:
                                 ep_meta = (
-                                    self.local_provider.find_episode(ep.file.path)
+                                    await asyncio.to_thread(
+                                        self.local_provider.find_episode, ep.file.path
+                                    )
                                     if hasattr(self.local_provider, "find_episode")
                                     else None
                                 )
@@ -1346,16 +1376,8 @@ class MetadataMatcher:
                 )
             )
             if unseasoned_date_eps:
-                years: set[int] = set()
-                for ep in unseasoned_date_eps:
-                    if ep.air_date and len(ep.air_date) >= 4 and ep.air_date[:4].isdigit():
-                        years.add(int(ep.air_date[:4]))
-                for year in sorted(years):
-                    self._provider_calls += 1
-                    try:
-                        season_meta = await provider.fetch_tv_season(provider_id, year)
-                    except ProviderError:
-                        season_meta = None
+                for year in unseasoned_years:
+                    season_meta = unseasoned_metas_by_year.get(year)
                     if season_meta is not None:
                         sea_row = await session.scalar(
                             select(Season).where(
@@ -1502,7 +1524,7 @@ class MetadataMatcher:
 
         # MusicBrainz disabled or not present: mark matched
         now = self.clock()
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is not None:
                 item.match_state = "matched"
@@ -1585,7 +1607,7 @@ class MetadataMatcher:
 
         # MusicBrainz disabled: mark matched
         now = self.clock()
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is not None:
                 item.match_state = "matched"
@@ -1645,7 +1667,7 @@ class MetadataMatcher:
                 logger.warning("%s match failed for %s: %s", provider.name, snapshot.id, exc)
 
         # No match found
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is not None:
                 item.match_state = "unmatched"
@@ -1665,7 +1687,7 @@ class MetadataMatcher:
     ) -> MatchResult:
         now = self.clock()
         stored_count = await self._store_images(snapshot.id, provider_name, images)
-        async with self.sessionmaker() as session:
+        async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item deleted")

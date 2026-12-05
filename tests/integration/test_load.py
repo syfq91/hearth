@@ -20,9 +20,9 @@ FIXTURE_MOVIE = Path("web/e2e/fixtures/media/movies/Embers at Dawn (2024).mp4")
 @pytest.fixture
 def db_settings(tmp_path: Path) -> Settings:
     """Settings fixture using host VAAPI device if present for hardware acceleration."""
-    from app.services.transcode import capabilities
+    from app.services.transcode.capabilities import reset_transcode_capabilities_cache
 
-    capabilities._cached_capabilities = None
+    reset_transcode_capabilities_cache()
     media_dir = tmp_path / "media"
     media_dir.mkdir()
     render_dev = (

@@ -109,7 +109,7 @@ def restore_backup(
                 for member in tar.getmembers():
                     if member.name.startswith("/") or ".." in member.name:
                         raise BackupError("Archive contains unsafe file paths")
-                tar.extractall(path=tmp_dir_path)
+                tar.extractall(path=tmp_dir_path, filter="data")
         except tarfile.TarError as exc:
             raise BackupError(f"Invalid tar.gz archive: {exc}") from exc
 

@@ -40,16 +40,20 @@
 		required?: string[];
 	} | null>(null);
 
+	let loadRequestId = 0;
+
 	$effect(() => {
 		if (open && plugin) {
 			dialogEl?.showModal();
 			void loadConfig(plugin.id);
 		} else {
+			loadRequestId++;
 			dialogEl?.close();
 		}
 	});
 
 	async function loadConfig(pluginId: string): Promise<void> {
+		const requestId = ++loadRequestId;
 		loading = true;
 		error = null;
 		successMsg = null;
@@ -59,6 +63,7 @@
 		showSecrets = {};
 		try {
 			const res = await api.get<PluginConfigResponse>(`/plugins/${pluginId}/config`);
+			if (requestId !== loadRequestId) return;
 			currentConfig = (res.config as Record<string, unknown>) || {};
 			schema = (res.schema as typeof schema) || null;
 
@@ -75,9 +80,12 @@
 			}
 			formValues = initial;
 		} catch (e) {
+			if (requestId !== loadRequestId) return;
 			error = e instanceof Error ? e.message : String(e);
 		} finally {
-			loading = false;
+			if (requestId === loadRequestId) {
+				loading = false;
+			}
 		}
 	}
 

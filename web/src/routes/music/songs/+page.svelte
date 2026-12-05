@@ -2,8 +2,9 @@
 	import MusicTabs from '../../../lib/components/MusicTabs.svelte';
 	import Pagination from '../../../lib/components/Pagination.svelte';
 	import { api } from '../../../lib/api/client';
+	import { formatDuration, toPlayerTrack } from '../../../lib/music-play';
 	import type { TrackListResponse, TrackSummary } from '../../../lib/api/types';
-	import { playQueue, player, type PlayerTrack } from '../../../lib/player.svelte';
+	import { playQueue, player } from '../../../lib/player.svelte';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import type { PageProps } from './$types';
@@ -35,25 +36,8 @@
 		void goto(trimmed ? `/music/songs?q=${encodeURIComponent(trimmed)}` : '/music/songs');
 	}
 
-	function toPlayerTrack(track: TrackSummary): PlayerTrack {
-		return {
-			id: track.id,
-			title: track.title,
-			artistName: track.artist_name ?? null,
-			albumTitle: track.album_title ?? null,
-			streamUrl: track.stream_url,
-			albumId: track.album_id ?? null,
-			favorite: track.watch_state?.favorite ?? false,
-			durationSeconds: track.duration_seconds,
-			replayGainTrackGain: track.replaygain_track_gain,
-			replayGainTrackPeak: track.replaygain_track_peak,
-			replayGainAlbumGain: track.replaygain_album_gain,
-			replayGainAlbumPeak: track.replaygain_album_peak
-		};
-	}
-
 	function play(track: TrackSummary): void {
-		const queue = items.map(toPlayerTrack);
+		const queue = items.map((item) => toPlayerTrack(item));
 		const index = queue.findIndex((item) => item.id === track.id);
 		void playQueue(queue, Math.max(0, index));
 	}
@@ -83,13 +67,6 @@
 		} finally {
 			loading = false;
 		}
-	}
-
-	function formatDuration(seconds: number | null | undefined): string {
-		if (!seconds || seconds <= 0) return '';
-		const m = Math.floor(seconds / 60);
-		const s = Math.floor(seconds % 60);
-		return `${m}:${s.toString().padStart(2, '0')}`;
 	}
 </script>
 

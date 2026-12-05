@@ -43,6 +43,11 @@
 	// toggle is instant; the next navigation refetches the authoritative value.
 	let favoriteOverride = $state<boolean | null>(null);
 	let watchedOverride = $state<boolean | null>(null);
+	$effect(() => {
+		void item.id;
+		favoriteOverride = null;
+		watchedOverride = null;
+	});
 	let favorite = $derived(favoriteOverride ?? item.watch_state?.favorite ?? false);
 	let watched = $derived(watchedOverride ?? item.watch_state?.watched ?? false);
 	let toggling = $state(false);

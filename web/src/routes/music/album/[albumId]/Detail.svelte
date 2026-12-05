@@ -9,6 +9,7 @@
 		toggleShuffle,
 		type PlayerTrack
 	} from '../../../../lib/player.svelte';
+	import { formatDuration, toPlayerTrack as mapPlayerTrack } from '../../../../lib/music-play';
 	import type { TrackSummary } from '../../../../lib/api/types';
 	import type { PageProps } from './$types';
 	import { CornerDownRight, Ellipsis, Heart, ListPlus, Shuffle } from '@lucide/svelte';
@@ -19,6 +20,10 @@
 	// the authoritative watch state.
 	let favoriteOverride = $state<boolean | null>(null);
 	let favoritePending = $state(false);
+	$effect(() => {
+		void data.album.id;
+		favoriteOverride = null;
+	});
 	const favorite = $derived(favoriteOverride ?? data.album.watch_state?.favorite ?? false);
 
 	// Track id whose options menu is open; only one row at a time.
@@ -43,21 +48,7 @@
 	});
 
 	function toPlayerTrack(track: TrackSummary): PlayerTrack {
-		return {
-			id: track.id,
-			title: track.title,
-			artistName: track.artist_name ?? null,
-			albumTitle: track.album_title ?? null,
-			streamUrl: track.stream_url,
-			artworkUrl: data.album.poster?.url ?? null,
-			albumId: track.album_id ?? data.album.id,
-			favorite: track.watch_state?.favorite ?? false,
-			durationSeconds: track.duration_seconds,
-			replayGainTrackGain: track.replaygain_track_gain,
-			replayGainTrackPeak: track.replaygain_track_peak,
-			replayGainAlbumGain: track.replaygain_album_gain,
-			replayGainAlbumPeak: track.replaygain_album_peak
-		};
+		return mapPlayerTrack(track, data.album.poster?.url ?? null, data.album.id);
 	}
 
 	/** The whole album in disc/track order, as one queue. */
@@ -107,13 +98,6 @@
 		} finally {
 			favoritePending = false;
 		}
-	}
-
-	function formatDuration(seconds: number | null | undefined): string {
-		if (!seconds || seconds <= 0) return '';
-		const m = Math.floor(seconds / 60);
-		const s = Math.floor(seconds % 60);
-		return `${m}:${s.toString().padStart(2, '0')}`;
 	}
 </script>
 

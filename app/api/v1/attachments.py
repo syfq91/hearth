@@ -17,6 +17,7 @@ from app.services.media.attachments import (
     extract_attachment,
 )
 from app.services.media.probe import ProbeResult
+from app.services.ratings import is_rating_permitted
 
 router = APIRouter(prefix="/media", tags=["media"])
 
@@ -79,7 +80,11 @@ async def get_attachment(
             raise NotFoundError("Media file not found", code="file_not_found")
 
     item = await session.get(MediaItem, media_file.item_id)
-    if item is None or not await user_can_access_library(session, viewer.user, item.library_id):
+    if (
+        item is None
+        or not await user_can_access_library(session, viewer.user, item.library_id)
+        or not is_rating_permitted(item.content_rating, viewer.user.max_rating)
+    ):
         raise NotFoundError("Media file not found", code="file_not_found")
 
     roots = list(

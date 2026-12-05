@@ -428,6 +428,7 @@ class TranscodeSession:
             f"{window_start:.3f}%{window_end:.3f}",
             str(self.input_path),
         ]
+        proc: asyncio.subprocess.Process | None = None
         try:
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
@@ -447,7 +448,24 @@ class TranscodeSession:
                     if pts <= target_offset + 0.05:
                         candidates.append(pts)
             return max(candidates) if candidates else None
-        except Exception:
+        except asyncio.CancelledError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                await proc.wait()
+            raise
+        except TimeoutError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                await proc.wait()
+            logger.debug("ffprobe remux start_pts timed out", extra={"session_id": self.id})
+            return None
+        except Exception as exc:
+            logger.debug(
+                "ffprobe remux start_pts failed",
+                extra={"session_id": self.id, "error": str(exc)},
+            )
             return None
 
     async def start_process(self) -> None:

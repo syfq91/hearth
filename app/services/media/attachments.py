@@ -97,6 +97,11 @@ async def extract_attachment(
             )
         temp_path.replace(cache_path)
         return cache_path
+    except asyncio.CancelledError:
+        if proc is not None and proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        raise
     except TimeoutError as exc:
         if proc is not None and proc.returncode is None:
             proc.kill()

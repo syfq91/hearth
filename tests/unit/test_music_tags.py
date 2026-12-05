@@ -202,9 +202,11 @@ def test_ape_tag_reading(tmp_path: Path) -> None:
     ape_file = tmp_path / "song.ape"
     _create_ape(ape_file)
 
+    from mutagen.apev2 import APENoHeaderError
+
     try:
         tag = APEv2(str(ape_file))
-    except Exception:
+    except APENoHeaderError:
         tag = APEv2()
     tag["Title"] = "Time"
     tag["Artist"] = "Pink Floyd"

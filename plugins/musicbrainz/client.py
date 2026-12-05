@@ -390,7 +390,9 @@ class MusicBrainzClient:
         if not self.enabled:
             raise ProviderUnavailable("MusicBrainz provider is disabled")
 
-        client = self._client or self._build_client()
+        if self._client is None:
+            self._client = self._build_client()
+        client = self._client
         await self._throttle()
         headers = {
             "User-Agent": self.user_agent,

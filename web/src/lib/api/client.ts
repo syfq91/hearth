@@ -106,7 +106,7 @@ export function setAccessToken(token: string | null): void {
 	writeStored(ACCESS_KEY, token);
 }
 
-export function setRefreshToken(token: string | null): void {
+function setRefreshToken(token: string | null): void {
 	writeStored(REFRESH_KEY, token);
 }
 
@@ -280,14 +280,4 @@ export async function mintMediaToken(itemId?: string | null): Promise<MediaToken
 	return api.post<MediaTokenResponse>('/auth/media-tokens', {
 		body: { item_id: itemId ?? null }
 	});
-}
-
-/** SSE endpoint with a query-string token (docs/development/api.md §5). */
-export function eventsUrl(): string {
-	return `${BASE}/events?token=${encodeURIComponent(accessToken ?? '')}`;
-}
-
-/** Build an API URL for direct use in media element `src` attributes. */
-export function mediaUrl(path: string, query?: Record<string, QueryValue>): string {
-	return buildUrl(path, query);
 }

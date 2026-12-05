@@ -40,6 +40,9 @@
 				void goto(next, { replace: true, reset: false });
 			}
 		}, 300);
+		return () => {
+			if (debounce) clearTimeout(debounce);
+		};
 	});
 
 	let results = $state<SearchResponse | null>(null);
