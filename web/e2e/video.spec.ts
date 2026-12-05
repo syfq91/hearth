@@ -384,6 +384,8 @@ test('configured skip length moves playback by the chosen delta', async ({ page,
 	const pair = await seedServer(request);
 	await signIn(page, pair);
 	await page.setViewportSize({ width: 600, height: 800 });
+	await page.goto('/profile');
+	await page.getByRole('spinbutton', { name: 'Forward skip seconds' }).fill('30');
 	await openMovieDetail(page);
 	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
 
@@ -394,12 +396,6 @@ test('configured skip length moves playback by the chosen delta', async ({ page,
 		.toBeGreaterThan(1);
 	await video.evaluate((el: HTMLVideoElement) => el.pause());
 	await page.mouse.move(10, 10);
-
-	await page.getByRole('button', { name: 'Player settings' }).click();
-	const menu = page.getByRole('menu', { name: 'Player settings' });
-	await expect(menu).toBeVisible();
-	await menu.getByRole('spinbutton', { name: 'Forward skip seconds' }).fill('30');
-	await page.getByRole('button', { name: 'Player settings' }).click();
 
 	const forward = page.getByRole('button', { name: 'Forward 30 seconds' });
 	await expect(forward).toBeVisible();

@@ -32,12 +32,7 @@
 		buildChapterMarkers,
 		type RawChapter
 	} from '../player/seekbar';
-	import {
-		clampPreference,
-		loadPlayerPreferences,
-		savePlayerPreferences,
-		type PlayerPreferences
-	} from '../player/preferences';
+	import { loadPlayerPreferences } from '../player/preferences';
 	import { trickplayFrame } from '../player/trickplay';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
@@ -82,9 +77,8 @@
 	let openMenu = $state<'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings' | null>(
 		null
 	);
-	const initialPreferences = loadPlayerPreferences();
+	const preferences = loadPlayerPreferences();
 	let aspectMode = $state<AspectMode>('contain');
-	let preferences = $state<PlayerPreferences>(initialPreferences);
 	let pointerHeld = $state(false);
 	let chromeVisible = $state(true);
 	let isFullscreen = $state(false);
@@ -197,7 +191,7 @@
 	});
 
 	const chrome = createAutoHideChrome({
-		hideDelayMs: initialPreferences.chrome_hide_ms,
+		hideDelayMs: preferences.chrome_hide_ms,
 		persist: () =>
 			isPaused || loading || !!loadError || !!openMenu || showSubSync || pointerHeld,
 		onChange: (visible) => {
@@ -210,7 +204,6 @@
 		}
 	});
 	$effect(() => () => chrome.dispose());
-	$effect(() => chrome.setHideDelayMs(preferences.chrome_hide_ms));
 
 	$effect(() => {
 		void isPaused;
@@ -383,14 +376,6 @@
 		aspectMode = mode;
 		openMenu = null;
 		chrome.reveal();
-	}
-
-	function updatePreference<K extends keyof PlayerPreferences>(key: K, raw: string): void {
-		if (raw.trim() === '') return;
-		const value = Number(raw);
-		if (!Number.isFinite(value)) return;
-		preferences = { ...preferences, [key]: clampPreference(key, value) };
-		savePlayerPreferences(preferences);
 	}
 
 	function handleSeekbarClick(e: MouseEvent): void {
@@ -653,48 +638,6 @@
 />
 <svelte:window onkeydown={handleKeydown} />
 
-{#snippet playbackShortcutFields()}
-	<div class="menu-heading" role="presentation">Playback shortcuts</div>
-	<div class="menu-fields">
-		<label class="menu-field">
-			<span>Forward skip (s)</span>
-			<input
-				type="number"
-				min="1"
-				max="120"
-				step="1"
-				value={preferences.skip_forward_seconds}
-				aria-label="Forward skip seconds"
-				oninput={(e) => updatePreference('skip_forward_seconds', e.currentTarget.value)}
-			/>
-		</label>
-		<label class="menu-field">
-			<span>Replay skip (s)</span>
-			<input
-				type="number"
-				min="1"
-				max="120"
-				step="1"
-				value={preferences.skip_back_seconds}
-				aria-label="Replay skip seconds"
-				oninput={(e) => updatePreference('skip_back_seconds', e.currentTarget.value)}
-			/>
-		</label>
-		<label class="menu-field">
-			<span>Chrome delay (ms)</span>
-			<input
-				type="number"
-				min="1000"
-				max="10000"
-				step="100"
-				value={preferences.chrome_hide_ms}
-				aria-label="Chrome hide delay milliseconds"
-				oninput={(e) => updatePreference('chrome_hide_ms', e.currentTarget.value)}
-			/>
-		</label>
-	</div>
-{/snippet}
-
 <div
 	class="player media-chrome-host"
 	data-chrome-hidden={!chromeVisible}
@@ -889,7 +832,6 @@
 							{option.label}
 						</button>
 					{/each}
-					{@render playbackShortcutFields()}
 					<div class="menu-heading" role="presentation">More</div>
 					{#if !burnInSubtitles}
 						<button
@@ -961,7 +903,6 @@
 							{option.label}
 						</button>
 					{/each}
-					{@render playbackShortcutFields()}
 				{/if}
 			</div>
 		{/if}
@@ -1808,32 +1749,6 @@
 		color: var(--muted);
 		font-size: 0.75rem;
 		font-weight: 400;
-	}
-
-	.menu-fields {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		padding: 0.2rem 0.6rem 0.4rem;
-	}
-
-	.menu-field {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-
-	.menu-field input {
-		width: 4.5rem;
-		padding: 0.2rem 0.35rem;
-		border: 1px solid var(--border);
-		border-radius: 5px;
-		background: rgba(255, 255, 255, 0.08);
-		color: var(--text);
-		font-size: 0.8rem;
 	}
 
 	.buffering-spinner {
