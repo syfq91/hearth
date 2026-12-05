@@ -46,10 +46,19 @@ from app.db.models import (
     User,
     UserItemState,
 )
+from app.db.models import (
+    Image as ImageModel,
+)
 from app.db.session import SessionDep
 from app.services.events import publish_event
 from app.services.libraries import path_is_within_roots
 from app.services.media.probe import ProbeResult, ProbeStream
+from app.services.playback_sessions import (
+    PlaybackSessionState,
+    enrich_session,
+    get_playback_session_registry,
+    parse_user_agent,
+)
 from app.services.playback_state import chapters_from_streams, resolve_watch_state
 from app.services.ratings import is_rating_permitted
 from app.services.scrobbling.dispatch import enqueue_watch_events
@@ -96,6 +105,9 @@ class ProgressRequest(BaseModel):
     position_ms: int = Field(ge=0)
     duration_ms: int | None = Field(default=None, gt=0)
     state: PlayState | None = None
+    device_id: str | None = Field(default=None, max_length=128)
+    device_name: str | None = Field(default=None, max_length=128)
+    client_name: str | None = Field(default=None, max_length=128)
 
 
 class ProgressResponse(WatchStateResponse):
@@ -281,6 +293,7 @@ class PlaybackInfoResponse(BaseModel):
 async def report_progress(
     item_id: str,
     body: ProgressRequest,
+    request: Request,
     user: RequireUser,
     settings: SettingsDep,
     session: SessionDep,
@@ -370,26 +383,173 @@ async def report_progress(
         event_name = None
 
     if event_name is not None:
-        await publish_event(
-            event_name,
-            {
+        user_agent = request.headers.get("user-agent")
+        ua_client, ua_device = parse_user_agent(user_agent)
+        device_id = (body.device_id or "").strip() or (user_agent or "default")[:128]
+        client_name = (body.client_name or "").strip() or ua_client
+        device_name = (body.device_name or "").strip() or ua_device
+        duration_ms = body.duration_ms or _duration_ms(item)
+        registry = get_playback_session_registry()
+
+        if body.state == "stopped":
+            removed = registry.remove(user.id, item.id, device_id)
+            session_key = removed.session_key if removed else f"{user.id}:{item.id}:{device_id}"
+            event_payload: dict[str, Any] = {
+                "session_key": session_key,
                 "user_id": user.id,
+                "username": user.username,
                 "item_id": item.id,
                 "library_id": item.library_id,
                 "position_ms": state.position_ms,
-                "duration_ms": body.duration_ms or _duration_ms(item),
+                "duration_ms": duration_ms,
                 "title": item.title,
                 "type": item.type,
                 "state": body.state,
-            },
-            manager,
-        )
+                "device_id": device_id,
+                "device_name": device_name,
+                "client_name": client_name,
+            }
+        else:
+            subtitle, image_id = await _resolve_session_display_context(session, item)
+            session_state: PlaybackSessionState = "paused" if body.state == "paused" else "playing"
+            active = registry.upsert(
+                user_id=user.id,
+                username=user.username,
+                item_id=item.id,
+                library_id=item.library_id,
+                item_type=item.type,
+                title=item.title,
+                subtitle=subtitle,
+                image_id=image_id,
+                position_ms=state.position_ms,
+                duration_ms=duration_ms,
+                state=session_state,
+                device_id=device_id,
+                device_name=device_name,
+                client_name=client_name,
+            )
+            transcode_mgr = get_session_manager(settings)
+            matching_tc = next(
+                (
+                    ts
+                    for ts in transcode_mgr.list_sessions()
+                    if ts.user_id == user.id and ts.item_id == item.id
+                ),
+                None,
+            )
+            enriched = enrich_session(active, matching_tc)
+            event_payload = {
+                "session_key": enriched.session_key,
+                "user_id": enriched.user_id,
+                "username": enriched.username,
+                "item_id": enriched.item_id,
+                "library_id": enriched.library_id,
+                "item_type": enriched.item_type,
+                "title": enriched.title,
+                "subtitle": enriched.subtitle,
+                "image_id": enriched.image_id,
+                "position_ms": enriched.position_ms,
+                "duration_ms": enriched.duration_ms,
+                "type": enriched.item_type,
+                "state": enriched.state,
+                "play_method": enriched.play_method,
+                "device_id": enriched.device_id,
+                "device_name": enriched.device_name,
+                "client_name": enriched.client_name,
+                "started_at": enriched.started_at.isoformat(),
+                "last_activity_at": enriched.last_activity_at.isoformat(),
+                "transcode_session_id": enriched.transcode_session_id,
+                "transcode_mode": enriched.transcode_mode,
+                "is_hardware": enriched.is_hardware,
+                "fps": enriched.fps,
+                "speed": enriched.speed,
+            }
+
+        await publish_event(event_name, event_payload, manager)
 
     return ProgressResponse(
         **watch_state_response(state).model_dump(),
         auto_watched=decision.watched and not was_played,
         watched_reason=decision.reason,
     )
+
+
+async def _resolve_session_display_context(
+    session: AsyncSession,
+    item: MediaItem,
+) -> tuple[str | None, str | None]:
+    """Resolve a human-readable subtitle and best artwork image id for a playing item."""
+    subtitle: str | None = None
+    parent_item_id: str | None = None
+    lookup_ids: list[str] = []
+
+    if item.type == "episode" and item.episode is not None:
+        ep = item.episode
+        parent_item_id = ep.series_id
+        if ep.series_id:
+            lookup_ids.append(ep.series_id)
+    elif item.type == "track" and item.track is not None:
+        tr = item.track
+        parent_item_id = tr.album_id
+        if tr.artist_id:
+            lookup_ids.append(tr.artist_id)
+        if tr.album_id:
+            lookup_ids.append(tr.album_id)
+
+    titles_by_id: dict[str, str] = {}
+    if lookup_ids:
+        title_rows = (
+            await session.execute(
+                select(MediaItem.id, MediaItem.title).where(MediaItem.id.in_(lookup_ids))
+            )
+        ).all()
+        titles_by_id = {row.id: row.title for row in title_rows}
+
+    if item.type == "episode" and item.episode is not None:
+        ep = item.episode
+        series_title = titles_by_id.get(ep.series_id) if ep.series_id else None
+        ep_code = (
+            f"S{ep.season_number:02d}E{ep.episode_number:02d}"
+            if ep.season_number is not None and ep.episode_number is not None
+            else None
+        )
+        parts = [p for p in (series_title, ep_code) if p]
+        subtitle = " · ".join(parts) if parts else None
+    elif item.type == "track" and item.track is not None:
+        tr = item.track
+        artist_name = titles_by_id.get(tr.artist_id) if tr.artist_id else None
+        album_title = titles_by_id.get(tr.album_id) if tr.album_id else None
+        parts = [p for p in (artist_name, album_title) if p]
+        subtitle = " · ".join(parts) if parts else None
+    elif item.year is not None:
+        subtitle = str(item.year)
+
+    candidate_ids = [item.id]
+    if parent_item_id and parent_item_id != item.id:
+        candidate_ids.append(parent_item_id)
+
+    rows = (
+        await session.execute(
+            select(ImageModel.id, ImageModel.item_id, ImageModel.kind, ImageModel.is_primary).where(
+                ImageModel.item_id.in_(candidate_ids)
+            )
+        )
+    ).all()
+
+    kind_rank = {"backdrop": 0, "thumb": 1, "primary": 2}
+    image_id: str | None = None
+    if rows:
+        best = min(
+            rows,
+            key=lambda r: (
+                kind_rank.get(r.kind, 9),
+                0 if r.item_id == item.id else 1,
+                0 if r.is_primary else 1,
+            ),
+        )
+        image_id = best.id
+
+    return subtitle, image_id
 
 
 def _load_stored_probe(media_file: MediaFile) -> ProbeResult:

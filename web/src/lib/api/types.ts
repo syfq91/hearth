@@ -47,6 +47,7 @@ export type BookDetail = S['BookDetail'];
 export type BookProgressResponse = S['BookProgressResponse'];
 export type SearchResponse = S['SearchResponse'];
 export type AdminSystemInfoResponse = S['AdminSystemInfoResponse'];
+export type ActiveSessionResponse = S['ActiveSessionResponse'];
 export type TranscodeSessionResponse = S['TranscodeSessionResponse'];
 export type JobResponse = S['JobResponse'];
 export type AuditEntry = S['AuditEntry'];

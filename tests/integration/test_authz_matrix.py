@@ -53,6 +53,7 @@ POLICY: dict[tuple[str, str], str] = {
     ("PUT", "/api/v1/admin/settings"): "admin",
     ("GET", "/api/v1/admin/system/info"): "admin",
     ("GET", "/api/v1/admin/transcoding/capabilities"): "admin",
+    ("GET", "/api/v1/admin/sessions"): "admin",
     ("GET", "/api/v1/admin/transcoding/sessions"): "admin",
     ("DELETE", "/api/v1/admin/transcoding/sessions/{session_id}"): "admin",
     ("GET", "/api/v1/admin/transcoding/sessions/{session_id}/logs"): "admin",

@@ -272,6 +272,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Sessions
+         * @description List currently active playback sessions enriched with transcoding metrics.
+         */
+        get: operations["list_active_sessions_api_v1_admin_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/settings": {
         parameters: {
             query?: never;
@@ -2770,6 +2790,73 @@ export interface components {
             version: string;
         };
         /**
+         * ActiveSessionResponse
+         * @description An active playback session enriched with user, media, device, and transcode info.
+         */
+        ActiveSessionResponse: {
+            /** Client Name */
+            client_name: string;
+            /** Device Id */
+            device_id: string;
+            /** Device Name */
+            device_name: string;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Fps */
+            fps?: number | null;
+            /** Image Id */
+            image_id?: string | null;
+            /**
+             * Is Hardware
+             * @default false
+             */
+            is_hardware: boolean;
+            /** Item Id */
+            item_id: string;
+            /** Item Type */
+            item_type: string;
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
+            /** Library Id */
+            library_id: string;
+            /**
+             * Play Method
+             * @enum {string}
+             */
+            play_method: "direct_play" | "remux" | "transcode";
+            /** Position Ms */
+            position_ms: number;
+            /** Session Key */
+            session_key: string;
+            /** Speed */
+            speed?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "playing" | "paused";
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Title */
+            title: string;
+            /** Transcode Mode */
+            transcode_mode?: string | null;
+            /** Transcode Session Id */
+            transcode_session_id?: string | null;
+            /** User Id */
+            user_id: string;
+            /** Username */
+            username: string;
+        };
+        /**
          * AddCollectionItemsRequest
          * @description Add items to a collection.
          */
@@ -4685,6 +4772,12 @@ export interface components {
          * @description A playback checkpoint from the client.
          */
         ProgressRequest: {
+            /** Client Name */
+            client_name?: string | null;
+            /** Device Id */
+            device_id?: string | null;
+            /** Device Name */
+            device_name?: string | null;
             /** Duration Ms */
             duration_ms?: number | null;
             /** Position Ms */
@@ -6284,6 +6377,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_active_sessions_api_v1_admin_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveSessionResponse"][];
                 };
             };
         };

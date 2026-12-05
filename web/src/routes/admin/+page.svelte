@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { api } from '../../lib/api/client';
+	import { api, getAccessToken } from '../../lib/api/client';
+	import type { ActiveSessionResponse } from '../../lib/api/types';
+	import ActiveSessionCard from '../../lib/components/ActiveSessionCard.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { RefreshCw } from '@lucide/svelte';
 	import type { PageProps } from './$types';
@@ -9,6 +11,103 @@
 	let scanningAll = $state(false);
 	let actionMessage = $state<string | null>(null);
 	let actionError = $state<string | null>(null);
+
+	let activeSessions = $state<ActiveSessionResponse[]>([]);
+
+	$effect(() => {
+		activeSessions = data.activeSessions ?? [];
+	});
+
+	$effect(() => {
+		const token = getAccessToken();
+		if (!token || typeof EventSource === 'undefined') return;
+
+		const source = new EventSource(`/api/v1/events?token=${encodeURIComponent(token)}`);
+
+		const handleUpsert = (event: MessageEvent<string>) => {
+			try {
+				const payload = JSON.parse(event.data) as Partial<ActiveSessionResponse> & {
+					session_key?: string;
+				};
+				if (!payload.session_key || !payload.item_id || !payload.user_id) return;
+				const next: ActiveSessionResponse = {
+					session_key: payload.session_key,
+					user_id: payload.user_id,
+					username: payload.username ?? 'user',
+					item_id: payload.item_id,
+					library_id: payload.library_id ?? '',
+					item_type: payload.item_type ?? 'movie',
+					title: payload.title ?? 'Unknown',
+					subtitle: payload.subtitle ?? null,
+					image_id: payload.image_id ?? null,
+					position_ms: payload.position_ms ?? 0,
+					duration_ms: payload.duration_ms ?? null,
+					state: payload.state === 'paused' ? 'paused' : 'playing',
+					play_method: payload.play_method ?? 'direct_play',
+					device_id: payload.device_id ?? 'default',
+					device_name: payload.device_name ?? 'Unknown Device',
+					client_name: payload.client_name ?? 'Web Client',
+					started_at: payload.started_at ?? new Date().toISOString(),
+					last_activity_at: payload.last_activity_at ?? new Date().toISOString(),
+					transcode_session_id: payload.transcode_session_id ?? null,
+					transcode_mode: payload.transcode_mode ?? null,
+					is_hardware: payload.is_hardware ?? false,
+					fps: payload.fps ?? null,
+					speed: payload.speed ?? null
+				};
+				const idx = activeSessions.findIndex((s) => s.session_key === next.session_key);
+				if (idx === -1) {
+					activeSessions = [next, ...activeSessions];
+				} else {
+					activeSessions = activeSessions.map((s, i) => (i === idx ? next : s));
+				}
+			} catch {
+				/* ignore malformed SSE frame */
+			}
+		};
+
+		const handleStopped = (event: MessageEvent<string>) => {
+			try {
+				const payload = JSON.parse(event.data) as {
+					session_key?: string;
+					user_id?: string;
+					item_id?: string;
+				};
+				if (payload.session_key) {
+					activeSessions = activeSessions.filter(
+						(s) => s.session_key !== payload.session_key
+					);
+				} else if (payload.user_id && payload.item_id) {
+					activeSessions = activeSessions.filter(
+						(s) => !(s.user_id === payload.user_id && s.item_id === payload.item_id)
+					);
+				}
+			} catch {
+				/* ignore malformed SSE frame */
+			}
+		};
+
+		source.addEventListener('playback.active', handleUpsert);
+		source.addEventListener('playback.paused', handleUpsert);
+		source.addEventListener('playback.progress', handleUpsert);
+		source.addEventListener('playback.stopped', handleStopped);
+
+		return () => {
+			source.close();
+		};
+	});
+
+	async function stopTranscode(transcodeSessionId: string): Promise<void> {
+		actionMessage = null;
+		actionError = null;
+		try {
+			await api.post(`/admin/transcoding/sessions/${transcodeSessionId}/stop`);
+			actionMessage = 'Transcode session stopped.';
+			await invalidateAll();
+		} catch (e) {
+			actionError = e instanceof Error ? e.message : String(e);
+		}
+	}
 
 	let watchedThreshold = $state<number>(0.9);
 	let metadataMatchThreshold = $state<number>(0.8);
@@ -170,22 +269,18 @@
 {/if}
 
 <section class="card" aria-labelledby="sessions-heading">
-	<h2 id="sessions-heading">Active transcodes</h2>
-	{#if data.sessions.length === 0}
-		<p class="muted">No active transcoding sessions.</p>
+	<h2 id="sessions-heading">Now Playing</h2>
+	{#if activeSessions.length === 0}
+		<p class="muted">No active playback sessions.</p>
 	{:else}
-		<ul class="list">
-			{#each data.sessions as session (session.id)}
-				<li>
-					<strong>{session.mode}</strong>
-					{#if session.is_hardware}<span class="chip">hw</span>{/if}
-					<span class="muted">
-						· {session.fps ?? '?'} fps · speed {session.speed ?? '?'}× ·
-						{Math.round((session.uptime_seconds ?? 0) / 60)}m
-					</span>
-				</li>
+		<div class="sessions-grid">
+			{#each activeSessions as activeSession (activeSession.session_key)}
+				<ActiveSessionCard
+					session={activeSession}
+					onStopTranscode={stopTranscode}
+				/>
 			{/each}
-		</ul>
+		</div>
 	{/if}
 </section>
 
@@ -266,6 +361,12 @@
 
 	dd {
 		margin: 0;
+	}
+
+	.sessions-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 0.9rem;
 	}
 
 	.list {

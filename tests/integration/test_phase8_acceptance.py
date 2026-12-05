@@ -85,6 +85,7 @@ ENDPOINT_POLICIES: dict[tuple[str, str], EndpointPolicy] = {
     ("PUT", "/api/v1/admin/settings"): EndpointPolicy("admin"),
     ("GET", "/api/v1/admin/transcoding/settings"): EndpointPolicy("admin"),
     ("PUT", "/api/v1/admin/transcoding/settings"): EndpointPolicy("admin"),
+    ("GET", "/api/v1/admin/sessions"): EndpointPolicy("admin"),
     ("GET", "/api/v1/admin/transcoding/sessions"): EndpointPolicy("admin"),
     ("DELETE", "/api/v1/admin/transcoding/sessions/{session_id}"): EndpointPolicy("admin"),
     ("GET", "/api/v1/admin/transcoding/sessions/{session_id}/logs"): EndpointPolicy("admin"),

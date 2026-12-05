@@ -20,6 +20,27 @@ import { SubtitleManager } from './subtitles.svelte.ts';
 export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
 
 const REPORT_INTERVAL_MS = 10_000;
+const DEVICE_ID_KEY = 'hearth.device_id';
+
+let fallbackDeviceId: string | null = null;
+
+function getBrowserDeviceId(): string {
+	try {
+		const existing = window.localStorage.getItem(DEVICE_ID_KEY);
+		if (existing) return existing;
+		const created =
+			typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+				? crypto.randomUUID()
+				: `web-${Math.random().toString(36).slice(2, 10)}`;
+		window.localStorage.setItem(DEVICE_ID_KEY, created);
+		return created;
+	} catch {
+		if (!fallbackDeviceId) {
+			fallbackDeviceId = `web-${Math.random().toString(36).slice(2, 10)}`;
+		}
+		return fallbackDeviceId;
+	}
+}
 
 export interface PlaybackControllerOptions {
 	itemId: string;
@@ -627,7 +648,13 @@ export class PlaybackController {
 		this.lastReportWallMs = Date.now();
 		try {
 			await api.post(`/items/${this.itemId}/progress`, {
-				body: { position_ms, duration_ms, state }
+				body: {
+					position_ms,
+					duration_ms,
+					state,
+					device_id: getBrowserDeviceId(),
+					client_name: 'Hearth Web'
+				}
 			});
 		} catch {
 			/* progress is best-effort */

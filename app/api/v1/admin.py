@@ -27,6 +27,11 @@ from app.db.session import SessionDep
 from app.services.audit import record_audit
 from app.services.backup import create_backup, restore_backup
 from app.services.media.titles import sort_title
+from app.services.playback_sessions import (
+    PlaybackSessionState,
+    PlayMethod,
+    get_playback_session_registry,
+)
 from app.services.runtime_settings import (
     apply_runtime_settings,
     save_runtime_settings,
@@ -64,6 +69,36 @@ class AuditEntry(BaseModel):
             details=row.details,
             created_at=row.created_at,
         )
+
+
+class ActiveSessionResponse(BaseModel):
+    """An active playback session enriched with user, media, device, and transcode info."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_key: str
+    user_id: str
+    username: str
+    item_id: str
+    library_id: str
+    item_type: str
+    title: str
+    subtitle: str | None = None
+    image_id: str | None = None
+    position_ms: int
+    duration_ms: int | None = None
+    state: PlaybackSessionState
+    play_method: PlayMethod
+    device_id: str
+    device_name: str
+    client_name: str
+    started_at: datetime
+    last_activity_at: datetime
+    transcode_session_id: str | None = None
+    transcode_mode: str | None = None
+    is_hardware: bool = False
+    fps: float | None = None
+    speed: str | None = None
 
 
 class TranscodeSessionResponse(BaseModel):
@@ -767,6 +802,45 @@ async def get_transcoding_capabilities(
 ) -> ServerTranscodeCapabilities:
     """Return hardware and software transcoding capabilities."""
     return await probe_transcode_capabilities(settings)
+
+
+@router.get("/sessions", response_model=list[ActiveSessionResponse])
+async def list_active_sessions(
+    _actor: RequireAdmin,
+    settings: SettingsDep,
+) -> list[ActiveSessionResponse]:
+    """List currently active playback sessions enriched with transcoding metrics."""
+    registry = get_playback_session_registry()
+    transcode_manager = get_session_manager(settings)
+    sessions = registry.list_active(transcode_manager)
+    return [
+        ActiveSessionResponse(
+            session_key=s.session_key,
+            user_id=s.user_id,
+            username=s.username,
+            item_id=s.item_id,
+            library_id=s.library_id,
+            item_type=s.item_type,
+            title=s.title,
+            subtitle=s.subtitle,
+            image_id=s.image_id,
+            position_ms=s.position_ms,
+            duration_ms=s.duration_ms,
+            state=s.state,
+            play_method=s.play_method,
+            device_id=s.device_id,
+            device_name=s.device_name,
+            client_name=s.client_name,
+            started_at=s.started_at,
+            last_activity_at=s.last_activity_at,
+            transcode_session_id=s.transcode_session_id,
+            transcode_mode=s.transcode_mode,
+            is_hardware=s.is_hardware,
+            fps=s.fps,
+            speed=s.speed,
+        )
+        for s in sessions
+    ]
 
 
 @router.get("/transcoding/sessions", response_model=list[TranscodeSessionResponse])

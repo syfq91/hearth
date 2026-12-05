@@ -14,6 +14,7 @@ from app.core.config import Settings
 from app.db.migrate import run_migrations_async
 from app.db.session import build_engine, build_sessionmaker
 from app.main import create_app
+from app.services.playback_sessions import reset_playback_session_registry
 
 
 @pytest.fixture
@@ -65,6 +66,8 @@ async def api_client(db_settings: Settings) -> AsyncIterator[httpx.AsyncClient]:
 @pytest.fixture(autouse=True)
 def _reset_singletons() -> Iterator[None]:
     health_api.reset_health_probe_cache()
+    reset_playback_session_registry()
     yield
     session_mod._session_manager = None
+    reset_playback_session_registry()
     health_api.reset_health_probe_cache()
