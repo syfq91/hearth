@@ -202,6 +202,11 @@
 			isPaused || loading || !!loadError || !!openMenu || showSubSync || pointerHeld,
 		onChange: (visible) => {
 			chromeVisible = visible;
+			if (!visible) {
+				openMenu = null;
+				showSubSync = false;
+				showModeBadge = false;
+			}
 		}
 	});
 	$effect(() => () => chrome.dispose());
