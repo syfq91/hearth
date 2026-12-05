@@ -51,7 +51,7 @@
 
 /* Keyboard users must never lose the bar while focus is inside it, even if
    the idle timer expires mid-tab. */
-.media-chrome:is(:hover, :focus-within) {
+.media-chrome:has(:focus-visible) {
 	visibility: visible;
 	opacity: 1;
 	transform: none;
