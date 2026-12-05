@@ -78,9 +78,7 @@ the new head, and `./scripts/verify.sh` passes.
 2. Call the API through `web/src/lib/api/client.ts` (`api.get/post/...`). Import
    API types type-only from `web/src/lib/api/types.ts` (`S['Name']`). Do not
    hand-roll `fetch` or parse errors differently.
-3. Keep `ssr = false`, keyboard and screen-reader affordances, and TV-mode
-   D-pad navigation with visible focus (`web/src/lib/tv.svelte.ts`,
-   `web/src/lib/actions/spatial-focus.ts`).
+3. Keep `ssr = false` and keyboard/screen-reader affordances with visible focus.
 4. Run `npm run check`, then `npm run build` — the API serves `web/dist`.
    Never edit or commit `web/dist`.
 5. User-visible flow? Add or update a Playwright spec in `web/e2e/`.

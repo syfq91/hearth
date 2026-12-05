@@ -20,8 +20,6 @@ and falls back to CPU transcoding when there is no GPU.
   [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository pushes
   watched movies and TV episodes to your Simkl account, with per-user device
   linking.
-- **A living-room mode** — a 10-foot TV interface with D-pad and arrow-key
-  navigation for smart TVs and media PCs.
 - **A place for everyone** — separate accounts, per-user watch and reading
   progress, favorites, and per-library access.
 - **Unified search** — find anything across every library at once.
@@ -86,7 +84,6 @@ See [Plugins](docs/guides/plugins.md) and [Configuration](docs/guides/configurat
 - The **player** remembers where you stopped on every device and offers
   alternate audio tracks and subtitles.
 - **Books** reopen at your last page or comic frame, even if you switch devices.
-- **TV mode** gives a remote-friendly layout; turn it on from the account menu.
 - **Search** matches titles and cast names across every library at once.
 - **Favorites** are per user and appear as a shelf on the home screen.
 

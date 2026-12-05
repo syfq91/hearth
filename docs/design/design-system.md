@@ -144,7 +144,7 @@ elevation:
 
 Hearth embodies the warmth, dependability, and intimacy of a home hearth. Built as a single-node, self-hosted media server for movies, TV series, music, books, and comics, its visual identity is strictly media-first and dark-only. The interface steps back into the shadows with deep obsidian and slate surfaces (`#0e1116`, `#161b22`), allowing vibrant cover art, photographic film stills, and album sleeves to command the screen. Accented with the radiant glow of fireplace ember orange (`#ff8a3d`), interactive elements feel lively and welcoming without fatiguing eyes during late-night home theater sessions.
 
-The design philosophy prioritizes zero-friction resumption and living room ergonomics. Unfinished media dominates the home view through kinetic, horizontal scroll-snapping shelves (`Continue watching`, `Continue reading`, `Next up`), giving household members instant one-click access back into their content. Designed from the ground up for both modern web browsers and 10-foot smart TVs, all geometry and typography are strictly proportional and rem-based. A 2D spatial navigation engine and high-visibility sky-blue focus rings (`#7cc4ff`) ensure fluid, tactile control using TV remotes, arrow keys, or touchscreens.
+The design philosophy prioritizes zero-friction resumption and living room ergonomics. Unfinished media dominates the home view through kinetic, horizontal scroll-snapping shelves (`Continue watching`, `Continue reading`, `Next up`), giving household members instant one-click access back into their content. All geometry and typography are strictly proportional and rem-based, with full keyboard support and high-visibility sky-blue focus rings (`#7cc4ff`) so the interface stays operable from a sofa with a keyboard or on a touchscreen.
 
 ---
 
@@ -159,7 +159,7 @@ The design philosophy prioritizes zero-friction resumption and living room ergon
 ### Accent & Interactive
 * **Fireplace Ember Orange (`#ff8a3d` / `var(--accent)`):** The signature Hearth brand accent. Drives primary calls-to-action (`Play`, `Sign in`), playback scrub progress indicators, and active sliders.
 * **Ember Contrast Dark (`#1a1205` / `var(--accent-contrast)`):** Ultra-dark warm tone for high-contrast legible text inside solid ember buttons (`.primary`, `.play`).
-* **Sky Blue Focus Ring (`#7cc4ff` / `var(--focus-ring)`):** High-visibility, accessible focus outline (`3px` desktop, `4px` TV) ensuring unmissable D-pad spatial orientation on living room displays.
+* **Sky Blue Focus Ring (`#7cc4ff` / `var(--focus-ring)`):** High-visibility, accessible focus outline (`3px`) ensuring unmissable keyboard spatial orientation.
 
 ### Typography & Text Hierarchy
 * **Icy Silver White (`#e6edf3` / `var(--text)`):** Primary text color for page titles, media names, section headings, and active links.
@@ -187,7 +187,7 @@ The typography system relies on clean, high-performance system font stacks (`sys
 * **Tabular Numbers:** Tabular numeric variants (`font-variant-numeric: tabular-nums`) applied to elapsed/total playback clocks in `AudioBar` and `VideoPlayer`.
 
 ### Spacing Principles
-All typography and spatial metrics use `rem` units. When 10-foot TV mode activates (`html.tv`), the root font size scales from `16px` to `20px` (a 1.25× uniform scale). This magnifies all text, controls, margins, and hit targets proportionally, guaranteeing effortless legibility from across the living room.
+All typography and spatial metrics use `rem` units, so raising the root font size scales text, controls, margins, and hit targets proportionally together.
 
 ---
 
@@ -266,24 +266,16 @@ All typography and spatial metrics use `rem` units. When 10-foot TV mode activat
 * **Item Detail Grid:** Asymmetric two-column split (`grid-template-columns: minmax(200px, 280px) 1fr; gap: 2rem;`), collapsing to single-column on mobile (<720px).
 
 ### Whitespace Strategy
-* **Base Gap (`--gap`):** `1rem` on desktop, expanding to `1.25rem` in TV mode.
+* **Base Gap (`--gap`):** `1rem`, used consistently across layouts.
 * **Section Margins:** `2rem` bottom margin on shelves (`Shelf.svelte`), creating clear spatial demarcation between media categories without rigid border rules.
 
 ### Alignment & Visual Balance
 * Left-aligned text hierarchy with right-aligned utilities and status counters.
 * Artwork-driven hierarchy: Vibrant posters provide visual variety while uniform card bounds maintain clean architectural cadence.
 
-### Responsive Behavior & 10-Foot TV Mode
-* **Proportional Rem Scaling:** Setting `html.tv` increases root font size from `16px` to `20px`, scaling typography, card clamps, buttons, and gaps in unison.
-* **2D Spatial Navigation:** Keyboard/remote arrow keys calculate 2D Euclidean proximity between focusable elements (`MIN_TRAVEL_PX = 4`, `PERPENDICULAR_WEIGHT = 2`).
-* **Scroll Margins for Sticky Chrome:** In TV mode, all interactive elements declare:
-  ```css
-  html.tv a, html.tv button, html.tv input, html.tv select, html.tv [tabindex] {
-    scroll-margin-top: 4.5rem;
-    scroll-margin-bottom: 4.5rem;
-  }
-  ```
-  This guarantees that focused cards and controls never get obscured behind the sticky topbar or the sticky audio bar.
+### Responsive Behavior
+* **Proportional Rem Scaling:** All sizing uses `rem` units, so changing the root font size scales typography, card clamps, buttons, and gaps in unison.
+* **Keyboard Navigation:** Interactive elements support native keyboard focus with a visible `:focus-visible` ring; no custom spatial-navigation layer is required.
 * **Accessibility & Reduced Motion:** Respects `prefers-reduced-motion` by clamping transition and animation durations to `0.01ms`.
 
 ---
@@ -295,7 +287,7 @@ When prompting Stitch to generate new screens or components for Hearth, use evoc
 * *"Deep obsidian media canvas with subtle charcoal slate containers and hairline steel borders."*
 * *"Warm fireplace ember orange accents on primary action buttons and playback progress meters."*
 * *"High-contrast icy silver typography paired with cool slate gray metadata subtitles."*
-* *"Proportional 10-foot living room interface with sky-blue focus outlines and horizontal scroll-snap shelves."*
+* *"Proportional living room interface with sky-blue focus outlines and horizontal scroll-snap shelves."*
 * *"Clean, uncluttered, dark-mode-only dashboard designed for nighttime viewing."*
 
 ### Color References

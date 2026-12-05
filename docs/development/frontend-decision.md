@@ -3,6 +3,12 @@
 > **Status: RECOMMENDATION PENDING HUMAN APPROVAL.** Per the implementation plan,
 > Phase 9 Step 1 ends with a recommendation; no frontend code is written until
 > this document is approved. Date: 2026-10-28.
+>
+> **Later update (2026-12-05):** the 10-foot TV mode and its in-house spatial-focus
+> action described below were removed (ADR 078). The criteria and scorecard stay
+> as the historical basis for the SvelteKit choice; the spatial-navigation
+> build-out in §5.2 and §7 no longer applies. Keyboard support and visible focus
+> remain.
 
 ## 1. Context
 

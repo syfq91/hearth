@@ -134,9 +134,8 @@ Local setup, command list, and generated-artifact workflow:
   FastAPI. Avoid SSR-only APIs. Build target is ES2022.
 - Keep bundle-heavy readers and subtitle engines out of the initial route
   bundle where possible.
-- TV mode (`web/src/lib/tv.svelte.ts`, `web/src/lib/actions/spatial-focus.ts`)
-  must keep D-pad/arrow navigation and visible focus. Preserve keyboard and
-  screen-reader affordances when touching the player or shelves.
+- Preserve keyboard and screen-reader affordances when touching the player or
+  shelves, including visible focus.
 - TypeScript is strict; use tabs and single quotes, matching existing files.
 
 ## Testing

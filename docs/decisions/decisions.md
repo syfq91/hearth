@@ -97,6 +97,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 068: Remove Legacy Compatibility Shims Before Public Release](#adr-068-remove-legacy-compatibility-shims-before-public-release)
 - [ADR 073: ReplayGain Is Opt-In to Preserve Background Playback](#adr-073-replaygain-is-opt-in-to-preserve-background-playback)
 - [ADR 074: Web Build Target ES2022](#adr-074-web-build-target-es2022)
+- [ADR 078: Remove 10-Foot TV Mode](#adr-078-remove-10-foot-tv-mode)
 
 ## Current constraints
 
@@ -117,6 +118,9 @@ Check these before proposing a change in the affected area.
 - Plugin network work belongs in durable jobs, not request handlers (ADRs 075,
   076).
 - Web build target is ES2022 (ADR 074).
+- The 10-foot TV mode, its `html.tv` scaling, and the spatial-focus/gamepad
+  navigation were removed. Do not reintroduce a separate TV-only focus layer;
+  keyboard support and visible focus stay global (ADR 078).
 
 ---
 
@@ -1057,3 +1061,40 @@ Check these before proposing a change in the affected area.
     authorization model.
   - Add image renditions to the HLS master playlist: rejected because ADR 071
     keeps one VOD rendition per stream and clients would download unused data.
+
+## ADR 078: Remove 10-Foot TV Mode
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Context:**
+  The web client shipped a 10-foot TV mode: a `tv` rune store
+  (`web/src/lib/tv.svelte.ts`) that detected smart-TV user agents or a stored
+  preference, an `html.tv` root-font scale in `app.css`, an in-house arrow-key
+  spatial-focus action (`web/src/lib/actions/spatial-focus.ts`), and a gamepad
+  d-pad bridge (`gamepad-focus.ts` + `gamepad-buttons.ts`). ADR 063 and ADR 074
+  assumed it would stay. In practice it was a self-contained presentation layer
+  with no backend, API, schema, or data coupling. The product cost (a second
+  focus model, a TV-only scale, gamepad polling, UA sniffing, and their tests
+  and docs) outweighed the value, and removing it keeps one straightforward
+  keyboard-driven interface for phone, desktop, and browser-on-TV alike.
+
+- **Decision:**
+  - Delete `tv.svelte.ts`, `spatial-focus.ts`, `gamepad-focus.ts`,
+    `gamepad-buttons.ts`, and their unit test. Remove the `use:` directives, the
+    `<html>` class effect, and the account-menu toggle from `+layout.svelte`.
+  - Remove the `html.tv` scale/focus/scroll-margin rules and the unused
+    `.dropdown-item-state` style. Keep the base `:focus-visible` ring, which is
+    general accessibility, not TV-specific.
+  - Drop the TV gamepad Playwright test; keep the header-overlap test.
+  - Native keyboard focus and Tab order (browser default) are the only
+    navigation model. No replacement spatial-navigation layer is added.
+  - Retain the ES2022 build target and full keyboard/screen-reader support.
+
+- **Alternatives Considered:**
+  - Keep the feature but trim it (drop only gamepad/UA-detection, keep the
+    manual toggle and spatial focus): rejected because it still maintains a
+    second focus model for a small audience.
+  - Keep TV mode behind a setting: rejected because dormant code paths still
+    require tests, docs, and review attention (the same reasoning as ADR 068).
+  - Reintroduce a dedicated spatial-navigation library: rejected because the
+    browser's native focus order is sufficient for the supported input devices.

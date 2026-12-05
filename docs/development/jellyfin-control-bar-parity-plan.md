@@ -38,7 +38,7 @@ drag scrubbing, Jellyfin `DeviceProfile` condition trees.
 | One HLS rendition per stream; no ABR ladder | ADR 071 |
 | Live TV/DVR and DLNA/UPnP are explicit non-goals | `docs/archive/plan.md:44` |
 | Browser playback preferences use `localStorage`; ReplayGain needs no API or schema | ADR 067, ADR 073 |
-| ES2022 build floor, TV D-pad focus and visible focus must survive | ADR 074, `AGENTS.md` (Frontend conventions) |
+| ES2022 build floor and visible keyboard focus must survive | ADR 074, `AGENTS.md` (Frontend conventions) |
 | Archived plan claims aspect ratio was delivered, but current code hardcodes `object-fit: contain` | `VideoPlayer.svelte:532`; treat as an open gap |
 
 ---
@@ -177,7 +177,7 @@ the threshold, Dismiss sticks for that item, Play now uses
 `goto('/watch/{id}', { replace: true })`, and a fast navigation cannot show the
 wrong episode.
 
-### Phase 4 — keyboard and remote parity
+### Phase 4 — keyboard parity
 
 1. Add `web/src/lib/player/input-bindings.ts`: a pure resolver mapping a key
    event plus focus context to an action. Move the inline decisions from
@@ -189,12 +189,9 @@ wrong episode.
    exact frames are unavailable.
 3. Add Media Session handlers for video: play, pause, seek and next track.
    Audio precedent: `AudioBar.svelte:120-153`. Keep media tokens out of globals.
-4. Optional gamepad polling only in TV mode: map d-pad to the existing spatial
-   focus action (`lib/actions/spatial-focus.ts:113`). No backend changes and
-   no re-implementation of the spatial focus logic.
 
 **Acceptance:** unit tests for the resolver; e2e keyboard coverage for 0-9,
-Home/End and PageUp/PageDown; TV-mode spatial focus regression still passes.
+Home/End and PageUp/PageDown.
 Do not import Jellyfin capability trees; ADR 069 rejected them.
 
 ### Phase 5 — trickplay previews (gated on approval)
