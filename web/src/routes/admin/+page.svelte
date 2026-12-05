@@ -314,6 +314,52 @@
 		justify-self: start;
 	}
 
+	input {
+		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		padding: 0.45rem 0.6rem;
+		color: var(--text);
+		font: inherit;
+	}
+
+	input[type='checkbox'] {
+		width: 1rem;
+		height: 1rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		accent-color: var(--accent);
+	}
+
+	button[type='submit'] {
+		background: var(--accent);
+		color: var(--accent-contrast);
+		font-weight: 600;
+		border: 0;
+		border-radius: var(--radius);
+		padding: 0.5rem 1.1rem;
+		cursor: pointer;
+	}
+
+	.ghost {
+		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.4rem 0.85rem;
+		cursor: pointer;
+	}
+
+	.ghost:hover:not(:disabled) {
+		background: var(--surface);
+	}
+
+	button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
 	.banner {
 		background: var(--surface);
 		border: 1px solid var(--border);
