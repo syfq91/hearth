@@ -1394,6 +1394,9 @@
 		height: 100%;
 		pointer-events: none;
 		z-index: 1;
+		/* Prevent Android Chromium's SurfaceControl overlay processor from promoting
+		   the OffscreenCanvas to the hardware underlay instead of <video>. */
+		filter: opacity(1);
 	}
 
 	/* Chrome positioning, fade and hidden state come from the shared stylesheet;

@@ -636,7 +636,7 @@
 					{/if}
 				</p>
 				<div class="row">
-					<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+					<button type="button" class="ghost" onclick={startSimklLogin} disabled={simklBusy}>
 						{simklBusy ? 'Starting…' : 'Reconnect'}
 					</button>
 					<button type="button" class="ghost" onclick={disconnectSimkl} disabled={simklBusy}>
@@ -644,7 +644,7 @@
 					</button>
 				</div>
 				<div class="row simkl-actions">
-					<button type="button" onclick={syncSimkl} disabled={simklActionBusy}>
+					<button type="button" class="ghost" onclick={syncSimkl} disabled={simklActionBusy}>
 						Sync now to Simkl
 					</button>
 					<button
@@ -746,7 +746,7 @@
 				{/if}
 			{:else}
 				<p class="hint">Connect with a PIN, then approve it on Simkl. This page polls automatically.</p>
-				<button type="button" onclick={startSimklLogin} disabled={simklBusy}>
+				<button type="button" class="ghost" onclick={startSimklLogin} disabled={simklBusy}>
 					{simklBusy ? 'Starting…' : 'Connect with PIN'}
 				</button>
 			{/if}
@@ -877,6 +877,10 @@
 	button[type='submit']:disabled {
 		opacity: 0.6;
 		cursor: default;
+	}
+
+	.row button[type='submit'] {
+		align-self: flex-end;
 	}
 
 	.ghost {
