@@ -84,3 +84,8 @@ tmp/
 # Local agent/tool state
 .commandcode/
 .stitch/
+.playwright-cli/
+
+# Playwright CLI page snapshots saved at repo root
+/login.yml
+/watch.yml
