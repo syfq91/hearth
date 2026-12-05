@@ -16,9 +16,9 @@
 		Info,
 		Languages,
 		Captions,
-		Gauge,
 		MonitorPlay,
 		ListVideo,
+		Settings,
 		Settings2,
 		SkipBack,
 		SkipForward
@@ -1203,7 +1203,7 @@
 				{/if}
 
 				{#if !isCompact}
-					<!-- Playback rate -->
+					<!-- Playback speed / settings -->
 					<button
 						type="button"
 						class="icon-btn"
@@ -1214,7 +1214,7 @@
 						aria-haspopup="menu"
 						aria-expanded={openMenu === 'speed'}
 					>
-						<Gauge size={18} />
+						<Settings size={18} />
 					</button>
 
 					<!-- Quality selector -->
