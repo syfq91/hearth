@@ -6,52 +6,6 @@
 import { expect, test } from '@playwright/test';
 import { ensureAccount, signIn } from './helpers';
 
-test('gamepad d-pad moves focus in TV mode', async ({ page, request }) => {
-	const pair = await ensureAccount(request);
-	await signIn(page, pair);
-	await page.addInitScript(() => {
-		localStorage.setItem('hearth.tv-mode', '1');
-		let activeButton = -1;
-		Object.defineProperty(
-			window,
-			'__pressGamepadDpad',
-			{
-				configurable: true,
-				value: (button: number) => {
-					activeButton = button;
-					setTimeout(() => {
-						activeButton = -1;
-					}, 250);
-				}
-			}
-		);
-		Object.defineProperty(navigator, 'getGamepads', {
-			configurable: true,
-			value: () =>
-				activeButton < 0
-					? []
-					: [
-							{
-								connected: true,
-								buttons: Array.from({ length: 16 }, (_, index) => ({
-									pressed: index === activeButton
-								}))
-							}
-						]
-		});
-	});
-
-	await page.goto('/');
-	await expect(page.locator('html')).toHaveClass(/\btv\b/);
-	const before = await page.evaluate(() => document.activeElement?.outerHTML ?? '');
-	await page.evaluate(() =>
-		(window as unknown as { __pressGamepadDpad: (button: number) => void }).__pressGamepadDpad(13)
-	);
-	await expect
-		.poll(() => page.evaluate(() => document.activeElement?.outerHTML ?? ''))
-		.not.toBe(before);
-});
-
 test('header nav never overlaps the actions cluster', async ({ page, request }) => {
 	const pair = await ensureAccount(request);
 	const auth = { Authorization: `Bearer ${pair.access_token}` };

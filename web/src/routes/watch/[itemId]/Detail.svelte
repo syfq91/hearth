@@ -31,8 +31,8 @@
 		lookupPromise = null;
 	});
 
-	// Move focus into the prompt when it appears, so keyboard and D-pad users
-	// are not left on the finished video.
+	// Move focus into the prompt when it appears, so keyboard users are not
+	// left on the finished video.
 	$effect(() => {
 		if (ended && next && !dismissed) {
 			dialogEl?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });

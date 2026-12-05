@@ -2,9 +2,6 @@
 	import '../app.css';
 	import { logout, session } from '../lib/auth.svelte';
 	import type { LibrarySummary } from '../lib/api/types';
-	import { setTvMode, tv } from '../lib/tv.svelte';
-	import { spatialFocus } from '../lib/actions/spatial-focus';
-	import { gamepadFocus } from '../lib/actions/gamepad-focus';
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
 	import AudioBar from '../lib/components/AudioBar.svelte';
 	import FullPlayer from '../lib/components/FullPlayer.svelte';
@@ -251,14 +248,6 @@
 		await logout();
 		await goto('/login');
 	}
-
-	// TV mode scales the whole document (all sizing is rem-based) and enables
-	// D-pad spatial navigation; the class lives on <html> so tokens and type
-	// scale apply everywhere, including lazily loaded reader/player chunks.
-	$effect(() => {
-		document.documentElement.classList.toggle('tv', tv.on);
-		return () => document.documentElement.classList.remove('tv');
-	});
 </script>
 
 <svelte:head>
@@ -267,7 +256,7 @@
 	<title>Hearth</title>
 </svelte:head>
 
-<div class="app" class:fullscreen-app={isFullscreenMedia} use:spatialFocus use:gamepadFocus>
+<div class="app" class:fullscreen-app={isFullscreenMedia}>
 	{#if !isFullscreenMedia}
 		<a class="skip-link" href="#main">Skip to content</a>
 		<header class="topbar" class:compact={header.compact} bind:this={topbarRef}>
@@ -404,19 +393,6 @@
 										<span>Admin</span>
 									</a>
 								{/if}
-
-								<button
-									type="button"
-									class="dropdown-item"
-									role="menuitem"
-									onclick={() => {
-										setTvMode(!tv.on);
-									}}
-								>
-									<TvIcon size={15} />
-									<span>TV mode</span>
-									<span class="dropdown-item-state">{tv.on ? 'On' : 'Off'}</span>
-								</button>
 
 								<div class="dropdown-divider"></div>
 
@@ -722,16 +698,6 @@
 	.dropdown-item[aria-current='page'] {
 		color: var(--accent);
 		font-weight: 600;
-	}
-
-	.dropdown-item-state {
-		margin-left: auto;
-		color: var(--muted);
-		font-size: 0.75rem;
-		background: var(--surface-2);
-		border: 1px solid var(--border);
-		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
 	}
 
 	.dropdown-item.danger {
