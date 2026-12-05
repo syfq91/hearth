@@ -87,6 +87,7 @@
 	let hoverTime = $state(0);
 	let hoverPct = $state(0);
 	let focusTaken = false;
+	let wasChromeVisibleOnPointerDown: boolean | null = null;
 	let attached = false;
 	let lastItemId = untrack(() => itemId);
 
@@ -265,11 +266,13 @@
 	});
 
 	function toggleVideoControls(): void {
-		if (isPaused) {
+		const wasVisible = wasChromeVisibleOnPointerDown ?? chromeVisible;
+		wasChromeVisibleOnPointerDown = null;
+		if (!wasVisible) {
 			chrome.reveal();
 			return;
 		}
-		chrome.toggle();
+		togglePlay();
 	}
 
 	function toggleMenu(
@@ -661,6 +664,9 @@
 			playsinline
 			preload="metadata"
 			style="object-fit: {aspectMode};"
+			onpointerdown={() => {
+				wasChromeVisibleOnPointerDown = chromeVisible;
+			}}
 			onclick={toggleVideoControls}
 		></video>
 	</div>
