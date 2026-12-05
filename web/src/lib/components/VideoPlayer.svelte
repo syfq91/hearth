@@ -86,6 +86,10 @@
 	let isHoveringSeekbar = $state(false);
 	let hoverTime = $state(0);
 	let hoverPct = $state(0);
+	let isScrubbing = $state(false);
+	let scrubTime = $state(0);
+	let scrubPct = $state(0);
+	let suppressNextSeekClick = false;
 	let focusTaken = false;
 	let wasChromeVisibleOnPointerDown: boolean | null = null;
 	let attached = false;
@@ -164,12 +168,15 @@
 		);
 	});
 
+	const displayedTime = $derived(isScrubbing ? scrubTime : currentTime);
+	const displayedPct = $derived(isScrubbing ? scrubPct : progressPct);
+
 	/** Chapter containing the current content time, or -1 without chapters. */
 	const activeChapter = $derived(activeChapterIndex(chapterMarkers, currentTime));
 
 	/** Chapter title for the time currently hovered, if any. */
 	const hoverChapterTitle = $derived.by(() => {
-		if (!isHoveringSeekbar || chapterMarkers.length === 0) return null;
+		if ((!isHoveringSeekbar && !isScrubbing) || chapterMarkers.length === 0) return null;
 		// Find the latest chapter whose start is before the hover position
 		let best: string | null = null;
 		for (const c of chapterMarkers) {
@@ -180,7 +187,7 @@
 
 	const trickplay = $derived(info?.trickplay ?? null);
 	const hoverSprite = $derived.by(() => {
-		if (!isHoveringSeekbar || !trickplay) return null;
+		if ((!isHoveringSeekbar && !isScrubbing) || !trickplay) return null;
 		const frame = trickplayFrame(trickplay, hoverTime);
 		if (!frame) return null;
 		return {
@@ -381,19 +388,80 @@
 		chrome.reveal();
 	}
 
-	function handleSeekbarClick(e: MouseEvent): void {
-		if (!seekbarEl || duration <= 0) return;
+	function seekbarPosition(clientX: number): { pct: number; seconds: number } | null {
+		if (!seekbarEl || duration <= 0) return null;
 		const rect = seekbarEl.getBoundingClientRect();
-		const clickX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-		handleSeek((clickX / rect.width) * duration);
+		if (rect.width <= 0) return null;
+		const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+		return { pct: ratio * 100, seconds: ratio * duration };
 	}
 
-	function handleSeekbarMouseMove(e: MouseEvent): void {
-		if (!seekbarEl || duration <= 0) return;
-		const rect = seekbarEl.getBoundingClientRect();
-		const hoverX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-		hoverPct = (hoverX / rect.width) * 100;
-		hoverTime = (hoverX / rect.width) * duration;
+	function handleSeekbarClick(e: MouseEvent): void {
+		if (suppressNextSeekClick) {
+			suppressNextSeekClick = false;
+			return;
+		}
+		const pos = seekbarPosition(e.clientX);
+		if (pos) handleSeek(pos.seconds);
+	}
+
+	function handleSeekbarPointerDown(e: PointerEvent): void {
+		if (e.button !== 0) return;
+		if ((e.target as HTMLElement | null)?.closest('.chapter-marker')) return;
+		const pos = seekbarPosition(e.clientX);
+		if (!pos) return;
+		e.preventDefault();
+		try {
+			seekbarEl?.setPointerCapture(e.pointerId);
+		} catch {
+			/* ignore synthetic events without active pointer */
+		}
+		isScrubbing = true;
+		scrubPct = pos.pct;
+		scrubTime = pos.seconds;
+		hoverPct = pos.pct;
+		hoverTime = pos.seconds;
+		chrome.reveal();
+	}
+
+	function handleSeekbarPointerMove(e: PointerEvent): void {
+		const pos = seekbarPosition(e.clientX);
+		if (!pos) return;
+		hoverPct = pos.pct;
+		hoverTime = pos.seconds;
+		if (isScrubbing) {
+			scrubPct = pos.pct;
+			scrubTime = pos.seconds;
+			chrome.reveal();
+		}
+	}
+
+	function handleSeekbarPointerUp(e: PointerEvent): void {
+		if (!isScrubbing) return;
+		const pos = seekbarPosition(e.clientX);
+		const targetSeconds = pos ? pos.seconds : scrubTime;
+		isScrubbing = false;
+		suppressNextSeekClick = true;
+		try {
+			if (seekbarEl?.hasPointerCapture(e.pointerId)) {
+				seekbarEl.releasePointerCapture(e.pointerId);
+			}
+		} catch {
+			/* ignore */
+		}
+		handleSeek(targetSeconds);
+	}
+
+	function handleSeekbarPointerCancel(e: PointerEvent): void {
+		if (!isScrubbing) return;
+		isScrubbing = false;
+		try {
+			if (seekbarEl?.hasPointerCapture(e.pointerId)) {
+				seekbarEl.releasePointerCapture(e.pointerId);
+			}
+		} catch {
+			/* ignore */
+		}
 	}
 
 	function toggleFullscreen(): void {
@@ -915,21 +983,25 @@
 
 		<!-- Seekbar with elapsed time on the left and total duration on the right -->
 		<div class="seek-row">
-			<span class="time-current" aria-live="off">{formatTime(currentTime)}</span>
+			<span class="time-current" aria-live="off">{formatTime(displayedTime)}</span>
 			<div
 				class="seekbar-container"
+				class:scrubbing={isScrubbing}
 				bind:this={seekbarEl}
 				onclick={handleSeekbarClick}
+				onpointerdown={handleSeekbarPointerDown}
+				onpointermove={handleSeekbarPointerMove}
+				onpointerup={handleSeekbarPointerUp}
+				onpointercancel={handleSeekbarPointerCancel}
 				onmouseenter={() => (isHoveringSeekbar = true)}
 				onmouseleave={() => (isHoveringSeekbar = false)}
-				onmousemove={handleSeekbarMouseMove}
 				role="slider"
 				tabindex="0"
 				aria-label="Seek timeline"
 				aria-valuemin="0"
 				aria-valuemax={duration}
-				aria-valuenow={currentTime}
-				aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+				aria-valuenow={displayedTime}
+				aria-valuetext={`${formatTime(displayedTime)} of ${formatTime(duration)}`}
 				onkeydown={(e) => {
 					const delta = seekbarArrowDelta(e, skipForward, skipBack);
 					if (delta !== null) seekBy(delta);
@@ -942,7 +1014,7 @@
 							style="left: {range.startPct}%; width: {range.widthPct}%;"
 						></div>
 					{/each}
-					<div class="played-bar" style="width: {progressPct}%;"></div>
+					<div class="played-bar" style="width: {displayedPct}%;"></div>
 					{#each chapterMarkers as marker, index (marker.startSeconds)}
 						<button
 							type="button"
@@ -957,10 +1029,10 @@
 							}}
 						></button>
 					{/each}
-					<div class="scrub-thumb" style="left: {progressPct}%;"></div>
+					<div class="scrub-thumb" style="left: {displayedPct}%;"></div>
 				</div>
 
-				{#if isHoveringSeekbar && duration > 0}
+				{#if (isHoveringSeekbar || isScrubbing) && duration > 0}
 					<div class="hover-tooltip" style="left: {hoverPct}%;">
 						{#if hoverSprite}
 							<div
@@ -976,7 +1048,7 @@
 				{/if}
 			</div>
 			<span class="time-remaining" title="Remaining time">
-				-{formatTime(Math.max(0, duration - currentTime))}
+				-{formatTime(Math.max(0, duration - displayedTime))}
 			</span>
 		</div>
 
@@ -1426,6 +1498,7 @@
 		align-items: center;
 		cursor: pointer;
 		outline: none;
+		touch-action: none;
 	}
 
 	.seekbar-track {
@@ -1438,7 +1511,8 @@
 	}
 
 	.seekbar-container:hover .seekbar-track,
-	.seekbar-container:focus-visible .seekbar-track {
+	.seekbar-container:focus-visible .seekbar-track,
+	.seekbar-container.scrubbing .seekbar-track {
 		height: 8px;
 	}
 
@@ -1475,7 +1549,8 @@
 	}
 
 	.seekbar-container:hover .scrub-thumb,
-	.seekbar-container:focus-visible .scrub-thumb {
+	.seekbar-container:focus-visible .scrub-thumb,
+	.seekbar-container.scrubbing .scrub-thumb {
 		transform: translate(-50%, -50%) scale(1);
 	}
 
