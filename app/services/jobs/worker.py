@@ -17,12 +17,15 @@ from app.core.ids import uuid7
 from app.core.plugins.manager import PluginManager
 from app.db.base import utcnow
 from app.db.models import Job
+from app.services.events import publish_event
 from app.services.jobs.handlers import (
+    NOTIFY_PLUGIN_JOB_TYPE,
     REGISTRY,
     JobCancelled,
     JobContext,
     JobSpec,
 )
+from app.services.notifications.dispatch import enqueue_notification_events_with_sessionmaker
 
 logger = logging.getLogger("hearth.jobs.worker")
 
@@ -166,7 +169,14 @@ class JobWorker:
             await session.commit()
 
     async def _retry_or_fail(
-        self, job_id: str, attempts: int, max_attempts: int, error: str
+        self,
+        job_id: str,
+        attempts: int,
+        max_attempts: int,
+        error: str,
+        *,
+        job_type: str | None = None,
+        payload: dict[str, Any] | None = None,
     ) -> None:
         if attempts < max_attempts:
             delay = min(
@@ -195,6 +205,30 @@ class JobWorker:
             return
         await self._finish(job_id, status="failed", error=error[:2000])
         logger.error("job failed permanently", extra={"job_id": job_id, "attempts": attempts})
+        if job_type != NOTIFY_PLUGIN_JOB_TYPE:
+            await publish_event(
+                "job.failed",
+                {
+                    "job_id": job_id,
+                    "job_type": job_type,
+                    "error": error[:2000],
+                    "attempts": attempts,
+                    "payload": payload or {},
+                },
+                self.plugin_manager,
+                sessionmaker=self.sessionmaker,
+            )
+            if job_type == "scan.library":
+                await enqueue_notification_events_with_sessionmaker(
+                    self.sessionmaker,
+                    self.plugin_manager,
+                    event_type="scan.failed",
+                    data={
+                        "job_id": job_id,
+                        "library_id": (payload or {}).get("library_id"),
+                        "error": error[:2000],
+                    },
+                )
 
     async def execute(self, job: Job) -> None:
         """Run one already-claimed job to a terminal or retry state."""
@@ -223,7 +257,14 @@ class JobWorker:
             raise
         except Exception as exc:  # noqa: BLE001 - handler failures are data
             logger.exception("job handler raised", extra={"job_id": job.id})
-            await self._retry_or_fail(job.id, job.attempts, job.max_attempts, str(exc))
+            await self._retry_or_fail(
+                job.id,
+                job.attempts,
+                job.max_attempts,
+                str(exc),
+                job_type=job.type,
+                payload=job.payload,
+            )
         else:
             await self._finish(job.id, status="succeeded", result=result, progress=1.0)
             logger.info("job succeeded", extra={"job_id": job.id})

@@ -4,7 +4,13 @@ import asyncio
 import logging
 from typing import Any
 
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from app.db.base import utcnow
+from app.services.notifications.dispatch import (
+    enqueue_notification_events,
+    enqueue_notification_events_with_sessionmaker,
+)
 
 logger = logging.getLogger("app.services.events")
 _background_tasks: set[asyncio.Task[None]] = set()
@@ -51,10 +57,32 @@ def get_broadcaster() -> EventBroadcaster:
     return _GLOBAL_BROADCASTER
 
 
-async def publish_event(event_type: str, data: dict[str, Any], manager: Any | None = None) -> None:
-    """Publish an event to SSE subscribers and active notification plugins."""
+async def publish_event(
+    event_type: str,
+    data: dict[str, Any],
+    manager: Any | None = None,
+    *,
+    session: AsyncSession | None = None,
+    sessionmaker: async_sessionmaker[AsyncSession] | None = None,
+) -> None:
+    """Publish an event to SSE subscribers and active notification plugins.
+
+    When ``session`` or ``sessionmaker`` is provided, notification delivery is
+    enqueued as durable ``notify.plugin`` jobs in SQLite (with ``session``
+    leaving transaction commit to the caller). Otherwise, falls back to
+    in-memory task dispatch.
+    """
     get_broadcaster().publish(event_type, data)
     if manager is None:
+        return
+
+    if session is not None:
+        await enqueue_notification_events(session, manager, event_type=event_type, data=data)
+        return
+    if sessionmaker is not None:
+        await enqueue_notification_events_with_sessionmaker(
+            sessionmaker, manager, event_type=event_type, data=data
+        )
         return
 
     # Imported here because plugin bases import services that import this module.

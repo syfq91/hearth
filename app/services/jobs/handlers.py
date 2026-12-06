@@ -4,6 +4,7 @@ import asyncio
 from typing import Any
 
 from app.services.jobs.types import JobCancelled, JobContext, JobHandler, JobSpec
+from app.services.notifications.dispatch import NOTIFY_PLUGIN_JOB_TYPE, notify_plugin_job
 from app.services.scanner.jobs import SCAN_JOB_TYPE, scan_library_job
 from app.services.scrobbling.dispatch import (
     PLUGIN_TASK_JOB_TYPE,
@@ -19,6 +20,7 @@ from app.services.trickplay.jobs import TRICKPLAY_JOB_TYPE, trickplay_generate_j
 
 __all__ = [
     "LISTENBRAINZ_SCROBBLE_JOB_TYPE",
+    "NOTIFY_PLUGIN_JOB_TYPE",
     "PLUGIN_TASK_JOB_TYPE",
     "SCROBBLE_PLUGIN_JOB_TYPE",
     "TRICKPLAY_JOB_TYPE",
@@ -53,6 +55,7 @@ REGISTRY: dict[str, JobSpec] = {
     SCAN_JOB_TYPE: JobSpec(handler=scan_library_job, concurrency=1),
     LISTENBRAINZ_SCROBBLE_JOB_TYPE: JobSpec(handler=scrobble_listenbrainz_job, concurrency=2),
     SCROBBLE_PLUGIN_JOB_TYPE: JobSpec(handler=scrobble_plugin_job, concurrency=2),
+    NOTIFY_PLUGIN_JOB_TYPE: JobSpec(handler=notify_plugin_job, concurrency=2),
     PLUGIN_TASK_JOB_TYPE: JobSpec(handler=plugin_task_job, concurrency=2),
     TRICKPLAY_JOB_TYPE: JobSpec(handler=trickplay_generate_job, concurrency=1),
 }

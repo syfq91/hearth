@@ -201,15 +201,17 @@ class CustomMoviePlugin(MetadataPlugin[MyConfig]):
 ### 4.2 Notification Services (`notification`)
 
 ```python
-from app.core.plugins.base import BasePlugin, ServerEvent
+from app.core.plugins.base import NotificationPlugin, ServerEvent
 
 
-class DiscordNotifierPlugin(BasePlugin[DiscordConfig]):
+class DiscordNotifierPlugin(NotificationPlugin[DiscordConfig]):
     async def on_event(self, event: ServerEvent) -> None:
         if event.event_type == "media.added":
             # Dispatch webhook notification
             await self._send_discord_message(event.payload)
 ```
+
+Core queues one durable `notify.plugin` job per active `notification` plugin for discrete server events (`media.added`, `scan.completed`, `scan.failed`, `job.failed`, `playback.active`, `playback.paused`, `playback.stopped`), while high-frequency `playback.progress` ticks remain SSE-only. Outbound network calls run in `hearth worker` with retries and backoff, never in request handlers.
 
 ### 4.3 Scrobblers (`scrobbler`)
 

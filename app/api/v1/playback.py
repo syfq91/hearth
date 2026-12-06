@@ -476,7 +476,9 @@ async def report_progress(
                 "speed": enriched.speed,
             }
 
-        await publish_event(event_name, event_payload, manager)
+        await publish_event(event_name, event_payload, manager, session=session)
+        if session.new:
+            await session.commit()
 
     return ProgressResponse(
         **watch_state_response(state).model_dump(),

@@ -8,10 +8,12 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Job
+from app.db.models import Job, Library
+from app.services.events import publish_event
 from app.services.jobs.types import JobCancelled, JobContext
 from app.services.metadata.factory import build_metadata_matcher
 from app.services.metadata.matching import MetadataMatcher
+from app.services.notifications.dispatch import enqueue_notification_events
 from app.services.scanner.scanner import LibraryScanner, ScanCancelled
 
 logger = logging.getLogger("hearth.scanner.jobs")
@@ -84,5 +86,35 @@ async def scan_library_job(context: JobContext) -> dict[str, Any]:
     finally:
         await matcher.close()
 
-    logger.info("scan job completed", extra=stats.to_dict())
-    return stats.to_dict()
+    result = stats.to_dict()
+    async with context.sessionmaker() as session:
+        library_name = await session.scalar(select(Library.name).where(Library.id == library_id))
+        await enqueue_notification_events(
+            session,
+            context.plugin_manager,
+            event_type="scan.completed",
+            data={
+                "job_id": context.job_id,
+                "library_id": library_id,
+                "library_name": library_name,
+                "result": result,
+            },
+        )
+        if stats.added_items > 0 or stats.added > 0:
+            await publish_event(
+                "media.added",
+                {
+                    "library_id": library_id,
+                    "library_name": library_name,
+                    "job_id": context.job_id,
+                    "added": stats.added,
+                    "added_items": stats.added_items,
+                },
+                context.plugin_manager,
+                session=session,
+            )
+        if session.new:
+            await session.commit()
+
+    logger.info("scan job completed", extra=result)
+    return result
