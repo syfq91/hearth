@@ -940,6 +940,19 @@
 							Stream info
 						</button>
 					{/if}
+					<button
+						type="button"
+						role="menuitemcheckbox"
+						aria-checked={isPip}
+						class="menu-item"
+						class:selected={isPip}
+						onclick={() => {
+							openMenu = null;
+							togglePip();
+						}}
+					>
+						Picture in picture
+					</button>
 				{:else if openMenu === 'chapter'}
 					<div class="menu-heading" role="presentation">Chapters</div>
 					{#if isCompact}
@@ -1312,7 +1325,7 @@
 						</button>
 					{/if}
 				{:else}
-					<!-- Settings groups speed, quality, subtitle sync and info -->
+					<!-- Settings groups speed, quality, subtitle sync, PiP and info -->
 					<button
 						type="button"
 						class="icon-btn"
@@ -1327,16 +1340,18 @@
 					</button>
 				{/if}
 
-				<!-- Picture in Picture -->
-				<button
-					type="button"
-					class="icon-btn"
-					onclick={togglePip}
-					title="Picture in Picture (p)"
-					aria-label="Picture in picture"
-				>
-					<PictureInPicture2 size={19} />
-				</button>
+				{#if !isCompact}
+					<!-- Picture in Picture -->
+					<button
+						type="button"
+						class="icon-btn"
+						onclick={togglePip}
+						title="Picture in Picture (p)"
+						aria-label="Picture in picture"
+					>
+						<PictureInPicture2 size={19} />
+					</button>
+				{/if}
 
 				<!-- Fullscreen -->
 				<button
