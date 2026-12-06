@@ -2040,8 +2040,8 @@
 		border: 1px solid var(--border);
 	}
 
-	@media (max-width: 480px) {
-		/* Very narrow screens need the full row for transport controls. */
+	@media (max-width: 720px) {
+		/* Compact screens need the full row for transport controls. */
 		.end-time {
 			display: none;
 		}
