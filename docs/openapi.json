@@ -4304,6 +4304,48 @@
         "title": "MediaFileResponse",
         "type": "object"
       },
+      "MediaSegmentResponse": {
+        "description": "A classified time range derived from embedded chapter markers.",
+        "properties": {
+          "end_seconds": {
+            "title": "End Seconds",
+            "type": "number"
+          },
+          "start_seconds": {
+            "title": "Start Seconds",
+            "type": "number"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "type": {
+            "enum": [
+              "intro",
+              "outro",
+              "recap",
+              "preview",
+              "commercial"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "title": "MediaSegmentResponse",
+        "type": "object"
+      },
       "MediaTokenRequest": {
         "properties": {
           "item_id": {
@@ -5023,6 +5065,13 @@
               "type": "string"
             },
             "title": "Reasons",
+            "type": "array"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/MediaSegmentResponse"
+            },
+            "title": "Segments",
             "type": "array"
           },
           "session_id": {

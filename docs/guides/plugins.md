@@ -339,3 +339,14 @@ Administrators can navigate to **Admin -> Plugins** (`/admin/plugins`) to:
 - Toggle plugins on or off with a single click.
 - Launch the schema-driven configuration dialog to update credentials and preferences.
 - Trigger hot-reloading from disk.
+
+---
+
+## 8. Future Work: Media Segments (Phase 2)
+
+Phase 1 derives typed media segments (`intro`, `outro`, `recap`, `preview`, `commercial`) directly in core from embedded `ffprobe` chapter titles (`app/services/media/segments.py`) and exposes them on `PlaybackInfoResponse.segments`.
+
+Phase 2 would extend the plugin system to support external or analysis-based segment providers (such as crowd-sourced timestamp databases or audio fingerprinting):
+- Add a `SegmentPlugin` base class in `app/core/plugins/base.py` (with capability e.g. `segments.video`) that accepts a media item/file and returns typed `[start_seconds, end_seconds]` ranges.
+- Persist discovered segments in a `media_segments` table (with provider provenance) via an Alembic migration and run segment discovery in durable worker jobs rather than in the `playback-info` request path.
+- Merge or prioritize plugin-supplied segments with core's chapter-title classifier when building `PlaybackInfoResponse.segments`.

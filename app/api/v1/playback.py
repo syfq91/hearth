@@ -53,6 +53,7 @@ from app.db.session import SessionDep
 from app.services.events import publish_event
 from app.services.libraries import path_is_within_roots
 from app.services.media.probe import ProbeResult, ProbeStream
+from app.services.media.segments import MediaSegmentType, segments_from_chapters
 from app.services.playback_sessions import (
     PlaybackSessionState,
     enrich_session,
@@ -255,6 +256,15 @@ class TrickplayInfo(BaseModel):
     count: int
 
 
+class MediaSegmentResponse(BaseModel):
+    """A classified time range derived from embedded chapter markers."""
+
+    type: MediaSegmentType
+    start_seconds: float
+    end_seconds: float
+    title: str | None = None
+
+
 class PlaybackInfoResponse(BaseModel):
     """A playback decision plus URLs the client can use directly.
 
@@ -286,6 +296,7 @@ class PlaybackInfoResponse(BaseModel):
     plan: TranscodePlan | None = None
     command: list[str] | None = None
     chapters: list[dict[str, Any]] = Field(default_factory=list)
+    segments: list[MediaSegmentResponse] = Field(default_factory=list)
     trickplay: TrickplayInfo | None = None
 
 
@@ -703,6 +714,7 @@ async def playback_info(
             expires_at=expires_at,
             plan=plan,
             chapters=_chapters(item),
+            segments=_segments(item, media_file.duration_seconds or probe_res.duration_seconds),
             trickplay=trickplay,
         )
 
@@ -754,6 +766,7 @@ async def playback_info(
         plan=plan,
         command=transcode_session.cmd,
         chapters=_chapters(item),
+        segments=_segments(item, media_file.duration_seconds or probe_res.duration_seconds),
         trickplay=trickplay,
     )
 
@@ -1099,6 +1112,19 @@ def _chapters(item: MediaItem) -> list[dict[str, Any]]:
         if chapters:
             return chapters
     return []
+
+
+def _segments(item: MediaItem, duration_seconds: float | None) -> list[MediaSegmentResponse]:
+    """Classify embedded chapter markers for ``item`` into typed segments."""
+    return [
+        MediaSegmentResponse(
+            type=seg.type,
+            start_seconds=seg.start_seconds,
+            end_seconds=seg.end_seconds,
+            title=seg.title,
+        )
+        for seg in segments_from_chapters(_chapters(item), duration_seconds=duration_seconds)
+    ]
 
 
 def _trickplay_target(settings: Settings, media_file: MediaFile) -> Path | None:

@@ -1127,3 +1127,49 @@ async def test_admin_transcode_complex_subtitles_burns_in_embedded_and_sidecar_a
     assert bad_res.status_code == 200
     assert bad_res.json()["mode"] == "direct_play"
     assert bad_res.json()["plan"]["subtitle_action"] == "none"
+
+
+async def test_playback_info_classifies_chapter_segments(
+    api_client: httpx.AsyncClient,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """PlaybackInfoResponse classifies embedded chapter titles into typed segments."""
+    admin = await _setup(api_client)
+    _, item_id, file_ids, _ = await _seed(db_settings, db_sessionmaker, sidecar=False)
+    async with db_sessionmaker() as session:
+        media_file = await session.get(MediaFile, file_ids[0])
+        assert media_file is not None
+        media_file.streams_json = {
+            "container": "mov,mp4,m4a,3gp,3g2,mj2",
+            "duration_seconds": 1400.0,
+            "streams": [
+                {"index": 0, "codec_type": "video", "codec_name": "h264"},
+                {"index": 1, "codec_type": "audio", "codec_name": "aac", "channels": 2},
+            ],
+            "chapters": [
+                {"index": 0, "start_seconds": 0.0, "end_seconds": 25.0, "title": "Recap"},
+                {"index": 1, "start_seconds": 25.0, "end_seconds": 115.0, "title": "Intro"},
+                {"index": 2, "start_seconds": 115.0, "end_seconds": 1310.0, "title": "Episode"},
+                {
+                    "index": 3,
+                    "start_seconds": 1310.0,
+                    "end_seconds": 1400.0,
+                    "title": "End Credits",
+                },
+            ],
+        }
+        await session.commit()
+
+    response = await api_client.post(
+        f"/api/v1/items/{item_id}/playback-info",
+        json={"capabilities": {"preset": "chrome"}},
+        headers=_bearer(admin),
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["segments"] == [
+        {"type": "recap", "start_seconds": 0.0, "end_seconds": 25.0, "title": "Recap"},
+        {"type": "intro", "start_seconds": 25.0, "end_seconds": 115.0, "title": "Intro"},
+        {"type": "outro", "start_seconds": 1310.0, "end_seconds": 1400.0, "title": "End Credits"},
+    ]

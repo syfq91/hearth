@@ -34,6 +34,11 @@
 		type RawChapter
 	} from '../player/seekbar';
 	import { loadPlayerPreferences } from '../player/preferences';
+	import {
+		activeMediaSegment,
+		buildMediaSegments,
+		type RawMediaSegment
+	} from '../player/segments';
 	import { trickplayFrame } from '../player/trickplay';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
@@ -174,6 +179,17 @@
 
 	/** Chapter containing the current content time, or -1 without chapters. */
 	const activeChapter = $derived(activeChapterIndex(chapterMarkers, currentTime));
+
+	const mediaSegments = $derived.by(() => {
+		if (!info || duration <= 0) return [];
+		return buildMediaSegments(
+			(info.segments ?? []) as RawMediaSegment[],
+			(rawSeconds) => controller.displayTime(rawSeconds),
+			duration
+		);
+	});
+
+	const activeSegment = $derived(activeMediaSegment(mediaSegments, currentTime));
 
 	/** Chapter title for the time currently hovered, if any. */
 	const hoverChapterTitle = $derived.by(() => {
@@ -765,6 +781,18 @@
 			<h1 class="player-title" title={title}>{title}</h1>
 		</div>
 	</div>
+
+	{#if activeSegment}
+		<button
+			type="button"
+			class="skip-segment-btn"
+			onclick={() => controller.seek(activeSegment.endSeconds)}
+			aria-label={activeSegment.title ? `${activeSegment.label}: ${activeSegment.title}` : activeSegment.label}
+		>
+			<SkipForward size={16} />
+			<span>{activeSegment.label}</span>
+		</button>
+	{/if}
 
 	<!-- Bottom Overlay Controls Bar -->
 	<div
@@ -2040,10 +2068,52 @@
 		border: 1px solid var(--border);
 	}
 
+	.skip-segment-btn {
+		position: absolute;
+		right: 1.5rem;
+		bottom: 6.25rem;
+		z-index: 24;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.55rem 1rem;
+		border-radius: 999px;
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		background: rgba(15, 20, 26, 0.85);
+		backdrop-filter: blur(8px);
+		color: #f0f6fc;
+		font-size: 0.9rem;
+		font-weight: 600;
+		cursor: pointer;
+		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+		transition:
+			background-color 140ms ease,
+			border-color 140ms ease,
+			transform 140ms ease;
+	}
+
+	.skip-segment-btn:hover {
+		background: rgba(255, 138, 61, 0.92);
+		border-color: var(--accent, #ff8a3d);
+		color: #0d1117;
+	}
+
+	.skip-segment-btn:focus-visible {
+		outline: 2px solid var(--accent, #ff8a3d);
+		outline-offset: 2px;
+	}
+
 	@media (max-width: 720px) {
 		/* Compact screens need the full row for transport controls. */
 		.end-time {
 			display: none;
+		}
+
+		.skip-segment-btn {
+			right: 1rem;
+			bottom: 5.75rem;
+			padding: 0.45rem 0.85rem;
+			font-size: 0.85rem;
 		}
 	}
 </style>

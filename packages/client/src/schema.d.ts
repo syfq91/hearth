@@ -4256,6 +4256,23 @@ export interface components {
             /** Version Label */
             version_label?: string | null;
         };
+        /**
+         * MediaSegmentResponse
+         * @description A classified time range derived from embedded chapter markers.
+         */
+        MediaSegmentResponse: {
+            /** End Seconds */
+            end_seconds: number;
+            /** Start Seconds */
+            start_seconds: number;
+            /** Title */
+            title?: string | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "intro" | "outro" | "recap" | "preview" | "commercial";
+        };
         /** MediaTokenRequest */
         MediaTokenRequest: {
             /** Item Id */
@@ -4498,6 +4515,8 @@ export interface components {
             plan?: components["schemas"]["TranscodePlan"] | null;
             /** Reasons */
             reasons?: string[];
+            /** Segments */
+            segments?: components["schemas"]["MediaSegmentResponse"][];
             /** Session Id */
             session_id?: string | null;
             /**
