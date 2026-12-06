@@ -75,9 +75,9 @@
 	let transcodeStats = $state<{ fps: number | null; speed: string | null; is_paused: boolean } | null>(
 		null
 	);
-	let openMenu = $state<'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings' | null>(
-		null
-	);
+	let openMenu = $state<
+		'audio' | 'subtitle' | 'tracks' | 'chapter' | 'speed' | 'quality' | 'settings' | null
+	>(null);
 	const preferences = loadPlayerPreferences();
 	let aspectMode = $state<AspectMode>('contain');
 	let pointerHeld = $state(false);
@@ -124,7 +124,7 @@
 		return () => query.removeEventListener('change', update);
 	});
 	$effect(() => {
-		if (!isCompact && openMenu === 'settings') openMenu = null;
+		if (!isCompact && (openMenu === 'settings' || openMenu === 'tracks')) openMenu = null;
 	});
 
 	const info = $derived(controller.info);
@@ -283,7 +283,7 @@
 	}
 
 	function toggleMenu(
-		menu: 'audio' | 'subtitle' | 'chapter' | 'speed' | 'quality' | 'settings'
+		menu: 'audio' | 'subtitle' | 'tracks' | 'chapter' | 'speed' | 'quality' | 'settings'
 	): void {
 		openMenu = openMenu === menu ? null : menu;
 		chrome.reveal();
@@ -782,74 +782,79 @@
 					? 'Audio tracks'
 					: openMenu === 'subtitle'
 						? 'Subtitle tracks'
-						: openMenu === 'chapter'
-							? 'Chapters'
-							: openMenu === 'quality'
-								? 'Playback quality'
-								: openMenu === 'settings'
-									? 'Player settings'
-									: 'Playback speed'}
+						: openMenu === 'tracks'
+							? 'Audio and subtitles'
+							: openMenu === 'chapter'
+								? 'Chapters'
+								: openMenu === 'quality'
+									? 'Playback quality'
+									: openMenu === 'settings'
+										? 'Player settings'
+										: 'Playback speed'}
 			>
-				{#if openMenu === 'audio'}
-					<div class="menu-heading" role="presentation">Audio</div>
-					<button
-						type="button"
-						role="menuitemradio"
-						aria-checked={audioTrackIndex === null}
-						class="menu-item"
-						class:selected={audioTrackIndex === null}
-						onclick={() => selectAudioTrack('')}
-					>
-						Default audio
-					</button>
-					{#each availableAudio as track (track.index)}
+				{#if openMenu === 'audio' || openMenu === 'subtitle' || openMenu === 'tracks'}
+					{#if openMenu === 'audio' || (openMenu === 'tracks' && availableAudio.length > 1)}
+						<div class="menu-heading" role="presentation">Audio</div>
 						<button
 							type="button"
 							role="menuitemradio"
-							aria-checked={audioTrackIndex === track.index}
+							aria-checked={audioTrackIndex === null}
 							class="menu-item"
-							class:selected={audioTrackIndex === track.index}
-							onclick={() => selectAudioTrack(String(track.index))}
+							class:selected={audioTrackIndex === null}
+							onclick={() => selectAudioTrack('')}
 						>
-							{track.title ?? track.language ?? 'Audio'} ({track.codec_name ?? '?'})
+							Default audio
 						</button>
-					{/each}
-				{:else if openMenu === 'subtitle'}
-					<div class="menu-heading" role="presentation">Subtitles</div>
-					<button
-						type="button"
-						role="menuitemradio"
-						aria-checked={subtitleChoice === ''}
-						class="menu-item"
-						class:selected={subtitleChoice === ''}
-						onclick={() => selectSubtitle('')}
-					>
-						Subtitles off
-					</button>
-					{#each availableSubtitles as track (track.id)}
+						{#each availableAudio as track (track.index)}
+							<button
+								type="button"
+								role="menuitemradio"
+								aria-checked={audioTrackIndex === track.index}
+								class="menu-item"
+								class:selected={audioTrackIndex === track.index}
+								onclick={() => selectAudioTrack(String(track.index))}
+							>
+								{track.title ?? track.language ?? 'Audio'} ({track.codec_name ?? '?'})
+							</button>
+						{/each}
+					{/if}
+					{#if openMenu === 'subtitle' || (openMenu === 'tracks' && (availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0))}
+						<div class="menu-heading" role="presentation">Subtitles</div>
 						<button
 							type="button"
 							role="menuitemradio"
-							aria-checked={subtitleChoice === `ext:${track.id}`}
+							aria-checked={subtitleChoice === ''}
 							class="menu-item"
-							class:selected={subtitleChoice === `ext:${track.id}`}
-							onclick={() => selectSubtitle(`ext:${track.id}`)}
+							class:selected={subtitleChoice === ''}
+							onclick={() => selectSubtitle('')}
 						>
-							{track.name || track.language || 'Subtitles'} ({track.format})
+							Subtitles off
 						</button>
-					{/each}
-					{#each availableEmbeddedSubtitles as stream (stream.index)}
-						<button
-							type="button"
-							role="menuitemradio"
-							aria-checked={subtitleChoice === `emb:${stream.index}`}
-							class="menu-item"
-							class:selected={subtitleChoice === `emb:${stream.index}`}
-							onclick={() => selectSubtitle(`emb:${stream.index}`)}
-						>
-							{stream.title ?? stream.language ?? 'Subtitle'} (embedded)
-						</button>
-					{/each}
+						{#each availableSubtitles as track (track.id)}
+							<button
+								type="button"
+								role="menuitemradio"
+								aria-checked={subtitleChoice === `ext:${track.id}`}
+								class="menu-item"
+								class:selected={subtitleChoice === `ext:${track.id}`}
+								onclick={() => selectSubtitle(`ext:${track.id}`)}
+							>
+								{track.name || track.language || 'Subtitles'} ({track.format})
+							</button>
+						{/each}
+						{#each availableEmbeddedSubtitles as stream (stream.index)}
+							<button
+								type="button"
+								role="menuitemradio"
+								aria-checked={subtitleChoice === `emb:${stream.index}`}
+								class="menu-item"
+								class:selected={subtitleChoice === `emb:${stream.index}`}
+								onclick={() => selectSubtitle(`emb:${stream.index}`)}
+							>
+								{stream.title ?? stream.language ?? 'Subtitle'} (embedded)
+							</button>
+						{/each}
+					{/if}
 				{:else if openMenu === 'quality'}
 					<div class="menu-heading" role="presentation">Quality</div>
 					{#each QUALITY_OPTIONS as option (option.value)}
@@ -1192,54 +1197,77 @@
 						</button>
 					{/if}
 
-					<!-- Audio selector -->
-				{#if availableAudio.length > 1}
-					<button
-						type="button"
-						class="icon-btn"
-						class:active={openMenu === 'audio' || audioTrackIndex !== null}
-						onclick={() => toggleMenu('audio')}
-						title="Audio track"
-						aria-label="Select audio track"
-						aria-haspopup="menu"
-						aria-expanded={openMenu === 'audio'}
-					>
-						<Languages size={18} />
-					</button>
-				{/if}
+					{#if isCompact}
+						{#if availableAudio.length > 1 || availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
+							<button
+								type="button"
+								class="icon-btn"
+								class:active={openMenu === 'tracks' ||
+									audioTrackIndex !== null ||
+									subtitleChoice !== ''}
+								onclick={() => toggleMenu('tracks')}
+								title="Audio & Subtitles"
+								aria-label="Audio and subtitles"
+								aria-haspopup="menu"
+								aria-expanded={openMenu === 'tracks'}
+							>
+								{#if availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
+									<Captions size={19} />
+								{:else}
+									<Languages size={18} />
+								{/if}
+							</button>
+						{/if}
+					{:else}
+						<!-- Audio selector -->
+						{#if availableAudio.length > 1}
+							<button
+								type="button"
+								class="icon-btn"
+								class:active={openMenu === 'audio' || audioTrackIndex !== null}
+								onclick={() => toggleMenu('audio')}
+								title="Audio track"
+								aria-label="Select audio track"
+								aria-haspopup="menu"
+								aria-expanded={openMenu === 'audio'}
+							>
+								<Languages size={18} />
+							</button>
+						{/if}
 
-				<!-- Subtitles selector -->
-				{#if availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
-					<button
-						type="button"
-						class="icon-btn"
-						class:active={openMenu === 'subtitle' || subtitleChoice !== ''}
-						onclick={() => toggleMenu('subtitle')}
-						title="Subtitles"
-						aria-label="Select subtitle track"
-						aria-haspopup="menu"
-						aria-expanded={openMenu === 'subtitle'}
-					>
-						<Captions size={19} />
-					</button>
+						<!-- Subtitles selector -->
+						{#if availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
+							<button
+								type="button"
+								class="icon-btn"
+								class:active={openMenu === 'subtitle' || subtitleChoice !== ''}
+								onclick={() => toggleMenu('subtitle')}
+								title="Subtitles"
+								aria-label="Select subtitle track"
+								aria-haspopup="menu"
+								aria-expanded={openMenu === 'subtitle'}
+							>
+								<Captions size={19} />
+							</button>
 
-					{#if !isCompact && !burnInSubtitles}
-						<!-- Subtitle Sync Button -->
-						<button
-							type="button"
-							class="icon-btn"
-							class:active={showSubSync}
-							onclick={() => {
-								openMenu = null;
-								showSubSync = !showSubSync;
-							}}
-							title="Subtitle Sync / Calibration"
-							aria-label="Subtitle synchronization"
-						>
-							<SlidersHorizontal size={18} />
-						</button>
+							{#if !burnInSubtitles}
+								<!-- Subtitle Sync Button -->
+								<button
+									type="button"
+									class="icon-btn"
+									class:active={showSubSync}
+									onclick={() => {
+										openMenu = null;
+										showSubSync = !showSubSync;
+									}}
+									title="Subtitle Sync / Calibration"
+									aria-label="Subtitle synchronization"
+								>
+									<SlidersHorizontal size={18} />
+								</button>
+							{/if}
+						{/if}
 					{/if}
-				{/if}
 
 				{#if !isCompact}
 					<!-- Playback speed / settings -->
