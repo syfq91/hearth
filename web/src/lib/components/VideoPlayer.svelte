@@ -937,6 +937,26 @@
 					{/if}
 				{:else if openMenu === 'chapter'}
 					<div class="menu-heading" role="presentation">Chapters</div>
+					{#if isCompact}
+						<button
+							type="button"
+							role="menuitem"
+							class="menu-item"
+							disabled={activeChapter <= 0}
+							onclick={() => stepChapter(-1)}
+						>
+							Previous chapter
+						</button>
+						<button
+							type="button"
+							role="menuitem"
+							class="menu-item"
+							disabled={activeChapter >= chapterMarkers.length - 1}
+							onclick={() => stepChapter(1)}
+						>
+							Next chapter
+						</button>
+					{/if}
 					{#each chapterMarkers as marker, index (marker.startSeconds)}
 						<button
 							type="button"
@@ -1091,7 +1111,7 @@
 					</button>
 				</div>
 
-				{#if chapterMarkers.length > 0}
+				{#if !isCompact && chapterMarkers.length > 0}
 					<div class="controls-pill">
 						<button
 							type="button"
