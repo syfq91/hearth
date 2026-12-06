@@ -188,6 +188,7 @@
 	let simklImportTimer: ReturnType<typeof setTimeout> | null = null;
 
 	let simklAccount = $state<SimklAccount | null>(null);
+	let simklAccountState = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
 	let simklImportStatus = $state<SimklImportStatus | null>(null);
 	let simklActionBusy = $state(false);
 	let simklActionMessage = $state<string | null>(null);
@@ -236,6 +237,7 @@
 			simklLinked = false;
 			simklSettingsLoaded = false;
 			simklAccount = null;
+			simklAccountState = 'idle';
 			simklImportStatus = null;
 			stopSimklTimers();
 			return;
@@ -244,14 +246,20 @@
 			await loadSimklSettings();
 			void loadSimklAccount();
 			void loadSimklImportStatus();
+		} else {
+			simklAccountState = 'idle';
 		}
 	}
 
 	async function loadSimklAccount(): Promise<void> {
+		simklAccount = null;
+		simklAccountState = 'loading';
 		try {
 			simklAccount = await api.get<SimklAccount>('/simkl/account', { cache: false });
+			simklAccountState = 'ready';
 		} catch {
 			simklAccount = null;
+			simklAccountState = 'error';
 		}
 	}
 
@@ -456,6 +464,7 @@
 			simklSettingsMessage = null;
 			simklSettingsError = null;
 			simklAccount = null;
+			simklAccountState = 'idle';
 			simklImportStatus = null;
 			simklActionMessage = null;
 			simklActionError = null;
@@ -660,7 +669,12 @@
 
 	{#if simklAvailable}
 		<section class="card" aria-labelledby="simkl-heading">
-			<h2 id="simkl-heading">Simkl</h2>
+			<h2 id="simkl-heading">
+				Simkl
+				<span class="status-pill" class:on={simklLinked}>
+					{simklPin ? 'Linking…' : simklLinked ? 'Connected' : 'Not connected'}
+				</span>
+			</h2>
 			{#if simklPin}
 				<p class="hint">
 					Open
@@ -682,17 +696,23 @@
 				</p>
 				<button type="button" class="ghost" onclick={cancelSimklLogin}>Cancel</button>
 			{:else if simklLinked}
-				<p class="hint">
-					Watch status syncs to your Simkl account.
-					{#if simklAccount}
+				<p class="hint simkl-account">
+					{#if simklAccount && (simklAccount.id !== null || simklAccount.name)}
+						Connected as
 						{#if simklAccount.id !== null}
-							Connected as
 							<a href="https://simkl.com/" target="_blank" rel="noopener">
 								{simklAccount.name ?? `Simkl #${simklAccount.id}`}
 							</a>{#if simklAccount.plan} ({simklAccount.plan}){/if}.
-						{:else if simklAccount.name}
-							Connected as {simklAccount.name}{#if simklAccount.plan} ({simklAccount.plan}){/if}.
+						{:else}
+							{simklAccount.name}{#if simklAccount.plan} ({simklAccount.plan}){/if}.
 						{/if}
+					{:else if simklAccountState === 'loading' || simklAccountState === 'idle'}
+						Connected to Simkl. Loading account details…
+					{:else}
+						Connected to Simkl. Account details unavailable.
+						<button type="button" class="text-button" onclick={() => void loadSimklAccount()}>
+							Retry
+						</button>
 					{/if}
 				</p>
 				<div class="row">
@@ -835,6 +855,48 @@
 	.card h2 {
 		font-size: 1.05rem;
 		margin-bottom: 0.75rem;
+	}
+
+	.status-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-left: 0.5rem;
+		padding: 0.15rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface-2);
+		color: var(--muted);
+		font-size: 0.75rem;
+		font-weight: 600;
+		vertical-align: middle;
+	}
+
+	.status-pill::before {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	.status-pill.on {
+		border-color: #22c55e;
+		color: #4ade80;
+	}
+
+	.simkl-account {
+		margin-top: 0;
+	}
+
+	.text-button {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--accent);
+		font: inherit;
+		cursor: pointer;
+		text-decoration: underline;
 	}
 
 	dl {
