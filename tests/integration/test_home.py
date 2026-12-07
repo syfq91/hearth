@@ -615,6 +615,59 @@ async def test_home_overview_returns_composite_shelves(
     assert len(data["recent_libraries"][0]["shelf"]["items"]) == 1
 
 
+async def test_continue_watching_excludes_music_tracks(
+    api_client: httpx.AsyncClient,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    admin = await _setup(api_client)
+    movie_lib = await _library(db_settings, db_sessionmaker, "Movies", library_type="movie")
+    music_lib = await _library(db_settings, db_sessionmaker, "Music", library_type="music")
+    alice = await _add_user(api_client, admin, "alice", [movie_lib, music_lib])
+    alice_id = await _user_id(db_sessionmaker, "alice")
+
+    movie_id = await _item(db_sessionmaker, movie_lib, title="Movie 1", added_at=NOW)
+    async with db_sessionmaker() as session:
+        album_item = MediaItem(
+            library_id=music_lib,
+            type="album",
+            title="Album",
+            sort_title="Album",
+            added_at=NOW,
+            match_state="matched",
+        )
+        album_item.album = Album()
+        track_item = MediaItem(
+            library_id=music_lib,
+            type="track",
+            title="Song",
+            sort_title="Song",
+            added_at=NOW,
+            match_state="matched",
+        )
+        session.add_all([album_item, track_item])
+        await session.flush()
+        track_item.track = Track(album_id=album_item.id)
+        await session.commit()
+        track_id = track_item.id
+
+    await _state(db_sessionmaker, alice_id, movie_id, position_ms=1000, last_played_at=NOW)
+    await _state(
+        db_sessionmaker,
+        alice_id,
+        track_id,
+        position_ms=2000,
+        last_played_at=NOW + timedelta(minutes=1),
+    )
+
+    cw_resp = await api_client.get("/api/v1/home/continue-watching", headers=_bearer(alice))
+    assert await _titles(cw_resp) == ["Movie 1"]
+
+    home_resp = await api_client.get("/api/v1/home", headers=_bearer(alice))
+    assert home_resp.status_code == 200
+    assert [item["title"] for item in home_resp.json()["continue_watching"]["items"]] == ["Movie 1"]
+
+
 async def test_home_shelves_require_authentication(api_client: httpx.AsyncClient) -> None:
     for path in ("", "continue-watching", "continue-reading", "recently-added", "favorites"):
         response = await api_client.get(f"/api/v1/home/{path}".rstrip("/"))

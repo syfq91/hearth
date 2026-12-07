@@ -141,6 +141,7 @@ async def continue_watching(
             UserItemState.played.is_(False),
             UserItemState.position_ms > 0,
             UserItemState.last_played_at.is_not(None),
+            MediaItem.type.in_(("movie", "episode")),
             is_visible(),
         )
         .order_by(UserItemState.last_played_at.desc(), MediaItem.id.desc())
