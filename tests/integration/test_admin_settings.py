@@ -46,6 +46,7 @@ async def test_general_settings_auth_and_persistence(
             "watched_threshold": 0.85,
             "metadata_match_threshold": 0.75,
             "listenbrainz_enabled": False,
+            "music_genre_source": "file",
         },
         headers=_bearer(admin_tokens),
     )
@@ -54,7 +55,15 @@ async def test_general_settings_auth_and_persistence(
         "watched_threshold": 0.85,
         "metadata_match_threshold": 0.75,
         "listenbrainz_enabled": False,
+        "music_genre_source": "file",
     }
+
+    bad_source = await api_client.put(
+        "/api/v1/admin/settings",
+        json={"music_genre_source": "albums"},
+        headers=_bearer(admin_tokens),
+    )
+    assert bad_source.status_code == 422
 
     bad = await api_client.put(
         "/api/v1/admin/settings",
@@ -70,6 +79,7 @@ async def test_general_settings_auth_and_persistence(
     assert fresh.watched_threshold == 0.85
     assert fresh.metadata_match_threshold == 0.75
     assert fresh.listenbrainz_enabled is False
+    assert fresh.music_genre_source == "file"
 
 
 async def test_transcoding_and_trickplay_settings_persistence(

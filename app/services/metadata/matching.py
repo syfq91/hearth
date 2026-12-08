@@ -28,8 +28,6 @@ from app.db.models import (
     Author,
     Book,
     Episode,
-    Genre,
-    ItemGenre,
     ItemPerson,
     MediaFile,
     MediaItem,
@@ -41,6 +39,8 @@ from app.db.models import (
 from app.db.models import (
     Image as ImageModel,
 )
+from app.services.media.genres import replace_item_genres
+from app.services.media.tags import collect_genres
 from app.services.media.titles import normalize_title, sort_title
 from app.services.metadata.base import (
     BookMetadata,
@@ -1532,7 +1532,21 @@ class MetadataMatcher:
                 await session.commit()
         return MatchResult(item_id=snapshot.id, state="matched")
 
+    async def _album_track_paths(self, album_id: str) -> tuple[str, ...]:
+        """Every readable track file for an album, for a complete genre union."""
+        async with self.sessionmaker() as session:
+            return tuple(
+                await session.scalars(
+                    select(MediaFile.path)
+                    .join(Track, Track.file_id == MediaFile.id)
+                    .where(Track.album_id == album_id, MediaFile.missing_since.is_(None))
+                    .order_by(MediaFile.path)
+                )
+            )
+
     async def _match_album(self, snapshot: _ItemSnapshot) -> MatchResult:
+        track_paths = await self._album_track_paths(snapshot.id)
+        file_genres = await asyncio.to_thread(collect_genres, track_paths)
         music_providers = [
             p
             for p in self.get_providers_for("album", library_id=snapshot.library_id)
@@ -1580,9 +1594,12 @@ class MetadataMatcher:
                         if album_meta.release_group_id:
                             provider_ids["musicbrainz_release_group"] = album_meta.release_group_id
                         item.provider_ids = provider_ids
-                        await self._apply_genres(session, snapshot.id, album_meta.genres)
+                        await self._apply_genres(
+                            session,
+                            snapshot.id,
+                            self._select_genres(file_genres, album_meta.genres),
+                        )
                         await session.commit()
-
                 # If album has no poster image, fetch Cover Art Archive image
                 stored_images = 0
                 if album_meta.images:
@@ -1735,25 +1752,24 @@ class MetadataMatcher:
     async def _apply_genres(
         self, session: AsyncSession, item_id: str, names: Sequence[str]
     ) -> None:
-        await session.execute(delete(ItemGenre).where(ItemGenre.item_id == item_id))
-        if not names:
-            return
-        existing = {genre.name.casefold(): genre for genre in await session.scalars(select(Genre))}
-        chosen: list[Genre] = []
-        for raw_name in dict.fromkeys(names):
-            name = raw_name.strip()
-            if not name:
-                continue
-            genre = existing.get(name.casefold())
-            if genre is None:
-                genre = Genre(id=new_id(), name=name)
-                session.add(genre)
-                existing[name.casefold()] = genre
-            chosen.append(genre)
-        # Genres must exist before the association rows that reference them.
-        await session.flush()
-        for genre in chosen:
-            session.add(ItemGenre(item_id=item_id, genre_id=genre.id))
+        await replace_item_genres(session, item_id, names)
+
+    def _select_genres(
+        self, file_genres: Sequence[str], provider_genres: Sequence[str]
+    ) -> tuple[str, ...]:
+        """Pick the genre set for an album from the configured source.
+
+        ``file`` and ``prefer_file`` fall back to the provider when the files
+        carry no genre tag, so a library without tags keeps working.
+        """
+        source = self.settings.music_genre_source
+        if source == "provider":
+            return tuple(provider_genres)
+        if file_genres:
+            return tuple(file_genres)
+        if source == "prefer_file":
+            return tuple(provider_genres)
+        return ()
 
     async def _apply_credits(
         self, session: AsyncSession, item_id: str, credits: Sequence[PersonCredit]

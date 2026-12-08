@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -519,6 +520,28 @@ def read_audio_tags(
     # Apply folder and filename fallbacks
     apply_path_fallbacks(tags, file_path, library_root=library_root)
     return tags
+
+
+def collect_genres(paths: Iterable[str | Path]) -> tuple[str, ...]:
+    """Union embedded genre tags across ``paths``, preserving first-seen order.
+
+    Files whose tags cannot be read are skipped so one corrupt file never hides
+    the genres of the rest of an album.
+    """
+    seen: set[str] = set()
+    genres: list[str] = []
+    for path in paths:
+        with contextlib.suppress(Exception):
+            for raw in read_audio_tags(path).genres:
+                name = raw.strip()
+                if not name:
+                    continue
+                key = name.casefold()
+                if key in seen:
+                    continue
+                seen.add(key)
+                genres.append(name)
+    return tuple(genres)
 
 
 def apply_path_fallbacks(

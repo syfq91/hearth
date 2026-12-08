@@ -22,10 +22,11 @@ class _SettingSpec:
 
     key: str
     attr: str
-    kind: Literal["bool", "int", "float"]
+    kind: Literal["bool", "int", "float", "choice"]
     min_value: float | None = None
     max_value: float | None = None
     min_exclusive: bool = False
+    choices: tuple[str, ...] = ()
 
 
 _SPECS: tuple[_SettingSpec, ...] = (
@@ -123,16 +124,25 @@ _SPECS: tuple[_SettingSpec, ...] = (
         max_value=1.0,
     ),
     _SettingSpec("general.listenbrainz_enabled", "listenbrainz_enabled", "bool"),
+    _SettingSpec(
+        "general.music_genre_source",
+        "music_genre_source",
+        "choice",
+        choices=("provider", "file", "prefer_file"),
+    ),
 )
 
 _SPEC_BY_KEY = {spec.key: spec for spec in _SPECS}
 _SPEC_BY_ATTR = {spec.attr: spec for spec in _SPECS}
 
 
-def _coerce_value(spec: _SettingSpec, raw: Any) -> bool | int | float | None:
+def _coerce_value(spec: _SettingSpec, raw: Any) -> bool | int | float | str | None:
     """Validate and coerce a decoded JSON value for ``spec``."""
     if spec.kind == "bool":
         return raw if isinstance(raw, bool) else None
+
+    if spec.kind == "choice":
+        return raw if isinstance(raw, str) and raw in spec.choices else None
 
     if isinstance(raw, bool) or not isinstance(raw, (int, float)):
         return None

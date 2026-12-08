@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.plugins.base import MetadataPlugin, PluginContext
 from app.core.plugins.manifest import PluginManifest
 from app.services.metadata.base import (
+    AlbumMetadata,
     BookMetadata,
     MetadataProvider,
     MovieMetadata,
@@ -131,6 +132,37 @@ class FakeBookProvider(FakeProvider):
         if self.error is not None:
             raise self.error
         return list(self.book_images)
+
+
+class FakeAlbumProvider(FakeProvider):
+    """A scripted album provider with MusicBrainz-shaped search/fetch calls."""
+
+    name = "musicbrainz"
+
+    def __init__(
+        self,
+        *,
+        album_results: Sequence[SearchResult] | None = None,
+        album_details: dict[str, AlbumMetadata] | None = None,
+        error: Exception | None = None,
+    ) -> None:
+        super().__init__(error=error)
+        self.album_results = list(album_results or [])
+        self.album_details = dict(album_details or {})
+        self.album_search_calls: list[tuple[str, str | None]] = []
+        self.album_fetch_calls: list[str] = []
+
+    async def search_album(self, query: str, artist: str | None = None) -> list[SearchResult]:
+        self.album_search_calls.append((query, artist))
+        if self.error is not None:
+            raise self.error
+        return list(self.album_results)
+
+    async def fetch_album_details(self, album_id: str) -> AlbumMetadata | None:
+        self.album_fetch_calls.append(album_id)
+        if self.error is not None:
+            raise self.error
+        return self.album_details.get(album_id)
 
 
 class FakeArtwork:

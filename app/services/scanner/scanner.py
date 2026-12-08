@@ -1,6 +1,8 @@
 """Library scanning: reconciliation, change detection and soft deletes."""
 
 import asyncio
+import contextlib
+import json
 import logging
 import os
 import time
@@ -31,12 +33,14 @@ from app.db.models import (
     Movie,
     Season,
     Series,
+    Setting,
     Track,
 )
 from app.services.images.pipeline import ImagePipeline
 from app.services.media.books import BookTagData, read_book_metadata
+from app.services.media.genres import replace_item_genres
 from app.services.media.probe import ProbeResult, probe_media
-from app.services.media.tags import AudioTags, read_audio_tags
+from app.services.media.tags import AudioTags, collect_genres, read_audio_tags
 from app.services.media.titles import normalize_title, sort_title
 from app.services.metadata.base import BookMetadata, ProviderImage
 from app.services.metadata.local import (
@@ -389,6 +393,16 @@ class LibraryScanner:
             )
             await self._check_cancel(is_cancelled)
 
+            if library_type == "music":
+                # Albums are only matched while pending, so a tag edit on an
+                # already-matched album would never refresh its genres. Sync
+                # from file tags here, then let matching fill in the rest.
+                await self._sync_file_genres(
+                    library_id,
+                    [candidate.path for candidate in changed_files]
+                    + [candidate.path for candidate in new_files],
+                )
+
             if self.matcher is not None:
                 # An NFO edited after the first match must be re-read: matched
                 # items are skipped by match_pending, so make changed ones due.
@@ -434,6 +448,83 @@ class LibraryScanner:
         stats.metadata_pending += match_stats.pending
         stats.provider_calls += match_stats.provider_calls
         stats.images_stored += match_stats.images_stored
+
+    async def _sync_file_genres(self, library_id: str, changed_paths: Sequence[str]) -> None:
+        """Apply embedded genre tags to albums whose source is file-based.
+
+        Albums only enter the matcher while pending, so a tag edit on an
+        already-matched album would otherwise never reach the catalog. The
+        marker records which genre source the library was last synced with, so
+        switching the source backfills every album exactly once.
+
+        Albums with no genre tags are left untouched: with ``prefer_file`` the
+        matcher still owns their provider genres and must not have them wiped.
+        """
+        source = self.settings.music_genre_source
+        if source == "provider":
+            return
+
+        marker_key = f"music.genre_source_sync.{library_id}"
+        async with self.sessionmaker() as session:
+            marker = await session.get(Setting, marker_key)
+            last_source: str | None = None
+            if marker is not None:
+                with contextlib.suppress(json.JSONDecodeError, TypeError):
+                    decoded = json.loads(marker.value)
+                    if isinstance(decoded, dict):
+                        last_source = decoded.get("source")
+            full_sync = last_source != source
+            if not full_sync and not changed_paths:
+                return
+
+            rows = [
+                (album_id, path)
+                for album_id, path in (
+                    await session.execute(
+                        select(Track.album_id, MediaFile.path)
+                        .join(MediaFile, MediaFile.id == Track.file_id)
+                        .join(MediaItem, MediaItem.id == Track.item_id)
+                        .where(
+                            MediaItem.library_id == library_id,
+                            Track.album_id.is_not(None),
+                            MediaFile.missing_since.is_(None),
+                        )
+                    )
+                ).all()
+                if album_id is not None
+            ]
+            if not rows:
+                return
+
+            if full_sync:
+                affected = {album_id for album_id, _ in rows}
+            else:
+                wanted = set(changed_paths)
+                affected = {album_id for album_id, path in rows if path in wanted}
+            if not affected:
+                return
+
+            album_paths: dict[str, list[str]] = defaultdict(list)
+            for album_id, path in rows:
+                if album_id in affected:
+                    album_paths[album_id].append(path)
+
+            genres_by_album = await asyncio.to_thread(
+                lambda: {album_id: collect_genres(paths) for album_id, paths in album_paths.items()}
+            )
+            for album_id, genres in genres_by_album.items():
+                # In ``file`` mode an untagged album must lose stale provider
+                # genres; in ``prefer_file`` mode the provider still owns it.
+                if genres or source == "file":
+                    await replace_item_genres(session, album_id, genres)
+
+            if full_sync:
+                value = json.dumps({"source": source})
+                if marker is None:
+                    session.add(Setting(key=marker_key, value=value))
+                else:
+                    marker.value = value
+            await session.commit()
 
     async def _load_library(
         self, library_id: str

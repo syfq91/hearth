@@ -149,6 +149,9 @@ class Settings(BaseSettings):
     metadata_unmatched_retry_hours: float = 24.0
 
     # Music metadata
+    # Where album genres come from: embedded file tags, the metadata provider,
+    # or file tags with the provider as a fallback.
+    music_genre_source: Literal["provider", "file", "prefer_file"] = "prefer_file"
     musicbrainz_base_url: str = "https://musicbrainz.org/ws/2"
     musicbrainz_timeout_seconds: float = 10.0
     musicbrainz_rate_limit_seconds: float = 1.0
