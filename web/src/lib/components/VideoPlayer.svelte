@@ -35,11 +35,17 @@
 	} from '../player/seekbar';
 	import { loadPlayerPreferences } from '../player/preferences';
 	import {
+		loadSubtitleStyle,
+		subtitleCueCssVars,
+		type SubtitleStylePreferences
+	} from '../player/subtitle-style';
+	import {
 		activeMediaSegment,
 		buildMediaSegments,
 		type RawMediaSegment
 	} from '../player/segments';
 	import { trickplayFrame } from '../player/trickplay';
+	import SubtitleStyleControl from './SubtitleStyleControl.svelte';
 	import SubtitleSyncControl from './SubtitleSyncControl.svelte';
 	import ActivityBridge from '../chrome/ActivityBridge.svelte';
 	import { createAutoHideChrome } from '../chrome/auto-hide.ts';
@@ -76,6 +82,9 @@
 	let seekbarEl = $state<HTMLDivElement | null>(null);
 
 	let showSubSync = $state(false);
+	let showSubStyle = $state(false);
+	let subtitleStyle = $state<SubtitleStylePreferences>(loadSubtitleStyle());
+	const subtitleCueVars = $derived(subtitleCueCssVars(subtitleStyle));
 	let showModeBadge = $state(false);
 	let transcodeStats = $state<{ fps: number | null; speed: string | null; is_paused: boolean } | null>(
 		null
@@ -161,7 +170,10 @@
 	const burnInSubtitles = $derived(info?.plan?.subtitle_action === 'burn_in');
 
 	$effect(() => {
-		if (burnInSubtitles) showSubSync = false;
+		if (burnInSubtitles) {
+			showSubSync = false;
+			showSubStyle = false;
+		}
 	});
 
 	/** Chapter markers normalised to the content timeline the seekbar uses. */
@@ -218,12 +230,19 @@
 	const chrome = createAutoHideChrome({
 		hideDelayMs: preferences.chrome_hide_ms,
 		persist: () =>
-			isPaused || loading || !!loadError || !!openMenu || showSubSync || pointerHeld,
+			isPaused ||
+			loading ||
+			!!loadError ||
+			!!openMenu ||
+			showSubSync ||
+			showSubStyle ||
+			pointerHeld,
 		onChange: (visible) => {
 			chromeVisible = visible;
 			if (!visible) {
 				openMenu = null;
 				showSubSync = false;
+				showSubStyle = false;
 			}
 		}
 	});
@@ -567,6 +586,7 @@
 				break;
 			case 'closeMenu':
 				openMenu = null;
+				showSubStyle = false;
 				break;
 		}
 	}
@@ -747,7 +767,12 @@
 			tabindex="0"
 			playsinline
 			preload="metadata"
-			style="object-fit: {aspectMode};"
+			style:object-fit={aspectMode}
+			style:--sub-font-size={subtitleCueVars.fontSize}
+			style:--sub-color={subtitleCueVars.color}
+			style:--sub-bg={subtitleCueVars.background}
+			style:--sub-text-shadow={subtitleCueVars.textShadow}
+			style:--sub-font-family={subtitleCueVars.fontFamily}
 			onpointerdown={() => {
 				wasChromeVisibleOnPointerDown = chromeVisible;
 			}}
@@ -882,6 +907,21 @@
 								{stream.title ?? stream.language ?? 'Subtitle'} (embedded)
 							</button>
 						{/each}
+						{#if !burnInSubtitles}
+							<div class="menu-heading" role="presentation">Appearance</div>
+							<button
+								type="button"
+								role="menuitem"
+								class="menu-item"
+								onclick={() => {
+									openMenu = null;
+									showSubSync = false;
+									showSubStyle = true;
+								}}
+							>
+								Subtitle style
+							</button>
+						{/if}
 					{/if}
 				{:else if openMenu === 'quality'}
 					<div class="menu-heading" role="presentation">Quality</div>
@@ -947,10 +987,23 @@
 							class="menu-item"
 							onclick={() => {
 								openMenu = null;
+								showSubStyle = false;
 								showSubSync = true;
 							}}
 						>
 							Subtitle sync
+						</button>
+						<button
+							type="button"
+							role="menuitem"
+							class="menu-item"
+							onclick={() => {
+								openMenu = null;
+								showSubSync = false;
+								showSubStyle = true;
+							}}
+						>
+							Subtitle style
 						</button>
 					{/if}
 					{#if info}
@@ -1410,6 +1463,15 @@
 		/>
 	{/if}
 
+	<!-- Subtitle Appearance Modal -->
+	{#if showSubStyle && !burnInSubtitles}
+		<SubtitleStyleControl
+			style={subtitleStyle}
+			onStyleChange={(next) => (subtitleStyle = next)}
+			onClose={() => (showSubStyle = false)}
+		/>
+	{/if}
+
 	<!-- Mode Badge Popup -->
 	{#if showModeBadge && info}
 		<div
@@ -1502,6 +1564,14 @@
 		background-color: #000;
 		border-radius: 0;
 		outline: none;
+	}
+
+	video::cue {
+		font-size: var(--sub-font-size, 100%);
+		color: var(--sub-color, #ffffff);
+		background-color: var(--sub-bg, rgba(0, 0, 0, 0.75));
+		text-shadow: var(--sub-text-shadow, 0 2px 4px rgba(0, 0, 0, 0.9));
+		font-family: var(--sub-font-family, system-ui, -apple-system, sans-serif);
 	}
 
 	:global(.video-container .JASSUB) {

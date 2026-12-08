@@ -1,0 +1,314 @@
+<script lang="ts">
+	import { RotateCcw, X } from '@lucide/svelte';
+	import {
+		DEFAULT_SUBTITLE_STYLE,
+		SUBTITLE_BG_OPACITIES,
+		SUBTITLE_COLORS,
+		SUBTITLE_EDGE_STYLES,
+		SUBTITLE_FONT_FAMILIES,
+		SUBTITLE_FONT_SIZES,
+		saveSubtitleStyle,
+		subtitleCueCssVars,
+		type SubtitleStylePreferences
+	} from '../player/subtitle-style';
+
+	interface Props {
+		style: SubtitleStylePreferences;
+		onStyleChange: (next: SubtitleStylePreferences) => void;
+		onClose: () => void;
+	}
+
+	let { style, onStyleChange, onClose }: Props = $props();
+
+	const previewVars = $derived(subtitleCueCssVars(style));
+
+	function update<K extends keyof SubtitleStylePreferences>(
+		key: K,
+		value: SubtitleStylePreferences[K]
+	): void {
+		const next = { ...style, [key]: value };
+		onStyleChange(next);
+		saveSubtitleStyle(next);
+	}
+
+	function reset(): void {
+		const next = { ...DEFAULT_SUBTITLE_STYLE };
+		onStyleChange(next);
+		saveSubtitleStyle(next);
+	}
+</script>
+
+<div class="sub-style-panel" role="dialog" aria-label="Subtitle Appearance" tabindex="-1">
+	<div class="header">
+		<h2 class="title">Subtitle Appearance</h2>
+		<button type="button" class="close-btn" onclick={onClose} aria-label="Close subtitle appearance">
+			<X size={18} />
+		</button>
+	</div>
+
+	<div class="preview" aria-hidden="true">
+		<span
+			class="preview-cue"
+			style:font-size={previewVars.fontSize}
+			style:color={previewVars.color}
+			style:background-color={previewVars.background}
+			style:text-shadow={previewVars.textShadow}
+			style:font-family={previewVars.fontFamily}
+		>
+			Sample subtitle text
+		</span>
+	</div>
+
+	<div class="group">
+		<span class="group-label">Size</span>
+		<div class="options" role="radiogroup" aria-label="Subtitle font size">
+			{#each SUBTITLE_FONT_SIZES as option (option.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={style.fontSize === option.value}
+					class="opt-btn"
+					class:selected={style.fontSize === option.value}
+					onclick={() => update('fontSize', option.value)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="group">
+		<span class="group-label">Color</span>
+		<div class="options" role="radiogroup" aria-label="Subtitle text color">
+			{#each SUBTITLE_COLORS as option (option.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={style.color === option.value}
+					class="opt-btn"
+					class:selected={style.color === option.value}
+					onclick={() => update('color', option.value)}
+				>
+					<span class="swatch" style:background={option.css}></span>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="group">
+		<span class="group-label">Background</span>
+		<div class="options" role="radiogroup" aria-label="Subtitle background opacity">
+			{#each SUBTITLE_BG_OPACITIES as option (option.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={style.bgOpacity === option.value}
+					class="opt-btn"
+					class:selected={style.bgOpacity === option.value}
+					onclick={() => update('bgOpacity', option.value)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="group">
+		<span class="group-label">Edge</span>
+		<div class="options" role="radiogroup" aria-label="Subtitle edge style">
+			{#each SUBTITLE_EDGE_STYLES as option (option.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={style.edge === option.value}
+					class="opt-btn"
+					class:selected={style.edge === option.value}
+					onclick={() => update('edge', option.value)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="group">
+		<span class="group-label">Font</span>
+		<div class="options" role="radiogroup" aria-label="Subtitle font family">
+			{#each SUBTITLE_FONT_FAMILIES as option (option.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={style.fontFamily === option.value}
+					class="opt-btn"
+					class:selected={style.fontFamily === option.value}
+					onclick={() => update('fontFamily', option.value)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="footer">
+		<button type="button" class="reset-btn" onclick={reset}>
+			<RotateCcw size={14} />
+			Reset to default
+		</button>
+	</div>
+</div>
+
+<style>
+	.sub-style-panel {
+		position: absolute;
+		bottom: 6.5rem;
+		right: 1.5rem;
+		z-index: 30;
+		width: min(92vw, 24rem);
+		max-height: min(75vh, 34rem);
+		overflow-y: auto;
+		background: rgba(14, 17, 22, 0.95);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 1rem 1.25rem;
+		backdrop-filter: blur(12px);
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+		color: var(--text);
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.title {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.close-btn {
+		background: transparent;
+		border: none;
+		color: var(--muted);
+		cursor: pointer;
+		padding: 0.25rem;
+		border-radius: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: color 0.15s ease, background 0.15s ease;
+	}
+
+	.close-btn:hover {
+		color: #fff;
+		background: var(--surface-2);
+	}
+
+	.preview {
+		background: linear-gradient(135deg, #1b2230 0%, #0d1117 100%);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		padding: 0.85rem 0.75rem;
+		text-align: center;
+		min-height: 3.2rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.preview-cue {
+		padding: 0.1em 0.35em;
+		border-radius: 2px;
+		line-height: 1.3;
+	}
+
+	.group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.group-label {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.opt-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		color: var(--text);
+		font-size: 0.8rem;
+		padding: 0.3rem 0.55rem;
+		cursor: pointer;
+		transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.opt-btn:hover {
+		background: var(--surface-2);
+		border-color: var(--accent);
+		color: #fff;
+	}
+
+	.opt-btn.selected {
+		background: rgba(255, 138, 61, 0.15);
+		border-color: var(--accent);
+		color: #fff;
+		font-weight: 600;
+	}
+
+	.opt-btn:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+
+	.swatch {
+		width: 0.65rem;
+		height: 0.65rem;
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.35);
+	}
+
+	.footer {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.15rem;
+	}
+
+	.reset-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		background: transparent;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		color: var(--muted);
+		font-size: 0.78rem;
+		padding: 0.35rem 0.65rem;
+		cursor: pointer;
+	}
+
+	.reset-btn:hover {
+		color: #fff;
+		border-color: var(--muted);
+	}
+</style>
