@@ -112,6 +112,7 @@
 	let watchedThreshold = $state<number>(0.9);
 	let metadataMatchThreshold = $state<number>(0.8);
 	let listenbrainzEnabled = $state<boolean>(true);
+	let musicGenreSource = $state<'provider' | 'file' | 'prefer_file'>('prefer_file');
 	let savingGeneral = $state(false);
 
 	$effect(() => {
@@ -120,6 +121,7 @@
 		watchedThreshold = g.watched_threshold;
 		metadataMatchThreshold = g.metadata_match_threshold;
 		listenbrainzEnabled = g.listenbrainz_enabled;
+		musicGenreSource = g.music_genre_source;
 	});
 
 	async function saveGeneralSettings(event: SubmitEvent): Promise<void> {
@@ -132,12 +134,14 @@
 				body: {
 					watched_threshold: Number(watchedThreshold),
 					metadata_match_threshold: Number(metadataMatchThreshold),
-					listenbrainz_enabled: listenbrainzEnabled
+					listenbrainz_enabled: listenbrainzEnabled,
+					music_genre_source: musicGenreSource
 				}
 			});
 			watchedThreshold = res.watched_threshold;
 			metadataMatchThreshold = res.metadata_match_threshold;
 			listenbrainzEnabled = res.listenbrainz_enabled;
+			musicGenreSource = res.music_genre_source;
 			actionMessage = 'General & metadata settings saved.';
 		} catch (e) {
 			actionError = e instanceof Error ? e.message : String(e);
@@ -260,6 +264,14 @@
 			<label class="check">
 				<input type="checkbox" bind:checked={listenbrainzEnabled} />
 				<span>Enable ListenBrainz scrobbling</span>
+			</label>
+			<label>
+				<span>Music genres</span>
+				<select bind:value={musicGenreSource}>
+					<option value="prefer_file">File tags, provider fallback</option>
+					<option value="file">File tags only</option>
+					<option value="provider">Metadata provider only</option>
+				</select>
 			</label>
 			<button type="submit" disabled={savingGeneral}>
 				{savingGeneral ? 'Saving…' : 'Save settings'}
@@ -416,6 +428,15 @@
 	}
 
 	input {
+		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		padding: 0.45rem 0.6rem;
+		color: var(--text);
+		font: inherit;
+	}
+
+	select {
 		background: var(--surface-2);
 		border: 1px solid var(--border);
 		border-radius: 6px;

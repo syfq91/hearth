@@ -10,7 +10,7 @@ import sqlite3
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from fastapi import APIRouter, Query, Request, status
 from fastapi.responses import FileResponse
@@ -344,6 +344,7 @@ class GeneralSettingsResponse(BaseModel):
     watched_threshold: float
     metadata_match_threshold: float
     listenbrainz_enabled: bool
+    music_genre_source: Literal["provider", "file", "prefer_file"]
 
 
 class UpdateGeneralSettingsRequest(BaseModel):
@@ -354,6 +355,7 @@ class UpdateGeneralSettingsRequest(BaseModel):
     watched_threshold: float | None = Field(default=None, ge=0.5, le=1.0)
     metadata_match_threshold: float | None = Field(default=None, ge=0.1, le=1.0)
     listenbrainz_enabled: bool | None = None
+    music_genre_source: Literal["provider", "file", "prefer_file"] | None = None
 
 
 @router.get("/audit", response_model=list[AuditEntry])
@@ -481,6 +483,7 @@ def _general_settings_response(settings: SettingsDep) -> GeneralSettingsResponse
         watched_threshold=settings.watched_threshold,
         metadata_match_threshold=settings.metadata_match_threshold,
         listenbrainz_enabled=settings.listenbrainz_enabled,
+        music_genre_source=settings.music_genre_source,
     )
 
 

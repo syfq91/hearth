@@ -3740,6 +3740,11 @@ export interface components {
             listenbrainz_enabled: boolean;
             /** Metadata Match Threshold */
             metadata_match_threshold: number;
+            /**
+             * Music Genre Source
+             * @enum {string}
+             */
+            music_genre_source: "provider" | "file" | "prefer_file";
             /** Watched Threshold */
             watched_threshold: number;
         };
@@ -5656,6 +5661,8 @@ export interface components {
             listenbrainz_enabled?: boolean | null;
             /** Metadata Match Threshold */
             metadata_match_threshold?: number | null;
+            /** Music Genre Source */
+            music_genre_source?: ("provider" | "file" | "prefer_file") | null;
             /** Watched Threshold */
             watched_threshold?: number | null;
         };

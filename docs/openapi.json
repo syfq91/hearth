@@ -2813,6 +2813,15 @@
             "title": "Metadata Match Threshold",
             "type": "number"
           },
+          "music_genre_source": {
+            "enum": [
+              "provider",
+              "file",
+              "prefer_file"
+            ],
+            "title": "Music Genre Source",
+            "type": "string"
+          },
           "watched_threshold": {
             "title": "Watched Threshold",
             "type": "number"
@@ -2821,7 +2830,8 @@
         "required": [
           "watched_threshold",
           "metadata_match_threshold",
-          "listenbrainz_enabled"
+          "listenbrainz_enabled",
+          "music_genre_source"
         ],
         "title": "GeneralSettingsResponse",
         "type": "object"
@@ -8125,6 +8135,22 @@
               }
             ],
             "title": "Metadata Match Threshold"
+          },
+          "music_genre_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "provider",
+                  "file",
+                  "prefer_file"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Genre Source"
           },
           "watched_threshold": {
             "anyOf": [
