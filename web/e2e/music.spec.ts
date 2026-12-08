@@ -55,6 +55,18 @@ test('album actions shuffle playback and toggle the album favorite', async ({
 	await page.goto('/music');
 	// The poster carries a centered play overlay, so use the title link to open the album.
 	await page.getByRole('link', { name: ALBUM_TITLE }).last().click();
+	await page.waitForURL(/\/music\/album\//);
+
+	// Earlier specs (home overlay) may have favorited this album on the shared
+	// account; normalize to unfavorited so the initial state below is stable.
+	const albumId = page.url().split('/music/album/')[1]?.split(/[#?/]/)[0];
+	expect(albumId, 'album detail URL should carry the album id').toBeTruthy();
+	const reset = await request.post(`/api/v1/items/${albumId}/favorite`, {
+		headers: { Authorization: `Bearer ${pair.access_token}` },
+		data: { favorite: false }
+	});
+	expect(reset.ok()).toBe(true);
+	await page.reload();
 
 	const shuffle = page.getByRole('button', { name: 'Shuffle album' });
 	const favorite = page.getByRole('button', { name: 'Add album to favorites' });

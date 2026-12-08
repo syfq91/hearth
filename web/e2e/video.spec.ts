@@ -516,11 +516,14 @@ test('digits and Home/End seek to timeline positions', async ({ page, request })
 		.toBeLessThan(3);
 
 	// Capture the seek target in-page in case reaching the end leaves the player.
+	// End seeks to duration - 5s (the HLS tail guard), i.e. 70s of the 75s
+	// fixture, and the player is paused, so assert the near-end landing zone
+	// rather than strictly past the target.
 	await video.evaluate(() => {
 		const element = document.querySelector('video')!;
 		Object.defineProperty(window, '__endSeekTime', { configurable: true, value: null });
 		element.addEventListener('timeupdate', () => {
-			if (element.currentTime > 70) {
+			if (element.currentTime > 69) {
 				Object.defineProperty(window, '__endSeekTime', {
 					configurable: true,
 					value: element.currentTime
@@ -537,7 +540,7 @@ test('digits and Home/End seek to timeline positions', async ({ page, request })
 				),
 			{ timeout: 15_000 }
 		)
-		.toBeGreaterThan(70);
+		.toBeGreaterThan(69);
 });
 
 test('video registers media session metadata, state and actions', async ({ page, request }) => {

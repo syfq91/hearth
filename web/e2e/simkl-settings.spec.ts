@@ -12,6 +12,7 @@ interface SimklSettings {
 	scrobble_movies: boolean;
 	scrobble_shows: boolean;
 	sync_watched_marks: boolean;
+	allow_rewatch: boolean;
 	min_length_minutes: number;
 	auto_import: boolean;
 	auto_import_hours: number;
@@ -25,6 +26,7 @@ test('edit Simkl sync settings from the profile page', async ({ page, request })
 		scrobble_movies: false,
 		scrobble_shows: true,
 		sync_watched_marks: true,
+		allow_rewatch: false,
 		min_length_minutes: 12,
 		auto_import: true,
 		auto_import_hours: 8
@@ -75,6 +77,7 @@ test('edit Simkl sync settings from the profile page', async ({ page, request })
 		scrobble_movies: true,
 		scrobble_shows: true,
 		sync_watched_marks: false,
+		allow_rewatch: false,
 		min_length_minutes: 20,
 		auto_import: true,
 		auto_import_hours: 8
