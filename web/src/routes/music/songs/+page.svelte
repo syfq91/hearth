@@ -1,8 +1,9 @@
 <script lang="ts">
+	import MusicPlayActions from '../../../lib/components/MusicPlayActions.svelte';
 	import MusicTabs from '../../../lib/components/MusicTabs.svelte';
 	import Pagination from '../../../lib/components/Pagination.svelte';
 	import { api } from '../../../lib/api/client';
-	import { formatDuration, toPlayerTrack } from '../../../lib/music-play';
+	import { formatDuration, startTrackQueue, toPlayerTrack } from '../../../lib/music-play';
 	import type { TrackListResponse, TrackSummary } from '../../../lib/api/types';
 	import { playQueue, player } from '../../../lib/player.svelte';
 	import { goto } from '$app/navigation';
@@ -40,6 +41,11 @@
 		const queue = items.map((item) => toPlayerTrack(item));
 		const index = queue.findIndex((item) => item.id === track.id);
 		void playQueue(queue, Math.max(0, index));
+	}
+
+	function playAll(shuffle: boolean): void {
+		const queue = items.map((item) => toPlayerTrack(item));
+		void startTrackQueue(queue, shuffle, 0);
 	}
 
 	function goToPage(next: number): void {
@@ -98,6 +104,15 @@
 {#if items.length === 0}
 	<p class="muted">No songs found.</p>
 {:else}
+	<div class="list-actions">
+		<MusicPlayActions
+			playLabel="Play songs"
+			shuffleLabel="Shuffle songs"
+			onPlay={() => playAll(false)}
+			onShuffle={() => playAll(true)}
+		/>
+	</div>
+
 	<ol class="songs">
 		{#each items as track (track.id)}
 			<li class="song" class:current={player.track?.id === track.id}>
@@ -156,6 +171,10 @@
 		border-radius: var(--radius);
 		padding: 0.5rem 1.1rem;
 		cursor: pointer;
+	}
+
+	.list-actions {
+		margin-bottom: 1rem;
 	}
 
 	.songs {

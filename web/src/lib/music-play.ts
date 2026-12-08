@@ -6,8 +6,14 @@
  * whole album without leaving the page.
  */
 import { api } from './api/client';
-import type { AlbumDetail, ArtistDetail, S, TrackSummary } from './api/types';
-import { addTracksToQueue, playQueue, type PlayerTrack } from './player.svelte';
+import type { AlbumDetail, AlbumSummary, ArtistDetail, S, TrackSummary } from './api/types';
+import {
+	addTracksToQueue,
+	playQueue,
+	player,
+	toggleShuffle,
+	type PlayerTrack
+} from './player.svelte';
 
 /** Format track duration in `m:ss` (empty string when missing/zero). */
 export function formatDuration(seconds: number | null | undefined): string {
@@ -73,8 +79,43 @@ export async function playArtist(artistId: string): Promise<void> {
 	await playQueue(queue, 0);
 }
 
+/** Start a track queue, optionally enabling shuffle first. */
+export async function startTrackQueue(
+	tracks: PlayerTrack[],
+	shuffle = false,
+	startIndex = 0
+): Promise<void> {
+	if (tracks.length === 0) return;
+	if (shuffle && !player.shuffle) toggleShuffle();
+	await playQueue(tracks, startIndex);
+}
+
 /** Queue a single track (used when it has no album to expand into). */
 export async function playTrack(trackId: string, artworkUrl?: string | null): Promise<void> {
 	const track = await api.get<S['TrackDetail']>(`/tracks/${trackId}`);
 	await playQueue([toPlayerTrack(track, artworkUrl)], 0);
+}
+
+/**
+ * Expand a list of albums into a single track queue and start playback.
+ * Fetches album details in small batches to avoid saturating connections.
+ */
+export async function playAlbums(albums: AlbumSummary[], shuffle = false): Promise<void> {
+	if (albums.length === 0) return;
+	const details: AlbumDetail[] = [];
+	const batchSize = 6;
+	for (let i = 0; i < albums.length; i += batchSize) {
+		const batch = albums.slice(i, i + batchSize);
+		const loaded = await Promise.all(
+			batch.map((album) => api.get<AlbumDetail>(`/albums/${album.id}`))
+		);
+		details.push(...loaded);
+	}
+	const queue: PlayerTrack[] = details.flatMap((album) => {
+		const artworkUrl = album.poster?.url ?? null;
+		return album.discs.flatMap((disc) =>
+			disc.tracks.map((track) => toPlayerTrack(track, artworkUrl, album.id))
+		);
+	});
+	await startTrackQueue(queue, shuffle, 0);
 }

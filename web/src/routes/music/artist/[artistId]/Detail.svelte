@@ -1,6 +1,7 @@
 <script lang="ts">
+	import MusicPlayActions from '../../../../lib/components/MusicPlayActions.svelte';
 	import Poster from '../../../../lib/components/Poster.svelte';
-	import { formatDuration, toPlayerTrack } from '../../../../lib/music-play';
+	import { formatDuration, startTrackQueue, toPlayerTrack } from '../../../../lib/music-play';
 	import { playQueue, player } from '../../../../lib/player.svelte';
 	import type { PageProps } from './$types';
 
@@ -10,6 +11,11 @@
 	function playTracks(startIndex: number): void {
 		const queue = data.artist.top_tracks.map((track) => toPlayerTrack(track));
 		if (queue.length > 0) void playQueue(queue, startIndex);
+	}
+
+	function playAll(shuffle: boolean): void {
+		const queue = data.artist.top_tracks.map((track) => toPlayerTrack(track));
+		void startTrackQueue(queue, shuffle, 0);
 	}
 </script>
 
@@ -45,7 +51,12 @@
 		{/if}
 		{#if data.artist.top_tracks.length > 0}
 			<div class="actions">
-				<button type="button" class="play" onclick={() => playTracks(0)}>Play top tracks</button>
+				<MusicPlayActions
+					playLabel="Play top tracks"
+					shuffleLabel="Shuffle top tracks"
+					onPlay={() => playAll(false)}
+					onShuffle={() => playAll(true)}
+				/>
 			</div>
 		{/if}
 	</div>
@@ -144,20 +155,6 @@
 
 	.actions {
 		margin-top: 0.5rem;
-	}
-
-	.play {
-		background: var(--accent);
-		color: var(--accent-contrast);
-		font-weight: 600;
-		border: 0;
-		border-radius: var(--radius);
-		padding: 0.6rem 1.5rem;
-		cursor: pointer;
-	}
-
-	.play:hover {
-		filter: brightness(1.05);
 	}
 
 	section h2 {

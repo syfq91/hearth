@@ -1,8 +1,9 @@
 <script lang="ts">
+	import MusicPlayActions from '../../lib/components/MusicPlayActions.svelte';
 	import MusicTabs from '../../lib/components/MusicTabs.svelte';
 	import Poster from '../../lib/components/Poster.svelte';
 	import PosterOverlay from '../../lib/components/PosterOverlay.svelte';
-	import { playAlbum, queueAlbum } from '../../lib/music-play';
+	import { playAlbum, playAlbums, queueAlbum } from '../../lib/music-play';
 	import type { AlbumListResponse } from '../../lib/api/types';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
@@ -15,6 +16,7 @@
 	let search = $state(untrack(() => data.query));
 	let albums = $state<AlbumListResponse | null>(null);
 	let error = $state<string | null>(null);
+	let playingGenre = $state(false);
 
 	// The loader returns a promise so navigation is not held up by the request.
 	$effect(() => {
@@ -40,6 +42,19 @@
 		if (trimmed) params.set('q', trimmed);
 		if (data.genre) params.set('genre', data.genre);
 		void goto(params.size > 0 ? `/music?${params.toString()}` : '/music');
+	}
+
+	async function playGenre(shuffle: boolean): Promise<void> {
+		if (!albums || albums.items.length === 0 || playingGenre) return;
+		playingGenre = true;
+		error = null;
+		try {
+			await playAlbums(albums.items, shuffle);
+		} catch (e) {
+			error = e instanceof Error ? e.message : String(e);
+		} finally {
+			playingGenre = false;
+		}
 	}
 </script>
 
@@ -70,10 +85,21 @@
 {/if}
 
 {#if data.genre}
-	<p class="muted">
-		Genre “{data.genre}” —
-		<a href={data.query ? `/music?q=${encodeURIComponent(data.query)}` : '/music'}>clear</a>
-	</p>
+	<div class="genre-bar">
+		<p class="muted">
+			Genre “{data.genre}” —
+			<a href={data.query ? `/music?q=${encodeURIComponent(data.query)}` : '/music'}>clear</a>
+		</p>
+		{#if albums && albums.items.length > 0}
+			<MusicPlayActions
+				playLabel="Play genre"
+				shuffleLabel="Shuffle genre"
+				disabled={playingGenre}
+				onPlay={() => void playGenre(false)}
+				onShuffle={() => void playGenre(true)}
+			/>
+		{/if}
+	</div>
 {/if}
 
 {#if error}
@@ -199,5 +225,18 @@
 
 	.muted {
 		color: var(--muted);
+	}
+
+	.genre-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+
+	.genre-bar .muted {
+		margin: 0;
 	}
 </style>
