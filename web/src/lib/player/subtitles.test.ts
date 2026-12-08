@@ -274,3 +274,42 @@ test('re-applying the mounted track keeps it loaded', async () => {
 		env.restore();
 	}
 });
+
+test('setChromeVisible lifts default native cues above the seekbar and keeps a bottom margin when hidden', async () => {
+	const env = mockTrackEnvironment();
+	try {
+		const manager = new SubtitleManager({ video: env.video });
+		await manager.loadTrack({ id: 'ext:a', url: '/sub.vtt', format: 'vtt' });
+		const defaultCue = {
+			startTime: 0,
+			endTime: 5,
+			line: 'auto' as const,
+			snapToLines: true,
+			lineAlign: 'start' as const
+		};
+		const customCue = {
+			startTime: 6,
+			endTime: 10,
+			line: 10,
+			snapToLines: false,
+			lineAlign: 'start' as const
+		};
+		const trackEl = env.appended[0];
+		trackEl.track.cues = [defaultCue, customCue];
+		trackEl.track.activeCues = [defaultCue];
+
+		manager.setChromeVisible(true);
+		assert.strictEqual(defaultCue.snapToLines, false);
+		assert.strictEqual(defaultCue.lineAlign, 'end');
+		assert.strictEqual(defaultCue.line, 80);
+		assert.strictEqual(customCue.line, 10);
+
+		manager.setChromeVisible(false);
+		assert.strictEqual(defaultCue.snapToLines, false);
+		assert.strictEqual(defaultCue.lineAlign, 'end');
+		assert.strictEqual(defaultCue.line, 93);
+		assert.strictEqual(customCue.line, 10);
+	} finally {
+		env.restore();
+	}
+});

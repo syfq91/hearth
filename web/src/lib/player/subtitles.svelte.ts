@@ -63,6 +63,11 @@ export class SubtitleManager {
 	/** Shift (seconds) baked into the currently mounted native track's cues. */
 	private appliedNativeShiftSeconds = 0;
 	private originalCueTimes = new WeakMap<TextTrackCue, { start: number; end: number }>();
+	private originalCueLines = new WeakMap<
+		TextTrackCue,
+		{ line: number | 'auto'; snapToLines: boolean; lineAlign?: 'start' | 'center' | 'end' }
+	>();
+	private chromeVisible = false;
 	private fetchAbortController: AbortController | null = null;
 
 	public activeTrackId = $state<string | null>(null);
@@ -138,6 +143,48 @@ export class SubtitleManager {
 		// remounting only if cues are not yet accessible.
 		if (!this.applyNativeCueShift()) {
 			this.scheduleOffsetRemount();
+		}
+	}
+
+	/** Position default bottom-aligned native cues with a bottom margin, or above the seekbar when chrome is visible. */
+	public setChromeVisible(visible: boolean): void {
+		if (this.chromeVisible === visible) return;
+		this.chromeVisible = visible;
+		this.applyNativeCuePosition();
+	}
+
+	private applyNativeCuePosition(): void {
+		const track = this.activeTrackElement?.track;
+		const cues = track?.cues;
+		if (!track || !cues || cues.length === 0) return;
+		let changed = false;
+		for (let i = 0; i < cues.length; i++) {
+			const cue = cues[i] as TextTrackCue & {
+				line?: number | 'auto';
+				snapToLines?: boolean;
+				lineAlign?: 'start' | 'center' | 'end';
+			};
+			if (cue.line === undefined || cue.snapToLines === undefined) continue;
+			let orig = this.originalCueLines.get(cue);
+			if (!orig) {
+				orig = {
+					line: cue.line,
+					snapToLines: cue.snapToLines,
+					lineAlign: cue.lineAlign
+				};
+				this.originalCueLines.set(cue, orig);
+			}
+			if (orig.line !== 'auto') continue;
+			cue.snapToLines = false;
+			if (cue.lineAlign !== undefined) {
+				cue.lineAlign = 'end';
+			}
+			cue.line = this.chromeVisible ? 80 : 93;
+			changed = true;
+		}
+		if (changed && track.mode === 'showing' && track.activeCues && track.activeCues.length > 0) {
+			track.mode = 'hidden';
+			track.mode = 'showing';
 		}
 	}
 
@@ -315,6 +362,7 @@ export class SubtitleManager {
 			el.addEventListener?.('load', () => {
 				if (this.activeTrackElement === el) {
 					this.applyNativeCueShift();
+					this.applyNativeCuePosition();
 				}
 			});
 

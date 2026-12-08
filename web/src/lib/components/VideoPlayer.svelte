@@ -176,6 +176,10 @@
 		}
 	});
 
+	$effect(() => {
+		subtitleManager?.setChromeVisible(chromeVisible);
+	});
+
 	/** Chapter markers normalised to the content timeline the seekbar uses. */
 	const chapterMarkers = $derived.by(() => {
 		if (!info || duration <= 0) return [];
