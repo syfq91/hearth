@@ -138,9 +138,7 @@ async def test_publish_event_enqueues_durable_job_and_skips_progress(
         await get_broadcaster().unsubscribe(queue)
 
     async with db_sessionmaker() as session:
-        jobs = list(
-            await session.scalars(select(Job).where(Job.type == NOTIFY_PLUGIN_JOB_TYPE))
-        )
+        jobs = list(await session.scalars(select(Job).where(Job.type == NOTIFY_PLUGIN_JOB_TYPE)))
     assert len(jobs) == 1
     assert jobs[0].payload["event_type"] == "playback.active"
     assert jobs[0].payload["plugin_id"] == plugin.manifest.id
