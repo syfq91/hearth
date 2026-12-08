@@ -45,8 +45,8 @@ sequenceDiagram
     API-->>Client: 200 OK [libraries]
 
     Note over Client,Auth: Minting Media Token for HTML5 <video> / <img>
-    Client->>Auth: POST /auth/media-tokens {item_id: "...", expires_in_seconds: 21600}
-    Auth-->>Client: 200 OK {token: "signed.hmac.token", expires_at: "..."}
+    Client->>Auth: POST /auth/media-tokens {item_id: "..."}
+    Auth-->>Client: 201 Created {token: "signed.hmac.token", expires_at: "...", expires_in: 21600, item_id: "..."}
 
     Client->>Stream: GET /stream/<file_id>?token=<signed.token>
     Stream-->>Client: 206 Partial Content (Video Bytes)
@@ -66,7 +66,7 @@ sequenceDiagram
     "password": "correct horse battery staple"
   }
   ```
-- **Response**: `201 Created` returning a full token pair and admin user object. Once completed, subsequent calls return `409 Conflict` (`setup_complete`).
+- **Response**: `201 Created` returning a full token pair (`access_token`, `refresh_token`, `expires_in`, `refresh_expires_in`). Fetch the profile afterwards with `GET /api/v1/auth/me`. Once completed, subsequent calls return `409 Conflict` (`setup_complete`).
 - **Status Endpoint**: `GET /api/v1/auth/setup`
 - **Access**: Public
 - **Response**: `200 OK` returning `{"has_admin": bool, "setup_required": bool}` indicating whether at least one administrator account exists.
@@ -86,7 +86,8 @@ sequenceDiagram
     "access_token": "eyJhbGciOi...",
     "refresh_token": "w8yv...",
     "token_type": "bearer",
-    "expires_in": 900
+    "expires_in": 900,
+    "refresh_expires_in": 2592000
   }
   ```
 - **Security Features**:
@@ -107,14 +108,16 @@ sequenceDiagram
 
 ### 2.4 Scoped Media Tokens
 Standard HTML `<video>`, `<audio>`, and `<img>` tags cannot include custom `Authorization` HTTP headers.
-- **Endpoint**: `POST /api/v1/auth/media-tokens`
-- **Request**:
+- **Endpoint**: `POST /api/v1/auth/media-tokens` — returns `201 Created`.
+- **Request**: only `item_id` (optional; omit to mint a user-scoped token):
   ```json
   {
-    "item_id": "018d3b50-...",
-    "expires_in_seconds": 21600
+    "item_id": "018d3b50-..."
   }
   ```
+  Clients cannot choose the lifetime: expiry is fixed by
+  `HEARTH_MEDIA_TOKEN_SECONDS` (default 21600 = 6 hours) and reported back as
+  `expires_in` alongside `token`, `expires_at`, and `item_id`.
 - **Usage**: Pass as a query parameter:
   - `<video src="/api/v1/stream/file-123?token=MEDIA_TOKEN">`
   - `<img src="/api/v1/images/img-456?token=MEDIA_TOKEN&width=400">`
@@ -246,7 +249,7 @@ The server returns the playback mode, stream URLs, stream metadata, and stable m
 
 Every negotiation writes one structured `playback_decision` log line with the capability source and preset, the full reason union, chosen encoder targets and dimensions, the server hardware gate, and the resulting URL/session id. The pure decision engine itself performs no logging.
 
-The `reasons` values are stable `TranscodeReason` identifiers, not prose. `TranscodeTargetNotSupported` is diagnostic only: it records that a requested conditional target could not be honoured and the conservative H.264/AAC fallback was used, and it never changes the chosen `mode`. `plan` and `command` are populated for HLS modes; `command` is the exact ffmpeg argv and is intended for diagnostics. `plan.video_codec` and `plan.audio_codec` hold the negotiated ffmpeg encoder names (for example `libx264`/`h264_vaapi` and `aac`); they are the result of the client's ordered target preferences filtered by server capability, not fixed server constants.
+The `reasons` values are stable `TranscodeReason` identifiers, not prose. `TranscodeTargetNotSupported` is diagnostic only: it records that a requested conditional target could not be honoured and the conservative H.264/AAC fallback was used, and it never changes the chosen `mode`. `plan` is populated in every mode, including direct play. `command` — the exact ffmpeg argv, intended for diagnostics — is populated for the two HLS modes and is `null` for direct play. `plan.video_codec` and `plan.audio_codec` hold the negotiated ffmpeg encoder names (for example `libx264`/`h264_vaapi` and `aac`); they are the result of the client's ordered target preferences filtered by server capability, not fixed server constants.
 
 ### 3.3 Transcode Session Lifecycle and HLS Delivery
 When `mode` is `transcode_hls` or `remux_hls`:
@@ -254,7 +257,7 @@ When `mode` is `transcode_hls` or `remux_hls`:
 2. **Media Playlist**: `GET /api/v1/hls/{session_id}/media.m3u8` rewrites segment URLs to preserve media access tokens across child requests. Video transcodes open with a shorter first segment (`HEARTH_TRANSCODE_FIRST_SEGMENT_DURATION_SECONDS`, default 2s) so playback can start before a full segment is encoded; `#EXT-X-TARGETDURATION` reports the longest segment, and every later segment keeps the configured duration.
 3. **Segments**: Media chunks (`seg_0.m4s`, ...) use atomic writes and are cached for one hour. `init.mp4` is rewritten in place whenever a seek restarts ffmpeg, so it is served with `Cache-Control: no-store` and its playlist URL carries a generation counter (`init.mp4?v=N&token=...`); clients must not reuse an init box across seeks.
 4. **Seeking & quality changes**: Clients should call `POST /api/v1/hls/{session_id}/seek` with `{"position_seconds": N}` immediately after a seek so ffmpeg restarts at the target offset (`-ss`, keyframe aligned) before the browser requests segments that do not exist yet. Without it, a segment request can wait and then return a JSON 503, which native HLS demuxers report as `DEMUXER_ERROR_COULD_NOT_PARSE`. Positions past the item duration are clamped; seeking into an already-produced segment reuses cached files without a restart. Quality changes instead initiate a new playback-info request with a different `quality` value and a new session, preserving the current position as `start_time_offset_seconds`. Multiple renditions are not produced in one ffmpeg process (ADR 071), so each quality switch rebuffers briefly.
-5. **Idle Reaper**: An active transcode process is automatically reaped if no segment requests arrive within 60 seconds.
+5. **Idle Reaper**: An active transcode process with no active transfers is automatically reaped after an idle interval — 60 seconds by default (`HEARTH_TRANSCODE_IDLE_TIMEOUT_SECONDS`, admin-adjustable).
 6. **Explicit Stop & Live Stats**: Clients can explicitly release server resources with `POST /api/v1/hls/{session_id}/stop` (supports bearer auth, query string token, or body token for `sendBeacon`), and poll `GET /api/v1/hls/{session_id}/stats` for live FFmpeg `fps`, `speed`, and `is_paused` metrics.
 7. **Concurrency Caps**: Exceeding server transcoding capacity yields HTTP 503 (`transcode_capacity_exceeded`) with a `Retry-After: 5` header.
 
@@ -276,7 +279,7 @@ Clients rendering ASS subtitles client-side (via WebAssembly/JASSUB) supply thes
 
 When an embedded subtitle is selected, `PlaybackInfoResponse` may also include `embedded_subtitle_url` and `embedded_subtitle_format` (`vtt` or `ass`). This is populated when the server is not delivering the subtitle inside an HLS manifest: direct-play `sidecar_vtt` tracks and client-rendered `external_ass` tracks. Clients load that URL directly (`text/vtt` into a native text track, `text/x-ssa` into JASSUB). For HLS `sidecar_vtt` delivery the master playlist advertises the rendition instead, and these fields are null.
 
-`PlaybackInfoResponse.embedded_subtitle_urls` lists a client-renderable `url` and `format` (`vtt` or `ass`) for every embedded text subtitle stream, keyed by the container stream `index` that the client uses in its `emb:<index>` selector. Bitmap streams (PGS, DVD) are omitted because they can only be burned in. Clients use this list to switch embedded text tracks mid-playback without renegotiating the stream; selecting a bitmap track still requires a new playback-info request.
+`PlaybackInfoResponse.embedded_subtitle_urls` lists a client-renderable `url` and `format` (`vtt` or `ass`) for every embedded text subtitle stream, keyed by the container stream `index` that the client uses in its `emb:<index>` selector. Bitmap streams (PGS, DVD) are omitted because they can only be burned in; when `HEARTH_TRANSCODE_COMPLEX_SUBTITLES` is on, ASS/SSA tracks are likewise excluded because they are burned in server-side instead. Clients use this list to switch embedded text tracks mid-playback without renegotiating the stream; selecting a bitmap track still requires a new playback-info request.
 
 The embedded subtitle endpoints extract text tracks on demand into a revision-keyed cache (`HEARTH_TRANSCODE_DIR/subtitles/`). All text tracks for a file are produced in a single FFmpeg demux pass and cached by stream revision, so switching tracks or replaying a title does not re-read the whole source file.
 
@@ -304,17 +307,17 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
     "duration_ms": 7200000
   }
   ```
-- **Auto-Watched Threshold**: An item is automatically marked as `watched: true` when progress reaches **90%** of total duration, or when playback hits a detected credits chapter.
+- **Auto-Watched Threshold**: An item is automatically marked as `watched: true` when progress reaches the watched threshold — **90%** of total duration by default (`HEARTH_WATCHED_THRESHOLD`, admin-configurable 0.5–1.0) — or when playback hits a detected credits chapter.
 - **Favorites & Ratings**:
-  - `POST /api/v1/items/{item_id}/favorite` (`{"favorite": true}`)
-  - `PUT /api/v1/items/{item_id}/rating` (`{"rating": 5}`)
+  - `POST /api/v1/items/{item_id}/favorite` sets the flag from the body (`{"favorite": true}`; the body defaults to `true`)
+  - `PUT /api/v1/items/{item_id}/rating` sets a 1–10 rating (`{"rating": 5}`); send `{"rating": null}` to clear it
   - `GET /api/v1/home/favorites` returns the caller's favorites as catalog `ItemSummary` cards. For a favorited `track`, `album_id` holds its parent album and `poster` falls back to the album's cover, so clients can show artwork and link to `/music/album/{album_id}`.
-- **Audio Scrobbling**: Playing an audio track past 50% or 4 minutes automatically queues a scrobble to ListenBrainz if the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
+- **Audio Scrobbling**: When an audio track crosses the watched transition (threshold or credits chapter), Hearth queues a ListenBrainz scrobble — provided the global `HEARTH_LISTENBRAINZ_ENABLED` is on and the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
 - **Plugin Watch Sync**: Every transition to watched or unwatched queues one durable `scrobble.plugin` job per active plugin with the `scrobbler` capability. Transitions come from auto-watched playback, `POST /api/v1/items/{item_id}/watched`, `POST /api/v1/seasons/{season_id}/watched`, and `POST /api/v1/series/{series_id}/watched`. Plugins perform outbound requests in the worker, never inside the request or SQLite transaction.
 
 ### Simkl Plugin
 
-The external **Simkl** plugin (`org.hearth.plugins.simkl`, from the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
+The external **Simkl** plugin (`org.hearth.plugins.simkl`, from the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). These routes are registered by the plugin only when it is installed and active; a stock deployment without the plugin returns `404` for every `/api/v1/simkl/*` path. An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -354,11 +357,16 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
   data: {"job_id":"018d...","library_id":"lib-1","result":{"scanned":150,"added":2}}
 
   event: library.updated
-  data: {"library_id":"lib-1"}
+  data: {"library_id":"lib-1","job_id":"018d..."}
 
   event: playback.progress
   data: {"user_id":"usr-1","item_id":"mov-1","position_ms":30000,"duration_ms":120000}
   ```
+
+  Other event types on the same stream: `job` (a full `JobResponse` snapshot
+  for job updates), `scan.failed` (`job_id`, `library_id`, `error`, after a
+  failed scan job), and the playback lifecycle events `playback.active`,
+  `playback.paused`, and `playback.stopped`.
 
 ---
 
@@ -391,6 +399,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/version` | GET | Public | Server release version |
 | | `/api/v1/about` | GET | Public | Identity, legal, and TMDB attribution |
 | **Auth** | `/api/v1/auth/setup` | POST | Public | First-run initial admin creation |
+| | `/api/v1/auth/setup` | GET | Public | Setup status (`has_admin`, `setup_required`) |
 | | `/api/v1/auth/login` | POST | Public | Password login returning JWT and refresh token |
 | | `/api/v1/auth/refresh` | POST | Public | Rotating refresh token exchange |
 | | `/api/v1/auth/media-tokens`| POST | User | Mint short-lived HMAC media token |
@@ -401,18 +410,47 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/libraries/{id}`| GET, PATCH, DELETE | User / Admin | Manage library and roots |
 | | `/api/v1/libraries/{id}/items` | GET | User | Keyset-paginated items in library |
 | | `/api/v1/libraries/{id}/scan` | POST | Admin | Trigger background library scan |
+| | `/api/v1/libraries/{id}/folders` | GET | User | Subfolder listing used for folder-scoped browsing |
 | **Catalog** | `/api/v1/items/{id}` | GET | User | Item detail with ETag and field selection |
+| | `/api/v1/items/{id}/external-urls` | GET | User | Public provider page URLs for the item's external IDs |
+| | `/api/v1/items/{id}/watched` | POST | User | Set watched state explicitly (drives plugin scrobbling) |
 | | `/api/v1/items/{id}/playback-info` | POST | User | Negotiate playback options and stream URLs |
 | | `/api/v1/items/{id}/match` | POST | Admin | Attach a chosen provider candidate to an item (manual match) |
 | | `/api/v1/items/{id}/progress` | POST | User | Update playback progress and watch state |
-| | `/api/v1/items/{id}/favorite` | POST | User | Toggle favorite flag |
-| | `/api/v1/items/{id}/rating` | PUT | User | Set 1–5 star rating |
+| | `/api/v1/items/{id}/favorite` | POST | User | Set favorite flag from body (`{"favorite": bool}`) |
+| | `/api/v1/items/{id}/rating` | PUT | User | Set 1–10 star rating (`null` clears) |
 | | `/api/v1/search` | GET | User | Unified FTS5 search across all media |
+| **Shows** | `/api/v1/series/{id}` | GET | User | Series detail |
+| | `/api/v1/series/{id}/seasons` | GET | User | Seasons of a series |
+| | `/api/v1/seasons/{id}` | GET | User | Season detail |
+| | `/api/v1/seasons/{id}/episodes` | GET | User | Episodes of a season |
+| | `/api/v1/episodes/{id}` | GET | User | Episode detail |
+| | `/api/v1/series/{id}/next-up` | GET | User | Next unwatched episode of a series |
+| | `/api/v1/shows/next-up` | GET | User | Next-up shelf across series |
+| | `/api/v1/seasons/{id}/watched` | POST | User | Mark a whole season watched/unwatched |
+| | `/api/v1/series/{id}/watched` | POST | User | Mark a whole series watched/unwatched |
+| **Home** | `/api/v1/home` | GET | User | Composite shelves: continue watching/reading, next up, recent libraries/albums |
+| | `/api/v1/home/continue-watching` | GET | User | In-progress video supports, newest activity first |
+| | `/api/v1/home/continue-reading` | GET | User | In-progress books, newest activity first |
+| | `/api/v1/home/recently-added` | GET | User | Recently added items |
+| | `/api/v1/home/favorites` | GET | User | Caller's favorites as catalog cards |
+| **Collections** | `/api/v1/collections` | GET | User | List collections |
+| | `/api/v1/collections` | POST | Admin | Create collection (manual or auto-collect by provider ID) |
+| | `/api/v1/collections/{id}` | GET | User | Collection detail with items |
+| | `/api/v1/collections/{id}` | PATCH | Admin | Update collection |
+| | `/api/v1/collections/{id}` | DELETE | Admin | Delete collection |
+| | `/api/v1/collections/{id}/items` | POST | Admin | Add items to a collection |
+| | `/api/v1/collections/{id}/items/order` | PUT | Admin | Reorder collection items |
+| | `/api/v1/collections/{id}/items/{item_id}` | DELETE | Admin | Remove an item from a collection |
 | **Streaming** | `/api/v1/stream/{file_id}` | GET | Viewer | Direct play file stream with Range support |
 | | `/api/v1/stream/audio/{track_id}` | GET | Viewer | Direct audio stream with Range support |
 | | `/api/v1/stream/audio/{track_id}/transcode` | GET | Viewer | Live audio transcoding (Opus, MP3, AAC) |
+| | `/api/v1/stream/{file_id}/transcode` | GET | Viewer | Live file audio transcoding (`format=opus/mp3/aac`, `bitrate` 32–320 kbps; defaults opus/192) |
 | | `/api/v1/trickplay/{file_id}/sprite.jpg` | GET | Viewer | Cached hover-preview sprite sheet (media token accepted) |
 | | `/api/v1/hls/{session_id}/master.m3u8` | GET | Viewer | HLS fMP4 master playlist |
+| | `/api/v1/hls/{session_id}/media.m3u8` | GET | Viewer | HLS media playlist (token rewritten onto segment URLs) |
+| | `/api/v1/hls/{session_id}/init.mp4` | GET | Viewer | HLS initialization segment |
+| | `/api/v1/hls/{session_id}/{segment_file}` | GET | Viewer | HLS media segment (`seg_N.m4s`) |
 | | `/api/v1/hls/{session_id}/subtitles.m3u8` | GET | Viewer | HLS subtitles playlist |
 | | `/api/v1/hls/{session_id}/subtitles.vtt` | GET | Viewer | HLS WebVTT subtitle track |
 | | `/api/v1/hls/{session_id}/seek` | POST | Viewer | Seek an active transcode session to a media position |
@@ -423,15 +461,32 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/media/{file_id}/subtitles/{index}.ass` | GET | Viewer | Embedded subtitle extracted as ASS/SSA |
 | | `/api/v1/media/{file_id}/attachments/{idx}` | GET | Viewer | Container font attachment stream |
 | | `/api/v1/images/{id}` | GET | Viewer | Cached artwork variant generator |
-| **Books** | `/api/v1/books` | GET | User | List books with keyset pagination |
+| **Books** | `/api/v1/books` | GET | User | List books with offset pagination (`total`, `limit`, `offset`) |
+| | `/api/v1/books/search` | GET | User | Search books by title/author |
 | | `/api/v1/books/{id}` | GET | User | Book detail with available formats |
-| | `/api/v1/books/{id}/pages/{n}` | GET | User | Extract and resize comic page image |
-| | `/api/v1/books/{id}/progress` | GET, PUT | User | Multi-client reading progress sync |
+| | `/api/v1/books/{id}/file/{format}` | GET | Viewer | Stream/download the full book file in a format (Range support; media token accepted) |
+| | `/api/v1/books/{id}/pages/{n}` | GET | Viewer | Extract and resize comic page image (media token accepted) |
+| | `/api/v1/books/{id}/progress` | GET, PUT | User | Multi-client reading progress sync (GET returns 404 `progress_not_found` when unset) |
+| | `/api/v1/authors` | GET | User | List book authors |
+| | `/api/v1/authors/{id}` | GET | User | Author detail with their books |
+| | `/api/v1/book-series` | GET | User | List book series (alias: `/api/v1/series`) |
+| | `/api/v1/book-series/{id}` | GET | User | Book series detail |
 | **Music** | `/api/v1/artists` | GET | User | Browse artists with track counts |
+| | `/api/v1/artists/{id}` | GET | User | Artist detail with albums |
 | | `/api/v1/albums` | GET | User | Browse albums |
+| | `/api/v1/albums/{id}` | GET | User | Album detail with tracks |
 | | `/api/v1/tracks` | GET | User | Browse individual tracks |
+| | `/api/v1/tracks/{id}` | GET | User | Track detail |
 | | `/api/v1/genres` | GET | User | Browse genres with album and track counts |
-| | `/api/v1/playlists` | GET, POST | User | Manage user music/video playlists |
+| | `/api/v1/music/search` | GET | User | Search artists/albums/tracks |
+| | `/api/v1/music/random` | GET | User | Random albums/tracks for discovery shelves |
+| | `/api/v1/music/recently-added` | GET | User | Recently added albums |
+| | `/api/v1/music/most-played` | GET | User | Most played albums/tracks |
+| | `/api/v1/playlists` | GET, POST | User | List/create user music/video playlists |
+| | `/api/v1/playlists/{id}` | GET, PATCH, DELETE | User | Playlist detail/update/delete (owner or admin, else 404) |
+| | `/api/v1/playlists/{id}/items` | POST | User | Add items to a playlist |
+| | `/api/v1/playlists/{id}/items/order` | PUT | User | Reorder playlist items (alias: `/api/v1/playlists/{id}/items/reorder`) |
+| | `/api/v1/playlists/{id}/items/{item_id}` | DELETE | User | Remove an item from a playlist |
 | **Admin** | `/api/v1/admin/audit` | GET | Admin | View audit log |
 | | `/api/v1/admin/backup` | POST | Admin | Create online SQLite backup archive |
 | | `/api/v1/admin/restore` | POST | Admin | Restore database from backup archive |
@@ -439,20 +494,44 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/admin/missing-files` | GET | Admin | List soft-deleted files with item/library details, newest first (`limit`, `offset`) |
 | | `/api/v1/metadata/providers` | GET | Admin | List enabled online providers for manual matching |
 | | `/api/v1/metadata/search` | GET | Admin | Search provider candidates; pass `item_id` to dispatch to that item's media-type provider surface (e.g. `search_book` for books). Results include a `source_url` linking to the provider's public page when available, so the admin UI can open it to verify a candidate |
-| | `/api/v1/metadata/resolve` | POST | Admin | Fetch the exact item named by a pasted public provider URL (body: `{item_id, url}`). Accepts TMDB movie/series/season/episode pages, Google Books volumes (including localized Google domains) and Open Library work/edition pages. Returns one `SearchResultResponse` candidate; the URL media type must match the item type or the request is rejected with `invalid_provider_url` (422). Provider failures return 502 `metadata_provider_error`; an upstream rate limit or exhausted quota returns 502 `metadata_provider_rate_limited` with the provider's reason |
+| | `/api/v1/metadata/resolve` | POST | Admin | Fetch the exact item named by a pasted public provider URL (body: `{item_id, url}`). Accepts TMDB movie/series/season/episode pages, Google Books volumes (including localized Google domains) and Open Library work/edition pages. Returns a JSON array with that one `SearchResultResponse` candidate; the URL media type must match the item type or the request is rejected with `invalid_provider_url` (422). Provider failures return 502 `metadata_provider_error`; an upstream rate limit or exhausted quota returns 502 `metadata_provider_rate_limited` with the provider's reason |
 | | `/api/v1/admin/logs` | GET | Admin | Tail structured server logs with level, category, and search filters |
 | | `/api/v1/admin/settings` | GET, PUT | Admin | Read or update persisted general/metadata runtime settings (`watched_threshold`, `metadata_match_threshold`, `listenbrainz_enabled`, `music_genre_source`) |
 | | `/api/v1/admin/scanner/settings` | GET, PUT | Admin | Read or update persisted library scanning settings (`scan_interval_hours`, `scan_scheduler_enabled`, `scan_watch_enabled`, `scan_missing_grace_hours`, `scan_mass_delete_threshold`) |
 | | `/api/v1/admin/transcoding/settings` | GET, PUT | Admin | Read or update persisted transcoding and trickplay settings |
 | | `/api/v1/admin/transcoding/capabilities` | GET | Admin | Inspect hardware VAAPI capabilities |
 | | `/api/v1/admin/transcoding/sessions` | GET | Admin | Inspect active transcoding sessions |
+| | `/api/v1/admin/transcoding/sessions/{id}` | DELETE | Admin | Stop a transcoding session |
+| | `/api/v1/admin/transcoding/sessions/{id}/stop` | POST | Admin | Stop a transcoding session (alias of DELETE) |
+| | `/api/v1/admin/transcoding/sessions/{id}/logs` | GET | Admin | Tail a transcoding session's ffmpeg logs |
+| | `/api/v1/admin/sessions` | GET | Admin | List active playback sessions |
+| | `/api/v1/admin/system/info` | GET | Admin | Host, ffmpeg, VA-API, and database-pool diagnostics |
+| | `/api/v1/admin/filesystem` | GET | Admin | Browse server filesystem for library path picking |
+| | `/api/v1/admin/items/{id}/rematch` | POST | Admin | Re-run metadata matching for one item |
+| | `/api/v1/admin/jobs` | GET | Admin | List jobs (admin-filtered view of `/jobs`) |
+| | `/api/v1/admin/jobs/{id}/cancel` | POST | Admin | Cancel a job |
+| | `/api/v1/admin/libraries/scan` | POST | Admin | Queue scans for all libraries |
+| | `/api/v1/admin/libraries/{id}/scan` | POST | Admin | Queue a scan for one library (`/libraries/{id}/scan` also exists) |
 | **Plugins** | `/api/v1/plugins` | GET | Admin | List discovered plugins and their status |
 | | `/api/v1/plugins/{plugin_id}` | GET | Admin | Detailed manifest and masked configuration |
 | | `/api/v1/plugins/{plugin_id}/config` | GET, PUT | Admin | Read or update configuration with secret masking |
 | | `/api/v1/plugins/{plugin_id}/enable` | POST | Admin | Enable plugin |
 | | `/api/v1/plugins/{plugin_id}/disable` | POST | Admin | Disable plugin and unload resources |
 | | `/api/v1/plugins/reload` | POST | Admin | Rescan plugin directories from disk |
-| **Simkl** | `/api/v1/simkl/status` | GET | User | Whether the current user is linked to Simkl |
+| **Jobs & Events** | `/api/v1/events` | GET | User | SSE stream of job, scan, and playback events (see §5; bearer or `?token=` access token) |
+| | `/api/v1/jobs` | GET | Admin | List durable jobs |
+| | `/api/v1/jobs` | POST | Admin | Enqueue a job by type/payload |
+| | `/api/v1/jobs/{id}` | GET | Admin | Job detail |
+| | `/api/v1/jobs/{id}/cancel` | POST | Admin | Request cooperative cancellation |
+| **Users** | `/api/v1/users` | GET | Admin | List users |
+| | `/api/v1/users` | POST | Admin | Create user |
+| | `/api/v1/users/{id}` | GET | Admin | User detail |
+| | `/api/v1/users/{id}` | PATCH | Admin | Update user (role, disabled, limits, languages); disabling revokes tokens |
+| | `/api/v1/users/{id}/password` | POST | Admin | Reset a user's password |
+| | `/api/v1/users/me/preferences` | GET, PATCH | User | Caller's playback preferences (languages, subtitle mode, autoplay) |
+| | `/api/v1/users/me/listenbrainz` | GET, PUT, DELETE | User | Read/set/remove the caller's ListenBrainz token |
+| | `/api/v1/users/me/history` | GET | User | Played/watched history, newest first (already listed under Auth above) |
+| **Simkl** (external plugin) | `/api/v1/simkl/status` | GET | User | Whether the current user is linked to Simkl — plugin-provided routes below exist only when the external Simkl plugin is installed and active; a stock deployment returns 404 |
 | | `/api/v1/simkl/link/start` | POST | User | Start device authorization |
 | | `/api/v1/simkl/link/complete` | POST | User | Poll for approval and store the token |
 | | `/api/v1/simkl/link/cancel` | POST | User | Discard a pending PIN |
@@ -552,8 +631,9 @@ curl -X POST "$BASE/api/v1/items/$ITEM_ID/progress" \
   -d '{"position_ms": 120000, "duration_ms": 5400000, "state": "playing"}'
 ```
 
-The server auto-marks an item watched at 90% (`HEARTH_WATCHED_THRESHOLD`) or at a
-credits chapter. See §4 for the full watch-state contract.
+The server auto-marks an item watched at the watched threshold (90% by
+default, `HEARTH_WATCHED_THRESHOLD`) or at a credits chapter. See §4 for the
+full watch-state contract.
 
 ### 8.5 Home shelves
 

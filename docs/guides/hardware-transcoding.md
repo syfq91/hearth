@@ -8,7 +8,7 @@ Hearth supports hardware-accelerated video decoding, scaling, tonemapping, and e
 
 Hearth's container image includes:
 - `libva2` and standard VA-API runtime libraries
-- `intel-media-va-driver-non-free` (Intel iHD driver for Gen 8+ GPUs)
+- `intel-media-va-driver-non-free` (Intel iHD driver for Gen 8+ GPUs; x86 images only — the package is best-effort on amd64/i386 and absent on arm64)
 - Modern `ffmpeg` compiled with `--enable-vaapi` (Debian 13 ships FFmpeg 7.1.5)
 
 ### Hardware Support Matrix
@@ -17,10 +17,16 @@ Hearth's container image includes:
 | :--- | :--- | :--- | :--- |
 | **Intel** | Gen 8–11 (Broadwell through Ice Lake) | `iHD` | H.264, HEVC 8/10-bit decode & H.264 encode |
 | **Intel** | Gen 12+ (Tiger Lake, Alder Lake, Raptor Lake, Arc) | `iHD` | H.264, HEVC 10-bit, VP9, AV1 (Gen 12.5+) |
-| **Intel** | Gen 7–7.5 (Haswell, Skylake legacy) | `i965` | H.264 decode/encode |
+
+Actual decode/encode support is probed at startup (`vainfo` entries plus a
+test encode per codec); the table is a guide, not a guarantee.
 
 > [!NOTE]
-> AMD hardware transcoding is not supported. Hosts without a supported Intel GPU fall back automatically to CPU software transcoding (`libx264`).
+> AMD hardware transcoding is not supported (ADR 064), and the image ships no
+> `i965` driver, so Gen 7–7.5 Intel parts have no VA-API driver in the
+> container. Setting `LIBVA_DRIVER_NAME=i965` alone changes nothing. Hosts
+> without a supported Intel GPU fall back automatically to CPU software
+> transcoding (`libx264`).
 
 ---
 
@@ -73,7 +79,8 @@ Enabled out of the box in `docker/compose.yaml`:
 docker compose -f docker/compose.yaml up -d
 ```
 
-For older Intel processors (Haswell through Skylake), uncomment `LIBVA_DRIVER_NAME: i965` in `docker/compose.yaml`.
+Older Intel processors (Haswell through Skylake) are not covered: the image
+contains no `i965` driver package, so they use the software fallback.
 
 ### CPU-Only Fallback (No GPU)
 
@@ -95,9 +102,12 @@ docker compose exec hearth vainfo
 
 ### Expected Intel Output
 
+(Illustrative — VA-API and driver versions vary with the image; Debian 13
+ships iHD 25.2.x.)
+
 ```text
 vainfo: VA-API version: 1.17 (libva 2.12.0)
-vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 23.1.1
+vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 25.2.3
 vainfo: Supported profile and entrypoints
       VAProfileH264Main               :	VAEntrypointVLD
       VAProfileH264Main               :	VAEntrypointEncSlice
@@ -117,14 +127,21 @@ Query the server's transcode capability probe endpoint:
 ```bash
 curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8000/api/v1/admin/transcoding/capabilities
 ```
-Returns:
+Returns (`ServerTranscodeCapabilities`):
 ```json
 {
-  "vaapi_available": true,
-  "driver_name": "Intel iHD driver",
-  "device_path": "/dev/dri/renderD128",
-  "profiles": ["H264Main", "H264High", "HEVCMain", "HEVCMain10"],
-  "test_encode_passed": true
+  "render_device": "/dev/dri/renderD128",
+  "available": true,
+  "force_software": false,
+  "driver_version": "Intel iHD driver for Intel(R) Gen Graphics - 25.2.3",
+  "codecs": {
+    "h264": {"codec": "h264", "decode": true, "encode": true, "encode_low_power": false, "test_encode_ok": true, "test_encode_error": null},
+    "hevc": {"codec": "hevc", "decode": true, "encode": false, "encode_low_power": false, "test_encode_ok": false, "test_encode_error": null}
+  },
+  "tonemap_vaapi": false,
+  "software_encoders": ["libx264", "aac"],
+  "error": null,
+  "probe_incomplete": false
 }
 ```
 
@@ -138,7 +155,7 @@ Returns:
 
 ### 2. `vaGetDriverNameByIndex() failed`
 - **Cause**: No matching VA-API driver found for your GPU PCI ID, or `LIBVA_DRIVER_NAME` is invalid.
-- **Solution**: For Intel, try `LIBVA_DRIVER_NAME=i965` if on an older Gen 7/8 CPU.
+- **Solution**: Confirm the CPU is Gen 8 or newer (the shipped iHD driver covers Gen 8+). Gen 7–7.5 parts have no driver in the image and fall back to software transcoding.
 
 ### 3. `Failed to create VAAPI device: -19 (No such device)`
 - **Cause**: The device `/dev/dri/renderD128` is not passed into the container or does not exist on the host.

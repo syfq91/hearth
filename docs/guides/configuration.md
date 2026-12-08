@@ -1,9 +1,18 @@
 # Configuration Reference
 
-Hearth is configured with environment variables. Every setting uses the
-`HEARTH_` prefix and can be supplied through your shell, Docker Compose, or a
-`.env` file next to `docker/compose.yaml`. Values are read once at process
-start, so restart the container after changing them.
+Hearth is configured with environment variables. Every app setting uses the
+`HEARTH_` prefix and can be supplied through your shell or a `.env` file the
+process reads. Values are read once at process start, so restart after
+changing them.
+
+In the Compose deployment, the host `.env` file only feeds Compose
+interpolation for the variables `docker/compose.yaml` names: `HEARTH_ENV`,
+`HEARTH_LOG_LEVEL`, `HEARTH_EMBED_WORKER`, `HEARTH_METRICS_ENABLED`,
+`HEARTH_TRUST_PROXY_HEADERS`, `HEARTH_MAX_REQUEST_BODY_BYTES`, the
+`HEARTH_TRICKPLAY_*` variables, and the Compose-only variables listed under
+[Compose-only variables](#compose-only-variables) below. Any other `HEARTH_*`
+variable set in that `.env` file is silently ignored by the container; pass it
+with `docker run -e` or add a passthrough line to `compose.yaml` instead.
 
 List-valued settings (for example `HEARTH_CORS_ORIGINS`) are parsed as JSON,
 e.g. `HEARTH_CORS_ORIGINS='["https://media.example.com"]'`.
@@ -15,11 +24,13 @@ documents the settings most operators touch.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `HEARTH_ENV` | `development` | `development`, `production`, or `testing` |
-| `HEARTH_HOST` / `HEARTH_PORT` | `0.0.0.0` / `8000` | API bind address |
-| `HEARTH_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `HEARTH_DATA_DIR` | `/config` | Persistent application data (database, artwork cache, secret) |
-| `HEARTH_DB_PATH` | `/config/hearth.db` | SQLite database file |
+| `HEARTH_ENV` | `development` | `development`, `production`, or `testing` (Compose defaults to `production`) |
+| `HEARTH_HOST` / `HEARTH_PORT` | `0.0.0.0` / `8000` | API bind address (container port; Compose publishes it as `HEARTH_HTTP_PORT`, see below) |
+| `HEARTH_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) |
+| `HEARTH_METRICS_ENABLED` | `false` | Serve Prometheus text at `GET /metrics` (no auth; keep it off proxied/public surfaces) |
+| `HEARTH_DATA_DIR` | `/config` | Persistent application data (artwork cache, secret, plugins). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
+| `HEARTH_IMAGE_CACHE_DIR` | `<data_dir>/cache/images` | Cached artwork originals and variants |
+| `HEARTH_DB_PATH` | `/config/hearth.db` | SQLite database file (independent of `HEARTH_DATA_DIR`) |
 | `HEARTH_DB_POOL_SIZE` | `5` | SQLite async connection pool size |
 | `HEARTH_DB_MAX_OVERFLOW` | `10` | Maximum overflow connections above pool size |
 | `HEARTH_MEDIA_DIR` | `/media` | Root that library paths are validated against |
@@ -64,13 +75,15 @@ without it, existing sessions and media URLs become invalid after a restore.
 | --- | --- | --- |
 | `HEARTH_METADATA_MATCH_THRESHOLD` | `0.80` | Minimum confidence for an automatic match |
 | `HEARTH_MUSIC_GENRE_SOURCE` | `prefer_file` | Album genres: `provider` (MusicBrainz only), `file` (embedded tags only), or `prefer_file` (tags, provider fallback) |
+| `HEARTH_MUSICBRAINZ_USER_AGENT` | `HearthMediaServer/0.1.0 ( https://github.com/hearth-media/hearth )` | `User-Agent` sent to MusicBrainz; set a reachable contact address |
 | `HEARTH_LISTENBRAINZ_ENABLED` | `true` | ListenBrainz scrobbling support |
 
 Online metadata providers (TMDB, MusicBrainz, Open Library, Google Books) are
-plugins. Configure their API keys, enabled state, and other settings under
-**Admin → Plugins**; their configuration is persisted in the database and no
-longer read from environment variables. TMDB items stay `pending` until its
-API key is set in the plugin configuration.
+plugins. Configure their API keys and enabled state under **Admin → Plugins**;
+that configuration is persisted in the database and is not read from
+environment variables. (Provider base URLs, timeouts, and cache TTLs are still
+`HEARTH_*` settings in `app/core/config.py`.) TMDB items stay `pending` until
+its API key is set in the plugin configuration.
 
 Local `.nfo` files, `metadata.opf` files, embedded tags, and sidecar artwork are
 always preferred over online providers. For books, an OPF named after the book
@@ -79,9 +92,10 @@ book, which lets multiple books share one folder; `metadata.opf` remains the
 fallback for books without a matching sidecar. For comics, a ComicInfo sidecar
 named after the archive (for example `Watchmen #1.xml` alongside
 `Watchmen #1.cbz`) overrides embedded ComicInfo for that file and takes
-precedence over OPF sidecars. Artwork downloads are restricted
-to an allowlist (`HEARTH_IMAGE_ALLOWED_HOSTS`) and capped by size; see
-`app/core/config.py` for the image and provider timeouts.
+precedence over OPF sidecars. Artwork downloads are restricted to an allowlist
+(`HEARTH_IMAGE_ALLOWED_HOSTS`, default `image.tmdb.org`, `coverartarchive.org`,
+`archive.org`, `covers.openlibrary.org`, `books.google.com`) and capped by
+size; see `app/core/config.py` for the image and provider timeouts.
 
 Album genres follow `HEARTH_MUSIC_GENRE_SOURCE` (also editable under
 **Admin → General & Metadata**). With the default `prefer_file`, genres are the
@@ -101,8 +115,8 @@ keys.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `HEARTH_PLUGINS_DIR` | `/config/plugins` | Root directory for user-installed custom plugins |
-| `HEARTH_BUILTIN_PLUGINS_DIR` | `/app/plugins` (container) or `./plugins` | Root directory for built-in plugins |
+| `HEARTH_PLUGINS_DIR` | derived: `<data_dir>/plugins` (`/config/plugins` by default) | Root directory for user-installed custom plugins |
+| `HEARTH_BUILTIN_PLUGINS_DIR` | derived: `/app/plugins` if present, else `./plugins` | Root directory for built-in plugins |
 
 ## Playback and transcoding
 
@@ -124,12 +138,15 @@ keys.
 | `HEARTH_TRANSCODE_CAPABILITY_PROBE_RETRIES` | `3` | Background re-probes after an inconclusive hardware probe (0 disables retries) |
 | `HEARTH_TRANSCODE_CAPABILITY_PROBE_RETRY_DELAY_SECONDS` | `5` | Base delay between probe retries; attempt *n* waits *n* x this value |
 | `HEARTH_WATCHED_THRESHOLD` | `0.90` | Fraction of an item that counts as watched |
+| `HEARTH_PLAYBACK_SESSION_GAP_SECONDS` | `300` | Gap after which playback activity counts as a new session |
 | `HEARTH_STREAM_CHUNK_BYTES` | `524288` | Direct-play read size (512 KiB) |
+| `HEARTH_SUBTITLE_MAX_BYTES` | `4194304` | Maximum size of a served subtitle file (4 MiB) |
+| `HEARTH_TRANSCODE_AUDIO_BITRATE_KBPS` | `192` | Audio bitrate ceiling for transcoded audio (derived caps can lower it) |
 | `HEARTH_TRICKPLAY_ENABLED` | `false` | Generate hover-preview sprites on demand and expose them in `playback-info` |
 | `HEARTH_TRICKPLAY_INTERVAL_SECONDS` | `10` | Seconds between sprite frames (1-120) |
-| `HEARTH_TRICKPLAY_MAX_FRAMES` | `100` | Maximum frames per sprite; longer files are skipped |
-| `HEARTH_TRICKPLAY_CONCURRENCY` | `1` | In-process cap on simultaneous sprite generation |
-| `HEARTH_TRICKPLAY_DISK_BUDGET_MB` | `512` | Soft cap on total bytes under `HEARTH_TRANSCODE_DIR/trickplay` before new work |
+| `HEARTH_TRICKPLAY_MAX_FRAMES` | `100` | Maximum frames per sprite (1-1000); longer files are skipped |
+| `HEARTH_TRICKPLAY_CONCURRENCY` | `1` | In-process cap on simultaneous sprite generation (1-4) |
+| `HEARTH_TRICKPLAY_DISK_BUDGET_MB` | `512` | Soft cap on total bytes under `HEARTH_TRANSCODE_DIR/trickplay` before new work (16-8192) |
 | `HEARTH_TRICKPLAY_FRAME_WIDTH` | `320` | Sprite frame width in pixels (64-640) |
 | `HEARTH_TRICKPLAY_FRAME_HEIGHT` | `180` | Sprite frame height in pixels (64-640) |
 | `HEARTH_TRICKPLAY_COLUMNS` | `10` | Sprite grid columns (1-20) |
@@ -145,17 +162,32 @@ the container restarts; set the environment variables to make them permanent.
 
 ## Container filesystem
 
-The published image runs as UID/GID 1000 with a read-only root filesystem, all
-capabilities dropped, and `no-new-privileges`. Only these paths are writable:
+The image itself runs as UID/GID 1000. The Compose deployment adds a read-only
+root filesystem, all capabilities dropped, `no-new-privileges`, and the host
+render GID (default `105`, set `RENDER_GID` to your host's) as a supplementary
+group. Only these paths are writable:
 
 | Path | Mount | Contents |
 | --- | --- | --- |
 | `/config` | named volume | SQLite database, cached artwork, generated secret, backups |
-| `/transcode` | tmpfs | In-progress transcode segments (safe to lose) |
-| `/tmp` | tmpfs | Short-lived working files |
+| `/transcode` | tmpfs, `size=4g,mode=1777` | In-progress transcode segments and trickplay sprites (safe to lose) |
+| `/tmp` | tmpfs, `size=64m` | Short-lived working files |
 
 Media is mounted read-only. Library paths added in Hearth must resolve inside
 `HEARTH_MEDIA_DIR`.
+
+## Compose-only variables
+
+These are not app settings; `docker/compose.yaml` interpolates them on the
+host. They only take effect through Compose (or an equivalent `docker run`).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_HTTP_PORT` | `8000` | Host port published by Compose. The container always listens on `HEARTH_PORT` (default `8000`); this variable only changes the host side |
+| `MEDIA_DIR` | `/srv/media` | Host media directory mounted read-only at `/media` |
+| `RENDER_DEVICE` | `/dev/dri/renderD128` | Host VA-API render node passed into the container at the same path |
+| `RENDER_GID` | `105` | Host render group GID added as a supplementary group |
+| `TZ` | `UTC` | Container timezone (passed to the process environment) |
 
 ## Related guides
 

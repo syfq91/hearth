@@ -1,6 +1,11 @@
-# Hearth Reader Integration Guide (Phase 9 Frontend Reference)
+# Hearth Reader Integration Guide
 
-This document specifies the integration architecture, protocols, and recommended frontend libraries for embedding written works (EPUB ebooks, PDF documents, and CBZ/CBR comics and manga) into the Hearth web client in Phase 9.
+> **Status: implemented.** This contract describes the shipped web readers
+> (`web/src/lib/reader/`, format-gated routes under `web/src/routes/books/`)
+> against the `/api/v1/books` endpoints in `app/api/v1/books.py`. It was
+> written for Phase 9 frontend work and is kept current with the code.
+
+This document specifies the integration architecture, protocols, and frontend libraries used to embed written works (EPUB ebooks, PDF documents, and CBZ/CBR comics and manga) in the Hearth web client: `foliate-js` for EPUB and `pdfjs-dist` for PDF (see `web/package.json`).
 
 ---
 
@@ -15,8 +20,8 @@ Hearth serves written works through dedicated REST and streaming APIs under `/ap
 3. **On-Demand Comic Page Serving**:
    - `GET /api/v1/books/{id}/pages/{n}`: On-demand extraction and optional resizing (`?width={width}`) of the nth 1-indexed page from comic archives (CBZ/CBR/PDF) with server-side caching.
 4. **Reading Progress Sync**:
-   - `GET /api/v1/books/{id}/progress`: Fetches the current user's reading locator, percentage, device, and completion status.
-   - `PUT /api/v1/books/{id}/progress`: Persists reading progress using last-write-wins semantics.
+   - `GET /api/v1/books/{id}/progress`: Fetches the current user's reading locator, percentage, device, and completion status. When nothing is stored yet it returns `404` (`progress_not_found`) — treat that as "start fresh", not an error.
+   - `PUT /api/v1/books/{id}/progress`: Persists reading progress; the server overwrites unconditionally (arrival order wins — see §5).
 
 ### Authentication for Media Elements
 
@@ -145,13 +150,13 @@ To guarantee instantaneous page flips without network lag:
 
 - **Page Turn Debounce**: Debounce `PUT /api/v1/books/{id}/progress` by **1500 ms** to prevent hammering the server during rapid page skimming.
 - **Immediate Sync on Exit**:
-  - Listen to `visibilitychange` (`document.visibilityState === "hidden"`) and `beforeunload`.
-  - Use `navigator.sendBeacon` or `fetch` with `keepalive: true` to flush pending progress immediately without waiting for debounce timers.
+  - Listen to `visibilitychange` (`document.visibilityState === "hidden"`) and `pagehide`.
+  - Flush pending progress immediately without waiting for the debounce timer via `fetch(..., { keepalive: true })` carrying the `Authorization: Bearer` header. `navigator.sendBeacon` cannot set that header, and the progress endpoint accepts no query/body token (it is bearer-only), so beacons cannot be used here.
 
 ### Conflict Resolution
 
-- Reading progress follows **Last-Write-Wins (LWW)** governed by `BookProgress.updated_at`.
-- When switching devices (e.g. from Desktop Web to Mobile Tablet), the reader fetches `GET /api/v1/books/{id}/progress` on mount. If server `updated_at` is newer than local storage, prompt user or automatically resume from the server's locator.
+- The server applies **Last-Write-Wins by arrival order**: `PUT` overwrites the stored progress unconditionally and the request carries no `updated_at`, so a stale write from a second device still overwrites newer progress.
+- Clients therefore compare `updated_at` themselves: when switching devices (e.g. from Desktop Web to Mobile Tablet), the reader fetches `GET /api/v1/books/{id}/progress` on mount (a `404` means no stored progress). If the server's `updated_at` is newer than the local copy, resume from the server's locator; do not PUT the older local state over it.
 
 ### Auto-Completion
 

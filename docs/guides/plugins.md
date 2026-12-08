@@ -86,7 +86,7 @@ Every plugin directory must contain a valid `plugin.json` file conforming to the
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `id` | `string` | Unique reverse-DNS identifier (e.g. `org.hearth.plugins.tmdb`). Must match `^[a-z0-9]+(\.[a-z0-9_-]+)+$`. |
+| `id` | `string` | Unique reverse-DNS identifier (e.g. `org.hearth.plugins.tmdb`). Must match `^[a-zA-Z0-9_.-]{3,64}$`. |
 | `name` | `string` | Human-readable plugin name displayed in the UI. |
 | `version` | `string` | Semantic version string (e.g. `1.0.0`). |
 | `description` | `string` | Short summary of what the plugin does. |
@@ -121,13 +121,14 @@ stateDiagram-v2
 3. **Configuration**: Restores saved settings from SQLite `settings` table (`plugin.<id>`). If required fields are absent, plugin enters `CONFIG_REQUIRED` status.
 4. **Initialization**: If enabled, `await plugin.initialize()` is called.
 5. **Registration**: Active capabilities are registered into the server (e.g. `MetadataRegistry`).
-6. **Disposal**: When disabled, hot-reloaded, or on server shutdown, `await plugin.dispose()` is executed to cleanly release connections and background tasks.
+6. **Disposal**: When disabled or on server shutdown, `await plugin.dispose()` is executed to cleanly release connections and background tasks. Hot reload (`POST /api/v1/plugins/reload`) only rescans the directories and loads newly discovered plugins; it does not dispose already-loaded instances or prune plugins deleted from disk — restart the process for those.
 
 ### 3.2 Base Classes
 
 ```python
 from app.core.config import Settings
 from app.core.plugins.base import BasePlugin, PluginContext, PluginStatus
+from app.core.plugins.manifest import PluginManifest
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -138,8 +139,8 @@ class MyConfig(BaseModel):
 
 
 class MyPlugin(BasePlugin[MyConfig]):
-    def __init__(self, context: PluginContext) -> None:
-        super().__init__(context)
+    def __init__(self, context: PluginContext, manifest: PluginManifest) -> None:
+        super().__init__(context, manifest)
         self.config = MyConfig()
 
     async def initialize(self) -> None:
@@ -234,11 +235,12 @@ class MyScrobbler(ScrobblerPlugin[MyConfig]):
         completed_at: datetime,
         *,
         watched: bool = True,
+        source: str = "manual",
     ) -> None:
-        if watched:
-            await self.add_history(user_id, item_id, completed_at)
-        else:
-            await self.remove_history(user_id, item_id)
+        # Push (watched=True) this watch event to, or remove
+        # (watched=False) it from, the external service. `source` is
+        # "playback" for an auto-watch and "manual" for a user toggle.
+        ...
 ```
 
 Core queues one durable `scrobble.plugin` job per active scrobbler on every watched/unwatched state change, so the outbound request runs in the worker and never in a request or SQLite transaction. The payload carries `source: "playback"` for an auto-watch and `"manual"` for a toggle. Repeating the same state enqueues nothing. The handler re-reads persisted plugin configuration before each call, so admin changes made through the API reach a worker that started earlier. The job calls `scrobble()` with the media item id, the transition time and the source. A plugin maps that item to its service using `MediaItem.type`, `provider_ids`, and the parent series for seasons and episodes.
@@ -251,7 +253,7 @@ The plugin also imports Simkl history into Hearth. It implements both `task` and
 
 A plugin that needs durable background work can combine `TaskPlugin` with the `task` capability. Core registers one `plugin.task` job with payload `plugin_id`, `task`, `user_id` and `options`; its worker handler calls `run_task()`. `enqueue_plugin_task()` skips an identical pending job, so callers can enqueue from a request or a periodic tick without duplicates.
 
-A plugin with periodic work adds `ScheduledPlugin` and the `scheduled` capability. The worker starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default) and can enqueue `plugin.task` jobs. Scheduled plugins never run in the API process.
+A plugin with periodic work adds `ScheduledPlugin` and the `scheduled` capability. The standalone `hearth worker` starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default) and can enqueue `plugin.task` jobs. Scheduled loops do not run in the API process — including the embedded worker (`HEARTH_EMBED_WORKER=true`, the Compose default), which starts only the job worker, scan scheduler, and watcher. Deployments relying on scheduled plugins must run a standalone `hearth worker`.
 
 ```python
 class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[MyConfig]):
@@ -268,7 +270,7 @@ class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[
 
 ### 4.5 Client API Adapters (`api.router`)
 
-Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app. For example, the external **Jellyfin Compatibility** plugin (`hearth-plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
+Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app at process startup. Reloading plugins does not mount routers from newly discovered adapters; restart the process to pick those up. For example, the external **Jellyfin Compatibility** plugin (`hearth-plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
 
 ```python
 from app.core.plugins.base import ApiAdapterPlugin
@@ -312,7 +314,7 @@ When `PluginManager` discovers the plugin, `<plugin_dir>/vendor` is automaticall
 
 ### 6.1 Secret Fields
 Properties in `config_schema` annotated with `"secret": true` are treated as sensitive credentials (API keys, passwords, tokens).
-- When clients fetch `/api/v1/plugins/{id}/config`, secrets are masked (e.g. `••••••••abcd`).
+- When clients fetch `/api/v1/plugins/{id}/config`, secrets are masked to their last four characters (e.g. `…abcd`; values of four characters or fewer become `****`).
 - When updating via `PUT /api/v1/plugins/{id}/config`, submitting the unchanged masked value preserves the existing secret. Submitting an empty string `""` clears the secret.
 
 ### 6.2 Per-Library Provider Priorities
@@ -332,7 +334,7 @@ Operators can customize metadata provider priority on a per-library basis. While
 | `PUT` | `/api/v1/plugins/{plugin_id}/config` | Save updated configuration; triggers runtime reconfiguration. |
 | `POST`| `/api/v1/plugins/{plugin_id}/enable` | Enable plugin and register active capabilities. |
 | `POST`| `/api/v1/plugins/{plugin_id}/disable` | Disable plugin and unregister capabilities. |
-| `POST`| `/api/v1/plugins/reload` | Rescan plugin directories from disk without restarting server. |
+| `POST`| `/api/v1/plugins/reload` | Rescan plugin directories from disk and load newly discovered plugins (does not prune removed plugins or mount new adapter routers; restart for those). |
 
 ### 7.2 Web UI
 

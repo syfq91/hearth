@@ -100,8 +100,8 @@ Drivers, permissions, render GIDs, and verification commands are covered in the
 
 ## Running it long-term
 
-- **Update:** `docker compose -f docker/compose.yaml pull` then
-  `docker compose -f docker/compose.yaml up -d`. Migrations run automatically.
+- **Update:** `docker compose --env-file .env -f docker/compose.yaml pull` then
+  `docker compose --env-file .env -f docker/compose.yaml up -d`. Migrations run automatically.
 - **Back up:** use the `hearth backup` command or
   `POST /api/v1/admin/backup`; see
   [Backup and Upgrade](docs/guides/backup-and-upgrade.md). Back up `/config`, which

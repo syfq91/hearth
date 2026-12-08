@@ -62,7 +62,7 @@ configure. Run `npm run check` for Svelte/TypeScript diagnostics and
 ## Tests and checks
 
 ```bash
-uv run pytest                 # unit + integration suite
+uv run pytest                 # unit + integration + security (e2e opt-in, skipped by default)
 uv run pytest tests/unit      # fast subset
 uv run ruff check             # lint
 uv run ruff format --check    # formatting
@@ -101,6 +101,7 @@ Web checks:
 ```bash
 cd web
 npm run check
+npm run test:unit
 npm run build
 cd ..
 ./scripts/e2e.sh              # build the image and run Playwright against it
@@ -135,7 +136,7 @@ or `packages/client/src/schema.d.ts` whole. Use
 
 ## Verification
 
-Run every check that CI requires with one command:
+Run the full local gate with one command:
 
 ```bash
 ./scripts/verify.sh
@@ -143,8 +144,11 @@ HEARTH_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   # backend checks only
 ```
 
 It runs ruff format and lint, mypy, all three artifact checks, pytest, and the
-web type check plus static build. Individual commands above remain available
-for focused runs. `.github/workflows/ci.yml` is the source of truth.
+web type check, unit tests, and static build — the same commands CI runs
+locally. CI additionally builds the wheel and Docker image, runs the
+container backup/restore round-trip, and runs Playwright end-to-end specs.
+Individual commands above remain available for focused runs.
+`.github/workflows/ci.yml` is the source of truth.
 
 ## Developer test player
 
@@ -160,7 +164,7 @@ and is not part of production workflows (ADR 035).
 
 - ruff lint and format, strict mypy, the committed OpenAPI check, pytest, and
   a wheel build on Python 3.12;
-- Svelte type checks and a static SPA build;
+- Svelte type checks, web unit tests (`npm run test:unit`), and a static SPA build;
 - a Docker build with a health-contract smoke test, non-root user check, and a
   backup/restore round-trip;
 - Playwright end-to-end specs against a fresh container.
@@ -180,5 +184,5 @@ See the module layout in [architecture.md](architecture.md). The short version:
 | `app/core/` | settings, auth, errors, logging, security middleware |
 | `web/` | SvelteKit SPA |
 | `packages/client/` | generated TypeScript API types |
-| `tests/` | unit, integration, and container end-to-end tests |
+| `tests/` | unit, integration, security, and container end-to-end tests; fixtures |
 | `docs/` | operator guides, API reference, ADRs |

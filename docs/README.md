@@ -62,7 +62,7 @@ Active. Architecture, local workflows, and the HTTP contract.
 | [Frontend Decision](development/frontend-decision.md) | SvelteKit selection and frontend constraints |
 | [Reader Integration](development/reader-integration.md) | EPUB, PDF, and comic reader contract |
 | [Hardware Tests](development/hardware-tests.md) | VAAPI benchmark results |
-| [Jellyfin Control Bar Parity Plan](development/jellyfin-control-bar-parity-plan.md) | Proposed player control features adapted from Jellyfin Web |
+| [Jellyfin Control Bar Parity Plan](development/jellyfin-control-bar-parity-plan.md) | Jellyfin-adapted player controls (implemented; status record) |
 
 The four files named `*-audit.md` under `development/` are redirect stubs.
 The audits themselves live in [`archive/audits/`](archive/audits/).
@@ -74,6 +74,7 @@ match new work.
 
 | Document | Contents |
 | --- | --- |
+| [Archive Index](archive/README.md) | Index of the frozen archive documents below |
 | [Implementation Plan](archive/plan.md) | Phased architecture and agent implementation plan |
 | [Progress](archive/progress.md) | Phase-by-phase implementation history |
 | [Plugin System Plan](archive/plan-plugin-system.md) | Plugin architecture and rollout plan |
@@ -126,6 +127,7 @@ route, request model, or response model changes.
 - `packages/client/src/schema.d.ts` — `uv run python scripts/generate_client.py`
 - `docs/development/endpoint-index.md` — `uv run python scripts/export_endpoint_index.py`
 
-Each script supports `--check`. `./scripts/verify.sh` runs every check that CI
-runs, including these three. `docs/assets/` contains images referenced by the
-documentation.
+Each script supports `--check`. `./scripts/verify.sh` runs the full local gate,
+including these three; CI additionally builds the wheel and Docker image and
+runs the container and Playwright suites. `docs/assets/` contains images
+referenced by the documentation.

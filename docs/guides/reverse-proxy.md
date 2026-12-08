@@ -9,8 +9,9 @@ When exposing Hearth beyond your local home network, placing a reverse proxy in 
 Hearth requires several specific reverse proxy behaviors:
 1. **Server-Sent Events (SSE)** at `/api/v1/events`: The proxy must **disable response buffering** and immediately flush chunks to connected clients.
 2. **HTTP Range Requests** (`Range: bytes=...` / `206 Partial Content`): Required for video seeking, direct audio streaming, and comic book page reading. Proxies must pass through `Range` and `Content-Range` headers without caching partial chunks prematurely.
-3. **Large Request Body Limits**: Admin backup restoration (`POST /api/v1/admin/restore`) may upload SQLite archives several hundred megabytes in size. Set the proxy's maximum request body size appropriately (e.g. 500 MB+).
-4. **Header Forwarding**: Hearth relies on `X-Forwarded-For` and `X-Forwarded-Proto` to know client IPs for rate-limiting and logging.
+3. **Large Request Body Limits**: Admin backup restoration (`POST /api/v1/admin/restore`) may upload SQLite archives several hundred megabytes in size. Set the proxy's maximum request body size appropriately (e.g. 500 MB+) **and** raise Hearth's own cap: the app rejects bodies over `HEARTH_MAX_REQUEST_BODY_BYTES` (default 50 MiB) with HTTP 413 before the restore handler runs. Compose forwards `HEARTH_MAX_REQUEST_BODY_BYTES` from your `.env`.
+4. **Header Forwarding**: Hearth only honors `X-Forwarded-*` headers when `HEARTH_TRUST_PROXY_HEADERS=true` (the default is `false`, because the headers are trivially spoofable). Behind a trusted proxy, enable it — Compose forwards the variable — so client IPs used for rate-limiting and logging are the real ones. Note that `X-Forwarded-Proto` is set by the proxy hop itself; Hearth does not require it.
+5. **Metrics Endpoint**: When `HEARTH_METRICS_ENABLED=true`, `GET /metrics` has no authentication. Block it at the proxy or keep it on an internal route only.
 
 ---
 

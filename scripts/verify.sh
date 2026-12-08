@@ -27,10 +27,11 @@ printf '%s\n' '[verify] pytest'
 uv run pytest -q
 
 if [ "${HEARTH_VERIFY_SKIP_WEB:-0}" != "1" ]; then
-  printf '%s\n' '[verify] web type check and build'
+  printf '%s\n' '[verify] web type check, unit tests and build'
   (
     cd web
     npm run check
+    npm run test:unit
     npm run build
   )
 else

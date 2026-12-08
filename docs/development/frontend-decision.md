@@ -1,8 +1,9 @@
 # Hearth Frontend Decision (Phase 9, Step 1)
 
-> **Status: RECOMMENDATION PENDING HUMAN APPROVAL.** Per the implementation plan,
-> Phase 9 Step 1 ends with a recommendation; no frontend code is written until
-> this document is approved. Date: 2026-10-28.
+> **Status: APPROVED AND IMPLEMENTED.** The human approved Option B — SvelteKit
+> as a static SPA — on 2026-10-28 (see §9). The web client in `web/` has shipped
+> against this decision since; this document is kept as the decision record.
+> Date: 2026-10-28.
 >
 > **Later update (2026-12-05):** the 10-foot TV mode and its in-house spatial-focus
 > action described below were removed (ADR 078). The criteria and scorecard stay
@@ -13,14 +14,15 @@
 ## 1. Context
 
 Hearth's backend is complete and API-first through Phase 8: a stable OpenAPI
-schema (`docs/openapi.json`, 102 paths / 118 operations), a generated typed
+schema (now 130 paths / 151 operations in `docs/openapi.json`), a generated typed
 client artifact (`packages/client/src/schema.d.ts` via `openapi-typescript`),
 HLS fMP4 transcoding with `hls.js`-compatible playlists, native book APIs with
 EPUB/PDF/CBZ readers (`docs/development/reader-integration.md`), and SSE events. Phase 9
-must choose a frontend framework and build the first usable UI against that
-API, then prove it with Playwright e2e tests in CI, a `docker compose up` →
-watch-a-video first-run flow, and a Lighthouse performance score ≥ 80 on the
-home page.
+had to choose a frontend framework and build the first usable UI against that
+API, then prove it with Playwright e2e tests in CI and a `docker compose up` →
+watch-a-video first-run flow. (The plan's Lighthouse ≥ 80 home-page gate was
+never wired into CI or `scripts/verify.sh`; bundle size is tracked through the
+web type check/unit tests and static build instead.)
 
 The plan requires this decision to be made explicitly, on the record, before
 any scaffolding exists — so that the choice is never re-litigated mid-build.

@@ -79,8 +79,8 @@ the new head, and `./scripts/verify.sh` passes.
    API types type-only from `web/src/lib/api/types.ts` (`S['Name']`). Do not
    hand-roll `fetch` or parse errors differently.
 3. Keep `ssr = false` and keyboard/screen-reader affordances with visible focus.
-4. Run `npm run check`, then `npm run build` — the API serves `web/dist`.
-   Never edit or commit `web/dist`.
+4. Run `npm run check`, `npm run test:unit`, then `npm run build` — the API
+   serves `web/dist`. Never edit or commit `web/dist`.
 5. User-visible flow? Add or update a Playwright spec in `web/e2e/`.
 
 **Stop condition:** `./scripts/verify.sh` passes and the rebuilt SPA shows the

@@ -1,7 +1,19 @@
 # Jellyfin control bar feature parity plan
 
-**Status:** Proposed. Not approved. No code changed.
-**Date:** 2026-11-30
+**Status:** Implemented (Phases 0–5), with two recorded non-goals below.
+**Date:** 2026-11-30. **Implementation status verified:** 2026-12-08.
+
+Implemented: seekbar key handling and keyboard focus guard (P0/P4),
+chapter buttons/list/ticks with `PageUp`/`PageDown` (P1), aspect-ratio
+selection (`object-fit` follows the choice), configurable skip lengths and
+chrome hide delay edited on the Profile page (P2 — deviating from the planned
+compact-menu placement in §3; the hide delay currently takes effect from the
+next player mount), coming-up-next card (P3), stats panel (P3), Media Session
+actions (P4), opt-in trickplay sprites (P5), and pointer-drag scrubbing
+(planned as out of scope in §1, shipped later — see CHANGELOG). Not
+implemented, deliberately: remote/gamepad routing (TV mode and its gamepad
+bridge were removed, ADR 078) and chapter bubble images (the seekbar tooltip
+shows only the generic time-based trickplay sprite).
 **Scope:** `web/src/lib/components/VideoPlayer.svelte`, `web/src/lib/player/*`,
 `web/src/lib/chrome/*`, and the few FastAPI playback routes named below.
 **References:** [Jellyfin Video Player Guide](../reference/jellyfin-video-player-implementation-guide.md),

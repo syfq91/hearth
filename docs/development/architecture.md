@@ -1,8 +1,8 @@
 # Hearth Architecture
 
-Hearth is a single-node, self-hosted media server for movies, TV, music, and
-books. It is API-first: the backend is independent of any frontend choice until
-Phase 9.
+Hearth is a single-node, self-hosted media server for movies, TV, music,
+books, and comics. The backend is API-first; the SvelteKit SPA in `web/` is one
+client of that API, served by FastAPI as a static build.
 
 ## Runtime topology
 
@@ -42,7 +42,7 @@ concurrent streams is the design target; there is no horizontal scaling or Redis
 ```text
 app/
   main.py              FastAPI app factory, exception handlers, lifespan
-  cli.py               Typer: api, worker, migrate, create-admin
+  cli.py               Typer: api, worker, migrate, create-admin, backup, restore
   core/
     config.py          pydantic-settings, HEARTH_* environment
     logging.py         JSON logs, request-ID ContextVar
@@ -55,36 +55,56 @@ app/
     ratelimit.py       login sliding-window limiter
     ids.py             UUIDv7 generator
     system.py          ffmpeg/VAAPI/database health probes
-    plugins/           plugin manager, manifest parser, capability contracts
+    locks.py           process-local async locks
+    metrics.py         Prometheus text exposition counters
+    spa.py             static SPA file serving helpers
+    plugins/           plugin manager, manifest parser, capability contracts, storage
   api/
     v1/                admin, attachments, auth, books, collections, events, hls,
                        home, images, items, jobs, libraries, metadata, music,
                        playback, playlists, plugins, search, shows, stream,
-                       subtitles, system, users
+                       subtitles, system, trickplay, users
   db/
     base.py            declarative base, UTC datetime type, naming conventions
-    models.py          users, refresh tokens, libraries, settings, jobs, audit
+    models.py          users, tokens, libraries, catalog (items/files/people),
+                       music, books, playlists, collections, jobs, audit, settings
     session.py         async engine, SQLite pragmas, request sessions
     migrate.py         locked Alembic upgrade runner
     migrations/        Alembic environment and revisions
   services/
     audit.py           append-only admin audit entries
+    backup.py          online SQLite backup/restore archives
+    events.py          SSE event construction over the jobs table
     libraries.py       media-root path validation
-    scanner/           walkers, watchers, matchers
-    metadata/          registry, local baseline provider, matcher (online providers are plugins)
-    media/             ffprobe wrapper, tags, book readers
-    transcode/         capabilities, decision engine, builder, sessions
-    images/            fetch, resize, cache, BlurHash
-    jobs/              handler registry, no-op job, durable worker
-  workers/             reserved for future worker-only modules
+    playback_state.py  progress/watch-state writes and locks
+    playback_sessions.py active playback session tracking
+    ratings.py         item ratings
+    runtime_settings.py DB-persisted runtime settings overlay
+    shows.py           series/season/episode read helpers
+    streaming.py       direct-stream helpers
+    subtitles.py       subtitle extraction and delivery helpers
+    scanner/           walker, watcher, hashing, filename/tag parsing, scheduler
+    metadata/          registry, local provider, matching, provider cache, URL parsing
+                       (online providers are plugins)
+    media/             ffprobe wrapper, tags/titles/genres, attachments, segments,
+                       availability, book helpers
+    transcode/         capabilities, codecs, profile/targets, decision engine,
+                       builder, sessions
+    images/            fetch, resize, cache, BlurHash pipeline
+    jobs/              handler registry, job types, durable worker
+    notifications/     server-event fan-out to notification plugins
+    scrobbling/        ListenBrainz submission and scrobbler-plugin dispatch
+    trickplay/         hover-preview sprite generation jobs and access checks
+  workers/             placeholder package; the worker lives in services/jobs/worker.py
 plugins/               built-in standalone plugins (TMDB, MusicBrainz, Open Library,
                        Google Books)
 tests/
   unit/ integration/ security/ e2e/ fixtures/
-docker/                Dockerfile, compose.yaml
+docker/                Dockerfile, compose.yaml, examples/ (Caddy, Traefik)
 docs/                  guides/, development/, reference/, decisions/, design/,
-                       archive/, assets/, openapi.json
-scripts/               dev helpers, OpenAPI export, client generation, e2e runner
+                       archive/, assets/, attribution.md, openapi.json
+scripts/               OpenAPI/client/endpoint-index export, verify.sh, e2e.sh,
+                       generate_e2e_fixtures.sh, load_test.py
 ```
 
 ## Request lifecycle
@@ -131,7 +151,9 @@ startup any `running` row is returned to `pending`, which recovers work after a
 crash. Handler failures retry with capped exponential backoff; cancellation is
 cooperative through a callback. `GET /api/v1/events` streams job snapshots and
 updates as SSE by polling the table, so it works across the API/worker process
-boundary. Only administrators may enqueue, inspect, cancel or stream jobs.
+boundary. Enqueuing, inspecting, and cancelling jobs require an administrator;
+the events stream accepts any authenticated user (broadcast playback events
+are filtered to the caller's own user id for non-admins).
 
 ## Catalog read API
 
@@ -186,7 +208,7 @@ temporary paths. Defaults assume the container filesystem contract:
 ```json
 {
   "status": "ok",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "database": {"status": "ok", "detail": null},
   "ffmpeg": {"status": "ok", "detail": null, "version": "7.1.5-0+deb13u1"},
   "vaapi": {"status": "ok", "detail": null, "device": "/dev/dri/renderD128",
@@ -208,9 +230,12 @@ themselves never create or migrate it.
   real ffprobe where the claim under test is about probing (scanner, matching,
   read API). Acceptance tests for scan cost and duration live in
   `tests/integration/test_phase2_acceptance.py`.
-- Hardware-dependent tests will be marked `@pytest.mark.vaapi`.
+- Hardware-dependent tests are marked `@pytest.mark.vaapi`
+  (`tests/integration/test_phase7_acceptance.py`).
 - CI runs ruff (lint and format), strict mypy, pytest and a wheel build on
-  Python 3.12, then builds the image and asserts the CPU-only health contract
-  and non-root identity.
+  Python 3.12; a web job (type check, unit tests, static build); a container
+  job that builds the image, asserts the CPU-only health contract and
+  non-root identity, and round-trips backup/restore through `tests/e2e/`; and
+  a Playwright job against a fresh container.
 - Hardware verification is manual on the real server; results are recorded in
   `docs/archive/progress.md`.

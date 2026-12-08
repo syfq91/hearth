@@ -57,8 +57,8 @@ colors:
   danger: '#ff6b6b'
   warning: '#e6a23c'
   rating: '#eab308'
-  slider-track: 'rgba(255, 255, 255, 0.2)'
-  slider-buffered: 'rgba(255, 255, 255, 0.3)'
+  slider-track: 'rgba(255, 255, 255, 0.25)'
+  slider-buffered: 'rgba(255, 255, 255, 0.4)'
 
 typography:
   display-lg:
@@ -144,7 +144,7 @@ elevation:
 
 Hearth embodies the warmth, dependability, and intimacy of a home hearth. Built as a single-node, self-hosted media server for movies, TV series, music, books, and comics, its visual identity is strictly media-first and dark-only. The interface steps back into the shadows with deep obsidian and slate surfaces (`#0e1116`, `#161b22`), allowing vibrant cover art, photographic film stills, and album sleeves to command the screen. Accented with the radiant glow of fireplace ember orange (`#ff8a3d`), interactive elements feel lively and welcoming without fatiguing eyes during late-night home theater sessions.
 
-The design philosophy prioritizes zero-friction resumption and living room ergonomics. Unfinished media dominates the home view through kinetic, horizontal scroll-snapping shelves (`Continue watching`, `Continue reading`, `Next up`), giving household members instant one-click access back into their content. All geometry and typography are strictly proportional and rem-based, with full keyboard support and high-visibility sky-blue focus rings (`#7cc4ff`) so the interface stays operable from a sofa with a keyboard or on a touchscreen.
+The design philosophy prioritizes zero-friction resumption. Unfinished media dominates the home view through kinetic, horizontal scroll-snapping shelves (`Continue watching`, `Continue reading`, `Next up`), giving household members instant one-click access back into their content. All geometry and typography are strictly proportional and rem-based, with full keyboard support and high-visibility sky-blue focus rings (`#7cc4ff`). There is no separate TV/10-foot mode (ADR 078): standard keyboard focus and browser Tab order serve every screen size.
 
 ---
 
@@ -226,8 +226,8 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 
 ### Navigation & Topbar
 * **Sticky Topbar (`+layout.svelte`):**
-  - Docked to top: `position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border);`
-  - Brand logo: Ember accent color (`#ff8a3d`), `font-weight: 700; font-size: 1.1rem;`
+  - Docked to top: `position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border);`
+  - Brand logo: Ember accent color (`#ff8a3d`), `font-weight: 700; font-size: 1.15rem;`
   - Navigation links: Inline flex with Lucide icons (`16px`), muted text defaulting to `#9aa7b4`, transitioning to `#e6edf3` on hover and `font-weight: 600` on active route (`aria-current="page"`).
   - User Dropdown: Trigger button with avatar icon and chevron, popping an elevated container (`box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25)`).
 
@@ -242,11 +242,11 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 ### Dedicated Media Players & Readers
 * **Persistent Audio Dock (`AudioBar.svelte`):**
   - Docked to viewport bottom (`position: sticky; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--border);`).
-  - Contains track title, artist/album subtitle, transport controls (`SkipBack`, `Play/Pause`, `SkipForward`, `Square`), volume scrubber with custom thumb, and tabular timestamp counters.
+  - Contains track title, artist/album subtitle, a top-edge seek slider, transport controls (`SkipBack`, `Play/Pause`, `SkipForward`), repeat (off/all/one), shuffle and favourite toggles beside the volume scrubber, and tabular timestamp counters.
 * **Video Theater (`VideoPlayer.svelte`):**
-  - Full-screen immersion with Video.js and WebAssembly ASS/SSA canvas renderer (`jassub`).
+  - Full-screen immersion with a native HTML5 `<video>` element, `hls.js` for HLS modes, and the WebAssembly ASS/SSA canvas renderer (`jassub`, dynamically imported). Playback runs through `MediaAdapter`/`PlaybackController` layers; there is no Video.js dependency.
   - Overlay gradient controls (`rgba(0, 0, 0, 0.85)` to transparent).
-  - Stream mode badge: Pill chip indicating playback engine (`direct_play`, `remux`, `transcode`, `hw`).
+  - Stream mode badge: Pill chip indicating playback engine (`direct_play`, `remux_hls`, `transcode_hls`; displayed as Direct play / Remux / Transcoding).
 * **Book & Comic Readers (`EpubReader`, `PdfReader`, `ComicReader`):**
   - Full-bleed viewer with minimal floating pagination controls.
   - Comic reader supports single-page fit-width/fit-height modes against a pure `#000` canvas.
@@ -314,5 +314,5 @@ When prompting Stitch to generate new screens or components for Hearth, use evoc
 ### Incremental Iteration
 1. Maintain strict dark-mode-only aesthetics; never generate light-mode backgrounds or white canvas panels.
 2. Ensure all interactive controls have explicit `:focus-visible` states using `#7cc4ff`.
-3. Use exact domain terminology: `Continue watching`, `Continue reading`, `Next up`, `direct_play`, `remux`, `transcode`.
+3. Use exact domain terminology: `Continue watching`, `Continue reading`, `Next up`, `direct_play`, `remux_hls`, `transcode_hls`.
 4. Keep cards responsive with horizontal scroll-snap on shelves rather than multi-row wraps for unfinished media.

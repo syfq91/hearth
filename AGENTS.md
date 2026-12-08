@@ -119,7 +119,7 @@ Local setup, command list, and generated-artifact workflow:
 - Svelte 5 runes only: `$state`, `$derived`, `$effect`, `$props`. Runes mode is
   forced for project files by `web/vite.config.ts`. Follow the existing
   `.svelte.ts` state modules (`auth.svelte.ts`, `player.svelte.ts`,
-  `media-token.svelte.ts`, `tv.svelte.ts`).
+  `media-token.svelte.ts`, and `player/*.svelte.ts`).
 - Routes live under `web/src/routes`; shared components under
   `web/src/lib/components`; shared logic under `web/src/lib`. `+layout.ts` sets
   `ssr = false`, bootstraps auth, and redirects anonymous users to `/login`.
@@ -192,7 +192,7 @@ Local setup, command list, and generated-artifact workflow:
 2. If any route, request model, or response model changed: regenerate
    `docs/openapi.json`, `packages/client/src/schema.d.ts`, and
    `docs/development/endpoint-index.md`, then commit all three.
-3. If the web app changed: run `npm run check && npm run build` in `web/`;
+3. If the web app changed: run `npm run check && npm run test:unit && npm run build` in `web/`;
    `web/dist` is gitignored and must never be edited or committed.
 4. If user-visible behavior or a contract changed, update the relevant docs
    (`docs/development/api.md`, `docs/guides/configuration.md`, `CHANGELOG.md`, ADRs).
