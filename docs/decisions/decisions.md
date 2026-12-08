@@ -98,6 +98,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 073: ReplayGain Is Opt-In to Preserve Background Playback](#adr-073-replaygain-is-opt-in-to-preserve-background-playback)
 - [ADR 074: Web Build Target ES2022](#adr-074-web-build-target-es2022)
 - [ADR 078: Remove 10-Foot TV Mode](#adr-078-remove-10-foot-tv-mode)
+- [ADR 079: Configurable Album Genre Source](#adr-079-configurable-album-genre-source)
 
 ## Current constraints
 
@@ -1061,6 +1062,49 @@ Check these before proposing a change in the affected area.
     authorization model.
   - Add image renditions to the HLS master playlist: rejected because ADR 071
     keeps one VOD rendition per stream and clients would download unused data.
+
+## ADR 079: Configurable Album Genre Source
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Context:**
+  Music genres were derived only from MusicBrainz during metadata matching.
+  `read_audio_tags` already parsed embedded genre tags (ID3 `TCON`, Vorbis
+  `genre`, MP4 `©gen`, APEv2 `Genre`) into `AudioTags.genres`, but the music
+  scanner discarded them, so a library with clean tags still showed no genres
+  without MusicBrainz enabled. `_apply_genres` deletes and rewrites an item's
+  `item_genres` rows, so only one writer may own an item's genres or they will
+  overwrite each other. Albums also leave the matcher once marked `matched`,
+  so a later tag edit would never reach the catalog.
+
+- **Decision:**
+  - Add `HEARTH_MUSIC_GENRE_SOURCE` (`provider`, `file`, `prefer_file`; default
+    `prefer_file`), persisted as a runtime setting and editable under
+    **Admin → General & Metadata** via `GET`/`PUT /api/v1/admin/settings`.
+  - `prefer_file` uses the union of an album's track genre tags, falling back to
+    provider genres when no track carries one. `file` uses tags only and clears
+    provider genres. `provider` preserves the previous behaviour.
+  - Genre association writes live in one helper
+    (`app/services/media/genres.py::replace_item_genres`) used by both the
+    matcher and the scanner, keeping the single-writer rule.
+  - The scanner syncs file genres for music libraries on every scan: changed and
+    new track files refresh their album, and a per-library marker
+    (`music.genre_source_sync.<library_id>`) records the last synced source so
+    switching the setting backfills every album exactly once.
+  - Artists keep provider-only genres; tag genres are not synthesised for them.
+
+- **Alternatives Considered:**
+  - Write tag genres during the scan only: rejected because the matcher's
+    `_apply_genres` would delete them on the next match, and `prefer_file` needs
+    the provider as a fallback.
+  - Derive genres in the API layer: rejected because genres are stored relations
+    with their own table and are shared across surfaces (albums, home, search).
+  - Requeue albums for matching on a tag change: rejected because matching
+    re-fetches providers and re-applies unrelated metadata; the tag sync is
+    local and cheap.
+  - Default to `provider`: rejected because the docs already state local
+    metadata wins over online providers, and file tags are the authoritative
+    user intent.
 
 ## ADR 078: Remove 10-Foot TV Mode
 

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Album genres can now come from embedded file tags. The new `HEARTH_MUSIC_GENRE_SOURCE` setting (also under **Admin → General & Metadata**) chooses `prefer_file` (default: union of track genre tags with MusicBrainz as fallback), `file` (tags only), or `provider` (previous MusicBrainz-only behaviour). Switching the source backfills every album once on the next scan, and tag edits on already-matched albums refresh on the following scan.
 - Chapter-based media segment classification (`intro`, `outro`, `recap`, `preview`, `commercial`): `PlaybackInfoResponse.segments` classifies embedded `ffprobe` chapter titles into typed time ranges, and the video player renders an accessible **Skip** button while playback is inside a segment.
 - Opt-in trickplay hover previews. When `HEARTH_TRICKPLAY_ENABLED` is on, a cache miss queues a bounded `trickplay.generate` job; the resulting sprite is exposed in `playback-info` and served through a scoped media-token endpoint. The seekbar shows the matching frame above the time tooltip and falls back to the plain tooltip while generation is pending (ADR 077).
 - Video keyboard shortcuts now include digits 0-9 for 0-90% seeks, `Home`/`End` for the timeline ends, `,`/`.` for approximate one-frame steps and `Shift+,`/`Shift+.` for playback-speed steps. All decisions live in a pure resolver with the existing focus guard.

@@ -63,6 +63,7 @@ without it, existing sessions and media URLs become invalid after a restore.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `HEARTH_METADATA_MATCH_THRESHOLD` | `0.80` | Minimum confidence for an automatic match |
+| `HEARTH_MUSIC_GENRE_SOURCE` | `prefer_file` | Album genres: `provider` (MusicBrainz only), `file` (embedded tags only), or `prefer_file` (tags, provider fallback) |
 | `HEARTH_LISTENBRAINZ_ENABLED` | `true` | ListenBrainz scrobbling support |
 
 Online metadata providers (TMDB, MusicBrainz, Open Library, Google Books) are
@@ -81,6 +82,15 @@ named after the archive (for example `Watchmen #1.xml` alongside
 precedence over OPF sidecars. Artwork downloads are restricted
 to an allowlist (`HEARTH_IMAGE_ALLOWED_HOSTS`) and capped by size; see
 `app/core/config.py` for the image and provider timeouts.
+
+Album genres follow `HEARTH_MUSIC_GENRE_SOURCE` (also editable under
+**Admin → General & Metadata**). With the default `prefer_file`, genres are the
+union of the embedded genre tags across an album's tracks, falling back to the
+metadata provider (MusicBrainz) when no track carries a tag. `file` uses tags
+only and clears provider-sourced genres; `provider` keeps the old
+MusicBrainz-only behaviour. Changing the setting backfills every album once on
+the library's next scan, and later tag edits on an already-matched album are
+picked up on the following scan.
 
 The **Admin → Plugins** tab stores each provider's API key and enabled state in
 the database. Both the API and the worker read plugin configuration, so changes
