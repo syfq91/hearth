@@ -51,13 +51,16 @@ test('malformed JSON and invalid fields fall back to defaults', () => {
 
 test('partial valid values are preserved and missing fields filled', () => {
 	assert.deepEqual(
-		normalizeSubtitleStyle({ fontSize: 'large', color: 'yellow' }),
+		normalizeSubtitleStyle({ fontSize: 'large', color: 'yellow', bottomOffset: 12 }),
 		{
 			...DEFAULT_SUBTITLE_STYLE,
 			fontSize: 'large',
-			color: 'yellow'
+			color: 'yellow',
+			bottomOffset: 12
 		}
 	);
+	assert.equal(normalizeSubtitleStyle({ bottomOffset: 99 }).bottomOffset, 25);
+	assert.equal(normalizeSubtitleStyle({ bottomOffset: 0 }).bottomOffset, 2);
 });
 
 test('saving and loading round-trips valid style preferences', () => {
@@ -67,7 +70,8 @@ test('saving and loading round-trips valid style preferences', () => {
 		color: 'cyan' as const,
 		bgOpacity: 0.25 as const,
 		edge: 'outline' as const,
-		fontFamily: 'mono' as const
+		fontFamily: 'mono' as const,
+		bottomOffset: 10
 	};
 	saveSubtitleStyle(custom, storage);
 	assert.deepEqual(loadSubtitleStyle(storage), custom);
@@ -87,9 +91,10 @@ test('subtitleCueCssVars maps preferences to CSS values', () => {
 		color: 'yellow',
 		bgOpacity: 0.5,
 		edge: 'none',
-		fontFamily: 'serif'
+		fontFamily: 'serif',
+		bottomOffset: null
 	});
-	assert.equal(vars.fontSize, '125%');
+	assert.equal(vars.fontSize, '250%');
 	assert.equal(vars.color, '#fde047');
 	assert.equal(vars.background, 'rgba(0, 0, 0, 0.5)');
 	assert.equal(vars.textShadow, 'none');

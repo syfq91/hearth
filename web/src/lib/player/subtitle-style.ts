@@ -18,21 +18,27 @@ export interface SubtitleStylePreferences {
 	bgOpacity: SubtitleBgOpacity;
 	edge: SubtitleEdgeStyle;
 	fontFamily: SubtitleFontFamily;
+	/** Percentage from bottom edge (`2`–`25`), or `null` for browser default (`auto`). */
+	bottomOffset: number | null;
 }
+
+export const SUBTITLE_BOTTOM_MIN = 2;
+export const SUBTITLE_BOTTOM_MAX = 25;
 
 export const DEFAULT_SUBTITLE_STYLE: SubtitleStylePreferences = {
 	fontSize: 'medium',
 	color: 'white',
 	bgOpacity: 0.75,
 	edge: 'drop-shadow',
-	fontFamily: 'sans'
+	fontFamily: 'sans',
+	bottomOffset: null
 };
 
 export const SUBTITLE_FONT_SIZES: { value: SubtitleFontSize; label: string; css: string }[] = [
-	{ value: 'small', label: 'Small', css: '85%' },
-	{ value: 'medium', label: 'Medium', css: '100%' },
-	{ value: 'large', label: 'Large', css: '125%' },
-	{ value: 'xlarge', label: 'Extra large', css: '150%' }
+	{ value: 'small', label: 'Small', css: '170%' },
+	{ value: 'medium', label: 'Medium', css: '200%' },
+	{ value: 'large', label: 'Large', css: '250%' },
+	{ value: 'xlarge', label: 'Extra large', css: '300%' }
 ];
 
 export const SUBTITLE_COLORS: { value: SubtitleColor; label: string; css: string }[] = [
@@ -87,6 +93,12 @@ function pickOption<T>(
 	return options.some((opt) => opt.value === raw) ? (raw as T) : fallback;
 }
 
+function normalizeBottomOffset(raw: unknown): number | null {
+	if (raw === null || raw === undefined) return null;
+	if (typeof raw !== 'number' || !Number.isFinite(raw)) return DEFAULT_SUBTITLE_STYLE.bottomOffset;
+	return Math.round(Math.min(SUBTITLE_BOTTOM_MAX, Math.max(SUBTITLE_BOTTOM_MIN, raw)));
+}
+
 /** Validate raw parsed JSON into a complete `SubtitleStylePreferences`. */
 export function normalizeSubtitleStyle(value: unknown): SubtitleStylePreferences {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -102,7 +114,8 @@ export function normalizeSubtitleStyle(value: unknown): SubtitleStylePreferences
 			record.fontFamily,
 			SUBTITLE_FONT_FAMILIES,
 			DEFAULT_SUBTITLE_STYLE.fontFamily
-		)
+		),
+		bottomOffset: normalizeBottomOffset(record.bottomOffset)
 	};
 }
 
@@ -143,7 +156,7 @@ export interface SubtitleCueCssVars {
 /** Resolve CSS custom property values for `video::cue` from preferences. */
 export function subtitleCueCssVars(style: SubtitleStylePreferences): SubtitleCueCssVars {
 	const fontSize =
-		SUBTITLE_FONT_SIZES.find((o) => o.value === style.fontSize)?.css ?? '100%';
+		SUBTITLE_FONT_SIZES.find((o) => o.value === style.fontSize)?.css ?? '200%';
 	const color = SUBTITLE_COLORS.find((o) => o.value === style.color)?.css ?? '#ffffff';
 	const textShadow =
 		SUBTITLE_EDGE_STYLES.find((o) => o.value === style.edge)?.css ??

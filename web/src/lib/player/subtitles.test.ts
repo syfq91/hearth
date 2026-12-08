@@ -275,7 +275,7 @@ test('re-applying the mounted track keeps it loaded', async () => {
 	}
 });
 
-test('setChromeVisible lifts default native cues above the seekbar and keeps a bottom margin when hidden', async () => {
+test('setChromeVisible and setBottomOffset position default cues and restore them', async () => {
 	const env = mockTrackEnvironment();
 	try {
 		const manager = new SubtitleManager({ video: env.video });
@@ -301,14 +301,24 @@ test('setChromeVisible lifts default native cues above the seekbar and keeps a b
 		manager.setChromeVisible(true);
 		assert.strictEqual(defaultCue.snapToLines, false);
 		assert.strictEqual(defaultCue.lineAlign, 'end');
-		assert.strictEqual(defaultCue.line, 80);
+		assert.strictEqual(defaultCue.line, 86);
 		assert.strictEqual(customCue.line, 10);
 
 		manager.setChromeVisible(false);
+		assert.strictEqual(defaultCue.snapToLines, true);
+		assert.strictEqual(defaultCue.lineAlign, 'start');
+		assert.strictEqual(defaultCue.line, 'auto');
+		assert.strictEqual(customCue.line, 10);
+
+		manager.setBottomOffset(8);
 		assert.strictEqual(defaultCue.snapToLines, false);
 		assert.strictEqual(defaultCue.lineAlign, 'end');
-		assert.strictEqual(defaultCue.line, 93);
+		assert.strictEqual(defaultCue.line, 92);
 		assert.strictEqual(customCue.line, 10);
+
+		manager.setBottomOffset(null);
+		assert.strictEqual(defaultCue.snapToLines, true);
+		assert.strictEqual(defaultCue.line, 'auto');
 	} finally {
 		env.restore();
 	}

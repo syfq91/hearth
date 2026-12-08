@@ -3,6 +3,8 @@
 	import {
 		DEFAULT_SUBTITLE_STYLE,
 		SUBTITLE_BG_OPACITIES,
+		SUBTITLE_BOTTOM_MAX,
+		SUBTITLE_BOTTOM_MIN,
 		SUBTITLE_COLORS,
 		SUBTITLE_EDGE_STYLES,
 		SUBTITLE_FONT_FAMILIES,
@@ -150,6 +152,34 @@
 		</div>
 	</div>
 
+	<div class="group">
+		<div class="group-header">
+			<span class="group-label">Position (bottom margin)</span>
+			<span class="group-value">
+				{style.bottomOffset === null ? 'Auto' : `${style.bottomOffset}%`}
+			</span>
+		</div>
+		<div class="position-row">
+			<button
+				type="button"
+				class="opt-btn"
+				class:selected={style.bottomOffset === null}
+				onclick={() => update('bottomOffset', null)}
+			>
+				Auto
+			</button>
+			<input
+				type="range"
+				min={SUBTITLE_BOTTOM_MIN}
+				max={SUBTITLE_BOTTOM_MAX}
+				step="1"
+				value={style.bottomOffset ?? SUBTITLE_BOTTOM_MIN}
+				oninput={(e) => update('bottomOffset', Number.parseInt(e.currentTarget.value, 10))}
+				aria-label="Subtitle bottom margin percentage"
+			/>
+		</div>
+	</div>
+
 	<div class="footer">
 		<button type="button" class="reset-btn" onclick={reset}>
 			<RotateCcw size={14} />
@@ -216,8 +246,9 @@
 		border: 1px solid var(--border);
 		border-radius: 6px;
 		padding: 0.85rem 0.75rem;
+		font-size: 0.6rem;
 		text-align: center;
-		min-height: 3.2rem;
+		min-height: 3.4rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -233,6 +264,31 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
+	}
+
+	.group-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.group-value {
+		font-size: 0.75rem;
+		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.position-row {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.position-row input[type='range'] {
+		flex: 1;
+		accent-color: var(--accent);
+		cursor: pointer;
 	}
 
 	.group-label {

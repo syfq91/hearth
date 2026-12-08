@@ -180,6 +180,10 @@
 		subtitleManager?.setChromeVisible(chromeVisible);
 	});
 
+	$effect(() => {
+		subtitleManager?.setBottomOffset(subtitleStyle.bottomOffset);
+	});
+
 	/** Chapter markers normalised to the content timeline the seekbar uses. */
 	const chapterMarkers = $derived.by(() => {
 		if (!info || duration <= 0) return [];

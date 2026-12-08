@@ -68,6 +68,7 @@ export class SubtitleManager {
 		{ line: number | 'auto'; snapToLines: boolean; lineAlign?: 'start' | 'center' | 'end' }
 	>();
 	private chromeVisible = false;
+	private bottomOffset: number | null = null;
 	private fetchAbortController: AbortController | null = null;
 
 	public activeTrackId = $state<string | null>(null);
@@ -146,10 +147,17 @@ export class SubtitleManager {
 		}
 	}
 
-	/** Position default bottom-aligned native cues with a bottom margin, or above the seekbar when chrome is visible. */
+	/** Position default bottom-aligned native cues, or lift above the seekbar when chrome is visible. */
 	public setChromeVisible(visible: boolean): void {
 		if (this.chromeVisible === visible) return;
 		this.chromeVisible = visible;
+		this.applyNativeCuePosition();
+	}
+
+	/** Set custom bottom margin (% from bottom, or `null` for browser default). */
+	public setBottomOffset(offset: number | null): void {
+		if (this.bottomOffset === offset) return;
+		this.bottomOffset = offset;
 		this.applyNativeCuePosition();
 	}
 
@@ -175,11 +183,22 @@ export class SubtitleManager {
 				this.originalCueLines.set(cue, orig);
 			}
 			if (orig.line !== 'auto') continue;
-			cue.snapToLines = false;
-			if (cue.lineAlign !== undefined) {
-				cue.lineAlign = 'end';
+			if (this.bottomOffset !== null) {
+				const targetLine = 100 - this.bottomOffset;
+				cue.snapToLines = false;
+				if (cue.lineAlign !== undefined) cue.lineAlign = 'end';
+				cue.line = this.chromeVisible ? Math.min(targetLine, 86) : targetLine;
+			} else if (this.chromeVisible) {
+				cue.snapToLines = false;
+				if (cue.lineAlign !== undefined) cue.lineAlign = 'end';
+				cue.line = 86;
+			} else {
+				cue.snapToLines = orig.snapToLines;
+				if (cue.lineAlign !== undefined && orig.lineAlign !== undefined) {
+					cue.lineAlign = orig.lineAlign;
+				}
+				cue.line = orig.line;
 			}
-			cue.line = this.chromeVisible ? 80 : 93;
 			changed = true;
 		}
 		if (changed && track.mode === 'showing' && track.activeCues && track.activeCues.length > 0) {
