@@ -880,6 +880,21 @@
 						{/each}
 					{/if}
 					{#if openMenu === 'subtitle' || (openMenu === 'tracks' && (availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0))}
+						{#if !burnInSubtitles}
+							<div class="menu-heading" role="presentation">Appearance</div>
+							<button
+								type="button"
+								role="menuitem"
+								class="menu-item"
+								onclick={() => {
+									openMenu = null;
+									showSubSync = false;
+									showSubStyle = true;
+								}}
+							>
+								Subtitle style
+							</button>
+						{/if}
 						<div class="menu-heading" role="presentation">Subtitles</div>
 						<button
 							type="button"
@@ -915,21 +930,6 @@
 								{stream.title ?? stream.language ?? 'Subtitle'} (embedded)
 							</button>
 						{/each}
-						{#if !burnInSubtitles}
-							<div class="menu-heading" role="presentation">Appearance</div>
-							<button
-								type="button"
-								role="menuitem"
-								class="menu-item"
-								onclick={() => {
-									openMenu = null;
-									showSubSync = false;
-									showSubStyle = true;
-								}}
-							>
-								Subtitle style
-							</button>
-						{/if}
 					{/if}
 				{:else if openMenu === 'quality'}
 					<div class="menu-heading" role="presentation">Quality</div>

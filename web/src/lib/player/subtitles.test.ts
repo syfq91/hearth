@@ -301,7 +301,7 @@ test('setChromeVisible and setBottomOffset position default cues and restore the
 		manager.setChromeVisible(true);
 		assert.strictEqual(defaultCue.snapToLines, false);
 		assert.strictEqual(defaultCue.lineAlign, 'end');
-		assert.strictEqual(defaultCue.line, 86);
+		assert.strictEqual(defaultCue.line, 90);
 		assert.strictEqual(customCue.line, 10);
 
 		manager.setChromeVisible(false);

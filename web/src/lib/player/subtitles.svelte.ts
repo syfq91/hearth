@@ -161,10 +161,18 @@ export class SubtitleManager {
 		this.applyNativeCuePosition();
 	}
 
+	private chromeLine(): number {
+		const height = this.video?.clientHeight ?? 0;
+		if (height <= 0) return 90;
+		const pct = Math.round(100 - (96 / height) * 100);
+		return Math.max(82, Math.min(93, pct));
+	}
+
 	private applyNativeCuePosition(): void {
 		const track = this.activeTrackElement?.track;
 		const cues = track?.cues;
 		if (!track || !cues || cues.length === 0) return;
+		const chromeTargetLine = this.chromeLine();
 		let changed = false;
 		for (let i = 0; i < cues.length; i++) {
 			const cue = cues[i] as TextTrackCue & {
@@ -187,11 +195,11 @@ export class SubtitleManager {
 				const targetLine = 100 - this.bottomOffset;
 				cue.snapToLines = false;
 				if (cue.lineAlign !== undefined) cue.lineAlign = 'end';
-				cue.line = this.chromeVisible ? Math.min(targetLine, 86) : targetLine;
+				cue.line = this.chromeVisible ? Math.min(targetLine, chromeTargetLine) : targetLine;
 			} else if (this.chromeVisible) {
 				cue.snapToLines = false;
 				if (cue.lineAlign !== undefined) cue.lineAlign = 'end';
-				cue.line = 86;
+				cue.line = chromeTargetLine;
 			} else {
 				cue.snapToLines = orig.snapToLines;
 				if (cue.lineAlign !== undefined && orig.lineAlign !== undefined) {

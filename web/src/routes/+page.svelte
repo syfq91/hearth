@@ -116,7 +116,9 @@
 		<p class="banner" role="status">Some shelves failed to load: {home.error}</p>
 	{/if}
 
-	<Shelf title="Continue watching" items={home.continueWatching.items} directPlay overlay />
+	{#if home.continueWatching.items.length > 0}
+		<Shelf title="Continue watching" items={home.continueWatching.items} directPlay overlay />
+	{/if}
 
 	{#if home.continueReading.items.length > 0}
 		<section class="shelf" aria-label="Continue reading">
