@@ -2,8 +2,11 @@
 
 import hashlib
 import hmac
+import os
 import secrets
+import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.core.config import Settings
 
@@ -21,16 +24,35 @@ def load_or_create_secret(settings: Settings) -> str:
         return settings.secret_key
 
     path = settings.data_dir / _SECRET_FILE
-    if path.exists():
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        # O_EXCL makes concurrent first boots (API + worker) agree on one
+        # secret instead of last-write-wins with divergent keys.
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        existing = _read_existing_secret(path)
+        if existing is not None:
+            return existing
+        # Pre-existing but still empty after retries: no valid secret was
+        # ever committed, so populate the file ourselves.
+        fd = os.open(path, os.O_WRONLY | os.O_TRUNC, 0o600)
+
+    value = secrets.token_urlsafe(48)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(value + "\n")
+    return value
+
+
+def _read_existing_secret(path: Path) -> str | None:
+    """Read the persisted secret, briefly retrying while a concurrent
+    creator has opened the file but not yet written to it."""
+    for attempt in range(50):
         value = path.read_text(encoding="utf-8").strip()
         if value:
             return value
-
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    value = secrets.token_urlsafe(48)
-    path.write_text(value + "\n", encoding="utf-8")
-    path.chmod(0o600)
-    return value
+        if attempt < 49:
+            time.sleep(0.01)
+    return None
 
 
 def derive_key(secret: str, purpose: str) -> bytes:
