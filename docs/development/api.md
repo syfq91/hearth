@@ -457,6 +457,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/hls/{session_id}/stats` | GET | Viewer | Live FFmpeg transcode fps, speed, and pause state |
 | | `/api/v1/hls/{session_id}/stop` | POST | Viewer | Terminate active transcode session |
 | | `/api/v1/subtitles/{id}.vtt` | GET | Viewer | WebVTT subtitle track |
+| | `/api/v1/subtitles/{id}.ass` | GET | Viewer | Raw ASS/SSA sidecar for styled rendering (ASS/SSA sidecars only, else 404) |
 | | `/api/v1/media/{file_id}/subtitles/{index}.vtt` | GET | Viewer | Embedded subtitle extracted as WebVTT |
 | | `/api/v1/media/{file_id}/subtitles/{index}.ass` | GET | Viewer | Embedded subtitle extracted as ASS/SSA |
 | | `/api/v1/media/{file_id}/attachments/{idx}` | GET | Viewer | Container font attachment stream |

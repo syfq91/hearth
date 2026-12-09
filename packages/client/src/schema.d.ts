@@ -2520,6 +2520,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subtitles/{subtitle_id}.ass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Subtitle Ass
+         * @description Return a sidecar ASS/SSA subtitle in its raw form for styled rendering.
+         *
+         *     Only ``.ass``/``.ssa`` sidecars are served here; other formats 404 so a
+         *     client cannot mistake this route for the WebVTT conversion.
+         */
+        get: operations["get_subtitle_ass_api_v1_subtitles__subtitle_id__ass_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subtitles/{subtitle_id}.vtt": {
         parameters: {
             query?: never;
@@ -2529,11 +2552,7 @@ export interface paths {
         };
         /**
          * Get Subtitle
-         * @description Return a sidecar subtitle as WebVTT.
-         *
-         *     The id is opaque and only names a basename; the file itself is resolved
-         *     against the live sidecar list next to the registered video, so a stale or
-         *     forged id cannot escape the library.
+         * @description Return a sidecar subtitle as WebVTT (or raw bytes with ``?raw=true``).
          */
         get: operations["get_subtitle_api_v1_subtitles__subtitle_id__vtt_get"];
         put?: never;
@@ -10247,6 +10266,40 @@ export interface operations {
                     "audio/mp4": string;
                     "audio/mpeg": string;
                     "audio/ogg": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_subtitle_ass_api_v1_subtitles__subtitle_id__ass_get: {
+        parameters: {
+            query?: {
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                subtitle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Raw ASS/SSA subtitle file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/x-ssa": string;
                 };
             };
             /** @description Validation Error */

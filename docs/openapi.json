@@ -17061,9 +17061,75 @@
         ]
       }
     },
+    "/api/v1/subtitles/{subtitle_id}.ass": {
+      "get": {
+        "description": "Return a sidecar ASS/SSA subtitle in its raw form for styled rendering.\n\nOnly ``.ass``/``.ssa`` sidecars are served here; other formats 404 so a\nclient cannot mistake this route for the WebVTT conversion.",
+        "operationId": "get_subtitle_ass_api_v1_subtitles__subtitle_id__ass_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subtitle_id",
+            "required": true,
+            "schema": {
+              "title": "Subtitle Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Media access token",
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Media access token",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/x-ssa": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Raw ASS/SSA subtitle file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Subtitle Ass",
+        "tags": [
+          "subtitles"
+        ]
+      }
+    },
     "/api/v1/subtitles/{subtitle_id}.vtt": {
       "get": {
-        "description": "Return a sidecar subtitle as WebVTT.\n\nThe id is opaque and only names a basename; the file itself is resolved\nagainst the live sidecar list next to the registered video, so a stale or\nforged id cannot escape the library.",
+        "description": "Return a sidecar subtitle as WebVTT (or raw bytes with ``?raw=true``).",
         "operationId": "get_subtitle_api_v1_subtitles__subtitle_id__vtt_get",
         "parameters": [
           {

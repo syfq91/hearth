@@ -758,13 +758,18 @@ def subtitle_responses(
     responses: list[SubtitleResponse] = []
     for path in discover_subtitles(video_path):
         subtitle_id = encode_subtitle_id(file_id, path.name)
+        suffix = path.suffix.casefold()
+        # ASS/SSA sidecars advertise their raw endpoint so styled clients
+        # (JASSUB, ass-media) render positioning/fonts; everything else is
+        # served as the WebVTT conversion.
+        extension = "ass" if suffix in (".ass", ".ssa") else "vtt"
         responses.append(
             SubtitleResponse(
                 id=subtitle_id,
                 name=path.name,
-                format=path.suffix.casefold().lstrip("."),
+                format=suffix.lstrip("."),
                 language=subtitle_language(video_path, path),
-                url=f"/api/v1/subtitles/{subtitle_id}.vtt{query}",
+                url=f"/api/v1/subtitles/{subtitle_id}.{extension}{query}",
             )
         )
     return responses

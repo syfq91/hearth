@@ -1,4 +1,4 @@
-"""Serve external sidecar subtitles converted to WebVTT."""
+"""Serve external sidecar subtitles as WebVTT, or raw ASS for styled rendering."""
 
 import asyncio
 import logging
@@ -198,34 +198,17 @@ async def get_embedded_subtitle_ass(
     return await _embedded_subtitle_response(media_file, stream_index, "ass", settings)
 
 
-@router.get(
-    "/subtitles/{subtitle_id}.vtt",
-    response_class=Response,
-    responses={
-        200: {
-            "description": "WebVTT subtitle file",
-            "content": {"text/vtt": {"schema": {"type": "string"}}},
-        }
-    },
-)
-async def get_subtitle(
+async def _load_sidecar(
+    session: AsyncSession,
+    viewer: Viewer,
+    settings: Settings,
     subtitle_id: str,
-    viewer: ViewerDep,
-    settings: SettingsDep,
-    session: SessionDep,
-    raw: bool = False,
-    shift_ms: int = Query(
-        default=0,
-        ge=-60_000,
-        le=60_000,
-        description="Shift cue timestamps by this many milliseconds; positive is later.",
-    ),
-) -> Response:
-    """Return a sidecar subtitle as WebVTT.
+) -> tuple[Path, str]:
+    """Resolve a sidecar subtitle id to its decoded text.
 
     The id is opaque and only names a basename; the file itself is resolved
     against the live sidecar list next to the registered video, so a stale or
-    forged id cannot escape the library.
+    forged id cannot escape the library. Returns the sidecar path and text.
     """
     ref = decode_subtitle_id(subtitle_id)
     if ref is None:
@@ -257,7 +240,34 @@ async def get_subtitle(
     except OSError:
         raise NotFoundError(_NOT_FOUND, code="subtitle_not_found") from None
 
-    decoded = decode_subtitle_bytes(data)
+    return sidecar, decode_subtitle_bytes(data)
+
+
+@router.get(
+    "/subtitles/{subtitle_id}.vtt",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "WebVTT subtitle file",
+            "content": {"text/vtt": {"schema": {"type": "string"}}},
+        }
+    },
+)
+async def get_subtitle(
+    subtitle_id: str,
+    viewer: ViewerDep,
+    settings: SettingsDep,
+    session: SessionDep,
+    raw: bool = False,
+    shift_ms: int = Query(
+        default=0,
+        ge=-60_000,
+        le=60_000,
+        description="Shift cue timestamps by this many milliseconds; positive is later.",
+    ),
+) -> Response:
+    """Return a sidecar subtitle as WebVTT (or raw bytes with ``?raw=true``)."""
+    sidecar, decoded = await _load_sidecar(session, viewer, settings, subtitle_id)
     if raw:
         media_type = "text/x-ssa" if sidecar.suffix.casefold() in (".ass", ".ssa") else "text/plain"
         return Response(
@@ -281,6 +291,37 @@ async def get_subtitle(
             "Cache-Control": "private, max-age=0, must-revalidate",
             "X-Content-Type-Options": "nosniff",
         },
+    )
+
+
+@router.get(
+    "/subtitles/{subtitle_id}.ass",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Raw ASS/SSA subtitle file",
+            "content": {"text/x-ssa": {"schema": {"type": "string"}}},
+        }
+    },
+)
+async def get_subtitle_ass(
+    subtitle_id: str,
+    viewer: ViewerDep,
+    settings: SettingsDep,
+    session: SessionDep,
+) -> Response:
+    """Return a sidecar ASS/SSA subtitle in its raw form for styled rendering.
+
+    Only ``.ass``/``.ssa`` sidecars are served here; other formats 404 so a
+    client cannot mistake this route for the WebVTT conversion.
+    """
+    sidecar, decoded = await _load_sidecar(session, viewer, settings, subtitle_id)
+    if sidecar.suffix.casefold() not in (".ass", ".ssa"):
+        raise NotFoundError(_NOT_FOUND, code="subtitle_not_found")
+    return Response(
+        content=decoded,
+        media_type="text/x-ssa",
+        headers=_SUBTITLE_HEADERS,
     )
 
 

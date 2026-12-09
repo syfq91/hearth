@@ -127,18 +127,25 @@ async def test_item_detail_lists_sidecars_and_serves_webvtt(
     assert "Hello from SRT" in served.text
 
     ass_track = next(track for track in subtitles if track["format"] == "ass")
+    # ASS sidecars advertise the raw .ass endpoint for styled rendering.
+    assert ".ass" in ass_track["url"]
     served_ass = await api_client.get(ass_track["url"], headers=_bearer(admin))
     assert served_ass.status_code == 200
-    assert "00:00:03.000 --> 00:00:04.000" in served_ass.text
+    assert served_ass.headers["content-type"].startswith("text/x-ssa")
+    assert served_ass.text == ASS
     assert "Hello from ASS" in served_ass.text
 
-    delimiter = "&" if "?" in ass_track["url"] else "?"
-    served_raw = await api_client.get(
-        f"{ass_track['url']}{delimiter}raw=true", headers=_bearer(admin)
-    )
-    assert served_raw.status_code == 200
-    assert served_raw.headers["content-type"].startswith("text/x-ssa")
-    assert served_raw.text == ASS
+    # The WebVTT conversion remains available on the .vtt route.
+    vtt_url = ass_track["url"].replace(".ass", ".vtt", 1)
+    served_vtt = await api_client.get(vtt_url, headers=_bearer(admin))
+    assert served_vtt.status_code == 200
+    assert "00:00:03.000 --> 00:00:04.000" in served_vtt.text
+    assert "Hello from ASS" in served_vtt.text
+
+    # A non-ASS sidecar is not served from the .ass route.
+    srt_ass_url = srt_track["url"].replace(".vtt", ".ass", 1)
+    srt_as_ass = await api_client.get(srt_ass_url, headers=_bearer(admin))
+    assert srt_as_ass.status_code == 404
 
 
 async def test_subtitles_accept_scoped_media_tokens(
