@@ -148,6 +148,57 @@ def _parse_year_and_date(val: Any) -> tuple[int | None, str | None]:
     return year, release_date
 
 
+# MusicBrainz ID fields, keyed by every accepted tag-name spelling.
+_MBID_FIELD_BY_NAME: dict[str, str] = {
+    "musicbrainz track id": "musicbrainz_track_id",
+    "musicbrainz_trackid": "musicbrainz_track_id",
+    "musicbrainz release track id": "musicbrainz_release_track_id",
+    "musicbrainz_releasetrackid": "musicbrainz_release_track_id",
+    "musicbrainz artist id": "musicbrainz_artist_id",
+    "musicbrainz_artistid": "musicbrainz_artist_id",
+    "musicbrainz album id": "musicbrainz_album_id",
+    "musicbrainz_albumid": "musicbrainz_album_id",
+    "musicbrainz album artist id": "musicbrainz_album_artist_id",
+    "musicbrainz_albumartistid": "musicbrainz_album_artist_id",
+    "musicbrainz release group id": "musicbrainz_release_group_id",
+    "musicbrainz_releasegroupid": "musicbrainz_release_group_id",
+}
+_MBID_KEYS: tuple[tuple[str, str], ...] = (
+    ("musicbrainz_trackid", "musicbrainz_track_id"),
+    ("musicbrainz_releasetrackid", "musicbrainz_release_track_id"),
+    ("musicbrainz_artistid", "musicbrainz_artist_id"),
+    ("musicbrainz_albumid", "musicbrainz_album_id"),
+    ("musicbrainz_albumartistid", "musicbrainz_album_artist_id"),
+    ("musicbrainz_releasegroupid", "musicbrainz_release_group_id"),
+)
+_REPLAYGAIN_FIELDS: tuple[str, ...] = (
+    "replaygain_track_gain",
+    "replaygain_track_peak",
+    "replaygain_album_gain",
+    "replaygain_album_peak",
+)
+
+
+def _apply_named_tag(tags: AudioTags, name: str, text: str) -> None:
+    """Apply one free-form tag (ID3 TXXX / MP4custom) to MusicBrainz/ReplayGain fields."""
+    attr = _MBID_FIELD_BY_NAME.get(name)
+    if attr is not None:
+        setattr(tags, attr, text)
+        return
+    for field_name in _REPLAYGAIN_FIELDS:
+        if field_name in name:
+            setattr(tags, field_name, _parse_float(text))
+            return
+
+
+def _apply_lower_map_ids(tags: AudioTags, lower_map: dict[str, Any]) -> None:
+    """Apply MusicBrainz IDs and ReplayGain values from a lowercased tag map."""
+    for key, attr in _MBID_KEYS:
+        setattr(tags, attr, _clean_str(lower_map.get(key)))
+    for field_name in _REPLAYGAIN_FIELDS:
+        setattr(tags, field_name, _parse_float(lower_map.get(field_name)))
+
+
 def _extract_id3(id3: ID3, tags: AudioTags) -> None:
     # Title
     if "TIT2" in id3:
@@ -208,26 +259,7 @@ def _extract_id3(id3: ID3, tags: AudioTags) -> None:
             text = _clean_str(getattr(frame, "text", None))
             if not text:
                 continue
-            if desc in ("musicbrainz track id", "musicbrainz_trackid"):
-                tags.musicbrainz_track_id = text
-            elif desc in ("musicbrainz release track id", "musicbrainz_releasetrackid"):
-                tags.musicbrainz_release_track_id = text
-            elif desc in ("musicbrainz artist id", "musicbrainz_artistid"):
-                tags.musicbrainz_artist_id = text
-            elif desc in ("musicbrainz album id", "musicbrainz_albumid"):
-                tags.musicbrainz_album_id = text
-            elif desc in ("musicbrainz album artist id", "musicbrainz_albumartistid"):
-                tags.musicbrainz_album_artist_id = text
-            elif desc in ("musicbrainz release group id", "musicbrainz_releasegroupid"):
-                tags.musicbrainz_release_group_id = text
-            elif "replaygain_track_gain" in desc:
-                tags.replaygain_track_gain = _parse_float(text)
-            elif "replaygain_track_peak" in desc:
-                tags.replaygain_track_peak = _parse_float(text)
-            elif "replaygain_album_gain" in desc:
-                tags.replaygain_album_gain = _parse_float(text)
-            elif "replaygain_album_peak" in desc:
-                tags.replaygain_album_peak = _parse_float(text)
+            _apply_named_tag(tags, desc, text)
 
     # APIC cover art
     apic_frames: list[Any] = [f for f in id3.values() if isinstance(f, APIC)]
@@ -291,19 +323,7 @@ def _extract_vorbis(tags_map: Any, audio: Any, tags: AudioTags) -> None:
     if comp_val in ("1", "true", "True"):
         tags.compilation = True
 
-    # MusicBrainz
-    tags.musicbrainz_track_id = _clean_str(lower_map.get("musicbrainz_trackid"))
-    tags.musicbrainz_release_track_id = _clean_str(lower_map.get("musicbrainz_releasetrackid"))
-    tags.musicbrainz_artist_id = _clean_str(lower_map.get("musicbrainz_artistid"))
-    tags.musicbrainz_album_id = _clean_str(lower_map.get("musicbrainz_albumid"))
-    tags.musicbrainz_album_artist_id = _clean_str(lower_map.get("musicbrainz_albumartistid"))
-    tags.musicbrainz_release_group_id = _clean_str(lower_map.get("musicbrainz_releasegroupid"))
-
-    # ReplayGain
-    tags.replaygain_track_gain = _parse_float(lower_map.get("replaygain_track_gain"))
-    tags.replaygain_track_peak = _parse_float(lower_map.get("replaygain_track_peak"))
-    tags.replaygain_album_gain = _parse_float(lower_map.get("replaygain_album_gain"))
-    tags.replaygain_album_peak = _parse_float(lower_map.get("replaygain_album_peak"))
+    _apply_lower_map_ids(tags, lower_map)
 
     # Embedded cover from FLAC pictures attribute
     if hasattr(audio, "pictures") and audio.pictures:
@@ -372,26 +392,7 @@ def _extract_mp4(mp4: MP4Tags, tags: AudioTags) -> None:
         val_str = _clean_str(val)
         if not val_str:
             continue
-        if name in ("musicbrainz track id", "musicbrainz_trackid"):
-            tags.musicbrainz_track_id = val_str
-        elif name in ("musicbrainz release track id", "musicbrainz_releasetrackid"):
-            tags.musicbrainz_release_track_id = val_str
-        elif name in ("musicbrainz artist id", "musicbrainz_artistid"):
-            tags.musicbrainz_artist_id = val_str
-        elif name in ("musicbrainz album id", "musicbrainz_albumid"):
-            tags.musicbrainz_album_id = val_str
-        elif name in ("musicbrainz album artist id", "musicbrainz_albumartistid"):
-            tags.musicbrainz_album_artist_id = val_str
-        elif name in ("musicbrainz release group id", "musicbrainz_releasegroupid"):
-            tags.musicbrainz_release_group_id = val_str
-        elif "replaygain_track_gain" in name:
-            tags.replaygain_track_gain = _parse_float(val_str)
-        elif "replaygain_track_peak" in name:
-            tags.replaygain_track_peak = _parse_float(val_str)
-        elif "replaygain_album_gain" in name:
-            tags.replaygain_album_gain = _parse_float(val_str)
-        elif "replaygain_album_peak" in name:
-            tags.replaygain_album_peak = _parse_float(val_str)
+        _apply_named_tag(tags, name, val_str)
 
     # Embedded cover
     if "covr" in mp4 and mp4["covr"]:
@@ -432,17 +433,7 @@ def _extract_ape(ape: APEv2, tags: AudioTags) -> None:
     if comp_str in ("1", "true", "True"):
         tags.compilation = True
 
-    tags.musicbrainz_track_id = _clean_str(lower_map.get("musicbrainz_trackid"))
-    tags.musicbrainz_release_track_id = _clean_str(lower_map.get("musicbrainz_releasetrackid"))
-    tags.musicbrainz_artist_id = _clean_str(lower_map.get("musicbrainz_artistid"))
-    tags.musicbrainz_album_id = _clean_str(lower_map.get("musicbrainz_albumid"))
-    tags.musicbrainz_album_artist_id = _clean_str(lower_map.get("musicbrainz_albumartistid"))
-    tags.musicbrainz_release_group_id = _clean_str(lower_map.get("musicbrainz_releasegroupid"))
-
-    tags.replaygain_track_gain = _parse_float(lower_map.get("replaygain_track_gain"))
-    tags.replaygain_track_peak = _parse_float(lower_map.get("replaygain_track_peak"))
-    tags.replaygain_album_gain = _parse_float(lower_map.get("replaygain_album_gain"))
-    tags.replaygain_album_peak = _parse_float(lower_map.get("replaygain_album_peak"))
+    _apply_lower_map_ids(tags, lower_map)
 
     # Cover art
     cover_item = lower_map.get("cover art (front)")
