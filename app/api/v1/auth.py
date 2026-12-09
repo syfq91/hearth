@@ -29,6 +29,7 @@ from app.core.ids import uuid7
 from app.core.passwords import (
     hash_password,
     hash_password_async,
+    needs_rehash,
     validate_password,
     validate_username,
     verify_password_async,
@@ -246,6 +247,10 @@ async def login(
 
     limiter.reset(user_key)
     user.last_login_at = datetime.now(UTC)
+    # Transparent parameter upgrade: a successful verification is the only
+    # moment the plaintext is available, so rehash stale hashes here.
+    if needs_rehash(user.password_hash):
+        user.password_hash = await hash_password_async(payload.password)
     pair, _row = _issue_pair(
         session,
         user,

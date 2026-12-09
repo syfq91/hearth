@@ -89,6 +89,37 @@ async def test_login_accepts_valid_credentials_and_normalizes_username(
     assert response.status_code == 200
 
 
+async def test_login_rehashes_hash_with_stale_parameters(
+    api_client: httpx.AsyncClient,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    from argon2 import PasswordHasher
+
+    from app.core.passwords import needs_rehash, verify_password
+
+    await _setup(api_client)
+    # Downgrade the stored hash to weaker parameters (1 MiB, 1 iteration).
+    weak_hash = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1).hash(ADMIN["password"])
+    assert needs_rehash(weak_hash) is True
+    async with db_sessionmaker() as session:
+        user = await session.scalar(select(User).where(User.username == "admin"))
+        assert user is not None
+        user.password_hash = weak_hash
+        await session.commit()
+
+    await _login(api_client)
+
+    async with db_sessionmaker() as session:
+        user = await session.scalar(select(User).where(User.username == "admin"))
+        assert user is not None
+        assert user.password_hash != weak_hash
+        assert needs_rehash(user.password_hash) is False
+        assert verify_password(user.password_hash, ADMIN["password"]) is True
+
+    # The upgraded hash still authenticates.
+    await _login(api_client)
+
+
 async def test_login_rejects_bad_password_and_unknown_user(api_client: httpx.AsyncClient) -> None:
     await _setup(api_client)
 
