@@ -52,6 +52,11 @@ jobs:
       - name: Type check
         run: uv run mypy app plugins
 
+      - name: Audit production dependencies
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt -o "${RUNNER_TEMP}/prod-requirements.txt"
+          uv run pip-audit -r "${RUNNER_TEMP}/prod-requirements.txt"
+
       - name: Check committed OpenAPI schema
         run: uv run python scripts/export_openapi.py --check
 
