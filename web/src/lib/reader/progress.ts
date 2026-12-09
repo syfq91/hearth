@@ -5,7 +5,7 @@
  * by 1500ms, and flush immediately on `visibilitychange`/`pagehide` using a
  * keepalive request so a closed tab still lands its last locator.
  */
-import { api } from '../api/client';
+import { api, getAccessToken } from '../api/client';
 
 const DEBOUNCE_MS = 1500;
 
@@ -53,11 +53,13 @@ export class ProgressSync {
 		if (immediate) {
 			// A closing page cannot await a request: use keepalive fetch so the
 			// final locator still lands (sendBeacon cannot attach headers).
+			// Token comes from the API client's in-memory holder, the single
+			// source of truth also used by the normal (non-immediate) path.
 			void fetch(`/api/v1/books/${this.#bookId}/progress`, {
 				method: 'PUT',
 				headers: {
 					'Content-Type': 'application/json',
-					Authorization: `Bearer ${localStorage.getItem('hearth.access') ?? ''}`
+					Authorization: `Bearer ${getAccessToken() ?? ''}`
 				},
 				body,
 				keepalive: true
