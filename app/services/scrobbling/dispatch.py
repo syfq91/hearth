@@ -139,7 +139,7 @@ async def scrobble_plugin_job(context: JobContext) -> dict[str, Any]:
         if plugin.status != PluginStatus.ACTIVE:
             await plugin.initialize()
             plugin.status = PluginStatus.ACTIVE
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - plugin isolation: failure is logged and reported as skipped
         logger.warning(
             "Scrobbler plugin unavailable for job",
             extra={"plugin_id": plugin_id, "error": str(exc)},
@@ -195,7 +195,7 @@ async def plugin_task_job(context: JobContext) -> dict[str, Any]:
         if plugin.status != PluginStatus.ACTIVE:
             await plugin.initialize()
             plugin.status = PluginStatus.ACTIVE
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - plugin isolation: failure is logged and reported as skipped
         logger.warning(
             "Plugin unavailable for task job",
             extra={"plugin_id": plugin_id, "error": str(exc)},

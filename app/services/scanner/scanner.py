@@ -777,7 +777,7 @@ class LibraryScanner:
                     return candidate.path, _ProbeOutcome(
                         result=await self.probe(Path(candidate.path))
                     )
-                except Exception as exc:  # one corrupt file must not fail a scan
+                except Exception as exc:  # one corrupt file must not fail a scan  # noqa: BLE001 - one corrupt file must not fail a scan
                     stats.errors += 1
                     logger.warning(
                         "media probe failed",
@@ -1673,7 +1673,7 @@ class LibraryScanner:
                     try:
                         stored_count = await artwork_handler(target_id, prov_name, imgs)
                         stats.images_stored += stored_count or 0
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001 - artwork caching is best-effort; failure is logged at debug
                         logger.debug("Failed to store artwork for %s: %s", target_id, exc)
             finally:
                 if owns_pipeline and isinstance(artwork_handler, ImagePipeline):

@@ -80,7 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         plugin.get_router(),
                         dependencies=[Depends(_make_plugin_active_guard(plugin.manifest.id))],
                     )
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - plugin router mounting is isolated per plugin
                     logger.warning(
                         "Failed to mount router for plugin",
                         extra={"plugin_id": plugin.manifest.id, "error": str(exc)},

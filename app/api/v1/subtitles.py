@@ -1,6 +1,7 @@
 """Serve external sidecar subtitles converted to WebVTT."""
 
 import asyncio
+import logging
 from pathlib import Path
 from typing import Literal
 
@@ -36,6 +37,7 @@ _SUBTITLE_HEADERS = {
 }
 
 router = APIRouter(tags=["subtitles"])
+logger = logging.getLogger("app.api.v1.subtitles")
 
 _NOT_FOUND = "Subtitle not found"
 
@@ -88,7 +90,7 @@ def _probe_result(media_file: MediaFile) -> ProbeResult:
         if isinstance(media_file.streams_json, str):
             return ProbeResult.model_validate_json(media_file.streams_json)
     except Exception:
-        pass
+        logger.debug("stored probe data unreadable; falling back to file metadata", exc_info=True)
     return ProbeResult(
         container=media_file.container or "mp4",
         duration_seconds=media_file.duration_seconds,

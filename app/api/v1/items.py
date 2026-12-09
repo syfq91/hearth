@@ -804,7 +804,7 @@ def _is_loaded(instance: object, attr: str) -> bool:
         if insp is None or not hasattr(insp, "unloaded"):
             return True
         return attr not in insp.unloaded
-    except Exception:
+    except Exception:  # noqa: BLE001 - inspect() is best-effort here; assume the attribute is loaded
         return True
 
 

@@ -659,7 +659,7 @@ async def get_comic_page(
         data, mime = await asyncio.to_thread(extract_comic_page, file_path, page_number)
     except IndexError:
         raise NotFoundError(f"Page {page_number} not found", code="page_not_found") from None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - extraction failure is logged, then reported as page_extraction_error
         logger.warning(
             "Failed to extract comic page",
             extra={"book_id": book_id, "page_number": page_number, "error": str(exc)},

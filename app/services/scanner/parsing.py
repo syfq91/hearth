@@ -204,7 +204,7 @@ def _parse_name(text: str) -> ParsedMovie:
 
     try:
         data = dict(guessit(without_part, {"type": "movie"}))
-    except Exception:  # guessit is best-effort; a scan must still proceed
+    except Exception:  # guessit is best-effort; a scan must still proceed  # noqa: BLE001 - guessit is best-effort; a scan must still proceed
         data = {}
 
     title = str(data.get("title") or "").strip(" -()[]")
@@ -317,7 +317,7 @@ def parse_episode_path(path: Path | str, *, root: Path | str | None = None) -> P
 
     try:
         data = dict(guessit(stem, {"type": "episode"}))
-    except Exception:
+    except Exception:  # noqa: BLE001 - guessit is best-effort; a scan must still proceed
         data = {}
 
     title_from_file = str(data.get("title") or "").strip(" -()[]")

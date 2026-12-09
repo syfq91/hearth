@@ -47,6 +47,20 @@ def attachment_cache_path(cache_dir: Path, file_id: str, index: int) -> Path:
     return cache_dir / f"{file_id}_{index}.bin"
 
 
+def _cached_attachment_fresh(cache_path: Path, video_path: Path) -> bool:
+    """Whether cached attachment bytes exist and are not older than the source.
+
+    Re-extract when the source was replaced after the cache was made; if the
+    mtime comparison itself fails, serve the cache rather than fail.
+    """
+    if not cache_path.is_file() or cache_path.stat().st_size == 0:
+        return False
+    try:
+        return cache_path.stat().st_mtime >= video_path.stat().st_mtime
+    except OSError:
+        return True
+
+
 async def extract_attachment(
     video_path: Path,
     attachment: AttachmentStream,
@@ -60,13 +74,8 @@ async def extract_attachment(
     Cached bytes are reused; the extraction is written to a unique temp file and
     atomically renamed so a concurrent reader never sees a partial font.
     """
-    if cache_path.is_file() and cache_path.stat().st_size > 0:
-        try:
-            # Re-extract when the source was replaced after the cache was made.
-            if cache_path.stat().st_mtime >= video_path.stat().st_mtime:
-                return cache_path
-        except OSError:
-            return cache_path
+    if await asyncio.to_thread(_cached_attachment_fresh, cache_path, video_path):
+        return cache_path
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = cache_path.with_name(f"{cache_path.name}.tmp.{new_id()}")
@@ -148,7 +157,7 @@ async def prepare_font_directory(
     if not fonts:
         return None
 
-    fonts_dir.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(fonts_dir.mkdir, parents=True, exist_ok=True)
     extracted = 0
     for attachment in fonts:
         try:

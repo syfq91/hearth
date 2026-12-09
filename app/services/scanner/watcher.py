@@ -65,19 +65,22 @@ class LibraryWatcher:
                 .join(Library, Library.id == LibraryPath.library_id)
                 .where(Library.type.in_(("movie", "tv", "music", "book")))
             )
-            roots: dict[str, str] = {}
-            for raw_path, library_id in rows.all():
-                path = os.path.normpath(os.path.abspath(raw_path))
-                if not os.path.isdir(path):
-                    continue
-                existing = roots.get(path)
-                if existing is not None and existing != library_id:
-                    logger.warning(
-                        "library root shared by multiple libraries", extra={"path": path}
-                    )
-                    continue
-                roots[path] = library_id
-            return roots
+            pairs = [(row[0], row[1]) for row in rows.all()]
+        return await asyncio.to_thread(self._normalize_roots, pairs)
+
+    @staticmethod
+    def _normalize_roots(pairs: list[tuple[str, str]]) -> dict[str, str]:
+        roots: dict[str, str] = {}
+        for raw_path, library_id in pairs:
+            path = os.path.normpath(os.path.abspath(raw_path))
+            if not os.path.isdir(path):
+                continue
+            existing = roots.get(path)
+            if existing is not None and existing != library_id:
+                logger.warning("library root shared by multiple libraries", extra={"path": path})
+                continue
+            roots[path] = library_id
+        return roots
 
     @staticmethod
     def _library_for(path: str, roots: dict[str, str]) -> str | None:
@@ -89,19 +92,26 @@ class LibraryWatcher:
                 best = (root, library_id)
         return best[1] if best is not None else None
 
-    async def handle_changes(self, changes: Iterable[tuple[Change, str]]) -> list[str]:
-        """Group one debounced batch by library and enqueue targeted scans."""
-        roots = await self._roots()
+    @staticmethod
+    def _group_changes(
+        changes: list[tuple[Change, str]], roots: dict[str, str]
+    ) -> dict[str, set[str]]:
         grouped: dict[str, set[str]] = defaultdict(set)
         for _change, raw_path in changes:
             path = os.path.normpath(os.path.abspath(str(raw_path)))
             if Path(path).suffix.casefold() not in WATCH_EXTENSIONS:
                 continue
-            library_id = self._library_for(path, roots)
+            library_id = LibraryWatcher._library_for(path, roots)
             if library_id is None:
                 continue
             target = path if os.path.isdir(path) else os.path.dirname(path)
             grouped[library_id].add(target or path)
+        return grouped
+
+    async def handle_changes(self, changes: Iterable[tuple[Change, str]]) -> list[str]:
+        """Group one debounced batch by library and enqueue targeted scans."""
+        roots = await self._roots()
+        grouped = await asyncio.to_thread(self._group_changes, list(changes), roots)
 
         if not grouped:
             return []

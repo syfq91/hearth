@@ -124,7 +124,7 @@ async def notify_plugin_job(context: JobContext) -> dict[str, Any]:
         if plugin.status != PluginStatus.ACTIVE:
             await plugin.initialize()
             plugin.status = PluginStatus.ACTIVE
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - plugin isolation: failure is logged and the durable job retries
         logger.warning(
             "Notification plugin unavailable for job",
             extra={"plugin_id": plugin_id, "error": str(exc)},

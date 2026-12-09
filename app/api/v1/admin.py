@@ -675,7 +675,7 @@ def _get_disk_usage(path: str | os.PathLike[str]) -> DiskUsage:
             used_bytes=usage.used,
             free_bytes=usage.free,
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort disk-usage probe degrades to zeroes
         return DiskUsage(total_bytes=0, used_bytes=0, free_bytes=0)
 
 
@@ -998,8 +998,7 @@ async def restore_database_backup(
                 force=force,
             )
         finally:
-            if tmp_path.exists():
-                tmp_path.unlink()
+            await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
 
     # The restore may have replaced the users table with a snapshot that does
     # not contain the acting account (for example, restoring an archive from a
@@ -1059,7 +1058,7 @@ async def browse_filesystem(
         if not candidate.is_absolute():
             target = (media_root / candidate).resolve()
         else:
-            target = candidate.resolve()
+            target = await asyncio.to_thread(candidate.resolve)
 
     if not target.is_relative_to(media_root):
         raise ValidationError(

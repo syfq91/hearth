@@ -447,7 +447,7 @@ async def _stream_ffmpeg_pipe(cmd: list[str]) -> AsyncIterator[bytes]:
             try:
                 proc.terminate()
                 await asyncio.wait_for(proc.wait(), timeout=1.0)
-            except Exception:
+            except Exception:  # noqa: BLE001 - terminate timeout escalates to kill during stream cleanup
                 proc.kill()
                 await proc.wait()
 

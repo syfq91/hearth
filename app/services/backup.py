@@ -63,7 +63,7 @@ def create_backup(settings: Settings, destination_path: Path | None = None) -> P
             row = cur.fetchone()
             if row and row[0]:
                 schema_version = str(row[0])
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - best-effort backup inspection; failure is logged and skipped
             logger.warning("Could not read alembic_version from backup: %s", exc)
         finally:
             inspect_conn.close()
@@ -158,7 +158,7 @@ def restore_backup(
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
                 executor.submit(run_migrations, settings).result()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - post-restore migration failure is logged, not fatal to the restore
             logger.warning("Error running migrations after restore: %s", exc)
 
     logger.info("Database successfully restored from %s", archive_path)

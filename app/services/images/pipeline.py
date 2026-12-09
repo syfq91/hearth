@@ -137,7 +137,7 @@ def _inspect_image(path: str, components: int) -> tuple[int, int, str | None, st
                 components_x=components,
                 components_y=components,
             )
-        except Exception:  # pragma: no cover - blurhash is best effort
+        except Exception:  # pragma: no cover - blurhash is best effort  # noqa: BLE001 - blurhash is best effort
             value = None
     return width, height, value, image_format
 
@@ -225,7 +225,7 @@ class ImagePipeline:
                 continue
             try:
                 result = await self.store_image(item_id, provider_name, provider_image)
-            except Exception:
+            except Exception:  # noqa: BLE001 - artwork caching is best-effort; failure is logged
                 logger.warning(
                     "failed to store artwork",
                     extra={"item_id": item_id, "provider": provider_name},
@@ -441,5 +441,5 @@ class ImagePipeline:
         if client is not None:
             try:
                 await client.aclose()
-            except Exception:  # pragma: no cover - close must never mask a match
+            except Exception:  # pragma: no cover - close must never mask a match  # noqa: BLE001 - close must never mask a match
                 logger.warning("failed to close image client")

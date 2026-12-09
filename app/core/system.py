@@ -141,7 +141,7 @@ async def probe_vaapi(
     as ``unavailable``; this is a normal state on hosts without a GPU.
     """
     device_label = str(device)
-    if not device.exists():
+    if not await asyncio.to_thread(device.exists):
         return VaapiHealth(
             status="unavailable",
             device=device_label,

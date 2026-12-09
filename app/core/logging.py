@@ -126,7 +126,7 @@ class RingBufferLogHandler(logging.Handler):
                 )
             with _LOG_LOCK:
                 _LOG_BUFFER.append(entry)
-        except Exception:
+        except Exception:  # noqa: BLE001 - logging must never raise
             self.handleError(record)
 
 

@@ -829,7 +829,7 @@ class MetadataMatcher:
         for provider in self.providers:
             try:
                 await provider.close()
-            except Exception:  # pragma: no cover - close must never mask a scan
+            except Exception:  # pragma: no cover - close must never mask a scan  # noqa: BLE001 - close must never mask a scan
                 logger.warning(
                     "failed to close metadata provider", extra={"provider": provider.name}
                 )
@@ -838,7 +838,7 @@ class MetadataMatcher:
         if close is not None:
             try:
                 await close()
-            except Exception:  # pragma: no cover - close must never mask a scan
+            except Exception:  # pragma: no cover - close must never mask a scan  # noqa: BLE001 - close must never mask a scan
                 logger.warning("failed to close artwork handler")
 
     # --------------------------------------------------------------- internals
@@ -1680,7 +1680,7 @@ class MetadataMatcher:
                         return await self._apply_book_match(
                             snapshot, provider.name, best.provider_id, details, images
                         )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - one provider failure must not fail the match run; failure is logged
                 logger.warning("%s match failed for %s: %s", provider.name, snapshot.id, exc)
 
         # No match found
@@ -1822,7 +1822,7 @@ class MetadataMatcher:
             return 0
         try:
             return await self.artwork(item_id, provider_name, list(images))
-        except Exception:
+        except Exception:  # noqa: BLE001 - image storage is best-effort per item; failure is logged
             logger.warning(
                 "image storage failed", extra={"item_id": item_id, "provider": provider_name}
             )

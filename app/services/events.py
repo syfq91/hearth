@@ -42,7 +42,7 @@ class EventBroadcaster:
                 q.put_nowait(payload)
             except asyncio.QueueFull:
                 dead_queues.append(q)
-            except Exception:
+            except Exception:  # noqa: BLE001 - prune dead subscribers on any send failure
                 dead_queues.append(q)
 
         for dq in dead_queues:

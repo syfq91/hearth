@@ -44,7 +44,7 @@ def generate_prometheus_metrics(settings: Settings) -> str:
     try:
         usage = resource.getrusage(resource.RUSAGE_SELF)
         rss_bytes = usage.ru_maxrss * 1024
-    except Exception:
+    except Exception:  # noqa: BLE001 - metrics collection must never break the request
         rss_bytes = 0
 
     lines.append("# HELP hearth_process_resident_memory_bytes Process memory resident set size")

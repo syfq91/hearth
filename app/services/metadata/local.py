@@ -1,5 +1,6 @@
 """Local metadata from Kodi-style NFO files and sidecar artwork."""
 
+import asyncio
 import contextlib
 import logging
 import xml.etree.ElementTree as ET
@@ -130,7 +131,7 @@ class LocalProvider(MetadataProvider):
 
     async def search(self, query: str, year: int | None = None) -> list[SearchResult]:
         path = Path(query)
-        if not path.exists():
+        if not await asyncio.to_thread(path.exists):
             return []
         details = self.find_movie(path)
         if details is None:
@@ -148,9 +149,9 @@ class LocalProvider(MetadataProvider):
 
     async def fetch_details(self, provider_id: str) -> MovieMetadata | None:
         path = Path(provider_id)
-        if path.is_file() and path.suffix.casefold() == ".nfo":
+        if await asyncio.to_thread(path.is_file) and path.suffix.casefold() == ".nfo":
             return self._parse_nfo(path, path.parent)
-        if path.exists():
+        if await asyncio.to_thread(path.exists):
             return self.find_movie(path)
         return None
 
@@ -313,7 +314,7 @@ class LocalProvider(MetadataProvider):
 
     async def search_tv(self, query: str, year: int | None = None) -> list[SearchResult]:
         path = Path(query)
-        if not path.exists():
+        if not await asyncio.to_thread(path.exists):
             return []
         details = self.find_series(path)
         if details is None:
@@ -331,9 +332,9 @@ class LocalProvider(MetadataProvider):
 
     async def fetch_tv_details(self, series_id: str) -> SeriesMetadata | None:
         path = Path(series_id)
-        if path.is_file() and path.suffix.casefold() == ".nfo":
+        if await asyncio.to_thread(path.is_file) and path.suffix.casefold() == ".nfo":
             return self._parse_tvshow_nfo(path, path.parent)
-        if path.exists():
+        if await asyncio.to_thread(path.exists):
             return self.find_series(path)
         return None
 
@@ -343,7 +344,7 @@ class LocalProvider(MetadataProvider):
 
     async def fetch_tv_season(self, series_id: str, season_number: int) -> SeasonMetadata | None:
         nfo_path = Path(series_id)
-        series_dir = nfo_path if nfo_path.is_dir() else nfo_path.parent
+        series_dir = nfo_path if await asyncio.to_thread(nfo_path.is_dir) else nfo_path.parent
         season_poster = self._find_season_poster(series_dir, season_number)
         images: list[ProviderImage] = []
         if season_poster is not None:

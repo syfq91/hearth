@@ -133,7 +133,7 @@ class PluginManager:
             # Apply stored configuration
             try:
                 plugin.apply_configuration(config)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                 logger.error(
                     "Plugin configuration error",
                     extra={"plugin_id": plugin_id, "error": str(exc)},
@@ -161,7 +161,7 @@ class PluginManager:
             if plugin.status == PluginStatus.ACTIVE:
                 try:
                     await plugin.initialize()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                     logger.error(
                         "Plugin initialization failed",
                         extra={"plugin_id": plugin_id, "error": str(exc)},
@@ -248,7 +248,7 @@ class PluginManager:
                 )
 
             return instance
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
             logger.error(
                 "Error importing plugin",
                 extra={"plugin_id": manifest.id, "error": str(exc)},
@@ -268,7 +268,7 @@ class PluginManager:
             plugin.error_message = None
             try:
                 await plugin.initialize()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                 plugin.status = PluginStatus.FAILED
                 plugin.error_message = f"Initialization failed: {exc}"
 
@@ -284,7 +284,7 @@ class PluginManager:
 
         try:
             await plugin.dispose()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
             logger.warning(
                 "Error during plugin dispose",
                 extra={"plugin_id": plugin_id, "error": str(exc)},
@@ -312,7 +312,7 @@ class PluginManager:
                 plugin.status = PluginStatus.ACTIVE
                 plugin.error_message = None
                 await plugin.initialize()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
             plugin.status = PluginStatus.FAILED
             plugin.error_message = f"Configuration error: {exc}"
 
@@ -324,7 +324,7 @@ class PluginManager:
             if plugin.status == PluginStatus.ACTIVE:
                 try:
                     await plugin.dispose()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                     logger.warning(
                         "Error disposing plugin during shutdown",
                         extra={"plugin_id": plugin.manifest.id, "error": str(exc)},

@@ -347,7 +347,7 @@ def _extract_vorbis(tags_map: Any, audio: Any, tags: AudioTags) -> None:
                     description=pic.desc or "",
                 )
                 break
-            except Exception:
+            except Exception:  # noqa: BLE001 - one undecodable picture block must not stop tag reading
                 continue
 
 
@@ -481,7 +481,7 @@ def read_audio_tags(
 
     try:
         audio = mutagen.File(str(file_path))
-    except Exception:
+    except Exception:  # noqa: BLE001 - unreadable audio file falls back to path-based tags
         audio = None
 
     if audio is not None:

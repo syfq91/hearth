@@ -67,7 +67,7 @@ def read_epub_metadata(path: Path) -> BookTagData:
                             break
                         if opf_path is None and "full-path" in elem.attrib:
                             opf_path = elem.attrib.get("full-path")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
                 logger.debug("Failed to read container.xml from %s: %s", path, exc)
                 opf_path = None
 
@@ -209,7 +209,7 @@ def read_epub_metadata(path: Path) -> BookTagData:
                 cover_mime=cover_mime,
             )
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.warning("Error reading EPUB metadata from %s: %s", path, exc)
         return BookTagData(title=path.stem)
 
@@ -240,7 +240,7 @@ def parse_comic_info(xml_data: bytes) -> BookTagData:
             elif tag == "pagecount":
                 with contextlib.suppress(ValueError):
                     info.page_count = int(text)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.debug("Failed parsing ComicInfo.xml: %s", exc)
     return info
 
@@ -282,7 +282,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                     published_date = info.published_date or published_date
                     if info.page_count is not None:
                         page_count = info.page_count
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
                     logger.debug("Failed reading ComicInfo.xml in %s: %s", path, exc)
 
             cover_data: bytes | None = None
@@ -307,7 +307,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                 cover_data=cover_data,
                 cover_mime=cover_mime,
             )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.warning("Error reading CBZ metadata from %s: %s", path, exc)
         return BookTagData(title=path.stem)
 
@@ -414,7 +414,7 @@ def read_pdf_metadata(path: Path) -> BookTagData:
                 pil_img.save(buf, format="JPEG", quality=85)
                 cover_data = buf.getvalue()
                 cover_mime = "image/jpeg"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
             logger.debug("pypdfium2 failed to render cover for %s: %s", path, exc)
 
         return BookTagData(
@@ -426,7 +426,7 @@ def read_pdf_metadata(path: Path) -> BookTagData:
             cover_data=cover_data,
             cover_mime=cover_mime,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.warning("Error reading PDF metadata from %s: %s", path, exc)
         return BookTagData(title=path.stem)
 
@@ -461,7 +461,7 @@ def read_cbr_metadata(path: Path) -> BookTagData:
                     cover_data=cover_data,
                     cover_mime=cover_mime,
                 )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.debug("Failed to read CBR metadata from %s: %s", path, exc)
 
     return BookTagData(title=path.stem)

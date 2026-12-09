@@ -121,7 +121,7 @@ class GoogleBooksPlugin(MetadataPlugin[GoogleBooksConfig]):
                 await asyncio.sleep(min(retry_after if retry_after is not None else 1.0, 5.0))
                 await self._limiter.wait()
                 response = await client.get(url, params=params)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - sanitize transport errors into ProviderError (type name only)
             logger.warning("Google Books request failed: %s", exc)
             raise ProviderError(f"Google Books request failed ({type(exc).__name__})") from None
 
@@ -141,7 +141,7 @@ class GoogleBooksPlugin(MetadataPlugin[GoogleBooksConfig]):
             return None
         try:
             payload = response.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - sanitize parse errors into ProviderError
             logger.warning("Google Books returned invalid JSON: %s", exc)
             raise ProviderError("Google Books returned invalid JSON") from None
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import math
 import re
 from pathlib import Path
@@ -44,6 +45,7 @@ from app.services.transcode.codecs import compute_master_codecs
 from app.services.transcode.session import SessionManager, TranscodeSession, get_session_manager
 
 router = APIRouter(prefix="/hls", tags=["hls"])
+logger = logging.getLogger("app.api.v1.hls")
 
 _SESSION_ID_RE = re.compile(
     r"^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$|^[a-zA-Z0-9_-]{1,64}$"
@@ -127,7 +129,7 @@ async def get_stop_session_viewer(
             if isinstance(body, dict) and isinstance(body.get("token"), str):
                 resolved_token = body["token"]
         except Exception:
-            pass
+            logger.debug("could not parse stop-endpoint request body for token", exc_info=True)
 
     if resolved_token is not None:
         claims = verify_media_token(resolved_token, key=keys.media)

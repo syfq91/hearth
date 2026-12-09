@@ -461,7 +461,7 @@ class TranscodeSession:
                 await proc.wait()
             logger.debug("ffprobe remux start_pts timed out", extra={"session_id": self.id})
             return None
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - best-effort ffprobe; fall back to no start offset
             logger.debug(
                 "ffprobe remux start_pts failed",
                 extra={"session_id": self.id, "error": str(exc)},
@@ -837,7 +837,7 @@ class TranscodeSession:
         if self.output_dir.exists():
             try:
                 await asyncio.to_thread(shutil.rmtree, self.output_dir, ignore_errors=True)
-            except Exception:
+            except Exception:  # noqa: BLE001 - cleanup must never mask session stop
                 logger.warning("failed removing output directory %s", self.output_dir)
 
 
@@ -988,7 +988,7 @@ class SessionManager:
                     shutil.rmtree(entry, ignore_errors=True)
                     cleaned += 1
                 except Exception:
-                    pass
+                    logger.debug("failed removing stale transcode entry %s", entry, exc_info=True)
         return cleaned
 
     def _ensure_reaper_running(self) -> None:

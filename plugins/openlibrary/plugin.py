@@ -106,7 +106,7 @@ class OpenLibraryPlugin(MetadataPlugin[OpenLibraryConfig]):
             if response.status_code != 200:
                 return None
             payload = response.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - best-effort lookup: log and return no result
             logger.warning("Open Library request failed: %s", exc)
             return None
 

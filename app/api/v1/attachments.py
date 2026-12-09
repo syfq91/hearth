@@ -109,7 +109,7 @@ async def get_attachment(
                 duration_seconds=media_file.duration_seconds,
                 size_bytes=media_file.size_bytes,
             )
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed stored probe data degrades to file metadata
         probe_res = ProbeResult(
             container=media_file.container or "mp4",
             duration_seconds=media_file.duration_seconds,
