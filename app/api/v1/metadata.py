@@ -1,5 +1,6 @@
 """Administrator metadata search and manual matching endpoints."""
 
+import logging
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -18,6 +19,7 @@ from app.services.metadata.matching import MetadataMatcher
 from app.services.metadata.urls import UrlResolutionError
 
 router = APIRouter(tags=["metadata"])
+logger = logging.getLogger("app.api.v1.metadata")
 
 
 def build_matcher(
@@ -47,7 +49,18 @@ MetadataMatcherDep = Annotated[MetadataMatcher, Depends(get_metadata_matcher)]
 
 
 def _provider_bad_gateway(exc: ProviderError) -> BadGatewayError:
-    """Preserve the upstream reason instead of masking it as a missing item."""
+    """Preserve the upstream reason instead of masking it as a missing item.
+
+    These endpoints are admin-only and built-in providers keep their
+    messages free of credentials/URLs (status codes and exception type
+    names only); plugin authors must do the same — see ``ProviderError``.
+    The failure is also logged server-side because callers raise the
+    returned error with ``from None``.
+    """
+    logger.warning(
+        "metadata provider request failed",
+        extra={"error": str(exc), "provider_error": type(exc).__name__},
+    )
     if isinstance(exc, ProviderRateLimited):
         return BadGatewayError(
             str(exc),

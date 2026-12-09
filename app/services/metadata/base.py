@@ -6,7 +6,12 @@ from typing import Any
 
 
 class ProviderError(Exception):
-    """A provider call failed; the item should stay retryable."""
+    """A provider call failed; the item should stay retryable.
+
+    Messages from admin metadata endpoints reach the administrator client,
+    so keep them free of credentials and request URLs: prefer HTTP status
+    codes and exception type names, like the built-in providers do.
+    """
 
 
 class ProviderUnavailable(ProviderError):
