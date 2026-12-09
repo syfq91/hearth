@@ -16,7 +16,7 @@ uv run ruff format --check
 printf '%s\n' '[verify] ruff check'
 uv run ruff check
 printf '%s\n' '[verify] mypy'
-uv run mypy app
+uv run mypy app plugins
 printf '%s\n' '[verify] OpenAPI schema'
 uv run python scripts/export_openapi.py --check
 printf '%s\n' '[verify] TypeScript client'

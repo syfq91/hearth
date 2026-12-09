@@ -66,7 +66,7 @@ uv run pytest                 # unit + integration + security (e2e opt-in, skipp
 uv run pytest tests/unit      # fast subset
 uv run ruff check             # lint
 uv run ruff format --check    # formatting
-uv run mypy app               # strict type checking
+uv run mypy app plugins       # strict type checking
 ```
 
 Tests create their own temporary databases and media fixtures, so they do not
