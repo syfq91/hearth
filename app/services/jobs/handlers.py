@@ -30,7 +30,6 @@ __all__ = [
     "JobContext",
     "JobHandler",
     "JobSpec",
-    "get_spec",
     "noop",
 ]
 
@@ -59,8 +58,3 @@ REGISTRY: dict[str, JobSpec] = {
     PLUGIN_TASK_JOB_TYPE: JobSpec(handler=plugin_task_job, concurrency=2),
     TRICKPLAY_JOB_TYPE: JobSpec(handler=trickplay_generate_job, concurrency=1),
 }
-
-
-def get_spec(job_type: str) -> JobSpec | None:
-    """Return the handler spec for a job type, if registered."""
-    return REGISTRY.get(job_type)

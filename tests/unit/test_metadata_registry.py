@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
-from app.db.models import Book, Library, MediaFile, MediaItem
+from app.db.models import Book, Library, MediaFile, MediaItem, Setting
 from app.services.metadata.base import (
     BookMetadata,
     MetadataProvider,
@@ -18,9 +19,17 @@ from app.services.metadata.base import (
 from app.services.metadata.matching import MetadataMatcher
 from app.services.metadata.registry import (
     MetadataRegistry,
+    get_library_setting_key,
     load_library_provider_order,
-    save_library_provider_order,
 )
+
+
+async def _seed_provider_order(
+    sessionmaker: async_sessionmaker[AsyncSession], library_id: str, names: list[str]
+) -> None:
+    async with sessionmaker() as session:
+        session.add(Setting(key=get_library_setting_key(library_id), value=json.dumps(names)))
+        await session.commit()
 
 
 class DummyProvider(MetadataProvider):
@@ -97,11 +106,6 @@ def test_registry_registration_and_types() -> None:
     book_providers = registry.get_providers_for("book")
     assert book_providers == [p2]
 
-    # Unregister
-    assert registry.unregister("provider_a") is p1
-    assert registry.get_provider("provider_a") is None
-    assert registry.get_providers_for("movie") == []
-
 
 def test_registry_priority_sorting() -> None:
     registry = MetadataRegistry()
@@ -135,10 +139,8 @@ async def test_registry_library_level_priority(
     manga_lib_id = "lib_manga"
     novels_lib_id = "lib_novels"
 
-    await save_library_provider_order(db_sessionmaker, manga_lib_id, ["googlebooks", "openlibrary"])
-    await save_library_provider_order(
-        db_sessionmaker, novels_lib_id, ["openlibrary", "googlebooks"]
-    )
+    await _seed_provider_order(db_sessionmaker, manga_lib_id, ["googlebooks", "openlibrary"])
+    await _seed_provider_order(db_sessionmaker, novels_lib_id, ["openlibrary", "googlebooks"])
 
     # Load and verify
     manga_order = await load_library_provider_order(db_sessionmaker, manga_lib_id)
@@ -153,8 +155,12 @@ async def test_registry_library_level_priority(
     novels_providers = registry.get_providers_for("book", library_id=novels_lib_id)
     assert [p.name for p in novels_providers] == ["openlibrary", "googlebooks"]
 
-    # Clear library order
-    await save_library_provider_order(db_sessionmaker, manga_lib_id, None)
+    # Clearing the settings row clears the library order
+    async with db_sessionmaker() as session:
+        row = await session.get(Setting, get_library_setting_key(manga_lib_id))
+        assert row is not None
+        await session.delete(row)
+        await session.commit()
     cleared = await load_library_provider_order(db_sessionmaker, manga_lib_id)
     assert cleared is None
 
@@ -173,7 +179,7 @@ async def test_matcher_with_registry_per_library_ordering(
 
     lib_id = "custom_book_library"
     # Configure library to prefer p_second over p_first
-    await save_library_provider_order(db_sessionmaker, lib_id, ["p_second", "p_first"])
+    await _seed_provider_order(db_sessionmaker, lib_id, ["p_second", "p_first"])
 
     matcher = MetadataMatcher(db_settings, db_sessionmaker, registry=registry)
 

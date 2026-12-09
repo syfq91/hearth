@@ -98,10 +98,6 @@ class ParsedEpisode:
     def series_key(self) -> tuple[str, int]:
         return normalize_title(self.series_title), self.series_year or 0
 
-    @property
-    def primary_episode_number(self) -> int | None:
-        return self.episode_numbers[0] if self.episode_numbers else None
-
 
 @dataclass(frozen=True)
 class ParsedMovie:

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
 from app.core.ids import new_id
-from app.db.models import Library, LibraryPath, MediaFile, MediaItem, Movie
+from app.db.models import Library, LibraryPath, MediaFile, MediaItem, Movie, Setting
 from app.services.metadata.base import (
     MetadataProvider,
     MovieMetadata,
@@ -17,10 +18,7 @@ from app.services.metadata.base import (
 )
 from app.services.metadata.local import LocalProvider
 from app.services.metadata.matching import MetadataMatcher
-from app.services.metadata.registry import (
-    MetadataRegistry,
-    save_library_provider_order,
-)
+from app.services.metadata.registry import MetadataRegistry, get_library_setting_key
 
 
 class MockPluginProvider(MetadataProvider):
@@ -167,7 +165,14 @@ async def test_matcher_respects_library_provider_priority(
     provider_b = MockPluginProvider("provider_beta")
 
     # Set library priority: beta before alpha
-    await save_library_provider_order(db_sessionmaker, lib_id, ["provider_beta", "provider_alpha"])
+    async with db_sessionmaker() as session:
+        session.add(
+            Setting(
+                key=get_library_setting_key(lib_id),
+                value=json.dumps(["provider_beta", "provider_alpha"]),
+            )
+        )
+        await session.commit()
 
     registry = MetadataRegistry(sessionmaker=db_sessionmaker)
     registry.register(provider_a)

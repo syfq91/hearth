@@ -60,29 +60,6 @@ async def load_library_provider_order(
         return None
 
 
-async def save_library_provider_order(
-    sessionmaker: async_sessionmaker[AsyncSession],
-    library_id: str,
-    provider_names: Sequence[str] | None,
-) -> None:
-    """Save or clear customized provider priority order for a specific library."""
-    key = get_library_setting_key(library_id)
-    async with sessionmaker() as session:
-        row = await session.get(Setting, key)
-        if provider_names is None:
-            if row is not None:
-                await session.delete(row)
-                await session.commit()
-            return
-
-        encoded = json.dumps(list(provider_names))
-        if row is None:
-            session.add(Setting(key=key, value=encoded))
-        else:
-            row.value = encoded
-        await session.commit()
-
-
 class MetadataRegistry:
     """Holds active metadata providers and resolves prioritized provider lists."""
 
@@ -128,11 +105,6 @@ class MetadataRegistry:
             "Registered metadata provider",
             extra={"provider": provider.name, "supported_types": list(types)},
         )
-
-    def unregister(self, name: str) -> MetadataProvider | None:
-        """Unregister a provider by name."""
-        self._types.pop(name, None)
-        return self._providers.pop(name, None)
 
     def get_provider(self, name: str) -> MetadataProvider | None:
         """Retrieve a registered provider by name."""

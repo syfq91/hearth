@@ -97,7 +97,7 @@ async def test_tick_skips_libraries_with_fresh_scans(
 async def test_tick_respects_database_interval_override(
     db_settings: Settings, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
-    from app.services.scanner.settings import save_scan_interval_override
+    from app.services.runtime_settings import save_runtime_settings
 
     await _make_library(
         db_sessionmaker,
@@ -111,7 +111,7 @@ async def test_tick_respects_database_interval_override(
 
     # Update override to 2 hours
     async with db_sessionmaker() as session:
-        await save_scan_interval_override(session, 2.0)
+        await save_runtime_settings(db_settings, session, {"scan_interval_hours": 2.0})
         await session.commit()
 
     job_ids = await scheduler.tick()

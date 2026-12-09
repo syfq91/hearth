@@ -96,4 +96,4 @@ async def test_parse_files_precomputes_movie_and_episode_identities(
     identity = parsed_tv.episodes[str(episode)]
     assert identity.series_title == "Test Show"
     assert identity.season_number == 1
-    assert identity.primary_episode_number == 2
+    assert identity.episode_numbers == (2,)
