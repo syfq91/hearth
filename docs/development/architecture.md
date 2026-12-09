@@ -95,7 +95,6 @@ app/
     notifications/     server-event fan-out to notification plugins
     scrobbling/        ListenBrainz submission and scrobbler-plugin dispatch
     trickplay/         hover-preview sprite generation jobs and access checks
-  workers/             placeholder package; the worker lives in services/jobs/worker.py
 plugins/               built-in standalone plugins (TMDB, MusicBrainz, Open Library,
                        Google Books)
 tests/

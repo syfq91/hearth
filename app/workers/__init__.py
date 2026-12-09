@@ -1,1 +1,0 @@
-"""Async background worker entrypoint."""
