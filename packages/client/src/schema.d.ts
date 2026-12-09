@@ -4737,16 +4737,10 @@ export interface components {
             channel_layout?: string | null;
             /** Channels */
             channels?: number | null;
-            /** Codec Long Name */
-            codec_long_name?: string | null;
             /** Codec Name */
             codec_name?: string | null;
-            /** Codec Tag String */
-            codec_tag_string?: string | null;
             /** Codec Type */
             codec_type: string;
-            /** Color Transfer */
-            color_transfer?: string | null;
             /** Filename */
             filename?: string | null;
             /** Hdr Format */
@@ -4776,8 +4770,6 @@ export interface components {
             level?: number | null;
             /** Mime Type */
             mime_type?: string | null;
-            /** Pix Fmt */
-            pix_fmt?: string | null;
             /** Profile */
             profile?: string | null;
             /** Sample Rate */

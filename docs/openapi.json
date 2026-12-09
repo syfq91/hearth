@@ -5542,17 +5542,6 @@
             ],
             "title": "Channels"
           },
-          "codec_long_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Codec Long Name"
-          },
           "codec_name": {
             "anyOf": [
               {
@@ -5564,31 +5553,9 @@
             ],
             "title": "Codec Name"
           },
-          "codec_tag_string": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Codec Tag String"
-          },
           "codec_type": {
             "title": "Codec Type",
             "type": "string"
-          },
-          "color_transfer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Color Transfer"
           },
           "filename": {
             "anyOf": [
@@ -5674,17 +5641,6 @@
               }
             ],
             "title": "Mime Type"
-          },
-          "pix_fmt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pix Fmt"
           },
           "profile": {
             "anyOf": [

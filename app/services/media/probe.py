@@ -92,12 +92,10 @@ class ProbeStream(BaseModel):
     index: int
     codec_type: str
     codec_name: str | None = None
-    codec_long_name: str | None = None
     profile: str | None = None
     level: int | None = None
     width: int | None = None
     height: int | None = None
-    pix_fmt: str | None = None
     bit_rate: int | None = None
     channels: int | None = None
     channel_layout: str | None = None
@@ -108,8 +106,6 @@ class ProbeStream(BaseModel):
     is_forced: bool = False
     is_hdr: bool = False
     hdr_format: str | None = None
-    color_transfer: str | None = None
-    codec_tag_string: str | None = None
     filename: str | None = None
     mime_type: str | None = None
 
@@ -132,7 +128,6 @@ class ProbeResult(BaseModel):
     """The subset of ffprobe output Hearth needs."""
 
     container: str
-    format_long_name: str | None = None
     duration_seconds: float | None = None
     # Container presentation offset. Some files (notably MKV) start their
     # timestamps well after zero; players that normalise it show a different
@@ -255,12 +250,10 @@ def _parse_stream(stream: dict[str, Any]) -> ProbeStream:
         index=_as_int(stream.get("index")) or 0,
         codec_type=codec_type,
         codec_name=stream.get("codec_name"),
-        codec_long_name=stream.get("codec_long_name"),
         profile=stream.get("profile"),
         level=_as_int(stream.get("level")),
         width=_as_int(stream.get("width")),
         height=_as_int(stream.get("height")),
-        pix_fmt=stream.get("pix_fmt"),
         bit_rate=_as_int(stream.get("bit_rate")),
         channels=_as_int(stream.get("channels")),
         channel_layout=stream.get("channel_layout"),
@@ -271,8 +264,6 @@ def _parse_stream(stream: dict[str, Any]) -> ProbeStream:
         is_forced=bool(_as_int(disposition.get("forced")) or 0),
         is_hdr=hdr is not None,
         hdr_format=hdr,
-        color_transfer=stream.get("color_transfer"),
-        codec_tag_string=stream.get("codec_tag_string"),
         filename=tags.get("filename"),
         mime_type=tags.get("mimetype"),
     )
@@ -316,7 +307,6 @@ def parse_probe_payload(payload: dict[str, Any]) -> ProbeResult:
 
     return ProbeResult(
         container=str(format_info.get("format_name") or "unknown"),
-        format_long_name=format_info.get("format_long_name"),
         duration_seconds=_as_float(format_info.get("duration")),
         start_time_seconds=max(0.0, start_time),
         bit_rate=_as_int(format_info.get("bit_rate")),

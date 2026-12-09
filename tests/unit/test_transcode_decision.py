@@ -61,7 +61,6 @@ def _make_probe(
                 height=height,
                 bit_rate=bit_rate,
                 is_hdr=is_hdr,
-                color_transfer="smpte2084" if is_hdr else None,
             )
         )
         idx += 1

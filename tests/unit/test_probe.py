@@ -112,10 +112,8 @@ def test_parse_payload_detects_hdr_and_audio_details() -> None:
     assert video is not None
     assert video.width == 3840
     assert video.height == 2160
-    assert video.pix_fmt == "yuv420p10le"
     assert video.is_hdr is True
     assert video.hdr_format == "HDR10"
-    assert video.color_transfer == "smpte2084"
     assert video.is_default is True
 
     audio = result.audio_streams[0]
