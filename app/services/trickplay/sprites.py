@@ -1,7 +1,8 @@
-"""Pure path and coordinate helpers for trickplay sprites.
+"""Pure path and geometry helpers for trickplay sprites.
 
-These functions do no I/O and never open files, so they can be unit tested and
-used by both the job handler and the serving route with identical rules.
+These functions do no I/O and never open files, so they can be unit tested.
+Sprite layout itself is produced by ffmpeg's ``tile`` filter in the job
+handler; hover-position math lives in the web player.
 """
 
 from __future__ import annotations
@@ -46,18 +47,3 @@ def sprite_rows(count: int, columns: int) -> int:
     if count <= 0 or columns <= 0:
         return 0
     return math.ceil(count / columns)
-
-
-def frame_index(seconds: float, interval_seconds: int, count: int) -> int | None:
-    """Sprite frame containing ``seconds``, or None when outside the sprite."""
-    if seconds < 0 or interval_seconds <= 0 or count <= 0:
-        return None
-    index = int(seconds // interval_seconds)
-    return index if index < count else None
-
-
-def frame_position(index: int, columns: int, width: int, height: int) -> tuple[int, int]:
-    """Pixel offset of a frame inside the sprite sheet."""
-    if index < 0 or columns <= 0:
-        return (0, 0)
-    return ((index % columns) * width, (index // columns) * height)

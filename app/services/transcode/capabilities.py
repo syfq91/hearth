@@ -138,14 +138,6 @@ class ServerTranscodeCapabilities(BaseModel):
         cap = self.codecs.get(normalized)
         return bool(cap and cap.decode)
 
-    def can_encode(self, codec: str) -> bool:
-        """Whether either a verified hardware encoder or a software encoder exists."""
-        normalized = normalize_codec(codec)
-        if self.can_vaapi_encode(normalized):
-            return True
-        encoder = _SOFTWARE_ENCODER_FOR_CODEC.get(normalized)
-        return bool(encoder and encoder in self.software_encoders)
-
     def encoder_for(self, codec: str, *, allow_hardware: bool = True) -> str | None:
         """Return the ffmpeg encoder name for a codec, or None if unsupported.
 

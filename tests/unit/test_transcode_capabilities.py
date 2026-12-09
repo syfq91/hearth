@@ -112,11 +112,11 @@ def test_encoder_capability_resolution() -> None:
     assert normalize_codec("EC-3") == "eac3"
 
     # Software encoders are the baseline gate.
-    assert caps.can_encode("h264") is True
-    assert caps.can_encode("avc1") is True
-    assert caps.can_encode("aac") is True
-    assert caps.can_encode("mp3") is False
-    assert caps.can_encode("vp9") is False
+    assert caps.encoder_for("h264") is not None
+    assert caps.encoder_for("avc1") is not None
+    assert caps.encoder_for("aac") is not None
+    assert caps.encoder_for("mp3") is None
+    assert caps.encoder_for("vp9") is None
     assert caps.encoder_for("h264") == "libx264"
     assert caps.encoder_for("aac") == "aac"
     assert caps.encoder_for("vp9") is None
@@ -127,7 +127,6 @@ def test_encoder_capability_resolution() -> None:
     caps.codecs["h264"] = CodecCapability(
         codec="h264", decode=True, encode=True, test_encode_ok=True
     )
-    assert caps.can_encode("h264") is True
     assert caps.encoder_for("h264") == "h264_vaapi"
     assert caps.encoder_for("h264", allow_hardware=False) == "libx264"
 
