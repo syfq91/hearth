@@ -13,7 +13,7 @@ from app.core.errors import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.ratelimit import SlidingWindowLimiter
 from app.core.secrets import Keys, load_keys
 from app.core.tokens import MediaTokenClaims, decode_access_token, verify_media_token
-from app.db.models import Library, LibraryAccess, User
+from app.db.models import Library, LibraryAccess, MediaItem, User
 from app.db.session import SessionDep
 
 _bearer = HTTPBearer(auto_error=False, description="Hearth access token")
@@ -263,6 +263,18 @@ async def user_can_access_library(session: AsyncSession, user: User, library_id:
         )
     )
     return granted is not None
+
+
+def restrict_to_accessible_libraries(query: Any, user: User) -> Any:
+    """Apply the ADR 015 library rule to any ``MediaItem`` query.
+
+    Admins see every library; other users only see items in libraries
+    granted via ``LibraryAccess``. Returns the (possibly filtered) query.
+    """
+    if user.role == "admin":
+        return query
+    grant = select(LibraryAccess.library_id).where(LibraryAccess.user_id == user.id)
+    return query.where(MediaItem.library_id.in_(grant))
 
 
 async def require_library_access(

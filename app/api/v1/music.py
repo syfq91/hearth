@@ -17,18 +17,20 @@ from app.api.v1.items import (
     watch_state_response,
     watch_states,
 )
-from app.core.deps import RequireUser, user_can_access_library
+from app.core.deps import (
+    RequireUser,
+    restrict_to_accessible_libraries,
+    user_can_access_library,
+)
 from app.core.errors import NotFoundError, ValidationError
 from app.db.models import (
     Album,
     Artist,
     Genre,
     ItemGenre,
-    LibraryAccess,
     MediaFile,
     MediaItem,
     Track,
-    User,
     UserItemState,
 )
 from app.db.session import SessionDep
@@ -49,14 +51,6 @@ MAX_LIMIT = 200
 
 
 # ------------------------------------------------------------- helper queries
-
-
-def _restrict_to_accessible_libraries(query: Any, user: User) -> Any:
-    """Filter MediaItem query by the libraries the user has access to."""
-    if user.role == "admin":
-        return query
-    grant = select(LibraryAccess.library_id).where(LibraryAccess.user_id == user.id)
-    return query.where(MediaItem.library_id.in_(grant))
 
 
 # ------------------------------------------------------------- response models
@@ -278,7 +272,7 @@ async def list_artists(
 ) -> ArtistListResponse:
     """List artists with pagination and counts."""
     base = select(MediaItem).where(is_visible()).where(MediaItem.type == "artist")
-    base = _restrict_to_accessible_libraries(base, user)
+    base = restrict_to_accessible_libraries(base, user)
 
     if query:
         clean = query.strip()
@@ -468,7 +462,7 @@ async def list_genres(
         .where(MediaItem.type.in_(("album", "track")))
         .group_by(Genre.id, Genre.name)
     )
-    base = _restrict_to_accessible_libraries(base, user)
+    base = restrict_to_accessible_libraries(base, user)
 
     if query:
         clean_q = query.strip()
@@ -512,7 +506,7 @@ async def list_albums(
         .join(Album, Album.item_id == MediaItem.id)
         .where(MediaItem.type == "album")
     )
-    base = _restrict_to_accessible_libraries(base, user)
+    base = restrict_to_accessible_libraries(base, user)
 
     if artist_id:
         base = base.where(Album.artist_id == artist_id)
@@ -677,7 +671,7 @@ async def list_tracks(
         .join(Track, Track.item_id == MediaItem.id)
         .where(MediaItem.type == "track")
     )
-    base = _restrict_to_accessible_libraries(base, user)
+    base = restrict_to_accessible_libraries(base, user)
 
     if album_id:
         base = base.where(Track.album_id == album_id)
@@ -779,7 +773,7 @@ async def random_music(
         .where(MediaItem.type == "album")
     )
     alb_q = (
-        _restrict_to_accessible_libraries(alb_q, user).order_by(func.random()).limit(albums_limit)
+        restrict_to_accessible_libraries(alb_q, user).order_by(func.random()).limit(albums_limit)
     )
     alb_items = list(await session.scalars(alb_q))
     alb_states = await watch_states(session, user.id, [a.id for a in alb_items])
@@ -807,7 +801,7 @@ async def random_music(
         .join(Track, Track.item_id == MediaItem.id)
         .where(MediaItem.type == "track")
     )
-    tr_q = _restrict_to_accessible_libraries(tr_q, user).order_by(func.random()).limit(tracks_limit)
+    tr_q = restrict_to_accessible_libraries(tr_q, user).order_by(func.random()).limit(tracks_limit)
     tr_items = list(await session.scalars(tr_q))
     tr_states = await watch_states(session, user.id, [t.id for t in tr_items])
     tracks = [_track_summary(t, tr_states.get(t.id)) for t in tr_items]
@@ -829,7 +823,7 @@ async def recently_added_albums(
         .where(MediaItem.type == "album")
     )
     alb_q = (
-        _restrict_to_accessible_libraries(alb_q, user)
+        restrict_to_accessible_libraries(alb_q, user)
         .order_by(MediaItem.added_at.desc())
         .limit(limit)
     )
@@ -892,7 +886,7 @@ async def most_played_music(
         .order_by(UserItemState.play_count.desc(), UserItemState.last_played_at.desc())
         .limit(limit)
     )
-    tr_q = _restrict_to_accessible_libraries(tr_q, user)
+    tr_q = restrict_to_accessible_libraries(tr_q, user)
     tr_items = list(await session.scalars(tr_q))
     tr_states = await watch_states(session, user.id, [t.id for t in tr_items])
     tracks = [_track_summary(t, tr_states.get(t.id)) for t in tr_items]
@@ -910,7 +904,7 @@ async def most_played_music(
         .order_by(func.coalesce(UserItemState.play_count, 0).desc(), MediaItem.added_at.desc())
         .limit(limit)
     )
-    alb_q = _restrict_to_accessible_libraries(alb_q, user)
+    alb_q = restrict_to_accessible_libraries(alb_q, user)
     alb_items = list(await session.scalars(alb_q))
     alb_states = await watch_states(session, user.id, [a.id for a in alb_items])
     albums = [
@@ -953,7 +947,7 @@ async def search_music(
         .where(is_visible())
         .where(MediaItem.type == "artist", MediaItem.title.ilike(pattern))
     )
-    art_q = _restrict_to_accessible_libraries(art_q, user).limit(limit)
+    art_q = restrict_to_accessible_libraries(art_q, user).limit(limit)
     art_items = list(await session.scalars(art_q))
     artists = [
         ArtistSummary(
@@ -978,7 +972,7 @@ async def search_music(
             or_(MediaItem.title.ilike(pattern), Album.album_artist.ilike(pattern)),
         )
     )
-    alb_q = _restrict_to_accessible_libraries(alb_q, user).limit(limit)
+    alb_q = restrict_to_accessible_libraries(alb_q, user).limit(limit)
     alb_items = list(await session.scalars(alb_q))
     alb_states = await watch_states(session, user.id, [a.id for a in alb_items])
     albums = [
@@ -1005,7 +999,7 @@ async def search_music(
         .join(Track, Track.item_id == MediaItem.id)
         .where(MediaItem.type == "track", MediaItem.title.ilike(pattern))
     )
-    tr_q = _restrict_to_accessible_libraries(tr_q, user).limit(limit)
+    tr_q = restrict_to_accessible_libraries(tr_q, user).limit(limit)
     tr_items = list(await session.scalars(tr_q))
     tr_states = await watch_states(session, user.id, [t.id for t in tr_items])
     tracks = [_track_summary(t, tr_states.get(t.id)) for t in tr_items]

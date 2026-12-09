@@ -7,7 +7,7 @@ import io
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import Response
@@ -18,7 +18,13 @@ from sqlalchemy.orm import selectinload
 
 from app.api.v1.items import WatchStateResponse, watch_state_response, watch_states
 from app.api.v1.stream import stream_media_file
-from app.core.deps import RequireUser, SettingsDep, ViewerDep, user_can_access_library
+from app.core.deps import (
+    RequireUser,
+    SettingsDep,
+    ViewerDep,
+    restrict_to_accessible_libraries,
+    user_can_access_library,
+)
 from app.core.errors import NotFoundError, ValidationError
 from app.db.base import utcnow
 from app.db.models import (
@@ -27,11 +33,9 @@ from app.db.models import (
     BookProgress,
     BookSeries,
     Library,
-    LibraryAccess,
     LibraryPath,
     MediaFile,
     MediaItem,
-    User,
     UserItemState,
 )
 from app.db.session import SessionDep
@@ -60,14 +64,6 @@ def _resize_image_page(raw: bytes, max_width: int) -> tuple[bytes, str]:
 
 
 # ------------------------------------------------------------- helper queries
-
-
-def _restrict_to_accessible_libraries(query: Any, user: User) -> Any:
-    """Filter MediaItem query by the libraries the user has access to."""
-    if user.role == "admin":
-        return query
-    grant = select(LibraryAccess.library_id).where(LibraryAccess.user_id == user.id)
-    return query.where(MediaItem.library_id.in_(grant))
 
 
 def _primary_image_id(item: MediaItem) -> str | None:
@@ -305,7 +301,7 @@ async def list_books(
         )
         .where(MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, user)
+    q = restrict_to_accessible_libraries(q, user)
 
     if library_id:
         q = q.where(MediaItem.library_id == library_id)
@@ -320,7 +316,7 @@ async def list_books(
         .join(Book, Book.item_id == MediaItem.id)
         .where(MediaItem.type == "book")
     )
-    count_q = _restrict_to_accessible_libraries(count_q, user)
+    count_q = restrict_to_accessible_libraries(count_q, user)
     if library_id:
         count_q = count_q.where(MediaItem.library_id == library_id)
     if author_id:
@@ -417,7 +413,7 @@ async def search_books(
             ),
         )
     )
-    search_q = _restrict_to_accessible_libraries(search_q, user)
+    search_q = restrict_to_accessible_libraries(search_q, user)
     if library_id:
         search_q = search_q.where(MediaItem.library_id == library_id)
 
@@ -460,7 +456,7 @@ async def get_book_detail(
         )
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, user)
+    q = restrict_to_accessible_libraries(q, user)
     item = await session.scalar(q)
     if item is None:
         raise NotFoundError("Book not found", code="book_not_found")
@@ -558,7 +554,7 @@ async def download_book_file(
         .where(is_visible())
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, viewer.user)
+    q = restrict_to_accessible_libraries(q, viewer.user)
     item = await session.scalar(q)
     if item is None:
         raise NotFoundError("Book not found", code="book_not_found")
@@ -621,7 +617,7 @@ async def get_comic_page(
         .options(selectinload(MediaItem.files))
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, viewer.user)
+    q = restrict_to_accessible_libraries(q, viewer.user)
     item = await session.scalar(q)
     if item is None or not is_rating_permitted(item.content_rating, viewer.user.max_rating):
         raise NotFoundError("Book not found", code="book_not_found")
@@ -693,7 +689,7 @@ async def get_reading_progress(
         .where(is_visible())
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, user)
+    q = restrict_to_accessible_libraries(q, user)
     item = await session.scalar(q)
     if item is None:
         raise NotFoundError("Book not found", code="book_not_found")
@@ -725,7 +721,7 @@ async def record_reading_progress(
         .where(is_visible())
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
-    q = _restrict_to_accessible_libraries(q, user)
+    q = restrict_to_accessible_libraries(q, user)
     item = await session.scalar(q)
     if item is None:
         raise NotFoundError("Book not found", code="book_not_found")
@@ -807,7 +803,7 @@ async def list_authors(
         .where(MediaItem.type == "book")
         .group_by(Author.id, Author.name, Author.sort_name)
     )
-    base_q = _restrict_to_accessible_libraries(base_q, user)
+    base_q = restrict_to_accessible_libraries(base_q, user)
     if library_id:
         base_q = base_q.where(MediaItem.library_id == library_id)
 
@@ -863,7 +859,7 @@ async def get_author_detail(
         .where(MediaItem.type == "book", Book.author_id == author_id)
         .order_by(MediaItem.sort_title.asc())
     )
-    book_q = _restrict_to_accessible_libraries(book_q, user)
+    book_q = restrict_to_accessible_libraries(book_q, user)
     books = list(await session.scalars(book_q))
     if not books and user.role != "admin":
         raise NotFoundError("Author not found", code="author_not_found")
@@ -918,7 +914,7 @@ async def list_series(
         .where(MediaItem.type == "book")
         .group_by(BookSeries.id, BookSeries.name)
     )
-    base_q = _restrict_to_accessible_libraries(base_q, user)
+    base_q = restrict_to_accessible_libraries(base_q, user)
     if library_id:
         base_q = base_q.where(MediaItem.library_id == library_id)
 
@@ -973,7 +969,7 @@ async def get_series_detail(
         .where(MediaItem.type == "book", Book.series_id == series_id)
         .order_by(Book.series_index.asc().nullslast(), MediaItem.sort_title.asc())
     )
-    book_q = _restrict_to_accessible_libraries(book_q, user)
+    book_q = restrict_to_accessible_libraries(book_q, user)
     books = list(await session.scalars(book_q))
     if not books and user.role != "admin":
         raise NotFoundError("Series not found", code="series_not_found")

@@ -10,9 +10,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.auth import UserResponse
-from app.api.v1.home import _restrict_to_accessible_libraries
 from app.api.v1.items import ItemPage, card_load_options, item_summary
-from app.core.deps import RequireAdmin, RequireUser, SettingsDep
+from app.core.deps import (
+    RequireAdmin,
+    RequireUser,
+    SettingsDep,
+    restrict_to_accessible_libraries,
+)
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.passwords import hash_password_async, validate_password, validate_username
 from app.db.models import Library, LibraryAccess, MediaItem, RefreshToken, User, UserItemState
@@ -303,7 +307,7 @@ async def get_my_history(
             is_visible(),
         )
     )
-    query = _restrict_to_accessible_libraries(query, user)
+    query = restrict_to_accessible_libraries(query, user)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     rows = (
         await session.execute(

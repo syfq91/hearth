@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -22,14 +22,17 @@ from app.api.v1.items import (
 from app.api.v1.libraries import LibrarySummary, list_libraries
 from app.api.v1.music import AlbumSummary, recently_added_albums
 from app.api.v1.shows import NextUpShelf, list_next_up
-from app.core.deps import RequireUser, SessionmakerDep, require_library_access
+from app.core.deps import (
+    RequireUser,
+    SessionmakerDep,
+    require_library_access,
+    restrict_to_accessible_libraries,
+)
 from app.db.models import (
     Book,
     BookProgress,
     Episode,
-    LibraryAccess,
     MediaItem,
-    User,
     UserItemState,
 )
 from app.db.session import SessionDep
@@ -147,7 +150,7 @@ async def continue_watching(
         .order_by(UserItemState.last_played_at.desc(), MediaItem.id.desc())
         .options(*card_load_options())
     )
-    query = _restrict_to_accessible_libraries(query, user)
+    query = restrict_to_accessible_libraries(query, user)
     rows = (await session.execute(query.limit(limit + 1))).all()
     return HomeShelf(
         items=[item_summary(item, state) for item, state in rows[:limit]],
@@ -180,7 +183,7 @@ async def continue_reading(
             selectinload(MediaItem.images),
         )
     )
-    query = _restrict_to_accessible_libraries(query, user)
+    query = restrict_to_accessible_libraries(query, user)
     rows = (await session.execute(query.limit(limit + 1))).all()
     states = await watch_states(session, user.id, [item.id for item, _ in rows[:limit]])
     return BookShelf(
@@ -212,7 +215,7 @@ async def recently_added(
     if library_id is not None:
         id_query = id_query.where(MediaItem.library_id == library_id)
     else:
-        id_query = _restrict_to_accessible_libraries(id_query, user)
+        id_query = restrict_to_accessible_libraries(id_query, user)
 
     fetch_limit = min(limit * 5, 200)
     raw_rows = (await session.execute(id_query.limit(fetch_limit + 1))).all()
@@ -340,20 +343,12 @@ async def favorites(
         .order_by(UserItemState.updated_at.desc(), MediaItem.id.desc())
         .options(*card_load_options())
     )
-    query = _restrict_to_accessible_libraries(query, user)
+    query = restrict_to_accessible_libraries(query, user)
     rows = (await session.execute(query.limit(limit + 1))).all()
     return HomeShelf(
         items=[item_summary(item, state) for item, state in rows[:limit]],
         has_more=len(rows) > limit,
     )
-
-
-def _restrict_to_accessible_libraries(query: Any, user: User) -> Any:
-    """Apply the ADR 015 library rule to any ``MediaItem`` query."""
-    if user.role == "admin":
-        return query
-    grant = select(LibraryAccess.library_id).where(LibraryAccess.user_id == user.id)
-    return query.where(MediaItem.library_id.in_(grant))
 
 
 __all__ = ["BookShelf", "HomeOverview", "HomeShelf", "LibraryShelf", "router"]
