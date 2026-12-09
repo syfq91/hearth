@@ -302,7 +302,9 @@ class MyLinksPlugin(ExternalUrlPlugin[MyConfig]):
     def get_external_urls(self, item: Any) -> list[dict[str, str]]:
         if not item.provider_ids.get("tmdb"):
             return []
-        return [{"name": "TMDB", "url": f"https://www.themoviedb.org/movie/{item.provider_ids['tmdb']}"}]
+        return [
+            {"name": "TMDB", "url": f"https://www.themoviedb.org/movie/{item.provider_ids['tmdb']}"}
+        ]
 ```
 
 ---
