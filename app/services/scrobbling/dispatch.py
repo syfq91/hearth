@@ -81,6 +81,7 @@ async def enqueue_plugin_task(
 ) -> Job | None:
     """Queue a named plugin task if an equivalent job is not already pending.
 
+    This is the entry point external plugins use to queue durable work.
     Caller commits the session. Returns ``None`` when the task was already
     queued, so a periodic plugin can tick without creating duplicate work.
     ``manager`` is optional for callers such as a plugin scheduler that runs
