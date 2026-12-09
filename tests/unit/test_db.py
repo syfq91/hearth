@@ -55,7 +55,7 @@ async def test_migrations_apply_and_are_idempotent(settings: Settings) -> None:
     finally:
         await engine.dispose()
 
-    assert version == "0014_query_indexes"
+    assert version == "0015_drop_dead_columns"
     assert settings.db_path.exists()
 
 
