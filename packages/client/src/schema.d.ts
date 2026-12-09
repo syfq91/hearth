@@ -3145,8 +3145,6 @@ export interface components {
             id: string;
             /** Name */
             name: string;
-            /** Overview */
-            overview?: string | null;
             /** Sort Name */
             sort_name?: string | null;
         };
@@ -3321,8 +3319,6 @@ export interface components {
              * @default []
              */
             books: components["schemas"]["BookListItem"][];
-            /** Description */
-            description?: string | null;
             /** Id */
             id: string;
             /** Name */

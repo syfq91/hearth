@@ -109,7 +109,6 @@ async def test_scan_job_scans_library_and_records_status(
     async with db_sessionmaker() as session:
         library = await session.get(Library, library_id)
         assert library is not None
-        assert library.last_scan_status == "ok"
         assert library.last_scan_at is not None
         items = list(await session.scalars(select(MediaItem)))
         assert len(items) == 1

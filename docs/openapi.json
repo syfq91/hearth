@@ -1054,17 +1054,6 @@
             "title": "Name",
             "type": "string"
           },
-          "overview": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Overview"
-          },
           "sort_name": {
             "anyOf": [
               {
@@ -1683,17 +1672,6 @@
             },
             "title": "Books",
             "type": "array"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
           },
           "id": {
             "title": "Id",

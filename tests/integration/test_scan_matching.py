@@ -130,7 +130,7 @@ async def test_provider_failure_leaves_scan_healthy_and_item_pending(
 
     async with db_sessionmaker() as session:
         library = await session.get(Library, library_id)
-        assert library is not None and library.last_scan_status == "ok"
+        assert library is not None and library.last_scan_at is not None
         item = await session.scalar(select(MediaItem))
         assert item is not None
         assert item.match_state == "pending"

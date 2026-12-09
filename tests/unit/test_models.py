@@ -174,8 +174,7 @@ async def test_catalog_models_and_defaults(db_session: AsyncSession) -> None:
     assert loaded.added_at.tzinfo is not None
     library = await db_session.get(Library, loaded.library_id)
     assert library is not None
-    assert library.last_scan_status is None
-    assert library.last_scan_stats == {}
+    assert library.last_scan_at is None
     assert loaded.movie is not None and loaded.movie.edition == "Director's Cut"
     assert len(loaded.files) == 1 and loaded.files[0].missing_since is None
     assert loaded.images[0].blurhash is not None
@@ -563,8 +562,8 @@ async def test_music_and_playlist_models(db_session: AsyncSession) -> None:
 async def test_book_models_and_relationships(db_session: AsyncSession) -> None:
     user = User(username="reader", password_hash="hash")
     library = Library(name="Books", type="book")
-    author = Author(name="Frank Herbert", sort_name="Herbert, Frank", openlibrary_id="OL26320A")
-    series = BookSeries(name="Dune", description="Dune Chronicles")
+    author = Author(name="Frank Herbert", sort_name="Herbert, Frank")
+    series = BookSeries(name="Dune")
     db_session.add_all([user, library, author, series])
     await db_session.flush()
 

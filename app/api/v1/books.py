@@ -183,7 +183,6 @@ class AuthorDetail(BaseModel):
     id: str
     name: str
     sort_name: str | None = None
-    overview: str | None = None
     books: list[BookListItem] = []
 
 
@@ -203,7 +202,6 @@ class BookSeriesListResponse(BaseModel):
 class BookSeriesDetail(BaseModel):
     id: str
     name: str
-    description: str | None = None
     books: list[BookListItem] = []
 
 
@@ -886,7 +884,6 @@ async def get_author_detail(
         id=author.id,
         name=author.name,
         sort_name=author.sort_name,
-        overview=author.overview,
         books=[_to_book_list_item(b, prog_map.get(b.id), state_map.get(b.id)) for b in books],
     )
 
@@ -996,6 +993,5 @@ async def get_series_detail(
     return BookSeriesDetail(
         id=series.id,
         name=series.name,
-        description=series.description,
         books=[_to_book_list_item(b, prog_map.get(b.id), state_map.get(b.id)) for b in books],
     )

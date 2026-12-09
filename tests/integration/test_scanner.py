@@ -75,8 +75,7 @@ async def test_scan_adds_files_and_rescan_does_no_work(
 
     async with db_sessionmaker() as session:
         library = await session.get(Library, library_id)
-        assert library is not None and library.last_scan_status == "ok"
-        assert library.last_scan_stats["unchanged"] == 2
+        assert library is not None and library.last_scan_at is not None
         files = list(await session.scalars(select(MediaFile)))
         assert len(files) == 2
         item_ids = {file.path: file.item_id for file in files}
@@ -168,7 +167,7 @@ async def test_mass_deletion_is_aborted_before_writes(
     async with db_sessionmaker() as session:
         library = await session.get(Library, library_id)
         assert library is not None
-        assert library.last_scan_status == "aborted"
+        assert library.last_scan_at is not None
         files = list(await session.scalars(select(MediaFile)))
         assert len(files) == 12
         assert all(file.missing_since is None for file in files)
@@ -198,7 +197,7 @@ async def test_probe_failure_does_not_fail_the_scan(
         assert files["Broken (2021).mkv"].probe_error
         assert files["Good (2020).mkv"].probe_error is None
         library = await session.get(Library, library_id)
-        assert library is not None and library.last_scan_status == "ok"
+        assert library is not None and library.last_scan_at is not None
 
 
 async def test_soft_delete_and_restore_preserve_item(

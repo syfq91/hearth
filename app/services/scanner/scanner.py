@@ -219,7 +219,7 @@ class LibraryScanner:
         started = time.monotonic()
         stats = ScanStats(library_id=library_id)
         is_cancelled = _cache_cancellation(is_cancelled)
-        await self._set_status(library_id, "running")
+        await self._set_status(library_id)
         try:
             (
                 roots,
@@ -235,7 +235,7 @@ class LibraryScanner:
             scopes = scope_dirs(roots, targets) if targets is not None else None
             if targets is not None and not scopes:
                 stats.duration_seconds = round(time.monotonic() - started, 3)
-                await self._set_status(library_id, "ok", stats=stats)
+                await self._set_status(library_id)
                 return stats
 
             if progress:
@@ -341,9 +341,7 @@ class LibraryScanner:
                         f"files ({ratio:.0%}); mass-deletion safeguard triggered"
                     )
                     stats.duration_seconds = round(time.monotonic() - started, 3)
-                    await self._set_status(
-                        library_id, "aborted", stats=stats, error=stats.abort_reason
-                    )
+                    await self._set_status(library_id)
                     logger.warning(
                         "scan aborted by mass-deletion safeguard",
                         extra={"library_id": library_id, "removed": len(missing_now)},
@@ -413,16 +411,16 @@ class LibraryScanner:
                 await progress(1.0)
 
             stats.duration_seconds = round(time.monotonic() - started, 3)
-            await self._set_status(library_id, "ok", stats=stats)
+            await self._set_status(library_id)
             logger.info("library scan complete", extra=stats.to_dict())
             return stats
         except ScanCancelled:
             stats.duration_seconds = round(time.monotonic() - started, 3)
-            await self._set_status(library_id, "cancelled", stats=stats)
+            await self._set_status(library_id)
             raise
-        except Exception as exc:
+        except Exception:
             stats.duration_seconds = round(time.monotonic() - started, 3)
-            await self._set_status(library_id, "error", stats=stats, error=str(exc))
+            await self._set_status(library_id)
             raise
 
     async def _run_matching(
@@ -1707,23 +1705,11 @@ class LibraryScanner:
         if is_cancelled is not None and await is_cancelled():
             raise ScanCancelled()
 
-    async def _set_status(
-        self,
-        library_id: str,
-        status: str,
-        *,
-        stats: ScanStats | None = None,
-        error: str | None = None,
-    ) -> None:
+    async def _set_status(self, library_id: str) -> None:
+        """Stamp ``last_scan_at``; scan outcomes travel in the returned
+        ``ScanStats`` and the durable job result, not on the library row."""
         async with self.sessionmaker() as session:
             await session.execute(
-                update(Library)
-                .where(Library.id == library_id)
-                .values(
-                    last_scan_at=self.clock(),
-                    last_scan_status=status,
-                    last_scan_error=error,
-                    last_scan_stats=stats.to_dict() if stats else {},
-                )
+                update(Library).where(Library.id == library_id).values(last_scan_at=self.clock())
             )
             await session.commit()

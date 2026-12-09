@@ -102,9 +102,6 @@ class Library(TimestampMixin, Base):
     # Scan bookkeeping. Statistics are JSON so the shape can grow without a
     # migration; the status is a short machine-readable state.
     last_scan_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
-    last_scan_status: Mapped[str | None] = mapped_column(String(16), default=None)
-    last_scan_error: Mapped[str | None] = mapped_column(Text, default=None)
-    last_scan_stats: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
     paths: Mapped[list["LibraryPath"]] = relationship(
         back_populates="library", cascade="all, delete-orphan", lazy="selectin"
@@ -740,8 +737,6 @@ class Author(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(255), index=True)
     sort_name: Mapped[str | None] = mapped_column(String(255), default=None, index=True)
-    openlibrary_id: Mapped[str | None] = mapped_column(String(32), default=None, index=True)
-    overview: Mapped[str | None] = mapped_column(Text, default=None)
 
     books: Mapped[list["Book"]] = relationship(back_populates="author")
 
@@ -753,7 +748,6 @@ class BookSeries(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(255), index=True)
-    description: Mapped[str | None] = mapped_column(Text, default=None)
 
     books: Mapped[list["Book"]] = relationship(back_populates="series")
 
