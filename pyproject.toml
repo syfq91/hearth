@@ -65,6 +65,13 @@ select = [
 ]
 ignore = []
 
+# Tests and the load-test script legitimately perform blocking fixture IO
+# inside async test functions and catch broadly in fakes; keep the strict
+# prod rules scoped to shipped code (app/, plugins/).
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["BLE001", "ASYNC240"]
+"scripts/load_test.py" = ["BLE001", "ASYNC240"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
