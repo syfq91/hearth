@@ -6,7 +6,7 @@ export interface PageDimensions {
 }
 
 /** Pages wider than this ratio are double-page spreads already. */
-export const WIDE_PAGE_RATIO = 1.3;
+const WIDE_PAGE_RATIO = 1.3;
 
 export function isWidePage(dimensions?: PageDimensions): boolean {
 	return Boolean(dimensions && dimensions.width / dimensions.height > WIDE_PAGE_RATIO);

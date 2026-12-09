@@ -83,11 +83,6 @@ async function resolveSrc(track: PlayerTrack): Promise<string> {
 	return src;
 }
 
-/** Queue a single track (replaces the queue with just that track). */
-export async function playTrack(track: PlayerTrack): Promise<void> {
-	await playQueue([track], 0);
-}
-
 /** Start `tracks` at `startIndex`, replacing the current queue. */
 export async function playQueue(tracks: PlayerTrack[], startIndex = 0): Promise<void> {
 	if (tracks.length === 0) return;

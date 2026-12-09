@@ -79,7 +79,6 @@ export function shouldUseNativeHls(video: HTMLVideoElement): boolean {
 
 export class HlsEngine {
 	private hls: Hls | null = null;
-	private video: HTMLVideoElement | null = null;
 	private destroyed = false;
 	private mediaRecoveryAttempts = 0;
 	private networkRecoveryAttempts = 0;
@@ -91,8 +90,6 @@ export class HlsEngine {
 		url: string,
 		options: HlsEngineOptions = {}
 	) {
-		this.video = video;
-
 		// Dynamic buffer sizing: high-bitrate video (>= 25 Mbps) on Chromium/Firefox can exhaust memory
 		const isHighBitrate = (options.maxBitrate ?? 0) >= 25_000_000;
 		const maxBufferLength = isHighBitrate ? 6 : 30;
@@ -244,6 +241,5 @@ export class HlsEngine {
 			}
 			this.hls = null;
 		}
-		this.video = null;
 	}
 }

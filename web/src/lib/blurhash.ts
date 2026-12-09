@@ -17,7 +17,7 @@ const MAX_CACHE_ENTRIES = 500;
 const pixelCache = new Map<string, Uint8ClampedArray>();
 
 /** Decode a BlurHash into pixel data with memory caching. */
-export function decodeBlurhashPixels(
+function decodeBlurhashPixels(
 	hash: string,
 	width = 32,
 	height = 32

@@ -31,6 +31,7 @@ if [ "${HEARTH_VERIFY_SKIP_WEB:-0}" != "1" ]; then
   (
     cd web
     npm run check
+    npm run knip
     npm run test:unit
     npm run build
   )

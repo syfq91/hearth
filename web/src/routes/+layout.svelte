@@ -5,7 +5,7 @@
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
 	import AudioBar from '../lib/components/AudioBar.svelte';
 	import FullPlayer from '../lib/components/FullPlayer.svelte';
-	import { player, stop } from '../lib/player.svelte';
+	import { stop } from '../lib/player.svelte';
 	import { closeFullPlayer } from '../lib/player/ui.svelte';
 	import { rememberPage } from '../lib/player/return-navigation';
 	import { goto } from '$app/navigation';
@@ -165,7 +165,7 @@
 
 	// Switching modes replaces the nav's DOM; measure again once it settles.
 	$effect(() => {
-		const _ = [header.combined, header.compact];
+		[header.combined, header.compact];
 		if (typeof window !== 'undefined') {
 			requestAnimationFrame(() => checkHeaderWidth());
 		}
@@ -206,7 +206,7 @@
 
 	$effect(() => {
 		// Close menus on route navigation
-		const _ = page.url.pathname;
+		page.url.pathname;
 		userMenuOpen = false;
 		openLibDropdown = null;
 	});

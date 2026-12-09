@@ -160,6 +160,9 @@
 	</section>
 {/if}
 
+{#if error}
+	<p class="err" role="alert">{error}</p>
+{/if}
 {#if message}
 	<p class="ok" role="status">{message}</p>
 {/if}

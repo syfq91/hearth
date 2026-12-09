@@ -102,6 +102,10 @@ jobs:
         run: npm run check
         working-directory: web
 
+      - name: Dead code (knip)
+        run: npm run knip
+        working-directory: web
+
       - name: Unit tests
         run: npm run test:unit
         working-directory: web

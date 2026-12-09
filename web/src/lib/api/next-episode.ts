@@ -22,7 +22,7 @@ function label(season: number | null | undefined, episode: number | null | undef
 }
 
 /** Find the episode that follows `episodeId` in series order. */
-export async function findNextEpisode(episodeId: string): Promise<NextEpisode | null> {
+async function findNextEpisode(episodeId: string): Promise<NextEpisode | null> {
 	const episode = await api.get<EpisodeSummary>(`/episodes/${episodeId}`);
 	if (!episode.series_id || !episode.season_id) return null;
 

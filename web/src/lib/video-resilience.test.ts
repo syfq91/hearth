@@ -90,7 +90,7 @@ test('createHlsRetryLoaderClass intercepts 503 in hls.js loader and retries befo
 	let loadCalls = 0;
 
 	class MockBaseLoader {
-		load(context: any, config: any, callbacks: any) {
+		load(context: any, _config: any, callbacks: any) {
 			loadCalls += 1;
 			if (loadCalls === 1) {
 				// First load fails with 503

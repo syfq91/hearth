@@ -19,7 +19,7 @@ let expiresAtMs = 0;
 let inflight: Promise<string> | null = null;
 
 /** Return a valid unscoped media token, minting one if needed (single-flight). */
-export async function getMediaToken(): Promise<string> {
+async function getMediaToken(): Promise<string> {
 	if (token && Date.now() < expiresAtMs - SAFETY_MARGIN_MS) return token;
 	if (inflight) return inflight;
 	inflight = (async () => {

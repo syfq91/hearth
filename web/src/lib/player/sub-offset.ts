@@ -5,7 +5,7 @@
  * reloads and quality changes without leaking into the next episode.
  */
 
-export const SUB_OFFSET_LIMIT_SECONDS = 5;
+const SUB_OFFSET_LIMIT_SECONDS = 5;
 
 export function subOffsetStorageKey(itemId: string): string {
 	return `hearth_sub_offset_${itemId}`;

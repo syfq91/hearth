@@ -20,9 +20,9 @@ export const LIBRARIES = [
 ] as const;
 
 /** TV is seeded only by the series spec, so other specs keep their scan count. */
-export const TV_LIBRARY = { name: 'TV', type: 'tv', path: '/media/series' } as const;
+const TV_LIBRARY = { name: 'TV', type: 'tv', path: '/media/series' } as const;
 
-export const SERIES_TITLE = 'Harbour Lights';
+const SERIES_TITLE = 'Harbour Lights';
 export const EPISODE_TITLE = 'The Arrival';
 
 export const MOVIE_TITLE = 'Embers at Dawn';
@@ -58,7 +58,7 @@ function bearer(pair: TokenPair): Record<string, string> {
 }
 
 /** Create every library in LIBRARIES that does not exist yet. */
-export async function createMissingLibraries(request: APIRequestContext, pair: TokenPair): Promise<void> {
+async function createMissingLibraries(request: APIRequestContext, pair: TokenPair): Promise<void> {
 	const response = await request.get('/api/v1/libraries', { headers: bearer(pair) });
 	const existing = (await response.json()) as { name: string }[];
 	const names = new Set(existing.map((library) => library.name));
@@ -73,7 +73,7 @@ export async function createMissingLibraries(request: APIRequestContext, pair: T
 }
 
 /** Find a library id by name (the list endpoint returns a bare array). */
-export async function libraryId(
+async function libraryId(
 	request: APIRequestContext,
 	pair: TokenPair,
 	name: string
@@ -94,7 +94,7 @@ export async function libraryId(
  * list endpoints, so those two poll the global list — the suite seeds exactly
  * one library per type.
  */
-export async function scanAndWait(
+async function scanAndWait(
 	request: APIRequestContext,
 	pair: TokenPair,
 	library: (typeof LIBRARIES)[number]

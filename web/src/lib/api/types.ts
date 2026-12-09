@@ -14,9 +14,7 @@
  * let album: S['AlbumSummary'];
  * ```
  */
-import type { components, operations, paths } from '@hearth/client';
-
-export type { components, operations, paths };
+import type { components } from '@hearth/client';
 
 /** Shorthand for the generated JSON-schema component namespace. */
 export type S = components['schemas'];

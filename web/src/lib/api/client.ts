@@ -201,7 +201,7 @@ async function doFetch(method: string, url: string, opts: RequestOptions): Promi
 }
 
 /** Perform a typed API request against `/api/v1`. */
-export function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
+function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
 	const url = buildUrl(path, opts.query);
 	// Aborted requests are never shared: one caller's signal must not cancel
 	// another caller's request.

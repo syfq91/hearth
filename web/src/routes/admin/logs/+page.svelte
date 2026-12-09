@@ -15,7 +15,6 @@
 		Play,
 		AlertCircle,
 		AlertTriangle,
-		Info,
 		ScrollText
 	} from '@lucide/svelte';
 
@@ -427,7 +426,6 @@
 			{#each logs as entry, index (index)}
 				{@const isExpanded = expandedIndices.has(index)}
 				{@const lvl = entry.level.toUpperCase()}
-				{@const hasDetails = entry.exception || entry.request_id || (entry.extra && Object.keys(entry.extra).length > 0)}
 				<div
 					class="log-row"
 					class:expanded={isExpanded}

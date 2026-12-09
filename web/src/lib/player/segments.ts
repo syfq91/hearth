@@ -1,4 +1,4 @@
-export type MediaSegmentType = 'intro' | 'outro' | 'recap' | 'preview' | 'commercial';
+type MediaSegmentType = 'intro' | 'outro' | 'recap' | 'preview' | 'commercial';
 
 export interface RawMediaSegment {
 	type?: string;

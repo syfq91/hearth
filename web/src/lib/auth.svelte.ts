@@ -16,7 +16,7 @@ import {
 import { clearMediaToken } from './media-token.svelte';
 import type { TokenPair, UserResponse } from './api/types';
 
-export type AuthStatus = 'loading' | 'anonymous' | 'authenticated';
+type AuthStatus = 'loading' | 'anonymous' | 'authenticated';
 
 export interface SessionState {
 	status: AuthStatus;
