@@ -121,9 +121,14 @@ class ApiAdapterPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
 class ScrobblerPlugin[TConfig: BaseModel](BasePlugin[TConfig], ABC):
     """A plugin that reports watch-state changes to external services."""
 
-    @abstractmethod
     async def now_playing(self, user_id: str, item_id: str, position_seconds: float) -> None:
-        """Report currently playing item and progress."""
+        """Report currently playing item and progress (optional).
+
+        Core does not call this hook today; it is available for plugins that
+        track live progress. The default implementation does nothing, so
+        subclasses only need to implement :meth:`scrobble`.
+        """
+        return None
 
     @abstractmethod
     async def scrobble(

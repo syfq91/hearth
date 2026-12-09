@@ -243,7 +243,7 @@ class MyScrobbler(ScrobblerPlugin[MyConfig]):
         ...
 ```
 
-Core queues one durable `scrobble.plugin` job per active scrobbler on every watched/unwatched state change, so the outbound request runs in the worker and never in a request or SQLite transaction. The payload carries `source: "playback"` for an auto-watch and `"manual"` for a toggle. Repeating the same state enqueues nothing. The handler re-reads persisted plugin configuration before each call, so admin changes made through the API reach a worker that started earlier. The job calls `scrobble()` with the media item id, the transition time and the source. A plugin maps that item to its service using `MediaItem.type`, `provider_ids`, and the parent series for seasons and episodes.
+Core queues one durable `scrobble.plugin` job per active scrobbler on every watched/unwatched state change, so the outbound request runs in the worker and never in a request or SQLite transaction. The payload carries `source: "playback"` for an auto-watch and `"manual"` for a toggle. Repeating the same state enqueues nothing. The handler re-reads persisted plugin configuration before each call, so admin changes made through the API reach a worker that started earlier. The job calls `scrobble()` with the media item id, the transition time and the source. A plugin maps that item to its service using `MediaItem.type`, `provider_ids`, and the parent series for seasons and episodes. `now_playing()` is an optional hook with a no-op default; core does not call it today.
 
 The external **Simkl** plugin (`hearth-plugins/simkl`, `org.hearth.plugins.simkl`) implements this contract. It uses AUTH V2 device authorization with per-user tokens stored under `simkl.token.<user_id>` in the `settings` table (never in plugin config, so secret masking and admin endpoints do not expose them), and pushes to `/sync/history` or `/sync/history/remove`. Per-user mirroring settings live under `simkl.settings.<user_id>` and are exposed by `GET`/`PUT /api/v1/simkl/settings` and by the Sync settings form on the user's Profile page: `scrobble_movies`, `scrobble_shows`, `sync_watched_marks` and `min_length_minutes`. Manual toggles honour those settings; a season or series unmark is skipped so it cannot wipe a Simkl show history. Items with no external ID are sent with title and year for Simkl to resolve, and episodes carry their own TVDB/AniDB IDs. A token Simkl rejects is cleared, and HTTP 409 is treated as an already-recorded watch.
 
@@ -286,6 +286,23 @@ class SubsonicShimPlugin(ApiAdapterPlugin[SubsonicConfig]):
             return {"subsonic-response": {"status": "ok", "version": "1.16.1"}}
 
         return router
+```
+
+### 4.6 External URLs (`external.url`)
+
+A plugin that contributes links for catalog items subclasses `ExternalUrlPlugin` and implements `get_external_urls(item)`, returning dicts with `name` and `url` keys. Core calls it from `GET /api/v1/items/{item_id}/external-urls` for every active plugin declaring the `external.url` capability; a plugin whose hook raises is logged and skipped. Plugins written before the base class existed may instead define `get_external_urls` duck-typed — core still calls that shape.
+
+```python
+from typing import Any
+
+from app.core.plugins.base import ExternalUrlPlugin
+
+
+class MyLinksPlugin(ExternalUrlPlugin[MyConfig]):
+    def get_external_urls(self, item: Any) -> list[dict[str, str]]:
+        if not item.provider_ids.get("tmdb"):
+            return []
+        return [{"name": "TMDB", "url": f"https://www.themoviedb.org/movie/{item.provider_ids['tmdb']}"}]
 ```
 
 ---

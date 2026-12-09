@@ -3,6 +3,7 @@
 from app.core.plugins.base import (
     ApiAdapterPlugin,
     BasePlugin,
+    ExternalUrlPlugin,
     MetadataPlugin,
     NotificationPlugin,
     PluginContext,
@@ -32,6 +33,7 @@ from app.core.plugins.storage import (
 __all__ = [
     "ApiAdapterPlugin",
     "BasePlugin",
+    "ExternalUrlPlugin",
     "ManifestError",
     "MetadataPlugin",
     "NotificationPlugin",

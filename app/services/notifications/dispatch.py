@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.plugins.base import NotificationPlugin, PluginStatus, ServerEvent
 from app.core.plugins.manager import PluginManager
+from app.core.plugins.manifest import PluginCapability
 from app.core.plugins.storage import load_plugin_state
 from app.db.base import utcnow
 from app.db.models import Job
@@ -45,7 +46,7 @@ async def enqueue_notification_events(
 
     plugins = [
         plugin
-        for plugin in manager.get_plugins_with_capability("notification")
+        for plugin in manager.get_plugins_with_capability(PluginCapability.NOTIFICATION)
         if getattr(plugin, "status", PluginStatus.ACTIVE) == PluginStatus.ACTIVE
         and (isinstance(plugin, NotificationPlugin) or hasattr(plugin, "on_event"))
     ]

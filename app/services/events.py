@@ -87,6 +87,7 @@ async def publish_event(
 
     # Imported here because plugin bases import services that import this module.
     from app.core.plugins.base import PluginStatus, ServerEvent
+    from app.core.plugins.manifest import PluginCapability
 
     async def deliver(plugin: Any) -> None:
         try:
@@ -95,7 +96,7 @@ async def publish_event(
             plugin_id = getattr(getattr(plugin, "manifest", None), "id", None)
             logger.exception("notification plugin event failed", extra={"plugin_id": plugin_id})
 
-    for plugin in manager.get_plugins_with_capability("notification"):
+    for plugin in manager.get_plugins_with_capability(PluginCapability.NOTIFICATION):
         if getattr(plugin, "status", PluginStatus.ACTIVE) == PluginStatus.ACTIVE and hasattr(
             plugin, "on_event"
         ):

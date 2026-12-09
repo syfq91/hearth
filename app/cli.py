@@ -17,6 +17,7 @@ from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
 from app.core.plugins.base import ScheduledPlugin
 from app.core.plugins.manager import PluginManager
+from app.core.plugins.manifest import PluginCapability
 from app.db.migrate import run_migrations, run_migrations_async
 from app.db.session import build_engine, build_sessionmaker
 from app.services.backup import create_backup, restore_backup
@@ -116,7 +117,7 @@ async def _run_worker(settings: Settings) -> None:
                     LibraryWatcher(settings, sessionmaker).run(stop), name="library-watcher"
                 )
             )
-        for plugin in plugin_manager.get_plugins_with_capability("scheduled"):
+        for plugin in plugin_manager.get_plugins_with_capability(PluginCapability.SCHEDULED):
             if isinstance(plugin, ScheduledPlugin):
                 tasks.append(
                     asyncio.create_task(

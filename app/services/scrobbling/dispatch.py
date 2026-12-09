@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.plugins.base import PluginStatus, ScrobblerPlugin, TaskPlugin
 from app.core.plugins.manager import PluginManager
+from app.core.plugins.manifest import PluginCapability
 from app.core.plugins.storage import load_plugin_state
 from app.db.models import Job
 from app.services.jobs.types import JobContext
@@ -44,7 +45,7 @@ async def enqueue_watch_events(
     """
     plugins = [
         plugin
-        for plugin in manager.get_plugins_with_capability("scrobbler")
+        for plugin in manager.get_plugins_with_capability(PluginCapability.SCROBBLER)
         if isinstance(plugin, ScrobblerPlugin)
     ]
     if not plugins:

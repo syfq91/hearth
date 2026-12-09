@@ -26,6 +26,8 @@ from app.core.deps import (
     user_can_access_library,
 )
 from app.core.errors import NotFoundError, ValidationError
+from app.core.plugins.base import ExternalUrlPlugin
+from app.core.plugins.manifest import PluginCapability
 from app.db.models import (
     Album,
     Episode,
@@ -560,8 +562,14 @@ async def get_external_urls(
         raise NotFoundError("Item not found", code="item_not_found")
 
     urls: list[ExternalUrlResponse] = []
-    for plugin in manager.get_plugins_with_capability("external.url"):
-        hook = getattr(plugin, "get_external_urls", None)
+    for plugin in manager.get_plugins_with_capability(PluginCapability.EXTERNAL_URL):
+        # Prefer the typed hook; keep duck-typing for external plugins that
+        # predate the ExternalUrlPlugin base class.
+        hook: Any = (
+            plugin.get_external_urls
+            if isinstance(plugin, ExternalUrlPlugin)
+            else getattr(plugin, "get_external_urls", None)
+        )
         if hook is None:
             continue
         try:

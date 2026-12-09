@@ -14,7 +14,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app import __version__ as HEARTH_VERSION
 from app.core.config import Settings
 from app.core.plugins.base import BasePlugin, PluginContext, PluginStatus
-from app.core.plugins.manifest import ManifestError, PluginManifest, load_manifest
+from app.core.plugins.manifest import (
+    ManifestError,
+    PluginCapability,
+    PluginManifest,
+    load_manifest,
+)
 from app.core.plugins.storage import (
     load_all_plugins_state,
     save_plugin_state,
@@ -59,7 +64,9 @@ class PluginManager:
         """Return list of all registered plugin instances."""
         return list(self._plugins.values())
 
-    def get_plugins_with_capability(self, capability: str) -> list[BasePlugin[Any]]:
+    def get_plugins_with_capability(
+        self, capability: str | PluginCapability
+    ) -> list[BasePlugin[Any]]:
         """Return list of active plugins declaring a specific capability."""
         return [
             p
