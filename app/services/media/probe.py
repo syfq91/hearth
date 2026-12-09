@@ -33,6 +33,20 @@ SUPPORTED_FONT_MIME_TYPES = frozenset(
 FONT_EXTENSIONS = frozenset({".ttf", ".otf", ".woff", ".woff2", ".ttc"})
 
 
+def _filename_mime_from_tags(data: Any) -> Any:
+    """Lift ``filename``/``mime_type`` out of an ffprobe stream's ``tags`` dict."""
+    if isinstance(data, dict):
+        tags = data.get("tags")
+        if isinstance(tags, dict):
+            if "filename" not in data and "filename" in tags:
+                data["filename"] = tags["filename"]
+            if "mime_type" not in data and "mimetype" in tags:
+                data["mime_type"] = tags["mimetype"]
+            elif "mime_type" not in data and "mime_type" in tags:
+                data["mime_type"] = tags["mime_type"]
+    return data
+
+
 class AttachmentStream(BaseModel):
     """One embedded container attachment (e.g. font, cover art)."""
 
@@ -43,16 +57,7 @@ class AttachmentStream(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _extract_tags(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            tags = data.get("tags")
-            if isinstance(tags, dict):
-                if "filename" not in data and "filename" in tags:
-                    data["filename"] = tags["filename"]
-                if "mime_type" not in data and "mimetype" in tags:
-                    data["mime_type"] = tags["mimetype"]
-                elif "mime_type" not in data and "mime_type" in tags:
-                    data["mime_type"] = tags["mime_type"]
-        return data
+        return _filename_mime_from_tags(data)
 
     size_bytes: int | None = None
 
@@ -111,16 +116,7 @@ class ProbeStream(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _extract_tags(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            tags = data.get("tags")
-            if isinstance(tags, dict):
-                if "filename" not in data and "filename" in tags:
-                    data["filename"] = tags["filename"]
-                if "mime_type" not in data and "mimetype" in tags:
-                    data["mime_type"] = tags["mimetype"]
-                elif "mime_type" not in data and "mime_type" in tags:
-                    data["mime_type"] = tags["mime_type"]
-        return data
+        return _filename_mime_from_tags(data)
 
 
 class ProbeChapter(BaseModel):
