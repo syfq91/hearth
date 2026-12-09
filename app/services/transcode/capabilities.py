@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 
 from app.core.config import Settings
 from app.core.locks import LoopAwareLock
-from app.core.system import _run, run_command
+from app.core.system import run_command
 
 logger = logging.getLogger("hearth.transcode.capabilities")
 
@@ -201,12 +201,14 @@ def parse_vainfo_low_power(stdout: str) -> dict[str, bool]:
 
 
 async def _check_tonemap_vaapi(ffmpeg_binary: str, timeout: float = 3.0) -> bool:
-    """Check if tonemap_vaapi filter is compiled into ffmpeg."""
-    res = await _run([ffmpeg_binary, "-filters"], timeout=timeout)
-    if res is None:
-        return False
-    returncode, stdout, _ = res
-    return returncode == 0 and "tonemap_vaapi" in stdout
+    """Check if tonemap_vaapi filter is compiled into ffmpeg.
+
+    Goes through ``run_command`` like the rest of the probe so tests can
+    stub the filters call (via ``system._run`` the stub was bypassed and
+    the real ffmpeg binary decided the result).
+    """
+    outcome = await run_command([ffmpeg_binary, "-filters"], timeout=timeout)
+    return outcome.state == "ok" and outcome.returncode == 0 and "tonemap_vaapi" in outcome.stdout
 
 
 class TestEncodeResult(NamedTuple):
