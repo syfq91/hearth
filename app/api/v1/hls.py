@@ -487,8 +487,15 @@ async def get_subtitle_vtt(
 
 
 class TrackedFileResponse(FileResponse):
-    """FileResponse that decrements session active_request_count
-    when streaming completes or disconnects.
+    """FileResponse that holds the session's active-request tracking
+    until streaming completes or disconnects.
+
+    Routes increment the request count before their segment-ready
+    pre-flight checks (and decrement it themselves on error). On success
+    that hold is transferred here: ``__call__`` releases the route's
+    increment and re-acquires it via ``track_request()`` for the actual
+    streaming phase, so the idle reaper cannot reap the session while
+    either phase is in progress.
     """
 
     def __init__(self, session: TranscodeSession, *args: Any, **kwargs: Any) -> None:
@@ -496,10 +503,9 @@ class TrackedFileResponse(FileResponse):
         self.session = session
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        try:
+        self.session.decrement_request()
+        async with self.session.track_request():
             await super().__call__(scope, receive, send)
-        finally:
-            self.session.decrement_request()
 
 
 @router.get(
