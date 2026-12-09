@@ -18,7 +18,7 @@ List-valued settings (for example `HEARTH_CORS_ORIGINS`) are parsed as JSON,
 e.g. `HEARTH_CORS_ORIGINS='["https://media.example.com"]'`.
 
 The complete, authoritative list lives in `app/core/config.py`; this page
-documents the settings most operators touch.
+documents every `HEARTH_*` setting, grouped from everyday to advanced.
 
 ## Core
 
@@ -159,6 +159,85 @@ not wait for it, and the plain time tooltip is used until a sprite exists.
 Session caps and the idle timeout can also be adjusted at runtime from
 **Admin → Transcoding**. Runtime changes are not written to disk and reset when
 the container restarts; set the environment variables to make them permanent.
+
+## Advanced settings
+
+Defaults are sane for the Compose deployment; change these only for mirrors,
+proxies, air-gapped networks, or hardware tuning. (In Compose, pass them with
+`docker run -e` or a passthrough line in `compose.yaml` — see the note at the
+top of this page.)
+
+**External binaries**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_FFMPEG_BINARY` | `ffmpeg` | ffmpeg executable for transcoding |
+| `HEARTH_FFPROBE_BINARY` | `ffprobe` | ffprobe executable for media probing |
+| `HEARTH_FFPROBE_TIMEOUT_SECONDS` | `30` | Per-file probe deadline |
+| `HEARTH_FFPROBE_CONCURRENCY` | `4` | Parallel probes during scans |
+| `HEARTH_VAINFO_BINARY` | `vainfo` | VA-API probe executable |
+
+**Token validation**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_JWT_ISSUER` | `hearth` | Expected `iss` claim on access tokens; changing it invalidates existing tokens |
+| `HEARTH_JWT_AUDIENCE` | `hearth-api` | Expected `aud` claim on access tokens; changing it invalidates existing tokens |
+| `HEARTH_JWT_LEEWAY_SECONDS` | `2` | Clock-skew allowance when validating token times |
+
+**Background jobs**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_JOB_POLL_INTERVAL` | `1.0` | Seconds between job-table polls in the worker |
+| `HEARTH_JOB_WORKER_CONCURRENCY` | `4` | Global cap on concurrently running jobs (per-type caps also apply) |
+| `HEARTH_JOB_RETRY_BASE_SECONDS` | `2.0` | First retry delay; failed jobs back off exponentially from here |
+| `HEARTH_JOB_RETRY_MAX_SECONDS` | `300.0` | Retry-delay ceiling |
+
+**Scan watcher and scheduler tuning**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_SCAN_WATCH_REFRESH_SECONDS` | `60` | How often the watcher re-reads library roots |
+| `HEARTH_SCAN_SCHEDULER_WAKE_SECONDS` | `30` | Scheduler tick interval |
+
+**Metadata matching retries**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_METADATA_RETRY_BASE_HOURS` | `6` | First retry delay for a failed match attempt (backs off exponentially) |
+| `HEARTH_METADATA_RETRY_MAX_HOURS` | `72` | Match-retry delay ceiling |
+| `HEARTH_METADATA_UNMATCHED_RETRY_HOURS` | `24` | Hours before an unmatched item is retried against providers |
+
+**Provider endpoints** (consumed by the built-in plugins; API keys and
+enabled state live in plugin configuration, not here)
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_TMDB_BASE_URL` | `https://api.themoviedb.org/3` | TMDB API root |
+| `HEARTH_TMDB_IMAGE_BASE_URL` | `https://image.tmdb.org/t/p` | TMDB image CDN root |
+| `HEARTH_TMDB_TIMEOUT_SECONDS` | `10` | TMDB request timeout |
+| `HEARTH_TMDB_CACHE_TTL_HOURS` | `168` | TMDB response cache lifetime |
+| `HEARTH_TMDB_MIN_INTERVAL_SECONDS` | `0.05` | Minimum spacing between TMDB requests |
+| `HEARTH_MUSICBRAINZ_BASE_URL` | `https://musicbrainz.org/ws/2` | MusicBrainz API root |
+| `HEARTH_MUSICBRAINZ_TIMEOUT_SECONDS` | `10` | MusicBrainz request timeout |
+| `HEARTH_MUSICBRAINZ_RATE_LIMIT_SECONDS` | `1` | Minimum spacing between MusicBrainz requests |
+| `HEARTH_MUSICBRAINZ_CACHE_TTL_HOURS` | `168` | MusicBrainz response cache lifetime |
+| `HEARTH_COVER_ART_ARCHIVE_BASE_URL` | `https://coverartarchive.org` | Cover Art Archive root for album artwork |
+| `HEARTH_LISTENBRAINZ_BASE_URL` | `https://api.listenbrainz.org` | ListenBrainz API root |
+| `HEARTH_OPENLIBRARY_BASE_URL` | `https://openlibrary.org` | Open Library API root |
+| `HEARTH_OPENLIBRARY_COVERS_BASE_URL` | `https://covers.openlibrary.org` | Open Library covers CDN root |
+| `HEARTH_GOOGLE_BOOKS_BASE_URL` | `https://www.googleapis.com/books/v1` | Google Books API root |
+
+**Image pipeline**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HEARTH_IMAGE_DOWNLOAD_TIMEOUT_SECONDS` | `20` | Artwork download deadline |
+| `HEARTH_IMAGE_MAX_DOWNLOAD_BYTES` | `20971520` | Maximum artwork download size (20 MiB) |
+| `HEARTH_IMAGE_VARIANT_QUALITY` | `82` | JPEG/WebP quality for resized variants (1-100) |
+| `HEARTH_IMAGE_BLURHASH_COMPONENTS` | `4` | BlurHash components per axis for placeholder generation |
+| `HEARTH_IMAGE_PROCESS_WORKERS` | `2` | Image-processing worker processes |
 
 ## Container filesystem
 
