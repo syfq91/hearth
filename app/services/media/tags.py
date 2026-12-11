@@ -13,7 +13,7 @@ from typing import Any
 import mutagen
 from mutagen.apev2 import APEv2
 from mutagen.flac import FLAC, Picture
-from mutagen.id3 import APIC, ID3
+from mutagen.id3 import APIC, ID3, SYLT, USLT
 from mutagen.mp4 import MP4Cover, MP4Tags
 
 _DISC_DIR_PATTERN = re.compile(r"^(?:cd|disc|disk)\s*(\d+)$", re.IGNORECASE)
@@ -74,6 +74,9 @@ class AudioTags:
     # Embedded artwork
     embedded_cover: EmbeddedCover | None = None
 
+    # Embedded lyrics: raw text, often LRC-formatted, as stored in the tags.
+    lyrics: str | None = None
+
 
 def _clean_str(val: Any) -> str | None:
     if val is None:
@@ -89,6 +92,39 @@ def _clean_str(val: Any) -> str | None:
             return None
     s = str(val).strip()
     return s if s else None
+
+
+def _lyrics_text(val: Any) -> str | None:
+    """Return lyric text with internal line breaks preserved, or None."""
+    if isinstance(val, (list, tuple)):
+        if not val:
+            return None
+        val = val[0]
+    if isinstance(val, bytes):
+        val = val.decode("utf-8", errors="replace")
+    if val is None:
+        return None
+    text = str(val).strip().strip("\x00").strip()
+    return text if text else None
+
+
+def _lrc_timestamp(milliseconds: int) -> str:
+    total_seconds, millis = divmod(max(0, milliseconds), 1000)
+    minutes, seconds = divmod(total_seconds, 60)
+    return f"[{minutes:02d}:{seconds:02d}.{millis // 10:02d}]"
+
+
+def _sylt_lyrics(frame: Any) -> str | None:
+    """Convert one SYLT frame to LRC text (millisecond entries) or plain lines."""
+    entries = [(str(text).strip(), int(ts)) for text, ts in getattr(frame, "text", []) or []]
+    entries = [(text, ts) for text, ts in entries if text]
+    if not entries:
+        return None
+    # Format 2 timestamps are milliseconds; format 1 counts MPEG frames,
+    # which cannot become seconds without the frame rate.
+    if getattr(frame, "format", None) == 2:
+        return "\n".join(f"{_lrc_timestamp(ts)}{text}" for text, ts in entries)
+    return "\n".join(text for text, _ts in entries)
 
 
 def _parse_int_pair(val: Any) -> tuple[int | None, int | None]:
@@ -271,6 +307,23 @@ def _extract_id3(id3: ID3, tags: AudioTags) -> None:
             description=str(getattr(front, "desc", "")),
         )
 
+    # Lyrics: synced SYLT wins over unsynced USLT; prefer English frames.
+    sylt_frames = [f for f in id3.values() if isinstance(f, SYLT)]
+    sylt_frames.sort(key=lambda f: 0 if str(getattr(f, "lang", "")).casefold() == "eng" else 1)
+    for frame in sylt_frames:
+        lyrics = _sylt_lyrics(frame)
+        if lyrics:
+            tags.lyrics = lyrics
+            break
+    if tags.lyrics is None:
+        uslt_frames = [f for f in id3.values() if isinstance(f, USLT)]
+        uslt_frames.sort(key=lambda f: 0 if str(getattr(f, "lang", "")).casefold() == "eng" else 1)
+        for frame in uslt_frames:
+            lyrics = _lyrics_text(getattr(frame, "text", None))
+            if lyrics:
+                tags.lyrics = lyrics
+                break
+
 
 def _extract_vorbis(tags_map: Any, audio: Any, tags: AudioTags) -> None:
     # Helper to get lowercased key
@@ -322,6 +375,8 @@ def _extract_vorbis(tags_map: Any, audio: Any, tags: AudioTags) -> None:
     comp_val = _clean_str(lower_map.get("compilation"))
     if comp_val in ("1", "true", "True"):
         tags.compilation = True
+
+    tags.lyrics = _lyrics_text(lower_map.get("lyrics") or lower_map.get("unsyncedlyrics"))
 
     _apply_lower_map_ids(tags, lower_map)
 
@@ -384,6 +439,8 @@ def _extract_mp4(mp4: MP4Tags, tags: AudioTags) -> None:
     if mp4.get("cpil"):
         tags.compilation = True
 
+    tags.lyrics = _lyrics_text(mp4.get("\xa9lyr"))
+
     # Custom iTunes tags
     for key, val in mp4.items():
         if not key.startswith("----:com.apple.iTunes:"):
@@ -432,6 +489,8 @@ def _extract_ape(ape: APEv2, tags: AudioTags) -> None:
     comp_str = _clean_str(lower_map.get("compilation"))
     if comp_str in ("1", "true", "True"):
         tags.compilation = True
+
+    tags.lyrics = _lyrics_text(lower_map.get("lyrics"))
 
     _apply_lower_map_ids(tags, lower_map)
 

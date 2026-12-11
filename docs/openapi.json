@@ -4085,6 +4085,30 @@
         "title": "LogEntryResponse",
         "type": "object"
       },
+      "LyricLineResponse": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "time_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Seconds"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "LyricLineResponse",
+        "type": "object"
+      },
       "MatchRequest": {
         "description": "A specific candidate chosen by an administrator.",
         "properties": {
@@ -7219,6 +7243,41 @@
           "offset"
         ],
         "title": "TrackListResponse",
+        "type": "object"
+      },
+      "TrackLyricsResponse": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LyricLineResponse"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "sidecar",
+              "embedded"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "synced": {
+            "title": "Synced",
+            "type": "boolean"
+          },
+          "track_id": {
+            "title": "Track Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "source",
+          "synced",
+          "lines"
+        ],
+        "title": "TrackLyricsResponse",
         "type": "object"
       },
       "TrackSummary": {
@@ -17373,6 +17432,54 @@
           }
         ],
         "summary": "Get Track Detail",
+        "tags": [
+          "music"
+        ]
+      }
+    },
+    "/api/v1/tracks/{track_id}/lyrics": {
+      "get": {
+        "description": "Return a track's lyrics from a same-stem ``.lrc`` sidecar or its tags.",
+        "operationId": "get_track_lyrics_api_v1_tracks__track_id__lyrics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "track_id",
+            "required": true,
+            "schema": {
+              "title": "Track Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackLyricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Track Lyrics",
         "tags": [
           "music"
         ]

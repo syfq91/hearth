@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
@@ -28,12 +30,15 @@ from app.db.models import (
     Artist,
     Genre,
     ItemGenre,
+    LibraryPath,
     MediaFile,
     MediaItem,
     Track,
     UserItemState,
 )
 from app.db.session import SessionDep
+from app.services.libraries import path_is_within_roots
+from app.services.lyrics import LyricsSource, load_track_lyrics
 from app.services.media.availability import is_visible
 
 router = APIRouter(tags=["music"])
@@ -164,6 +169,18 @@ class TrackDetail(BaseModel):
     musicbrainz_track_id: str | None = None
     stream_url: str
     watch_state: WatchStateResponse | None = None
+
+
+class LyricLineResponse(BaseModel):
+    time_seconds: float | None = None
+    text: str
+
+
+class TrackLyricsResponse(BaseModel):
+    track_id: str
+    source: LyricsSource
+    synced: bool
+    lines: list[LyricLineResponse]
 
 
 class ArtistListResponse(BaseModel):
@@ -752,6 +769,53 @@ async def get_track_detail(
         musicbrainz_track_id=tr.musicbrainz_track_id,
         stream_url=f"/api/v1/stream/audio/{item.id}",
         watch_state=watch_state_response(states.get(track_id)),
+    )
+
+
+@router.get("/tracks/{track_id}/lyrics")
+async def get_track_lyrics(
+    track_id: str,
+    user: RequireUser,
+    session: SessionDep,
+) -> TrackLyricsResponse:
+    """Return a track's lyrics from a same-stem ``.lrc`` sidecar or its tags."""
+    item = await _visible_item(session, track_id)
+    if (
+        item is None
+        or item.type != "track"
+        or not await user_can_access_library(session, user, item.library_id)
+    ):
+        raise NotFoundError("Track not found", code="track_not_found")
+
+    track = item.track
+    if track is None or not track.file_id:
+        raise NotFoundError("Lyrics not found", code="lyrics_not_found")
+
+    media_file = await session.get(MediaFile, track.file_id)
+    if media_file is None or media_file.missing_since is not None:
+        raise NotFoundError("Lyrics not found", code="lyrics_not_found")
+
+    roots = list(
+        await session.scalars(
+            select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+        )
+    )
+    audio_path = Path(media_file.path)
+    if not path_is_within_roots(audio_path, roots):
+        raise NotFoundError("Lyrics not found", code="lyrics_not_found")
+
+    parsed = await asyncio.to_thread(load_track_lyrics, audio_path)
+    if parsed is None:
+        raise NotFoundError("Lyrics not found", code="lyrics_not_found")
+
+    return TrackLyricsResponse(
+        track_id=item.id,
+        source=parsed.source,
+        synced=parsed.synced,
+        lines=[
+            LyricLineResponse(time_seconds=line.time_seconds, text=line.text)
+            for line in parsed.lines
+        ],
     )
 
 

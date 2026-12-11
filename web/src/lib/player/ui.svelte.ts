@@ -1,5 +1,6 @@
 /** Shared UI state for the two music player views (mini dock + full page). */
 
+import type { S } from '../api/types';
 import { readReplayGainPreference, writeReplayGainPreference } from './replaygain';
 
 export const playerUi = $state<{
@@ -7,6 +8,10 @@ export const playerUi = $state<{
 	expanded: boolean;
 	/** Tokenized artwork URL resolved by the component that owns the audio element. */
 	artworkSrc: string | null;
+	/** Lyrics for the current track, resolved by AudioBar; null when none exist. */
+	lyrics: S['TrackLyricsResponse'] | null;
+	/** Whether the full-page player shows the lyrics panel instead of the queue. */
+	lyricsOpen: boolean;
 	currentTime: number;
 	duration: number;
 	volume: number;
@@ -20,6 +25,8 @@ export const playerUi = $state<{
 }>({
 	expanded: false,
 	artworkSrc: null,
+	lyrics: null,
+	lyricsOpen: false,
 	currentTime: 0,
 	duration: 0,
 	volume: 1,

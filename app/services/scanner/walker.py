@@ -197,6 +197,31 @@ def find_sidecar_subtitles(path: Path | str) -> list[str]:
     return sorted(found)
 
 
+def find_sidecar_lyrics(path: Path | str) -> list[str]:
+    """Return ``.lrc`` sidecars sharing an audio file's stem.
+
+    An exact ``Song.lrc`` match sorts first, followed by language-tagged
+    variants such as ``Song.en.lrc``. Unrelated files are ignored.
+    """
+    target = Path(path)
+    exact = target.with_suffix(".lrc")
+    found: list[str] = []
+    if exact.is_file():
+        found.append(str(exact))
+    try:
+        candidates = sorted(target.parent.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return found
+    for candidate in candidates:
+        if not candidate.is_file() or candidate.suffix.casefold() != ".lrc":
+            continue
+        if candidate == exact:
+            continue
+        if candidate.stem == target.stem or candidate.stem.startswith(f"{target.stem}."):
+            found.append(str(candidate))
+    return found
+
+
 def walk_music_files(
     roots: Sequence[str],
     *,

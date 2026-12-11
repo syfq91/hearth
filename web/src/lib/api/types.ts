@@ -66,6 +66,7 @@ export type AlbumSummary = S['AlbumSummary'];
 export type ArtistDetail = S['ArtistDetail'];
 export type ArtistListResponse = S['ArtistListResponse'];
 export type TrackListResponse = S['TrackListResponse'];
+export type TrackLyricsResponse = S['TrackLyricsResponse'];
 export type GenreListResponse = S['GenreListResponse'];
 export type LibrarySummary = S['LibrarySummary'];
 export type LibraryFolderPage = S['LibraryFolderPage'];

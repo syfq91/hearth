@@ -25,6 +25,7 @@
 		formatRemaining
 	} from '../player/ui.svelte';
 	import { resolveTrackArtworkSrc } from '../music-artwork';
+	import { activeLyricIndex } from '../player/lyrics';
 	import {
 		ChevronDown,
 		X,
@@ -41,7 +42,8 @@
 		VolumeX,
 		Music,
 		GripVertical,
-		Trash2
+		Trash2,
+		MicVocal
 	} from '@lucide/svelte';
 
 	let overlay = $state<HTMLDivElement | null>(null);
@@ -50,6 +52,21 @@
 	/** Tokenized cover per queued track id, resolved independently of the hero art. */
 	let queueArtwork = $state<Record<string, string>>({});
 	let lastArtworkKey = '';
+	/** Scroll container for synced lyrics; the active line is scrolled into view. */
+	let lyricsList = $state<HTMLDivElement | null>(null);
+
+	const activeLine = $derived(
+		playerUi.lyrics?.synced
+			? activeLyricIndex(playerUi.lyrics.lines, playerUi.currentTime)
+			: -1
+	);
+
+	$effect(() => {
+		if (!playerUi.lyricsOpen || !playerUi.lyrics?.synced || activeLine < 0) return;
+		lyricsList
+			?.querySelector(`[data-lyric-index="${activeLine}"]`)
+			?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	});
 
 	$effect(() => {
 		const queue = player.queue;
@@ -274,6 +291,19 @@
 						</div>
 
 						<div class="extras">
+							{#if playerUi.lyrics}
+								<button
+									type="button"
+									class="icon-btn"
+									class:active={playerUi.lyricsOpen}
+									onclick={() => (playerUi.lyricsOpen = !playerUi.lyricsOpen)}
+									aria-label={playerUi.lyricsOpen ? 'Hide lyrics' : 'Show lyrics'}
+									aria-pressed={playerUi.lyricsOpen}
+									title="Lyrics"
+								>
+									<MicVocal size={20} />
+								</button>
+							{/if}
 							<button
 								type="button"
 								class="icon-btn fav-btn controls-fav"
@@ -323,7 +353,37 @@
 				</div>
 			</section>
 
-			{#if player.queue.length > 0}
+			{#if playerUi.lyricsOpen && playerUi.lyrics}
+				<section class="lyrics" aria-label="Lyrics">
+					<h2>Lyrics</h2>
+					{#if playerUi.lyrics.synced}
+						<div class="lyrics-list" bind:this={lyricsList}>
+							{#each playerUi.lyrics.lines as line, index (`${line.time_seconds}:${index}`)}
+								{#if line.text}
+									<button
+										type="button"
+										class="lyric-line"
+										class:active={index === activeLine}
+										data-lyric-index={index}
+										aria-current={index === activeLine || undefined}
+										onclick={() => {
+											if (line.time_seconds != null) playerUi.currentTime = line.time_seconds;
+										}}
+									>
+										{line.text}
+									</button>
+								{:else}
+									<div class="lyric-gap" data-lyric-index={index} aria-hidden="true"></div>
+								{/if}
+							{/each}
+						</div>
+					{:else}
+						<p class="lyrics-plain">
+							{playerUi.lyrics.lines.map((line) => line.text).join('\n')}
+						</p>
+					{/if}
+				</section>
+			{:else if player.queue.length > 0}
 				<section class="queue" aria-label="Play queue">
 					<h2>Queue <span class="count">{player.queue.length}</span></h2>
 					<ul>
@@ -625,6 +685,59 @@
 			var(--accent) var(--volume-progress, 0%),
 			var(--surface-2) var(--volume-progress, 0%)
 		);
+	}
+
+	.lyrics h2 {
+		font-size: 1rem;
+		color: var(--muted);
+		margin: 1rem 0 0.5rem;
+	}
+
+	.lyrics-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		max-height: 55vh;
+		overflow-y: auto;
+		padding-right: 0.5rem;
+	}
+
+	.lyric-line {
+		background: transparent;
+		border: 0;
+		color: var(--muted);
+		font: inherit;
+		font-size: 1.15rem;
+		line-height: 1.5;
+		text-align: left;
+		padding: 0.2rem 0.4rem;
+		border-radius: var(--radius);
+		cursor: pointer;
+	}
+
+	.lyric-line:hover {
+		color: var(--text);
+	}
+
+	.lyric-line.active {
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	.lyric-line:focus-visible {
+		outline: 2px solid var(--focus-ring);
+		outline-offset: 2px;
+	}
+
+	.lyric-gap {
+		height: 0.75rem;
+	}
+
+	.lyrics-plain {
+		white-space: pre-line;
+		line-height: 1.7;
+		font-size: 1.05rem;
+		margin: 0;
 	}
 
 	.queue h2 {

@@ -478,6 +478,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/albums/{id}` | GET | User | Album detail with tracks |
 | | `/api/v1/tracks` | GET | User | Browse individual tracks |
 | | `/api/v1/tracks/{id}` | GET | User | Track detail |
+| | `/api/v1/tracks/{id}/lyrics` | GET | User | Parsed track lyrics (sidecar `.lrc` or embedded tags); 404 `lyrics_not_found` when neither exists |
 | | `/api/v1/genres` | GET | User | Browse genres with album and track counts |
 | | `/api/v1/music/search` | GET | User | Search artists/albums/tracks |
 | | `/api/v1/music/random` | GET | User | Random albums/tracks for discovery shelves |
@@ -635,6 +636,17 @@ curl -X POST "$BASE/api/v1/items/$ITEM_ID/progress" \
 The server auto-marks an item watched at the watched threshold (90% by
 default, `HEARTH_WATCHED_THRESHOLD`) or at a credits chapter. See §4 for the
 full watch-state contract.
+
+`GET /api/v1/tracks/{id}/lyrics` returns a track's lyrics read live (ADR 080):
+a same-stem `.lrc` sidecar (`<stem>.lrc`, then `<stem>.<lang>.lrc`) wins over
+lyrics embedded in the audio tags (ID3 `USLT`/`SYLT`, Vorbis/FLAC `lyrics`,
+MP4 `©lyr`, APE `lyrics`). The response is
+`{track_id, source: "sidecar"|"embedded", synced, lines: [{time_seconds, text}]}`:
+synced (LRC) lines carry a timestamp, unsynced lines carry `null`, LRC
+metadata tags and enhanced word-timing tags are stripped, and a sidecar over
+512 KiB is ignored. When neither source has lyrics the endpoint returns 404
+`lyrics_not_found`; unknown or inaccessible tracks return 404
+`track_not_found`. Adding or editing a sidecar needs no rescan.
 
 ### 8.5 Home shelves
 

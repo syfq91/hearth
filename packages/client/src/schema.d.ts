@@ -2603,6 +2603,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tracks/{track_id}/lyrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Track Lyrics
+         * @description Return a track's lyrics from a same-stem ``.lrc`` sidecar or its tags.
+         */
+        get: operations["get_track_lyrics_api_v1_tracks__track_id__lyrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trickplay/{file_id}/sprite.jpg": {
         parameters: {
             query?: never;
@@ -4209,6 +4229,13 @@ export interface components {
             /** Timestamp */
             timestamp: string;
         };
+        /** LyricLineResponse */
+        LyricLineResponse: {
+            /** Text */
+            text: string;
+            /** Time Seconds */
+            time_seconds?: number | null;
+        };
         /**
          * MatchRequest
          * @description A specific candidate chosen by an administrator.
@@ -5374,6 +5401,20 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** TrackLyricsResponse */
+        TrackLyricsResponse: {
+            /** Lines */
+            lines: components["schemas"]["LyricLineResponse"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "sidecar" | "embedded";
+            /** Synced */
+            synced: boolean;
+            /** Track Id */
+            track_id: string;
         };
         /** TrackSummary */
         TrackSummary: {
@@ -10403,6 +10444,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_track_lyrics_api_v1_tracks__track_id__lyrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackLyricsResponse"];
                 };
             };
             /** @description Validation Error */

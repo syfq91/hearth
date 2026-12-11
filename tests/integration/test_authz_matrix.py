@@ -176,6 +176,7 @@ POLICY: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/trickplay/{file_id}/sprite.jpg"): "media",
     ("GET", "/api/v1/tracks"): "auth",
     ("GET", "/api/v1/tracks/{track_id}"): "auth",
+    ("GET", "/api/v1/tracks/{track_id}/lyrics"): "auth",
     ("GET", "/api/v1/users"): "admin",
     ("POST", "/api/v1/users"): "admin",
     ("DELETE", "/api/v1/users/me/listenbrainz"): "auth",

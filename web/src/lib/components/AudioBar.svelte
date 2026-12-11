@@ -10,6 +10,8 @@
 		toggleShuffle,
 		toggleFavorite
 	} from '../player.svelte';
+	import { api } from '../api/client';
+	import type { TrackLyricsResponse } from '../api/types';
 	import { ReplayGainGraph, replayGainLinear } from '../player/replaygain';
 	import { resolveTrackArtworkSrc } from '../music-artwork';
 	import {
@@ -34,7 +36,8 @@
 		Repeat1,
 		Shuffle,
 		Heart,
-		Maximize2
+		Maximize2,
+		MicVocal
 	} from '@lucide/svelte';
 
 	let { readerOverlay = false }: { readerOverlay?: boolean } = $props();
@@ -63,6 +66,29 @@
 			})
 			.catch(() => {
 				/* artwork is decorative */
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	// Resolve lyrics for the current track into shared UI state so both player
+	// views can show the lyrics button/panel. A 404 simply means none exist.
+	$effect(() => {
+		const track = player.track;
+		if (!track) {
+			playerUi.lyrics = null;
+			return;
+		}
+		let cancelled = false;
+		playerUi.lyrics = null;
+		void api
+			.get<TrackLyricsResponse>(`/tracks/${track.id}/lyrics`)
+			.then((data) => {
+				if (!cancelled && player.track?.id === track.id) playerUi.lyrics = data;
+			})
+			.catch(() => {
+				if (!cancelled && player.track?.id === track.id) playerUi.lyrics = null;
 			});
 		return () => {
 			cancelled = true;
@@ -383,6 +409,22 @@
 
 			<div class="right">
 				<div class="extra-controls">
+					{#if playerUi.lyrics}
+						<button
+							type="button"
+							class="control-btn"
+							class:active={playerUi.lyricsOpen}
+							onclick={() => {
+								playerUi.lyricsOpen = !playerUi.lyricsOpen;
+								openFullPlayer();
+							}}
+							aria-label={playerUi.lyricsOpen ? 'Hide lyrics' : 'Show lyrics'}
+							aria-pressed={playerUi.lyricsOpen}
+							title="Lyrics"
+						>
+							<MicVocal size={16} />
+						</button>
+					{/if}
 					<button
 						type="button"
 						class="control-btn"

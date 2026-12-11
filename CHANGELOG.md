@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Track lyrics in the music player, backed by `GET /api/v1/tracks/{id}/lyrics`: a same-stem `.lrc` sidecar (read live, no rescan needed) wins over lyrics embedded in ID3 (`USLT`/`SYLT`), Vorbis/FLAC, MP4, or APE tags. Synced LRC lines highlight and seek; unsynced lyrics show as plain text (ADR 080).
 - Raw sidecar ASS endpoint `GET /api/v1/subtitles/{id}.ass` for styled client-side rendering (libass/JASSUB). ASS/SSA sidecars in item/playback-info subtitle lists now advertise this URL instead of the WebVTT conversion; the `.vtt` conversion and `?raw=true` remain available.
 
 - Album genres can now come from embedded file tags. The new `HEARTH_MUSIC_GENRE_SOURCE` setting (also under **Admin → General & Metadata**) chooses `prefer_file` (default: union of track genre tags with MusicBrainz as fallback), `file` (tags only), or `provider` (previous MusicBrainz-only behaviour). Switching the source backfills every album once on the next scan, and tag edits on already-matched albums refresh on the following scan.

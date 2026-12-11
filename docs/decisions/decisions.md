@@ -89,6 +89,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 064: Remove AMD Hardware Transcoding Support](#adr-064-remove-amd-hardware-transcoding-support)
 - [ADR 069: Ordered Conditional Transcode Targets](#adr-069-ordered-conditional-transcode-targets)
 - [ADR 071: Quality Selection via Negotiated Ceilings](#adr-071-quality-selection-via-negotiated-ceilings)
+- [ADR 080: Live-Read Track Lyrics (Sidecar Over Embedded)](#adr-080-live-read-track-lyrics-sidecar-over-embedded)
 
 ### Web client
 
@@ -1142,3 +1143,49 @@ Check these before proposing a change in the affected area.
     require tests, docs, and review attention (the same reasoning as ADR 068).
   - Reintroduce a dedicated spatial-navigation library: rejected because the
     browser's native focus order is sufficient for the supported input devices.
+
+## ADR 080: Live-Read Track Lyrics (Sidecar Over Embedded)
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Context:**
+  Tracks had no lyric support anywhere: the tag reader discarded every lyric
+  frame and the player had no lyric surface. Lyrics exist in two places — a
+  same-stem `.lrc` sidecar (commonly synced, user-editable) and embedded tags
+  (ID3 `USLT`/`SYLT`, Vorbis/FLAC `lyrics`, MP4 `©lyr`, APE `lyrics`; often
+  unsynced plain text, sometimes LRC formatted). The scanner only walks audio
+  files, so caching lyrics in the database would miss sidecar-only changes
+  (adding or editing a `.lrc`) until the audio file itself changed.
+
+- **Decision:**
+  - `GET /api/v1/tracks/{id}/lyrics` reads lyrics live on each request,
+    mirroring sidecar subtitle discovery (ADR 034): a same-stem `.lrc`
+    sidecar wins over embedded tags, because a sidecar is editable without
+    retagging the audio file. No schema change and no rescan are needed for
+    sidecar edits.
+  - The response carries parsed lines (`time_seconds` plus text), the source
+    (`sidecar`/`embedded`), and whether timestamps are present. LRC parsing
+    is server-side and pure: metadata tags and enhanced word-timing tags are
+    stripped, multiple timestamps per line expand, and SYLT millisecond
+    entries convert to LRC lines. SYLT MPEG-frame timestamps have no reliable
+    seconds conversion, so they degrade to plain lines.
+  - Sidecars over 512 KiB are ignored, and the audio path is re-validated
+    inside the item's library roots before any file is read, exactly like
+    the subtitle routes. Missing lyrics return 404 `lyrics_not_found`;
+    unknown or inaccessible tracks return 404 `track_not_found`.
+  - The web player fetches lyrics once per track change; synced lines
+    highlight with playback and seek on click, unsynced lyrics render as
+    plain text. List endpoints carry no lyric payload or flag — list
+    responses stay cheap and the player resolves lyrics lazily.
+
+- **Alternatives Considered:**
+  - Cache lyrics on the `tracks` table at scan time: rejected because a
+    sidecar-only edit would stay stale until the audio file changed, and a
+    coupled migration plus scanner plumbing would be needed for data that is
+    cheap to re-read (one mutagen parse plus one small file) per track change.
+  - Serve the raw LRC text and parse in every client: rejected because each
+    client would re-implement timestamp/metadata handling, and the embedded
+    sources (notably SYLT) still need server-side conversion to text.
+  - Prefer embedded over sidecar: rejected because correcting lyrics then
+    requires retagging the audio file; the editable sidecar is the user's
+    override, matching the local-metadata-wins rule used for books and tags.
