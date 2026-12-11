@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { api, getAccessToken } from '../../lib/api/client';
+	import {
+		ApiError,
+		api,
+		ensureFreshTokens,
+		getAccessToken,
+		streamEvents,
+		type ServerEvent
+	} from '../../lib/api/client';
 	import type { ActiveSessionResponse } from '../../lib/api/types';
 	import ActiveSessionCard from '../../lib/components/ActiveSessionCard.svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -20,13 +27,14 @@
 
 	$effect(() => {
 		const token = getAccessToken();
-		if (!token || typeof EventSource === 'undefined') return;
+		if (!token) return;
 
-		const source = new EventSource(`/api/v1/events?token=${encodeURIComponent(token)}`);
+		const controller = new AbortController();
+		let cancelled = false;
 
-		const handleUpsert = (event: MessageEvent<string>) => {
+		const handleUpsert = (raw: string) => {
 			try {
-				const payload = JSON.parse(event.data) as Partial<ActiveSessionResponse> & {
+				const payload = JSON.parse(raw) as Partial<ActiveSessionResponse> & {
 					session_key?: string;
 				};
 				if (!payload.session_key || !payload.item_id || !payload.user_id) return;
@@ -66,9 +74,9 @@
 			}
 		};
 
-		const handleStopped = (event: MessageEvent<string>) => {
+		const handleStopped = (raw: string) => {
 			try {
-				const payload = JSON.parse(event.data) as {
+				const payload = JSON.parse(raw) as {
 					session_key?: string;
 					user_id?: string;
 					item_id?: string;
@@ -87,13 +95,38 @@
 			}
 		};
 
-		source.addEventListener('playback.active', handleUpsert);
-		source.addEventListener('playback.paused', handleUpsert);
-		source.addEventListener('playback.progress', handleUpsert);
-		source.addEventListener('playback.stopped', handleStopped);
+		const handle = (event: ServerEvent) => {
+			if (event.event === 'playback.stopped') {
+				handleStopped(event.data);
+			} else if (
+				event.event === 'playback.active' ||
+				event.event === 'playback.paused' ||
+				event.event === 'playback.progress'
+			) {
+				handleUpsert(event.data);
+			}
+		};
+
+		const run = async () => {
+			while (!cancelled) {
+				try {
+					await streamEvents('/events', handle, controller.signal);
+				} catch (error) {
+					if (cancelled || controller.signal.aborted) return;
+					if (error instanceof ApiError && error.status === 401) {
+						if (!(await ensureFreshTokens())) return;
+						continue;
+					}
+				}
+				if (cancelled) return;
+				await new Promise((resolve) => setTimeout(resolve, 3000));
+			}
+		};
+		void run();
 
 		return () => {
-			source.close();
+			cancelled = true;
+			controller.abort();
 		};
 	});
 

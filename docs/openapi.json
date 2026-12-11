@@ -12219,26 +12219,6 @@
       "get": {
         "description": "Stream real-time job progress, scan events, and playback status.",
         "operationId": "events_api_v1_events_get",
-        "parameters": [
-          {
-            "description": "Access token query parameter for EventSource clients",
-            "in": "query",
-            "name": "token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Access token query parameter for EventSource clients",
-              "title": "Token"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
@@ -12249,16 +12229,6 @@
               }
             },
             "description": "Server-sent events stream"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [

@@ -41,6 +41,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 075: Scrobbler Plugins Receive Durable Watch Events](#adr-075-scrobbler-plugins-receive-durable-watch-events)
 - [ADR 076: Generic Plugin Tasks and Schedulers](#adr-076-generic-plugin-tasks-and-schedulers)
 - [ADR 077: Lazy, Bounded Trickplay Sprites](#adr-077-lazy-bounded-trickplay-sprites)
+- [ADR 083: Bearer-Only SSE Authentication](#adr-083-bearer-only-sse-authentication)
 
 ### Catalog, scanning, and metadata
 
@@ -1251,3 +1252,33 @@ Check these before proposing a change in the affected area.
     `media_files.path` identifies one physical file for direct streaming,
     subtitles and missing-file detection, and duplicating rows would multiply
     every path validation and cleanup pass.
+
+## ADR 083: Bearer-Only SSE Authentication
+
+- **Date:** 2026-12-11
+- **Status:** Accepted (supersedes the query-token part of ADR 019)
+- **Context:**
+  `GET /api/v1/events` accepted the access token from `?token=` so a standard
+  browser `EventSource` could authenticate. That directly contradicts ADR 014,
+  which rejected access tokens in query strings because they leak management
+  credentials into browser history, proxy logs, and referrer chains. ADR 019
+  itself said clients should use a fetch-based SSE reader because
+  `EventSource` cannot set the bearer header. The admin dashboard was the only
+  in-repo caller still using the query form.
+- **Decision:**
+  - The event stream requires `Authorization: Bearer <access_token>` like every
+    other JSON/management endpoint. The query token path and
+    `get_events_user` are removed.
+  - The web client reads the response body from `fetch`, parses SSE frames,
+    refreshes once on a 401, and reconnects with a short delay. Reconnection
+    stays client-side because `EventSource` cannot attach the header.
+  - Media tokens remain query-string credentials only for media elements and
+    still cannot authenticate the event stream.
+- **Alternatives Considered:**
+  - Keep the query token for `EventSource`: rejected because it reintroduces
+    the credential leak ADR 014 closed, and the fetch reader already exists.
+  - Mint a scoped media token for the stream: rejected because ADR 014 scopes
+    media tokens to media elements and playback sessions, not management
+    events, and the stream includes job and playback data for the caller.
+  - Use a cookie: rejected because the API is bearer-based for native clients
+    and cookies would require CSRF handling.

@@ -275,6 +275,71 @@ export const api = {
 	del: <T>(path: string, opts?: RequestOptions): Promise<T> => request<T>('DELETE', path, opts)
 };
 
+export interface ServerEvent {
+	event: string;
+	data: string;
+}
+
+/**
+ * Open an authenticated Server-Sent Events stream.
+ *
+ * `EventSource` cannot attach the bearer token, and access tokens must not go
+ * in query strings (ADR 014), so the stream is read from a normal fetch
+ * response. The caller owns reconnection and passes an abort signal for
+ * cleanup.
+ */
+export async function streamEvents(
+	path: string,
+	onEvent: (event: ServerEvent) => void,
+	signal: AbortSignal
+): Promise<void> {
+	const url = buildUrl(path);
+	const headers: Record<string, string> = { Accept: 'text/event-stream' };
+	if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+
+	const response = await fetch(url, { headers, signal });
+	if (!response.ok) throw await toApiError(response);
+	if (!response.body) {
+		throw new ApiError(502, 'stream_unavailable', 'Event stream unavailable');
+	}
+
+	const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+	let buffer = '';
+	let event = 'message';
+	let data: string[] = [];
+	try {
+		while (true) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			buffer += value;
+
+			let newline: number;
+			while ((newline = buffer.indexOf('\n')) !== -1) {
+				let line = buffer.slice(0, newline);
+				buffer = buffer.slice(newline + 1);
+				if (line.endsWith('\r')) line = line.slice(0, -1);
+
+				if (line === '') {
+					if (data.length > 0) onEvent({ event, data: data.join('\n') });
+					event = 'message';
+					data = [];
+					continue;
+				}
+				if (line.startsWith(':')) continue;
+
+				const colon = line.indexOf(':');
+				const field = colon === -1 ? line : line.slice(0, colon);
+				let fieldValue = colon === -1 ? '' : line.slice(colon + 1);
+				if (fieldValue.startsWith(' ')) fieldValue = fieldValue.slice(1);
+				if (field === 'event') event = fieldValue;
+				else if (field === 'data') data.push(fieldValue);
+			}
+		}
+	} finally {
+		reader.releaseLock();
+	}
+}
+
 /** Mint a media token for `<video>`/`<img>`/`<audio>` query strings. */
 export async function mintMediaToken(itemId?: string | null): Promise<MediaTokenResponse> {
 	return api.post<MediaTokenResponse>('/auth/media-tokens', {

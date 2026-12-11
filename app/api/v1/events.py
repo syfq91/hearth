@@ -12,15 +12,14 @@ import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import timedelta
-from typing import Annotated
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.api.v1.jobs import JobResponse
-from app.core.deps import EventsUser, SessionmakerDep
+from app.core.deps import RequireUser, SessionmakerDep
 from app.db.base import utcnow
 from app.db.models import Job, User
 from app.services.events import get_broadcaster
@@ -163,12 +162,8 @@ async def job_event_stream(
 )
 async def events(
     request: Request,
-    user: EventsUser,
+    user: RequireUser,
     sessionmaker: SessionmakerDep,
-    token: Annotated[
-        str | None,
-        Query(description="Bearer access token for EventSource authentication"),
-    ] = None,
 ) -> StreamingResponse:
     """Stream real-time job progress, scan events, and playback status."""
 

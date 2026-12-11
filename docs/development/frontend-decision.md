@@ -104,8 +104,9 @@ Current target is ES2022 (ADR 074), supported by the 2024 (M108) and 2026
 `es2019` → `es2022` output: all JS/CSS 2,020,774 → 1,922,566 bytes raw
 (−98,208, −4.9%) and 654,379 → 628,286 bytes gzip (−26,093, −4.0%);
 first-load preloads 193,912 → 182,634 raw and 69,085 → 65,897 gzip.
-`fetch` + `EventSource` remain the transport choice (Phase 8 query-string
-token auth makes `EventSource` work). D-pad handling is native
+`fetch` is the transport for the SSE stream. Query-string access tokens were
+later removed (ADR 083), and `EventSource` cannot attach the bearer header, so
+the client reads the event body from a fetch response. D-pad handling is native
 `KeyboardEvent` arrow-key handling plus focus management — all three
 frameworks drive the same DOM APIs.
 

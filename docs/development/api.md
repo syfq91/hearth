@@ -344,7 +344,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 ## 5. Real-Time Events (Server-Sent Events)
 
 - **Endpoint**: `GET /api/v1/events`
-- **Authentication**: Supports `Authorization: Bearer <token>` or `?token=<access_token>` (for standard browser `EventSource`).
+- **Authentication**: Requires `Authorization: Bearer <token>`. Access tokens are not accepted in the query string (ADR 014). Browser clients read the stream with `fetch` because `EventSource` cannot attach the bearer header (ADR 083).
 - **Event Stream Format**:
   ```text
   id: 018d3b50:progress
@@ -518,7 +518,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/plugins/{plugin_id}/enable` | POST | Admin | Enable plugin |
 | | `/api/v1/plugins/{plugin_id}/disable` | POST | Admin | Disable plugin and unload resources |
 | | `/api/v1/plugins/reload` | POST | Admin | Rescan plugin directories from disk |
-| **Jobs & Events** | `/api/v1/events` | GET | User | SSE stream of job, scan, and playback events (see §5; bearer or `?token=` access token) |
+| **Jobs & Events** | `/api/v1/events` | GET | User | SSE stream of job, scan, and playback events (see §5; bearer header only) |
 | | `/api/v1/jobs` | GET | Admin | List durable jobs |
 | | `/api/v1/jobs` | POST | Admin | Enqueue a job by type/payload |
 | | `/api/v1/jobs/{id}` | GET | Admin | Job detail |

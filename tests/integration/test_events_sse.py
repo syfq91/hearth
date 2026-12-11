@@ -8,10 +8,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.api.v1.events import job_event_stream
-from app.core.config import Settings
-from app.core.deps import get_events_user
-from app.core.errors import UnauthorizedError
-from app.core.secrets import load_keys
 from app.db.base import utcnow
 from app.db.models import Job, User
 from app.services.events import get_broadcaster
@@ -25,50 +21,20 @@ async def _setup(client: httpx.AsyncClient) -> dict[str, str]:
     return res.json()
 
 
-def _bearer(tokens: dict[str, str]) -> dict[str, str]:
-    return {"Authorization": f"Bearer {tokens['access_token']}"}
-
-
 @pytest.mark.asyncio
-async def test_events_token_auth_dependency(
-    api_client: httpx.AsyncClient,
-    db_settings: Settings,
-    db_sessionmaker: async_sessionmaker[AsyncSession],
-) -> None:
-    admin_tokens = await _setup(api_client)
-    token = admin_tokens["access_token"]
-    keys = load_keys(db_settings)
+async def test_events_requires_bearer_auth(api_client: httpx.AsyncClient) -> None:
+    tokens = await _setup(api_client)
+    token = tokens["access_token"]
 
-    # 1. Missing credentials and token -> 401
-    async with db_sessionmaker() as session:
-        with pytest.raises(UnauthorizedError):
-            await get_events_user(
-                credentials=None,
-                settings=db_settings,
-                keys=keys,
-                session=session,
-                token=None,
-            )
-
-    # 2. Query param ?token=<jwt> -> Validated user
-    async with db_sessionmaker() as session:
-        user = await get_events_user(
-            credentials=None,
-            settings=db_settings,
-            keys=keys,
-            session=session,
-            token=token,
-        )
-        assert user.username == "admin"
-        assert user.role == "admin"
-
-    # 3. HTTP endpoint rejects unauthenticated request
+    # 1. Missing credentials -> 401
     unauth = await api_client.get("/api/v1/events")
     assert unauth.status_code == 401
 
-    # 4. HTTP endpoint rejects invalid query token
+    # 2. Access tokens in query strings are not accepted on management endpoints.
     bad = await api_client.get("/api/v1/events?token=invalid.jwt.token")
     assert bad.status_code == 401
+    valid_but_query = await api_client.get(f"/api/v1/events?token={token}")
+    assert valid_but_query.status_code == 401
 
 
 @pytest.mark.asyncio
