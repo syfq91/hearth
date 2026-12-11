@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
+    "starlette>=1.9.0",
     "uvicorn[standard]>=0.32.0",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.6.0",
@@ -93,3 +94,7 @@ markers = [
     "vaapi: tests requiring VAAPI hardware acceleration (/dev/dri/renderD128)",
     "container_e2e: container-level end-to-end tests driven by Docker (opt-in via HEARTH_CONTAINER_E2E=1)",
 ]
+
+[tool.deptry.per_rule_ignores]
+# SQLAlchemy imports the async dialect by name (sqlite+aiosqlite) at runtime.
+DEP002 = ["aiosqlite"]
