@@ -24,7 +24,7 @@
 					{#if item.type === 'album' || item.type === 'music' || item.type === 'artist' || item.type === 'track'}
 						<FavoriteMusicCard {item} />
 					{:else}
-						<MediaCard {item} />
+						<MediaCard {item} overlay />
 					{/if}
 				</li>
 			{/each}
