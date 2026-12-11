@@ -8,7 +8,8 @@ see [agent-recipes.md](agent-recipes.md); for the runtime design,
 ## Prerequisites
 
 - Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.10+
-- Node.js 22 and npm (only for the web client)
+- Node.js 22.6+ and npm (only for the web client; unit tests use Node's
+  TypeScript stripping)
 - `ffmpeg` and `ffprobe` on `PATH` (the integration suite probes real media)
 - Optional: a VA-API render node for hardware-transcoding tests
 
