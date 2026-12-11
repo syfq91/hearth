@@ -10,6 +10,7 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
+from app.core.useragent import USER_AGENT
 from app.db.models import Job, MediaItem, User
 from app.services.jobs.types import JobContext
 
@@ -34,7 +35,7 @@ async def submit_listen(
     headers = {
         "Authorization": f"Token {token}",
         "Content-Type": "application/json",
-        "User-Agent": f"HearthMediaServer/{__version__} ( https://github.com/hearth-media/hearth )",
+        "User-Agent": USER_AGENT,
     }
 
     additional_info: dict[str, Any] = {

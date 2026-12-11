@@ -59,3 +59,13 @@ def test_plugin_directories_overrides() -> None:
     settings = Settings(plugins_dir=custom_user, builtin_plugins_dir=custom_builtin)
     assert settings.user_plugins_dir == custom_user
     assert settings.core_plugins_dir == custom_builtin
+
+
+def test_provider_user_agent_tracks_version() -> None:
+    """Provider integrations must announce the running version."""
+    from app import __version__
+    from app.core.useragent import USER_AGENT
+
+    assert __version__ in USER_AGENT
+    assert "HearthMediaServer/" in USER_AGENT
+    assert Settings().musicbrainz_user_agent == USER_AGENT

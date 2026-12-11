@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.useragent import USER_AGENT
 from app.db.base import utcnow
 from app.db.models import ProviderCache
 from app.services.metadata.base import (
@@ -55,7 +56,7 @@ class MusicBrainzClient:
         client: httpx.AsyncClient | None = None,
         base_url: str = "https://musicbrainz.org/ws/2",
         cover_art_archive_base_url: str = "https://coverartarchive.org",
-        user_agent: str = "Hearth/0.1.0 ( https://github.com/syfq91/hearth )",
+        user_agent: str = USER_AGENT,
         timeout_seconds: float = 10.0,
         rate_limit_seconds: float = 1.0,
         cache_ttl_hours: float = 168.0,

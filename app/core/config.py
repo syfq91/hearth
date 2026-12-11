@@ -7,6 +7,8 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.useragent import USER_AGENT
+
 
 class Settings(BaseSettings):
     """Hearth application settings parsed from environment variables."""
@@ -155,9 +157,7 @@ class Settings(BaseSettings):
     musicbrainz_base_url: str = "https://musicbrainz.org/ws/2"
     musicbrainz_timeout_seconds: float = 10.0
     musicbrainz_rate_limit_seconds: float = 1.0
-    musicbrainz_user_agent: str = (
-        "HearthMediaServer/0.1.0 ( https://github.com/hearth-media/hearth )"
-    )
+    musicbrainz_user_agent: str = USER_AGENT
     musicbrainz_cache_ttl_hours: float = 168.0
     cover_art_archive_base_url: str = "https://coverartarchive.org"
     listenbrainz_enabled: bool = True

@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from app.core.plugins.base import MetadataPlugin, PluginContext, PluginStatus
 from app.core.plugins.manifest import PluginManifest
+from app.core.useragent import USER_AGENT
 from app.services.metadata.base import (
     BookMetadata,
     MovieMetadata,
@@ -70,7 +71,7 @@ class OpenLibraryPlugin(MetadataPlugin[OpenLibraryConfig]):
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=10.0,
-                headers={"User-Agent": "HearthMediaServer/0.1.0"},
+                headers={"User-Agent": USER_AGENT},
             )
 
     async def dispose(self) -> None:
@@ -83,7 +84,7 @@ class OpenLibraryPlugin(MetadataPlugin[OpenLibraryConfig]):
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=10.0,
-                headers={"User-Agent": "HearthMediaServer/0.1.0"},
+                headers={"User-Agent": USER_AGENT},
             )
         return self._client
 
