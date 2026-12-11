@@ -1,7 +1,9 @@
 """Shared FastAPI dependencies."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Annotated, Any, cast
+from typing import TYPE_CHECKING, Annotated, Any, cast
 
 from fastapi import Depends, Query, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -15,6 +17,10 @@ from app.core.secrets import Keys, load_keys
 from app.core.tokens import MediaTokenClaims, decode_access_token, verify_media_token
 from app.db.models import Library, LibraryAccess, MediaItem, User
 from app.db.session import SessionDep
+
+if TYPE_CHECKING:
+    from app.core.plugins.manager import PluginManager
+    from app.services.images.pipeline import ImagePipeline
 
 _bearer = HTTPBearer(auto_error=False, description="Hearth access token")
 
@@ -43,7 +49,7 @@ def get_sessionmaker(request: Request) -> async_sessionmaker[AsyncSession]:
 SessionmakerDep = Annotated[async_sessionmaker[AsyncSession], Depends(get_sessionmaker)]
 
 
-def get_image_pipeline(request: Request) -> Any:
+def get_image_pipeline(request: Request) -> ImagePipeline:
     """Return the shared ImagePipeline singleton."""
     pipeline = getattr(request.app.state, "image_pipeline", None)
     if pipeline is None:
@@ -51,13 +57,16 @@ def get_image_pipeline(request: Request) -> Any:
 
         pipeline = ImagePipeline(request.app.state.settings, request.app.state.sessionmaker)
         request.app.state.image_pipeline = pipeline
-    return pipeline
+    return cast("ImagePipeline", pipeline)
 
 
-ImagePipelineDep = Annotated[Any, Depends(get_image_pipeline)]
+if TYPE_CHECKING:
+    ImagePipelineDep = Annotated[ImagePipeline, Depends(get_image_pipeline)]
+else:
+    ImagePipelineDep = Annotated[Any, Depends(get_image_pipeline)]
 
 
-def get_plugin_manager(request: Request) -> Any:
+def get_plugin_manager(request: Request) -> PluginManager:
     """Return the shared PluginManager singleton."""
     manager = getattr(request.app.state, "plugin_manager", None)
     if manager is None:
@@ -65,10 +74,13 @@ def get_plugin_manager(request: Request) -> Any:
 
         manager = PluginManager(request.app.state.settings, request.app.state.sessionmaker)
         request.app.state.plugin_manager = manager
-    return manager
+    return cast("PluginManager", manager)
 
 
-PluginManagerDep = Annotated[Any, Depends(get_plugin_manager)]
+if TYPE_CHECKING:
+    PluginManagerDep = Annotated[PluginManager, Depends(get_plugin_manager)]
+else:
+    PluginManagerDep = Annotated[Any, Depends(get_plugin_manager)]
 
 
 def client_ip(request: Request, settings: Settings) -> str:
