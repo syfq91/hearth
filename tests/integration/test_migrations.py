@@ -72,6 +72,14 @@ def test_clean_upgrade_to_head(migration_db: Path) -> None:
         conn.close()
 
 
+def test_autogenerate_has_no_pending_operations(migration_db: Path) -> None:
+    """Autogenerate ignores FTS5 shadow tables and matches the model metadata."""
+    cfg = _make_test_alembic_config(migration_db)
+    command.upgrade(cfg, "head")
+
+    command.check(cfg)
+
+
 def test_incremental_upgrade_preserves_data(migration_db: Path) -> None:
     """Verifies that upgrading across releases preserves existing records."""
     cfg = _make_test_alembic_config(migration_db)

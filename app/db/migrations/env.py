@@ -1,6 +1,7 @@
 """Alembic migration environment (async SQLAlchemy)."""
 
 import asyncio
+from typing import Any
 
 from alembic import context
 from sqlalchemy import pool
@@ -22,6 +23,21 @@ config.set_main_option("sqlalchemy.url", str(database_url).replace("%", "%%"))
 target_metadata = Base.metadata
 
 
+def include_object(
+    obj: Any, name: str | None, type_: str, reflected: bool, compare_to: Any
+) -> bool:
+    """Keep SQLite's FTS5 shadow tables out of autogenerate.
+
+    The ``media_items_fts`` virtual table is created with raw SQL, so SQLite
+    reflects it and its ``_data``/``_idx``/``_docsize``/``_config`` shadow
+    tables as tables missing from the model metadata. Without this filter a
+    developer running ``alembic revision --autogenerate`` would generate drops
+    that silently destroy full-text search.
+    """
+    is_fts_shadow = type_ == "table" and name is not None and name.startswith("media_items_fts")
+    return not is_fts_shadow
+
+
 def run_migrations_offline() -> None:
     """Emit SQL without a database connection."""
     context.configure(
@@ -30,6 +46,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -42,6 +59,7 @@ def do_run_migrations(connection: Connection) -> None:
         target_metadata=target_metadata,
         compare_type=True,
         render_as_batch=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
