@@ -5832,17 +5832,6 @@
             "title": "Position Ms",
             "type": "integer"
           },
-          "rating": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
-          },
           "watched": {
             "default": false,
             "title": "Watched",
@@ -5861,26 +5850,6 @@
           }
         },
         "title": "ProgressResponse",
-        "type": "object"
-      },
-      "RatingRequest": {
-        "description": "Set a personal rating from 1 to 10, or ``null`` to clear it.",
-        "properties": {
-          "rating": {
-            "anyOf": [
-              {
-                "maximum": 10.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
-          }
-        },
-        "title": "RatingRequest",
         "type": "object"
       },
       "RefreshRequest": {
@@ -9126,17 +9095,6 @@
             "default": 0,
             "title": "Position Ms",
             "type": "integer"
-          },
-          "rating": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
           },
           "watched": {
             "default": false,
@@ -13777,64 +13735,6 @@
           }
         ],
         "summary": "Report Progress",
-        "tags": [
-          "playback"
-        ]
-      }
-    },
-    "/api/v1/items/{item_id}/rating": {
-      "put": {
-        "description": "Set or clear the current user's personal rating for an item.",
-        "operationId": "set_rating_api_v1_items__item_id__rating_put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "item_id",
-            "required": true,
-            "schema": {
-              "title": "Item Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RatingRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WatchStateResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Set Rating",
         "tags": [
           "playback"
         ]

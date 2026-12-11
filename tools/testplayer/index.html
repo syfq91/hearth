@@ -266,16 +266,6 @@
         <div class="actions">
           <button type="button" id="watched-button" disabled>Mark watched</button>
           <button type="button" id="favorite-button" disabled>Favorite</button>
-          <label>Rating
-            <select id="rating-select" disabled>
-              <option value="">No rating</option>
-              <option value="1">1</option><option value="2">2</option>
-              <option value="3">3</option><option value="4">4</option>
-              <option value="5">5</option><option value="6">6</option>
-              <option value="7">7</option><option value="8">8</option>
-              <option value="9">9</option><option value="10">10</option>
-            </select>
-          </label>
           <button type="button" id="stop-session-button" style="display:none; color:var(--danger); border-color:var(--danger)">Stop Active Transcode</button>
         </div>
 
@@ -478,8 +468,6 @@
     $("#watched-button").disabled = !state.item;
     $("#favorite-button").textContent = favorite ? "Unfavorite" : "Favorite";
     $("#favorite-button").disabled = !state.item;
-    $("#rating-select").value = watchState && watchState.rating ? String(watchState.rating) : "";
-    $("#rating-select").disabled = !state.item;
   }
 
   function renderLibraries(libraries) {
@@ -1008,21 +996,6 @@
       });
       updateWatchControls(response);
       setStatus(favorite ? "Added to favorites." : "Removed from favorites.", "ok");
-    } catch (error) {
-      setStatus(`Update failed: ${error.message}`, "bad");
-    }
-  });
-
-  $("#rating-select").addEventListener("change", async () => {
-    if (!state.item) return;
-    try {
-      const value = $("#rating-select").value;
-      const response = await api(`/api/v1/items/${state.item.id}/rating`, {
-        method: "PUT",
-        body: JSON.stringify({ rating: value ? Number(value) : null }),
-      });
-      updateWatchControls(response);
-      setStatus(value ? `Rated ${value}/10.` : "Rating cleared.", "ok");
     } catch (error) {
       setStatus(`Update failed: ${error.message}`, "bad");
     }

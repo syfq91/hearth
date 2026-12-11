@@ -308,9 +308,8 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
   }
   ```
 - **Auto-Watched Threshold**: An item is automatically marked as `watched: true` when progress reaches the watched threshold — **90%** of total duration by default (`HEARTH_WATCHED_THRESHOLD`, admin-configurable 0.5–1.0) — or when playback hits a detected credits chapter.
-- **Favorites & Ratings**:
+- **Favorites**:
   - `POST /api/v1/items/{item_id}/favorite` sets the flag from the body (`{"favorite": true}`; the body defaults to `true`)
-  - `PUT /api/v1/items/{item_id}/rating` sets a 1–10 rating (`{"rating": 5}`); send `{"rating": null}` to clear it
   - `GET /api/v1/home/favorites` returns the caller's favorites as catalog `ItemSummary` cards. For a favorited `track`, `album_id` holds its parent album and `poster` falls back to the album's cover, so clients can show artwork and link to `/music/album/{album_id}`.
 - **Audio Scrobbling**: When an audio track crosses the watched transition (threshold or credits chapter), Hearth queues a ListenBrainz scrobble — provided the global `HEARTH_LISTENBRAINZ_ENABLED` is on and the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
 - **Plugin Watch Sync**: Every transition to watched or unwatched queues one durable `scrobble.plugin` job per active plugin with the `scrobbler` capability. Transitions come from auto-watched playback, `POST /api/v1/items/{item_id}/watched`, `POST /api/v1/seasons/{season_id}/watched`, and `POST /api/v1/series/{series_id}/watched`. Plugins perform outbound requests in the worker, never inside the request or SQLite transaction.
@@ -418,7 +417,6 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/items/{id}/match` | POST | Admin | Attach a chosen provider candidate to an item (manual match) |
 | | `/api/v1/items/{id}/progress` | POST | User | Update playback progress and watch state |
 | | `/api/v1/items/{id}/favorite` | POST | User | Set favorite flag from body (`{"favorite": bool}`) |
-| | `/api/v1/items/{id}/rating` | PUT | User | Set 1–10 star rating (`null` clears) |
 | | `/api/v1/search` | GET | User | Unified FTS5 search across all media |
 | **Shows** | `/api/v1/series/{id}` | GET | User | Series detail |
 | | `/api/v1/series/{id}/seasons` | GET | User | Seasons of a series |

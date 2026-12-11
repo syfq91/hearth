@@ -158,7 +158,6 @@ async def _add_item(
                     played=watched,
                     position_ms=1234,
                     favorite=True,
-                    rating=8,
                     play_count=2,
                     last_played_at=datetime.now(UTC),
                 )

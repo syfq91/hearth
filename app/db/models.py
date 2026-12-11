@@ -610,7 +610,7 @@ class ProviderCache(Base):
 
 
 class UserItemState(Base):
-    """Per-user watch state, favorite, rating and play count for an item.
+    """Per-user watch state, favorite and play count for an item.
 
     Pulled forward from Phase 3 so move detection can prove that renaming a file
     preserves progress rather than recreating the item.
@@ -618,7 +618,6 @@ class UserItemState(Base):
 
     __tablename__ = "user_item_state"
     __table_args__ = (
-        CheckConstraint("rating IS NULL OR rating BETWEEN 1 AND 10", name="rating"),
         Index("ix_user_item_state_continue", "user_id", "played", "last_played_at"),
         Index("ix_user_item_state_favorite", "user_id", "favorite", "updated_at"),
     )
@@ -632,7 +631,6 @@ class UserItemState(Base):
     played: Mapped[bool] = mapped_column(Boolean, default=False)
     position_ms: Mapped[int] = mapped_column(Integer, default=0)
     favorite: Mapped[bool] = mapped_column(Boolean, default=False)
-    rating: Mapped[int | None] = mapped_column(Integer, default=None)
     play_count: Mapped[int] = mapped_column(Integer, default=0)
     last_played_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)

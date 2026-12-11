@@ -130,12 +130,6 @@ class FavoriteRequest(BaseModel):
     favorite: bool = True
 
 
-class RatingRequest(BaseModel):
-    """Set a personal rating from 1 to 10, or ``null`` to clear it."""
-
-    rating: int | None = Field(default=None, ge=1, le=10)
-
-
 PlaybackMode = Literal["direct_play", "remux_hls", "transcode_hls"]
 
 
@@ -880,24 +874,6 @@ async def set_favorite(
     return watch_state_response(state)
 
 
-@router.put("/items/{item_id}/rating")
-async def set_rating(
-    item_id: str,
-    body: RatingRequest,
-    user: RequireUser,
-    session: SessionDep,
-) -> WatchStateResponse:
-    """Set or clear the current user's personal rating for an item."""
-    async with _STATE_LOCK:
-        await session.rollback()
-        await session.refresh(user)
-        item = await _load_item(session, user, item_id)
-        state = await _load_state(session, user.id, item.id)
-        state.rating = body.rating
-        await _persist(session, state)
-    return watch_state_response(state)
-
-
 # ------------------------------------------------------------------- helpers
 
 
@@ -924,7 +900,6 @@ async def _load_state(session: AsyncSession, user_id: str, item_id: str) -> User
             played=False,
             position_ms=0,
             favorite=False,
-            rating=None,
             play_count=0,
             last_played_at=None,
         )

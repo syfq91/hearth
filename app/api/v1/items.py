@@ -88,7 +88,6 @@ class WatchStateResponse(BaseModel):
     watched: bool = False
     position_ms: int = 0
     favorite: bool = False
-    rating: int | None = None
     play_count: int = 0
     last_played_at: datetime | None = None
 
@@ -744,7 +743,6 @@ def watch_state_response(state: UserItemState | None) -> WatchStateResponse:
         watched=state.played,
         position_ms=state.position_ms,
         favorite=state.favorite,
-        rating=state.rating,
         play_count=state.play_count,
         last_played_at=state.last_played_at,
     )

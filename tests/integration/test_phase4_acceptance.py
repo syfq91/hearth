@@ -794,7 +794,7 @@ async def test_phase4_acceptance_criterion_3_manual_rematch_preserves_watch_stat
     )
     assert p1.status_code == 200
 
-    # E02: midway through (played=False, position_ms=1500000, favorite=True, rating=9)
+    # E02: midway through (played=False, position_ms=1500000, favorite=True)
     p2 = await api_client.post(
         f"/api/v1/items/{ep2_id}/progress",
         json={"position_ms": 1500000, "state": "paused"},
@@ -807,12 +807,6 @@ async def test_phase4_acceptance_criterion_3_manual_rematch_preserves_watch_stat
         headers=admin_auth,
     )
     assert fav2.status_code == 200
-    rat2 = await api_client.put(
-        f"/api/v1/items/{ep2_id}/rating",
-        json={"rating": 9},
-        headers=admin_auth,
-    )
-    assert rat2.status_code == 200
 
     # 3. Manually re-match the series to "Planet Earth II" (provider_id="1002")
     match_result = await matcher.manual_match(series_id, provider_name="tmdb", provider_id="1002")
@@ -862,4 +856,3 @@ async def test_phase4_acceptance_criterion_3_manual_rematch_preserves_watch_stat
     assert ep2_data["watch_state"]["watched"] is False
     assert ep2_data["watch_state"]["position_ms"] == 1500000
     assert ep2_data["watch_state"]["favorite"] is True
-    assert ep2_data["watch_state"]["rating"] == 9

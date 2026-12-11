@@ -90,6 +90,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 069: Ordered Conditional Transcode Targets](#adr-069-ordered-conditional-transcode-targets)
 - [ADR 071: Quality Selection via Negotiated Ceilings](#adr-071-quality-selection-via-negotiated-ceilings)
 - [ADR 080: Live-Read Track Lyrics (Sidecar Over Embedded)](#adr-080-live-read-track-lyrics-sidecar-over-embedded)
+- [ADR 081: Remove Per-User Item Ratings](#adr-081-remove-per-user-item-ratings)
 
 ### Web client
 
@@ -1189,3 +1190,28 @@ Check these before proposing a change in the affected area.
   - Prefer embedded over sidecar: rejected because correcting lyrics then
     requires retagging the audio file; the editable sidecar is the user's
     override, matching the local-metadata-wins rule used for books and tags.
+
+## ADR 081: Remove Per-User Item Ratings
+
+- **Date:** 2026-12-11
+- **Status:** Accepted (supersedes the rating part of ADR 032)
+- **Context:**
+  ADR 032 added a per-user 1–10 rating (`PUT /items/{id}/rating`, stored on
+  `user_item_state.rating`, returned on every `WatchStateResponse`). No
+  client surface uses it: the web UI displays only the provider score, and
+  the sole caller was the developer test player. A write-only field on every
+  watch-state response costs contract surface without a consumer.
+- **Decision:**
+  - Remove the endpoint, the `RatingRequest` model, the `rating` field on
+    `WatchStateResponse`, and the `user_item_state.rating` column (migration
+    `0016_drop_user_item_rating`). Watch progress, watched, favorite, and
+    play counts are unchanged.
+  - Provider scores (`media_items.rating`), content ratings
+    (`content_rating`, per-user `max_rating`), and catalog sorting by
+    provider rating are unaffected.
+- **Alternatives Considered:**
+  - Keep the endpoint but hide the field: rejected because a writable API
+    with no client is still contract and test surface to maintain.
+  - Keep stored ratings for a future UI: rejected because migration
+    `0016` can restore the column, and dormant fields tend to drift from
+    the contract instead (the reasoning of ADR 068).

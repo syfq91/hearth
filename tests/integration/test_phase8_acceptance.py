@@ -130,7 +130,6 @@ ENDPOINT_POLICIES: dict[tuple[str, str], EndpointPolicy] = {
     ),
     ("POST", "/api/v1/items/{item_id}/progress"): EndpointPolicy("user", library_protected=True),
     ("POST", "/api/v1/items/{item_id}/favorite"): EndpointPolicy("user", library_protected=True),
-    ("PUT", "/api/v1/items/{item_id}/rating"): EndpointPolicy("user", library_protected=True),
     ("POST", "/api/v1/items/{item_id}/watched"): EndpointPolicy("user", library_protected=True),
     ("POST", "/api/v1/items/{item_id}/match"): EndpointPolicy("user", library_protected=True),
     # Search & Metadata
@@ -441,7 +440,6 @@ async def test_criterion_2_backup_restore_identical_catalog(
                 played=True,
                 position_ms=8500000,
                 favorite=True,
-                rating=5,
                 play_count=3,
             )
         )
@@ -534,7 +532,6 @@ async def test_criterion_2_backup_restore_identical_catalog(
             assert state.played is True
             assert state.position_ms == 8500000
             assert state.favorite is True
-            assert state.rating == 5
 
             # Playlists and Items
             pl = await fresh_session.get(Playlist, playlist.id)

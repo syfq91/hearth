@@ -162,7 +162,6 @@ async def _state(
                 position_ms=position_ms,
                 played=played,
                 favorite=favorite,
-                rating=None,
                 play_count=1 if position_ms else 0,
                 last_played_at=last_played_at,
                 updated_at=updated_at,

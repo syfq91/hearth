@@ -1,4 +1,4 @@
-"""Integration tests for progress, watched, favorite and rating endpoints."""
+"""Integration tests for progress, watched and favorite endpoints."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -227,7 +227,7 @@ async def test_positions_are_clamped_to_the_duration(
     assert response.json()["position_ms"] == RUNTIME_SECONDS * 1000
 
 
-async def test_watched_favorite_and_rating_updates(
+async def test_watched_and_favorite_updates(
     api_client: httpx.AsyncClient,
     db_settings: Settings,
     db_sessionmaker: async_sessionmaker[AsyncSession],
@@ -249,19 +249,14 @@ async def test_watched_favorite_and_rating_updates(
     assert unwatched.json()["watched"] is False
     assert unwatched.json()["position_ms"] == 0
 
-    rated = await api_client.put(f"{url}/rating", json={"rating": 8}, headers=headers)
-    assert rated.status_code == 200, rated.text
-    assert rated.json()["rating"] == 8
-    cleared = await api_client.put(f"{url}/rating", json={"rating": None}, headers=headers)
-    assert cleared.status_code == 200
-    assert cleared.json()["rating"] is None
-
-    for invalid in (0, 11):
-        rejected = await api_client.put(f"{url}/rating", json={"rating": invalid}, headers=headers)
-        assert rejected.status_code == 422
+    # User ratings were removed (ADR 081): the route is gone and watch
+    # state no longer carries a rating field.
+    removed = await api_client.put(f"{url}/rating", json={"rating": 8}, headers=headers)
+    assert removed.status_code == 404
 
     favorited = await api_client.post(f"{url}/favorite", json={"favorite": True}, headers=headers)
     assert favorited.json()["favorite"] is True
+    assert "rating" not in favorited.json()
     unfavorited = await api_client.post(
         f"{url}/favorite", json={"favorite": False}, headers=headers
     )

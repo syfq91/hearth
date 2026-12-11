@@ -117,7 +117,6 @@ POLICY: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/items/{item_id}/match"): "admin",
     ("POST", "/api/v1/items/{item_id}/playback-info"): "auth",
     ("POST", "/api/v1/items/{item_id}/progress"): "auth",
-    ("PUT", "/api/v1/items/{item_id}/rating"): "auth",
     ("POST", "/api/v1/items/{item_id}/watched"): "auth",
     ("GET", "/api/v1/jobs"): "admin",
     ("POST", "/api/v1/jobs"): "admin",

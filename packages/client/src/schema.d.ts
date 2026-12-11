@@ -1534,26 +1534,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/items/{item_id}/rating": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Rating
-         * @description Set or clear the current user's personal rating for an item.
-         */
-        put: operations["set_rating_api_v1_items__item_id__rating_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/items/{item_id}/watched": {
         parameters: {
             query?: never;
@@ -4870,8 +4850,6 @@ export interface components {
              * @default 0
              */
             position_ms: number;
-            /** Rating */
-            rating?: number | null;
             /**
              * Watched
              * @default false
@@ -4879,14 +4857,6 @@ export interface components {
             watched: boolean;
             /** Watched Reason */
             watched_reason?: string | null;
-        };
-        /**
-         * RatingRequest
-         * @description Set a personal rating from 1 to 10, or ``null`` to clear it.
-         */
-        RatingRequest: {
-            /** Rating */
-            rating?: number | null;
         };
         /** RefreshRequest */
         RefreshRequest: {
@@ -6019,8 +5989,6 @@ export interface components {
              * @default 0
              */
             position_ms: number;
-            /** Rating */
-            rating?: number | null;
             /**
              * Watched
              * @default false
@@ -8557,41 +8525,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_rating_api_v1_items__item_id__rating_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RatingRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatchStateResponse"];
                 };
             };
             /** @description Validation Error */

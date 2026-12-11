@@ -1,4 +1,4 @@
-"""Integration tests for music play tracking, favorites, ratings, and ListenBrainz."""
+"""Integration tests for music play tracking, favorites, and ListenBrainz."""
 
 from __future__ import annotations
 
@@ -255,7 +255,7 @@ async def test_track_progress_and_listenbrainz_scrobble_queue(
 
 
 @pytest.mark.asyncio
-async def test_favorites_and_ratings_on_music(
+async def test_favorites_on_music(
     api_client: httpx.AsyncClient,
     db_settings: Settings,
     db_sessionmaker: async_sessionmaker[AsyncSession],
@@ -272,15 +272,6 @@ async def test_favorites_and_ratings_on_music(
     assert res.status_code == 200
     assert res.json()["favorite"] is True
 
-    # Rate album
-    res = await api_client.put(
-        f"/api/v1/items/{alb_id}/rating",
-        json={"rating": 9},
-        headers=_bearer(admin),
-    )
-    assert res.status_code == 200
-    assert res.json()["rating"] == 9
-
     # Favorite track
     res = await api_client.post(
         f"/api/v1/items/{tr_id}/favorite",
@@ -295,12 +286,6 @@ async def test_favorites_and_ratings_on_music(
     assert res.status_code == 200
     track_detail = res.json()
     assert track_detail["watch_state"]["favorite"] is True
-
-    # Check album detail reflects rating
-    res = await api_client.get(f"/api/v1/albums/{alb_id}", headers=_bearer(admin))
-    assert res.status_code == 200
-    album_detail = res.json()
-    assert album_detail["watch_state"]["rating"] == 9
 
 
 @pytest.mark.asyncio
