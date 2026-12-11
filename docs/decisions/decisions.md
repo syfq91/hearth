@@ -103,6 +103,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 074: Web Build Target ES2022](#adr-074-web-build-target-es2022)
 - [ADR 078: Remove 10-Foot TV Mode](#adr-078-remove-10-foot-tv-mode)
 - [ADR 079: Configurable Album Genre Source](#adr-079-configurable-album-genre-source)
+- [ADR 084: Client Token Storage in localStorage](#adr-084-client-token-storage-in-localstorage)
 
 ## Current constraints
 
@@ -1282,3 +1283,35 @@ Check these before proposing a change in the affected area.
     events, and the stream includes job and playback data for the caller.
   - Use a cookie: rejected because the API is bearer-based for native clients
     and cookies would require CSRF handling.
+
+## ADR 084: Client Token Storage in localStorage
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Context:**
+  The SPA needs to survive a page reload without asking for the password
+  again. The API is bearer-based for native clients and media elements, so a
+  cookie session would add a second authentication mechanism and CSRF
+  handling. The access token is a 15-minute HS256 JWT; the refresh token is an
+  opaque, rotating value whose family is revoked on reuse (ADR 012). The web
+  client already persists both and hydrates them at boot.
+- **Decision:**
+  - Store `hearth.access` and `hearth.refresh` in `localStorage` through the
+    API client (`hydrateTokens`/`applyTokenPair`/`clearTokens`), not in
+    component state. Access tokens are refreshed single-flight on a 401.
+  - Treat `localStorage` as an XSS-exposed store: the SPA renders no raw HTML
+    (`{@html}`, `innerHTML`) and the API sends `X-Content-Type-Options` and
+    frame/referrer protections. A successful XSS can still read the tokens;
+    refresh rotation and family revocation bound the damage, and logout
+    revokes the family.
+  - Tokens are cleared on logout, on a failed refresh, and when the
+    authenticated user changes. The developer test player remains the
+    documented exception: it keeps its token in memory only (ADR 035).
+- **Alternatives Considered:**
+  - In-memory only: rejected because every reload would log the user out,
+    which is hostile for a household media app.
+  - HttpOnly cookie session: rejected because it duplicates the bearer
+    contract native clients use, requires CSRF protection, and cannot be used
+    by media elements that already rely on scoped media tokens.
+  - `sessionStorage`: rejected because it drops the session when the tab is
+    closed and does not survive the PWA launch path.

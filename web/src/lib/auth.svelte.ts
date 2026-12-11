@@ -1,8 +1,8 @@
 /**
  * Session state for the SPA (Svelte 5 runes).
  *
- * Tokens are persisted in localStorage (see ADR for client token storage);
- * the access token is refreshed transparently by `./api/client` on 401.
+ * Tokens are persisted in localStorage (ADR 084); the access token is refreshed
+ * transparently by `./api/client` on 401.
  */
 import {
 	api,
