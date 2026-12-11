@@ -213,7 +213,8 @@
 			if (!detail) return;
 			const percentage = Math.round((detail.fraction ?? 0) * 10000) / 100;
 			fraction = detail.fraction ?? 0;
-			chapter = detail.tocItem?.label ?? `Section ${(detail.section?.current ?? 0) + 1}`;
+			chapter =
+				detail.tocItem?.label?.trim() || `Section ${(detail.section?.current ?? 0) + 1}`;
 			// foliate reports a zero-based section index; show a 1-based count.
 			if (detail.section) {
 				section = {
