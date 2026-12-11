@@ -12,12 +12,15 @@ test('header nav never overlaps the actions cluster', async ({ page, request }) 
 
 	// Four media types produce the widest grouped nav. The shared fixture only
 	// creates three libraries, so add one TV library if the server lacks it.
+	// Its root must stay separate from the movies/series roots: overlapping
+	// roots are rejected, and nesting one would re-register another library's
+	// files on scan.
 	const response = await request.get('/api/v1/libraries', { headers: auth });
 	const libraries = (await response.json()) as { name: string }[];
 	if (!libraries.some((library) => library.name === 'Shows')) {
 		const created = await request.post('/api/v1/libraries', {
 			headers: auth,
-			data: { name: 'Shows', type: 'tv', paths: ['/media'] }
+			data: { name: 'Shows', type: 'tv', paths: ['/media/shows'] }
 		});
 		expect(created.ok(), `create Shows library: ${created.status()}`).toBe(true);
 	}
