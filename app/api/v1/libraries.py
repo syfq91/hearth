@@ -11,7 +11,7 @@ from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.db.models import Library, LibraryAccess, LibraryPath
 from app.db.session import SessionDep
 from app.services.audit import record_audit
-from app.services.libraries import validate_library_paths
+from app.services.libraries import find_overlapping_root, validate_library_paths
 from app.services.scanner.jobs import enqueue_scan
 
 router = APIRouter(prefix="/libraries", tags=["libraries"])
@@ -74,6 +74,36 @@ def _detail(library: Library) -> LibraryDetail:
         name=library.name,
         type=library.type,
         paths=[path.path for path in library.paths],
+    )
+
+
+async def _ensure_paths_available(
+    session: SessionDep, paths: list[str], *, exclude_id: str | None = None
+) -> None:
+    """Reject roots that nest with another library (or within this request)."""
+    query = select(LibraryPath.path, Library.name).join(
+        Library, Library.id == LibraryPath.library_id
+    )
+    if exclude_id is not None:
+        query = query.where(Library.id != exclude_id)
+    existing = (await session.execute(query)).all()
+    conflict = find_overlapping_root(paths, [(row.path, row.name) for row in existing])
+    if conflict is None:
+        return
+
+    path, overlapping_path, library_name = conflict
+    if library_name is None:
+        message = f"Library root {path} overlaps another root in this library ({overlapping_path})"
+    else:
+        message = f"Library root {path} overlaps {library_name} ({overlapping_path})"
+    raise ConflictError(
+        message,
+        code="library_path_overlap",
+        details={
+            "path": path,
+            "overlapping_path": overlapping_path,
+            "library": library_name,
+        },
     )
 
 
@@ -160,6 +190,7 @@ async def create_library(
     name = _name(payload.name)
     await _ensure_unique_name(session, name)
     paths = validate_library_paths(settings, payload.paths)
+    await _ensure_paths_available(session, paths)
 
     library = Library(name=name, type=payload.type)
     library.paths = [LibraryPath(path=path) for path in paths]
@@ -197,7 +228,9 @@ async def update_library(
     if payload.type is not None:
         library.type = payload.type
     if payload.paths is not None:
-        _sync_paths(library, validate_library_paths(settings, payload.paths))
+        paths = validate_library_paths(settings, payload.paths)
+        await _ensure_paths_available(session, paths, exclude_id=library.id)
+        _sync_paths(library, paths)
 
     record_audit(
         session,

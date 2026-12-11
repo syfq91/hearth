@@ -152,6 +152,70 @@ async def test_duplicate_name_is_rejected(
     assert response.json()["error"]["code"] == "library_name_taken"
 
 
+async def test_overlapping_library_roots_are_rejected(
+    api_client: httpx.AsyncClient, db_settings: Settings
+) -> None:
+    admin = await _setup(api_client)
+    media = Path(db_settings.media_dir)
+    parent = media / "library"
+    nested = parent / "nested"
+    parent.mkdir()
+    nested.mkdir()
+
+    assert (await _create_library(api_client, admin, parent, name="Parent")).status_code == 201
+
+    child = await _create_library(api_client, admin, nested, name="Nested")
+    assert child.status_code == 409
+    assert child.json()["error"]["code"] == "library_path_overlap"
+
+    parent_of_existing = await _create_library(api_client, admin, media, name="Everything")
+    assert parent_of_existing.status_code == 409
+    assert parent_of_existing.json()["error"]["code"] == "library_path_overlap"
+
+
+async def test_overlapping_roots_in_one_request_are_rejected(
+    api_client: httpx.AsyncClient, db_settings: Settings
+) -> None:
+    admin = await _setup(api_client)
+    parent = Path(db_settings.media_dir) / "library"
+    nested = parent / "nested"
+    parent.mkdir()
+    nested.mkdir()
+
+    response = await api_client.post(
+        "/api/v1/libraries",
+        json={"name": "Both", "type": "movie", "paths": [str(parent), str(nested)]},
+        headers=_bearer(admin),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "library_path_overlap"
+
+
+async def test_update_to_overlapping_root_is_rejected(
+    api_client: httpx.AsyncClient, db_settings: Settings
+) -> None:
+    admin = await _setup(api_client)
+    media = Path(db_settings.media_dir)
+    first = media / "first"
+    nested = first / "nested"
+    second = media / "second"
+    first.mkdir()
+    nested.mkdir()
+    second.mkdir()
+    await _create_library(api_client, admin, first, name="First")
+    created = (await _create_library(api_client, admin, second, name="Second")).json()
+
+    response = await api_client.patch(
+        f"/api/v1/libraries/{created['id']}",
+        json={"paths": [str(nested)]},
+        headers=_bearer(admin),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "library_path_overlap"
+
+
 async def test_update_and_delete_library(
     api_client: httpx.AsyncClient,
     db_settings: Settings,

@@ -570,7 +570,10 @@ The response contains `access_token` (15 minutes by default) and
 ### 8.2 Create a library and scan it
 
 Library paths must resolve inside the read-only media mount (`/media` in the
-container, `HEARTH_MEDIA_DIR` locally).
+container, `HEARTH_MEDIA_DIR` locally). Roots may not equal, contain, or sit
+inside another library's root; create and update return `409
+library_path_overlap` because one physical file may only belong to one
+library (ADR 082).
 
 ```bash
 curl -X POST "$BASE/api/v1/libraries" \

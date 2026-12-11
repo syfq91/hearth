@@ -70,6 +70,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 065: Database-Overridden Metadata Provider API Keys](#adr-065-database-overridden-metadata-provider-api-keys)
 - [ADR 066: Jellyfin-Style Plugin System and Metadata Provider Decoupling](#adr-066-jellyfin-style-plugin-system-and-metadata-provider-decoupling)
 - [ADR 072: Visibility of Soft-Deleted Media](#adr-072-visibility-of-soft-deleted-media)
+- [ADR 082: Reject Overlapping Library Roots](#adr-082-reject-overlapping-library-roots)
 
 ### Playback and transcoding
 
@@ -1215,3 +1216,38 @@ Check these before proposing a change in the affected area.
   - Keep stored ratings for a future UI: rejected because migration
     `0016` can restore the column, and dormant fields tend to drift from
     the contract instead (the reasoning of ADR 068).
+
+## ADR 082: Reject Overlapping Library Roots
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Context:**
+  `media_files.path` is globally unique, but a scan only reconciles the files
+  belonging to the library being scanned. If a library root nests inside
+  another library root (or is the same directory), the second scan cannot see
+  the files already registered by the first and inserts them again. SQLite
+  then rejects the transaction with `UNIQUE constraint failed:
+  media_files.path`, and the scan job fails permanently after its retries.
+  The e2e suite exposed this by creating a `Shows` library at `/media` while
+  the movie and TV fixtures live under `/media/movies` and `/media/series`.
+- **Decision:**
+  - Library create and update return `409 library_path_overlap` when a
+    requested root equals, contains, or is contained by another library's
+    root. Paths are compared after resolving symlinks, so two spellings of the
+    same directory conflict. Roots inside one request are checked the same way.
+  - Updating a library excludes its own existing roots, so renaming a library
+    or keeping its current path does not conflict with itself.
+  - The e2e `Shows` library moves to its own empty `/media/shows` fixture
+    directory.
+- **Alternatives Considered:**
+  - Reconcile media files globally and reassign ownership on every scan:
+    rejected because one file would need a single owning library but the
+    scanner would have to arbitrate between libraries, and a moved or
+    retyped library could silently steal another library's files.
+  - Catch the integrity error and skip duplicate paths: rejected because the
+    skipped files would make the library silently incomplete, and the job
+    would still report success.
+  - Scope the unique constraint to the library: rejected because
+    `media_files.path` identifies one physical file for direct streaming,
+    subtitles and missing-file detection, and duplicating rows would multiply
+    every path validation and cleanup pass.

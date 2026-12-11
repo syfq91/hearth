@@ -144,6 +144,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicate legacy `lucide-svelte` dependency from the web client, in favor of `@lucide/svelte`.
 
 ### Fixed
+- EPUB reader footers no longer lose the chapter label when foliate reports an empty TOC title; the section counter is shown instead, so the chapter line stays visible.
+- Library roots that equal, contain, or sit inside another library's root are now rejected with `409 library_path_overlap` instead of failing the scan later with `UNIQUE constraint failed: media_files.path` (ADR 082).
 - Admin → Transcoding now displays save/stop errors: failures were captured into an `error` state variable that the template never rendered, so a rejected settings save looked like a silent no-op.
 - Password hashes minted under older Argon2id parameters are transparently upgraded to current parameters on the next successful login (`needs_rehash` is now wired into the login path).
 - Video player control bar now auto-hides after the idle delay even when the cursor rests over the bar or a mouse-clicked button holds focus (keyboard `:focus-visible` still keeps it open), and hiding the control bar closes any open menus, subtitle sync modal, or stream info popup.

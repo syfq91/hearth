@@ -1,7 +1,7 @@
 """Library path validation against the configured media mount."""
 
 import os
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from app.core.config import Settings
@@ -63,6 +63,33 @@ def validate_library_paths(settings: Settings, raw_paths: list[str]) -> list[str
         normalized.append(str(resolved))
 
     return normalized
+
+
+def _roots_overlap(left: Path, right: Path) -> bool:
+    return left == right or left.is_relative_to(right) or right.is_relative_to(left)
+
+
+def find_overlapping_root(
+    paths: Sequence[str], existing: Iterable[tuple[str, str]]
+) -> tuple[str, str, str | None] | None:
+    """Return the first overlapping ``(path, other, library_name)`` pair.
+
+    ``media_files.path`` is globally unique while a scan only reconciles files
+    inside its own library, so two libraries whose roots nest would make the
+    second scan insert duplicate paths and fail permanently.
+    """
+    for index, path in enumerate(paths):
+        candidate = Path(path)
+        for other in paths[index + 1 :]:
+            if _roots_overlap(candidate, Path(other)):
+                return path, other, None
+
+    for path in paths:
+        candidate = Path(path)
+        for existing_path, library_name in existing:
+            if _roots_overlap(candidate, Path(existing_path)):
+                return path, existing_path, library_name
+    return None
 
 
 def path_is_within_roots(path: Path | str, roots: Sequence[str]) -> bool:
