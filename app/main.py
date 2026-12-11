@@ -8,9 +8,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import cast
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.requests import HTTPConnection
 from starlette.staticfiles import StaticFiles
 from starlette.types import ExceptionHandler
 
@@ -224,11 +225,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return application
 
 
-def _make_plugin_active_guard(plugin_id: str) -> Callable[[Request], None]:
-    """Return a dependency that hides an adapter plugin's routes unless active."""
+def _make_plugin_active_guard(plugin_id: str) -> Callable[[HTTPConnection], None]:
+    """Return a dependency that hides an adapter plugin's routes unless active.
+
+    Annotated as ``HTTPConnection`` (the shared base of ``Request`` and
+    ``WebSocket``) so FastAPI injects it on websocket routes too; a
+    ``Request``-annotated dependency is silently skipped there.
+    """
     from app.core.plugins.base import PluginStatus
 
-    def _guard(request: Request) -> None:
+    def _guard(request: HTTPConnection) -> None:
         manager = getattr(request.app.state, "plugin_manager", None)
         current = manager.get_plugin(plugin_id) if manager is not None else None
         if current is None or current.status != PluginStatus.ACTIVE:
