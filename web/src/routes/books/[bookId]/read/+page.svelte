@@ -527,6 +527,7 @@
 		{:else if isEpub && fileUrl && EpubReader}
 			<EpubReader
 				bookUrl={fileUrl}
+				bookTitle={data.book.title}
 				initialCfi={progress && !progress.completed ? progress.locator : null}
 				onRelocate={handleEpubRelocate}
 				onToggleHeader={toggleChrome}
@@ -540,6 +541,7 @@
 			<ComicReader
 				bookId={bookId}
 				pageCount={data.book.page_count ?? 0}
+				title={data.book.title}
 				startPage={parsePage(progress?.locator)}
 				onPageChange={handleComicPage}
 				onToggleHeader={toggleChrome}

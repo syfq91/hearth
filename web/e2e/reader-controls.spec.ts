@@ -104,6 +104,27 @@ test('EPUB reader: TOC, settings, header toggle and tap-to-turn', async ({ page,
 	await expect(page).toHaveURL(/\/books\/[^/]+(?:[?#].*)?$/);
 });
 
+test('EPUB reader: footer chapter is centered and hides on narrow screens', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await openEpub(page);
+
+	const footer = page.locator('.controls');
+	const chapter = footer.locator('.chapter');
+	await expect(chapter).toHaveText(/\S/);
+
+	const footerBox = (await footer.boundingBox())!;
+	const chapterBox = (await chapter.boundingBox())!;
+	const footerCenter = footerBox.x + footerBox.width / 2;
+	expect(Math.abs(chapterBox.x + chapterBox.width / 2 - footerCenter)).toBeLessThan(4);
+
+	await page.setViewportSize({ width: 320, height: 640 });
+	await expect(chapter).toBeHidden();
+});
+
 test('EPUB chrome uses the shared idle timer, focus reveal and popover persist', async ({
 	page,
 	request

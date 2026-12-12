@@ -29,6 +29,8 @@
 
 	interface Props {
 		bookUrl: string;
+		/** Shown in the middle of the footer when the TOC has no chapter label. */
+		bookTitle?: string;
 		/** Server-side locator (EPUB CFI) to resume from, if any. */
 		initialCfi?: string | null;
 		onRelocate?: (locator: string, percentage: number) => void;
@@ -48,6 +50,7 @@
 
 	let {
 		bookUrl,
+		bookTitle,
 		initialCfi = null,
 		onRelocate,
 		onToggleHeader,
@@ -66,6 +69,7 @@
 	/** Current TOC label and section index from the last relocate. */
 	let chapter = $state('');
 	let section = $state({ current: 1, total: 1 });
+	const chapterLabel = $derived(chapter || bookTitle || '');
 
 	// The foliate instance lives outside Svelte's reactivity: it is an
 	// imperative custom element held for the lifetime of the component.
@@ -213,8 +217,7 @@
 			if (!detail) return;
 			const percentage = Math.round((detail.fraction ?? 0) * 10000) / 100;
 			fraction = detail.fraction ?? 0;
-			chapter =
-				detail.tocItem?.label?.trim() || `Section ${(detail.section?.current ?? 0) + 1}`;
+			chapter = detail.tocItem?.label?.trim() ?? '';
 			// foliate reports a zero-based section index; show a 1-based count.
 			if (detail.section) {
 				section = {
@@ -326,8 +329,8 @@
 	<span class="percentage" aria-live="polite">
 		{#if ready}{Math.round(fraction * 100)}%{/if}
 	</span>
-	<span class="chapter" title={chapter}>
-		{#if ready}{chapter}{/if}
+	<span class="chapter" title={chapterLabel}>
+		{#if ready}{chapterLabel}{/if}
 	</span>
 	<span class="counter" aria-live="polite">
 		{#if ready}{section.current} / {section.total}{/if}
@@ -433,9 +436,12 @@
 	.controls {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.75rem;
 		flex-shrink: 0;
-		padding: 0.75rem 1rem;
+		padding: 0.1rem 0.75rem;
+		font-size: 0.72rem;
+		line-height: 1.2;
+		container-type: inline-size;
 	}
 
 	.percentage,
@@ -453,14 +459,24 @@
 		text-align: right;
 	}
 
+	/* Centered between the flexed edges; hidden on narrow footers where it
+	   would crowd the progress and section counter. */
 	.chapter {
+		display: none;
 		flex: 0 1 auto;
 		min-width: 0;
+		max-width: 50%;
 		overflow: hidden;
+		color: var(--muted);
 		white-space: nowrap;
 		text-overflow: ellipsis;
 		text-align: center;
-		color: var(--text);
+	}
+
+	@container (min-width: 24rem) {
+		.chapter {
+			display: block;
+		}
 	}
 
 </style>

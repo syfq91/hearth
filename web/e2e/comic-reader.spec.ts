@@ -69,6 +69,30 @@ test('comic reader: footer edges, spreads, wide pages, direction and arrows', as
 	await expect(counter).toHaveText('4 / 5');
 });
 
+test('comic reader: footer title is centered and hides on narrow screens', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+	await page.goto('/books');
+	await page.getByRole('link', { name: 'Sample Comic' }).first().click();
+	await page.getByRole('link', { name: /^(Read|Resume) CBZ$/ }).first().click();
+	await expect(page.getByRole('button', { name: 'Previous page' })).toBeVisible();
+
+	const footer = page.locator('.comic .controls');
+	const title = footer.locator('.title');
+	await expect(title).toHaveText('Sample Comic');
+
+	const footerBox = (await footer.boundingBox())!;
+	const titleBox = (await title.boundingBox())!;
+	const footerCenter = footerBox.x + footerBox.width / 2;
+	expect(Math.abs(titleBox.x + titleBox.width / 2 - footerCenter)).toBeLessThan(4);
+
+	await page.setViewportSize({ width: 320, height: 640 });
+	await expect(title).toBeHidden();
+});
+
 test('comic reader chrome auto-hides after idle and focus reveals it', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);

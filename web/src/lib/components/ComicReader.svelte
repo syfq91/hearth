@@ -28,6 +28,8 @@
 	interface Props {
 		bookId: string;
 		pageCount: number;
+		/** Book title shown in the middle of the footer when there is room. */
+		title?: string;
 		/** 1-indexed page to start on (from the stored locator `page:N`). */
 		startPage?: number;
 		onPageChange?: (page: number) => void;
@@ -44,6 +46,7 @@
 	let {
 		bookId,
 		pageCount,
+		title,
 		startPage = 1,
 		onPageChange,
 		onToggleHeader,
@@ -330,6 +333,9 @@
 
 	<div class="controls">
 		<span class="percentage" aria-live="polite">{percentage}%</span>
+		{#if title}
+			<span class="title" {title}>{title}</span>
+		{/if}
 		<span class="counter" aria-live="polite">{counter}</span>
 	</div>
 
@@ -454,10 +460,13 @@
 	.controls {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.75rem;
 		align-self: stretch;
 		flex-shrink: 0;
-		padding: 0 1rem;
+		padding: 0.1rem 0.75rem;
+		font-size: 0.72rem;
+		line-height: 1.2;
+		container-type: inline-size;
 	}
 
 	.percentage,
@@ -473,6 +482,26 @@
 
 	.counter {
 		text-align: right;
+	}
+
+	/* Centered between the flexed edges; hidden on narrow footers where it
+	   would crowd the progress and page counter. */
+	.title {
+		display: none;
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: 50%;
+		overflow: hidden;
+		color: var(--muted);
+		text-align: center;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	@container (min-width: 24rem) {
+		.title {
+			display: block;
+		}
 	}
 
 	.status {
