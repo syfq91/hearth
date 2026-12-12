@@ -1,8 +1,9 @@
 /**
  * Session state for the SPA (Svelte 5 runes).
  *
- * Tokens are persisted in localStorage (ADR 084); the access token is refreshed
- * transparently by `./api/client` on 401.
+ * Tokens are persisted in localStorage, or in sessionStorage when the login was
+ * not remembered (ADR 084, ADR 085); the access token is refreshed transparently
+ * by `./api/client` on 401.
  */
 import {
 	api,
@@ -11,7 +12,8 @@ import {
 	ensureFreshTokens,
 	getAccessToken,
 	getRefreshToken,
-	hydrateTokens
+	hydrateTokens,
+	setTokenPersistence
 } from './api/client';
 import { clearMediaToken } from './media-token.svelte';
 import type { TokenPair, UserResponse } from './api/types';
@@ -54,12 +56,20 @@ export function bootstrap(): Promise<void> {
 	return bootstrapPromise;
 }
 
-/** Password login. Throws {@link ApiError} on failure. */
-export async function login(username: string, password: string): Promise<void> {
+/**
+ * Password login. `remember` keeps the session beyond the browser window.
+ * Throws {@link ApiError} on failure.
+ */
+export async function login(
+	username: string,
+	password: string,
+	remember = true
+): Promise<void> {
 	const pair = await api.post<TokenPair>('/auth/login', {
 		body: { username, password },
 		auth: false
 	});
+	setTokenPersistence(remember);
 	applyTokenPair(pair);
 	session.user = await api.get<UserResponse>('/auth/me');
 	session.status = 'authenticated';

@@ -31,6 +31,30 @@ test('a wrong password is rejected with an error', async ({ page, request }) => 
 	await expect(page).toHaveURL(/\/login$/);
 });
 
+test('"Remember me" is on by default and an unremembered login uses sessionStorage', async ({
+	page,
+	request
+}) => {
+	await ensureAccount(request);
+
+	await page.goto('/login');
+	const remember = page.getByRole('checkbox', { name: 'Remember me' });
+	await expect(remember).toBeChecked();
+
+	await page.locator('input[name="username"]').fill(ADMIN_USERNAME);
+	await page.locator('input[name="password"]').fill(ADMIN_PASSWORD);
+	await remember.uncheck();
+	await page.getByRole('button', { name: 'Sign in' }).click();
+	await expect(page).toHaveURL(/\/$/);
+
+	const stored = await page.evaluate(() => ({
+		local: localStorage.getItem('hearth.refresh'),
+		session: sessionStorage.getItem('hearth.refresh')
+	}));
+	expect(stored.local).toBeNull();
+	expect(stored.session).not.toBeNull();
+});
+
 test('sign in and out through the UI', async ({ page, request }) => {
 	await ensureAccount(request);
 

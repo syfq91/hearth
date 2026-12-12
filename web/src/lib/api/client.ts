@@ -67,28 +67,60 @@ export interface RequestOptions {
 let accessToken: string | null = null;
 let refreshInFlight: Promise<boolean> | null = null;
 
-function readStored(key: string): string | null {
+/**
+ * Where token writes go: `localStorage` when the login asked to be remembered,
+ * `sessionStorage` otherwise so closing the browser ends the session.
+ */
+let persistentStorage = true;
+
+function readFrom(storage: 'local' | 'session', key: string): string | null {
 	try {
-		return localStorage.getItem(key);
+		const store = storage === 'local' ? localStorage : sessionStorage;
+		return store.getItem(key);
 	} catch {
 		return null;
 	}
 }
 
-function writeStored(key: string, value: string | null): void {
+function writeTo(storage: 'local' | 'session', key: string, value: string | null): void {
 	try {
+		const store = storage === 'local' ? localStorage : sessionStorage;
 		if (value === null) {
-			localStorage.removeItem(key);
+			store.removeItem(key);
 		} else {
-			localStorage.setItem(key, value);
+			store.setItem(key, value);
 		}
 	} catch {
 		/* storage unavailable (private mode): tokens stay in memory */
 	}
 }
 
+function readStored(key: string): string | null {
+	return readFrom('local', key) ?? readFrom('session', key);
+}
+
+function writeStored(key: string, value: string | null): void {
+	const active = persistentStorage ? 'local' : 'session';
+	const inactive = persistentStorage ? 'session' : 'local';
+	writeTo(active, key, value);
+	writeTo(inactive, key, null);
+}
+
+/**
+ * Choose whether tokens survive the browser session (the login page's
+ * "Remember me" control). Tokens already stored are dropped.
+ */
+export function setTokenPersistence(persistent: boolean): void {
+	if (persistent === persistentStorage) return;
+	persistentStorage = persistent;
+	clearTokens();
+}
+
 /** Load the persisted access token into memory (call once at app start). */
 export function hydrateTokens(): void {
+	// A sessionStorage refresh token means the last login was not remembered.
+	persistentStorage =
+		readFrom('local', REFRESH_KEY) !== null || readFrom('session', REFRESH_KEY) === null;
 	accessToken = readStored(ACCESS_KEY);
 }
 

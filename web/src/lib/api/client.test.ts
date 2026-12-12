@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
-import { api, clearApiCache, setAccessToken } from './client.ts';
+import {
+	api,
+	applyTokenPair,
+	clearApiCache,
+	getAccessToken,
+	getRefreshToken,
+	hydrateTokens,
+	setAccessToken,
+	setTokenPersistence
+} from './client.ts';
+import type { TokenPair } from './types';
 
 interface FetchCall {
 	url: string;
@@ -36,6 +46,102 @@ function jsonResponse(body: unknown, headers: Record<string, string> = {}): Resp
 		headers: { 'content-type': 'application/json', ...headers }
 	});
 }
+
+class MemoryStorage implements Storage {
+	private readonly data = new Map<string, string>();
+
+	get length(): number {
+		return this.data.size;
+	}
+
+	clear(): void {
+		this.data.clear();
+	}
+
+	getItem(key: string): string | null {
+		return this.data.get(key) ?? null;
+	}
+
+	key(index: number): string | null {
+		return [...this.data.keys()][index] ?? null;
+	}
+
+	removeItem(key: string): void {
+		this.data.delete(key);
+	}
+
+	setItem(key: string, value: string): void {
+		this.data.set(key, String(value));
+	}
+}
+
+function setupStorage(t: TestContext): { local: Storage; session: Storage } {
+	const scope = globalThis as { localStorage?: Storage; sessionStorage?: Storage };
+	const originalLocal = scope.localStorage;
+	const originalSession = scope.sessionStorage;
+	const local = new MemoryStorage();
+	const session = new MemoryStorage();
+	scope.localStorage = local;
+	scope.sessionStorage = session;
+	t.after(() => {
+		setTokenPersistence(true);
+		scope.localStorage = originalLocal;
+		scope.sessionStorage = originalSession;
+	});
+	return { local, session };
+}
+
+function pair(access: string, refresh: string): TokenPair {
+	return {
+		access_token: access,
+		refresh_token: refresh,
+		token_type: 'bearer',
+		expires_in: 900,
+		refresh_expires_in: 3600
+	};
+}
+
+test('a remembered login persists tokens in localStorage', (t) => {
+	const { local, session } = setupStorage(t);
+	setTokenPersistence(true);
+
+	applyTokenPair(pair('access', 'refresh'));
+
+	assert.equal(local.getItem('hearth.access'), 'access');
+	assert.equal(local.getItem('hearth.refresh'), 'refresh');
+	assert.equal(session.getItem('hearth.access'), null);
+	assert.equal(session.getItem('hearth.refresh'), null);
+});
+
+test('an unremembered login keeps tokens in sessionStorage only', (t) => {
+	const { local, session } = setupStorage(t);
+	setTokenPersistence(true);
+	applyTokenPair(pair('old-access', 'old-refresh'));
+
+	setTokenPersistence(false);
+	applyTokenPair(pair('access', 'refresh'));
+
+	assert.equal(local.getItem('hearth.access'), null);
+	assert.equal(local.getItem('hearth.refresh'), null);
+	assert.equal(session.getItem('hearth.access'), 'access');
+	assert.equal(session.getItem('hearth.refresh'), 'refresh');
+});
+
+test('hydrateTokens restores session-only storage', (t) => {
+	const { local, session } = setupStorage(t);
+	session.setItem('hearth.access', 'session-access');
+	session.setItem('hearth.refresh', 'session-refresh');
+
+	hydrateTokens();
+	assert.equal(getAccessToken(), 'session-access');
+	assert.equal(getRefreshToken(), 'session-refresh');
+
+	applyTokenPair(pair('rotated-access', 'rotated-refresh'));
+
+	assert.equal(session.getItem('hearth.access'), 'rotated-access');
+	assert.equal(session.getItem('hearth.refresh'), 'rotated-refresh');
+	assert.equal(local.getItem('hearth.refresh'), null);
+});
 
 test('sequential GETs reuse the cached response', async (t) => {
 	const calls = setup(t, () => jsonResponse({ value: 1 }));

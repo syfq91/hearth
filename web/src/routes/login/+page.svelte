@@ -8,6 +8,7 @@
 
 	let username = $state('');
 	let password = $state('');
+	let remember = $state(true);
 	let submitting = $state(false);
 	let error = $state<string | null>(null);
 
@@ -20,7 +21,7 @@
 		}
 		submitting = true;
 		try {
-			await login(username, password);
+			await login(username, password, remember);
 			await goto('/');
 		} catch (err) {
 			error =
@@ -62,6 +63,10 @@
 						bind:value={password}
 						required
 					/>
+				</label>
+				<label class="remember">
+					<input name="remember" type="checkbox" bind:checked={remember} />
+					Remember me
 				</label>
 				{#if error}
 					<p class="error" role="alert">{error}</p>
@@ -108,7 +113,20 @@
 		color: var(--muted);
 	}
 
-	input {
+	label.remember {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text);
+	}
+
+	label.remember input {
+		width: 1rem;
+		height: 1rem;
+		accent-color: var(--accent);
+	}
+
+	input:not([type='checkbox']) {
 		background: var(--bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
