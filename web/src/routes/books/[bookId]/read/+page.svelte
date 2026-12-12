@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Readers are loaded on demand: opening an EPUB must not download pdf.js or
 	// the comic viewer (§7.17.2 of the performance audit).
+	import { untrack } from 'svelte';
 	import type ComicReaderType from '../../../../lib/components/ComicReader.svelte';
 	import type EpubReaderType from '../../../../lib/components/EpubReader.svelte';
 	import type PdfReaderType from '../../../../lib/components/PdfReader.svelte';
@@ -43,6 +44,52 @@
 	// header so both fade away together and the page keeps its full height.
 	$effect(() => {
 		playerUi.readerChromeVisible = chromeVisible;
+	});
+
+	let readerViewportEl = $state<HTMLElement | null>(null);
+
+	// Keep the dock above the reader status bar (the EPUB/comic footer, or the
+	// PDF toolbar) instead of covering it: report how far the status bar's top
+	// sits from the viewport bottom and let the overlay dock rest on it. The
+	// status bar differs per reader and the PDF one appears after load and
+	// moves with scroll, so re-measure on size/mutation/scroll changes.
+	$effect(() => {
+		const host = readerViewportEl;
+		if (!host) return;
+
+		let statusBar: Element | null = null;
+		let resizeObserver: ResizeObserver;
+		const findStatusBar = () => host.querySelector('.controls, .toolbar');
+		const measure = (): void =>
+			untrack(() => {
+				const el = findStatusBar();
+				if (el !== statusBar) {
+					if (statusBar) resizeObserver.unobserve(statusBar);
+					statusBar = el;
+					if (statusBar) resizeObserver.observe(statusBar);
+				}
+				playerUi.readerStatusBarOffset = el
+					? Math.max(0, Math.ceil(window.innerHeight - el.getBoundingClientRect().top))
+					: 0;
+			});
+		// Only re-measure on mutations when the status bar itself appeared,
+		// vanished, or was replaced (reader bodies mutate as pages render).
+		const onMutations = (): void => {
+			if (findStatusBar() !== statusBar) measure();
+		};
+		resizeObserver = new ResizeObserver(measure);
+		const mutations = new MutationObserver(onMutations);
+		mutations.observe(host, { childList: true, subtree: true });
+		window.addEventListener('resize', measure);
+		host.addEventListener('scroll', measure, { capture: true, passive: true });
+		measure();
+		return () => {
+			mutations.disconnect();
+			resizeObserver.disconnect();
+			window.removeEventListener('resize', measure);
+			host.removeEventListener('scroll', measure, { capture: true });
+			playerUi.readerStatusBarOffset = 0;
+		};
 	});
 
 	// EPUB header controls: table of contents and display settings.
@@ -474,7 +521,7 @@
 		</div>
 	</header>
 
-	<div class="reader-viewport">
+	<div class="reader-viewport" bind:this={readerViewportEl}>
 		{#if !format}
 			<p class="muted">This book has no readable format.</p>
 		{:else if isEpub && fileUrl && EpubReader}

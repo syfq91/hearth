@@ -44,6 +44,21 @@
 
 	let audio = $state<HTMLAudioElement | null>(null);
 
+	// In a reader the dock stacks above the error banner, which itself sits
+	// above the reader status bar. Measure the banner so the dock can clear it.
+	let errorBanner = $state<HTMLParagraphElement | null>(null);
+	let errorHeight = $state(0);
+	$effect(() => {
+		const banner = errorBanner;
+		errorHeight = banner?.offsetHeight ?? 0;
+		if (!banner) return;
+		const observer = new ResizeObserver(() => {
+			errorHeight = banner.offsetHeight;
+		});
+		observer.observe(banner);
+		return () => observer.disconnect();
+	});
+
 	// ReplayGain runs through a Web Audio gain node so quiet tracks can be
 	// boosted above 100%; the element's own volume stays the user's control.
 	// Web Audio routing prevents background playback on mobile browsers, so it
@@ -315,6 +330,9 @@
 		class:chrome-hidden={readerOverlay && !playerUi.readerChromeVisible}
 		role="region"
 		aria-label="Now playing"
+		style={readerOverlay
+			? `bottom: ${playerUi.readerStatusBarOffset + errorHeight}px`
+			: undefined}
 	>
 		<div class="seek-row">
 			<input
@@ -517,10 +535,12 @@
 
 	{#if player.error}
 		<p
+			bind:this={errorBanner}
 			class="error"
 			class:overlay={readerOverlay}
 			class:chrome-hidden={readerOverlay && !playerUi.readerChromeVisible}
 			role="alert"
+			style={readerOverlay ? `bottom: ${playerUi.readerStatusBarOffset}px` : undefined}
 		>
 			{player.error}
 		</p>
@@ -540,7 +560,9 @@
 	}
 
 	/* Reader pages: the dock floats with the header instead of taking space,
-	   and fades out together with it after a page turn or a short idle. */
+	   and fades out together with it after a page turn or a short idle. Its
+	   bottom offset (set inline) lifts it above the reader status bar, whose
+	   height the reader page reports via `readerStatusBarOffset`. */
 	.bar.overlay {
 		position: fixed;
 		left: 0;

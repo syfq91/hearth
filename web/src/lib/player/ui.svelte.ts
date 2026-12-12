@@ -18,6 +18,12 @@ export const playerUi = $state<{
 	/** Mirrors the reader header's visibility so the dock can fade with it. */
 	readerChromeVisible: boolean;
 	/**
+	 * Distance in px from the viewport bottom to the top of the reader status
+	 * bar (the percentage/chapter/page footer). The overlay dock sits above it
+	 * instead of covering it; 0 when no reader status bar is mounted.
+	 */
+	readerStatusBarOffset: number;
+	/**
 	 * Opt-in ReplayGain leveling. Off by default: the Web Audio graph it needs
 	 * suspends in background tabs on mobile, stopping the music.
 	 */
@@ -31,6 +37,7 @@ export const playerUi = $state<{
 	duration: 0,
 	volume: 1,
 	readerChromeVisible: true,
+	readerStatusBarOffset: 0,
 	replayGain: false
 });
 

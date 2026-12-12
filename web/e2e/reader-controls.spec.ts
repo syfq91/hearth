@@ -2,7 +2,7 @@
  * EPUB reader header controls and page tap gestures.
  */
 import { expect, test } from '@playwright/test';
-import { BOOK_TITLE, seedServer, signIn } from './helpers';
+import { ALBUM_TITLE, BOOK_TITLE, TRACK_TITLE, seedServer, signIn } from './helpers';
 
 async function openEpub(page: import('@playwright/test').Page): Promise<void> {
 	await page.goto('/books');
@@ -158,4 +158,54 @@ test('EPUB loading message is centred in the reading area', async ({ page, reque
 	const area = (await page.locator('.epub-shell').boundingBox())!;
 	expect(Math.abs(box.x + box.width / 2 - (area.x + area.width / 2))).toBeLessThan(3);
 	expect(Math.abs(box.y + box.height / 2 - (area.y + area.height / 2))).toBeLessThan(3);
+});
+
+test('music dock sits above the reader status bar instead of covering it', async ({
+	page,
+	request
+}) => {
+	const pair = await seedServer(request);
+	await signIn(page, pair);
+
+	// Start music, then reach the reader by in-app navigation only: a full
+	// page load would drop the player state the dock is showing.
+	await page.goto('/music');
+	await page.getByRole('link', { name: ALBUM_TITLE }).last().click();
+	await page.getByRole('button', { name: TRACK_TITLE, exact: true }).click();
+	const dock = page.getByRole('region', { name: 'Now playing' });
+	await expect(dock).toBeVisible();
+
+	await page.locator('.topbar nav').getByRole('link', { name: 'Books' }).click();
+	await page.getByRole('link', { name: BOOK_TITLE }).first().click();
+	await expect(page.getByRole('heading', { level: 1, name: BOOK_TITLE })).toBeVisible();
+	await page.getByRole('link', { name: /^(Read|Resume) EPUB$/ }).first().click();
+	await expect(page).toHaveURL(/\/read\?format=epub$/);
+	await expect(page.getByRole('button', { name: 'Next page' })).toBeEnabled({ timeout: 30_000 });
+
+	// An open chapter menu keeps the chrome (and dock) visible past the idle
+	// timer. Reveal first in case it already faded while the book opened.
+	await page.keyboard.press('Shift');
+	await page.getByRole('button', { name: 'Chapters' }).click();
+	await expect(page.getByRole('menu', { name: 'Chapters' })).toBeVisible();
+	await expect(dock).toBeVisible();
+
+	const statusBar = page.locator('.reader-viewport .controls');
+	await expect(statusBar.locator('.counter')).toHaveText(/^[1-9]\d* \/ \d+$/);
+	// The dock rests on the status bar: its bottom edge is at or above the
+	// status bar's top edge, and the status bar stays at the viewport bottom.
+	await expect
+		.poll(async () => {
+			const dockBox = await dock.boundingBox();
+			const statusBox = await statusBar.boundingBox();
+			if (!dockBox || !statusBox) return Number.POSITIVE_INFINITY;
+			return dockBox.y + dockBox.height - statusBox.y;
+		})
+		.toBeLessThanOrEqual(1);
+	await expect
+		.poll(async () => {
+			const statusBox = await statusBar.boundingBox();
+			const innerHeight = await page.evaluate(() => window.innerHeight);
+			return statusBox ? innerHeight - (statusBox.y + statusBox.height) : Number.POSITIVE_INFINITY;
+		})
+		.toBeLessThanOrEqual(1);
 });
