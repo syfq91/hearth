@@ -413,6 +413,77 @@ async def test_recently_added_groups_episodes_by_series(
     assert items[0]["episode_count"] == 3
 
 
+async def test_recently_added_keeps_a_single_new_episode_as_the_card(
+    api_client: httpx.AsyncClient,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    from app.db.models import Episode, Season, Series
+
+    admin = await _setup(api_client)
+    tv_lib = await _library(db_settings, db_sessionmaker, "TV", library_type="tv")
+
+    async with db_sessionmaker() as session:
+        series_item = MediaItem(
+            library_id=tv_lib,
+            type="series",
+            title="Great Show",
+            sort_title="great show",
+            year=2020,
+            added_at=NOW - timedelta(days=5),
+            runtime_seconds=0,
+            match_state="matched",
+        )
+        series_item.series = Series()
+        session.add(series_item)
+        await session.flush()
+
+        season_item = MediaItem(
+            library_id=tv_lib,
+            type="season",
+            title="Season 1",
+            sort_title="season 1",
+            year=2020,
+            added_at=NOW - timedelta(days=5),
+            runtime_seconds=0,
+            match_state="matched",
+        )
+        season_item.season = Season(series_id=series_item.id, season_number=1)
+        session.add(season_item)
+        await session.flush()
+
+        ep_item = MediaItem(
+            library_id=tv_lib,
+            type="episode",
+            title="Pilot",
+            sort_title="pilot",
+            year=2020,
+            added_at=NOW,
+            runtime_seconds=1800,
+            match_state="matched",
+        )
+        ep_item.episode = Episode(
+            series_id=series_item.id,
+            season_id=season_item.id,
+            season_number=1,
+            episode_number=1,
+        )
+        session.add(ep_item)
+        await session.commit()
+
+    res = await api_client.get("/api/v1/home/recently-added", headers=_bearer(admin))
+    assert res.status_code == 200
+    items = res.json()["items"]
+    # One new episode must stay an episode card so the client can label it
+    # "S01E01" instead of showing the series year.
+    assert len(items) == 1
+    assert items[0]["type"] == "episode"
+    assert items[0]["series_title"] == "Great Show"
+    assert items[0]["season_number"] == 1
+    assert items[0]["episode_number"] == 1
+    assert items[0]["episode_count"] == 1
+
+
 async def test_recently_added_grouped_episodes_loads_series_genres_when_series_outside_window(
     api_client: httpx.AsyncClient,
     db_settings: Settings,

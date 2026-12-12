@@ -226,24 +226,23 @@ async def recently_added(
     for item_id, item_type, series_id in raw_rows:
         if item_type == "episode":
             sid = series_id
-            if sid:
-                if sid in seen_series:
-                    idx = seen_series[sid]
-                    curr_id, count = grouped_cards[idx]
-                    grouped_cards[idx] = (curr_id, (count or 1) + 1)
-                else:
-                    seen_series[sid] = len(grouped_cards)
-                    grouped_cards.append((item_id, 1))
-            else:
+            if not sid:
                 grouped_cards.append((item_id, 1))
-        elif item_type == "series":
-            sid = item_id
-            if sid in seen_series:
+            elif sid in seen_series:
                 idx = seen_series[sid]
-                curr_id, count = grouped_cards[idx]
-                grouped_cards[idx] = (item_id, count)
+                card_id, count = grouped_cards[idx]
+                if count is None:
+                    # The series card was seen before its first new episode. Keep
+                    # the episode so the client shows "SxxEyy" instead of the year.
+                    grouped_cards[idx] = (item_id, 1)
+                else:
+                    grouped_cards[idx] = (card_id, count + 1)
             else:
                 seen_series[sid] = len(grouped_cards)
+                grouped_cards.append((item_id, 1))
+        elif item_type == "series":
+            if item_id not in seen_series:
+                seen_series[item_id] = len(grouped_cards)
                 grouped_cards.append((item_id, None))
         else:
             grouped_cards.append((item_id, None))
