@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- "Remember me" checkbox on the login page. It is checked by default and keeps the session in `localStorage`; clearing it stores the token pair in `sessionStorage` so closing the browser signs the user out (ADR 085).
 - Track lyrics in the music player, backed by `GET /api/v1/tracks/{id}/lyrics`: a same-stem `.lrc` sidecar (read live, no rescan needed) wins over lyrics embedded in ID3 (`USLT`/`SYLT`), Vorbis/FLAC, MP4, or APE tags. Synced LRC lines highlight and seek; unsynced lyrics show as plain text (ADR 080).
 - Raw sidecar ASS endpoint `GET /api/v1/subtitles/{id}.ass` for styled client-side rendering (libass/JASSUB). ASS/SSA sidecars in item/playback-info subtitle lists now advertise this URL instead of the WebVTT conversion; the `.vtt` conversion and `?raw=true` remain available.
 
@@ -82,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated [`docs/archive/audits/performance-audit.md`](docs/archive/audits/performance-audit.md) performance review and resolutions log.
 
 ### Changed
+- CBZ/CBR and EPUB reader footers now centre the book title (EPUB: the chapter label, falling back to the book title) between the progress and page counters, hide it when the footer is narrower than 24rem, and use a shorter bar with smaller text.
 - Video player seekbar now supports pointer dragging to scrub with live time and preview updates, seeking on release; clicking or tapping the video while the control bar is visible toggles play/pause (tapping while hidden still reveals the bar).
 - Video player **Playback shortcuts** (forward/replay skip lengths and chrome hide delay) moved to the user Profile page, the **Playback speed** button uses a gear icon, and the Stream Info popup drops the redundant bitrate/throughput line above its statistics panel.
 - Documentation reorganized for agent use: `AGENTS.md` is now a short contract, `docs/README.md` routes by task, `docs/development/agent-recipes.md` lists change recipes, ADRs have an index, and historical audits moved to `docs/archive/audits/`. Added a generated endpoint index and `./scripts/verify.sh`.
@@ -145,6 +147,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicate legacy `lucide-svelte` dependency from the web client, in favor of `@lucide/svelte`.
 
 ### Fixed
+- Home "New in …" shelves now show a single newly added episode as that episode's card (`S01E01 · Episode title`) instead of a series card with the year, and no longer count one new episode as two.
 - Outbound provider requests now send a `User-Agent` that tracks the running Hearth version from one shared constant, replacing the stale `0.1.0` string and the incorrect repository URL.
 - Alembic autogenerate now ignores SQLite's FTS5 shadow tables. Previously `alembic revision --autogenerate` would generate drops for `media_items_fts` internals, silently removing full-text search; `alembic check` now reports no pending operations.
 - EPUB reader footers no longer lose the chapter label when foliate reports an empty TOC title; the section counter is shown instead, so the chapter line stays visible.

@@ -104,6 +104,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 078: Remove 10-Foot TV Mode](#adr-078-remove-10-foot-tv-mode)
 - [ADR 079: Configurable Album Genre Source](#adr-079-configurable-album-genre-source)
 - [ADR 084: Client Token Storage in localStorage](#adr-084-client-token-storage-in-localstorage)
+- [ADR 085: Optional Session-Only Token Storage](#adr-085-optional-session-only-token-storage)
 
 ## Current constraints
 
@@ -1315,3 +1316,31 @@ Check these before proposing a change in the affected area.
     by media elements that already rely on scoped media tokens.
   - `sessionStorage`: rejected because it drops the session when the tab is
     closed and does not survive the PWA launch path.
+
+## ADR 085: Optional Session-Only Token Storage
+
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:**
+  ADR 084 made every login persist tokens in `localStorage`, so any browser
+  session stays signed in for the refresh-token lifetime. Shared or public
+  devices need a way to sign in without leaving that persisted session behind.
+  The login page now offers a "Remember me" checkbox.
+- **Decision:**
+  - The checkbox is checked by default and preserves the ADR 084 behaviour:
+    tokens go to `localStorage`.
+  - Unchecked, `setTokenPersistence(false)` makes the API client write tokens
+    to `sessionStorage` instead, so closing the browser ends the session. The
+    inactive store is cleared on every write so tokens never live in both.
+  - `hydrateTokens` infers the mode from where the refresh token was found, so
+    a rotation after reload keeps writing to the same store.
+  - Storage is selected before the token pair is applied, after the login
+    request succeeds, so a failed attempt cannot drop an existing session.
+- **Alternatives Considered:**
+  - Longer refresh-token lifetime for remembered logins: rejected because it
+    needs a per-token TTL on the API and a new login field, and session-only
+    storage already covers the shared-device case.
+  - Remembering only the username: rejected because it leaves the full session
+    persisted on a shared device, which is the problem being solved.
+  - Always using `sessionStorage` unless remembered: rejected as the default
+    because it would change existing behaviour for every household device.
