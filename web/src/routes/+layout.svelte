@@ -5,6 +5,7 @@
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
 	import AudioBar from '../lib/components/AudioBar.svelte';
 	import FullPlayer from '../lib/components/FullPlayer.svelte';
+	import LyricsView from '../lib/components/LyricsView.svelte';
 	import { stop } from '../lib/player.svelte';
 	import { closeFullPlayer } from '../lib/player/ui.svelte';
 	import { rememberPage } from '../lib/player/return-navigation';
@@ -421,6 +422,7 @@
 	{#if !isVideoPlayer}
 		<AudioBar readerOverlay={isReader} />
 		<FullPlayer />
+		<LyricsView />
 	{/if}
 </div>
 

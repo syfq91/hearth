@@ -18,6 +18,8 @@
 	import {
 		playerUi,
 		openFullPlayer,
+		openLyrics,
+		closeLyrics,
 		toggleMute,
 		rememberVolume,
 		formatTime,
@@ -334,7 +336,10 @@
 	<div
 		class="bar"
 		class:overlay={readerOverlay}
-		class:chrome-hidden={readerOverlay && !playerUi.readerChromeVisible}
+		class:chrome-hidden={readerOverlay &&
+			!playerUi.readerChromeVisible &&
+			!playerUi.lyricsOpen}
+		class:lyrics-open={playerUi.lyricsOpen}
 		role="region"
 		aria-label="Now playing"
 		style={readerOverlay
@@ -440,8 +445,8 @@
 							class="control-btn"
 							class:active={playerUi.lyricsOpen}
 							onclick={() => {
-								playerUi.lyricsOpen = !playerUi.lyricsOpen;
-								openFullPlayer();
+								if (playerUi.lyricsOpen) closeLyrics();
+								else openLyrics();
 							}}
 							aria-label={playerUi.lyricsOpen ? 'Hide lyrics' : 'Show lyrics'}
 							aria-pressed={playerUi.lyricsOpen}
@@ -546,7 +551,10 @@
 			bind:this={errorBanner}
 			class="error"
 			class:overlay={readerOverlay}
-			class:chrome-hidden={readerOverlay && !playerUi.readerChromeVisible}
+			class:chrome-hidden={readerOverlay &&
+				!playerUi.readerChromeVisible &&
+				!playerUi.lyricsOpen}
+			class:lyrics-open={playerUi.lyricsOpen}
 			role="alert"
 			style={readerOverlay ? `bottom: ${playerUi.readerStatusBarOffset}px` : undefined}
 		>
@@ -589,6 +597,12 @@
 		opacity: 0;
 		transform: translateY(100%);
 		pointer-events: none;
+	}
+
+	/* The fullscreen lyrics view sits above reader chrome; keep the dock and
+	   its error banner on top of it. */
+	.bar.lyrics-open {
+		z-index: 60;
 	}
 
 	.seek-row {
@@ -882,6 +896,10 @@
 		transition:
 			opacity 0.2s ease,
 			transform 0.2s ease;
+	}
+
+	.error.lyrics-open {
+		z-index: 60;
 	}
 
 	@media (max-width: 720px) {

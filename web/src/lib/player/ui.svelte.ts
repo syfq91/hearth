@@ -10,7 +10,7 @@ export const playerUi = $state<{
 	artworkSrc: string | null;
 	/** Lyrics for the current track, resolved by AudioBar; null when none exist. */
 	lyrics: S['TrackLyricsResponse'] | null;
-	/** Whether the full-page player shows the lyrics panel instead of the queue. */
+	/** Whether the fullscreen lyrics view is open over the mini dock. */
 	lyricsOpen: boolean;
 	currentTime: number;
 	duration: number;
@@ -60,11 +60,22 @@ export function setReplayGain(enabled: boolean): void {
 let lastVolume = 1;
 
 export function openFullPlayer(): void {
+	playerUi.lyricsOpen = false;
 	playerUi.expanded = true;
 }
 
 export function closeFullPlayer(): void {
 	playerUi.expanded = false;
+}
+
+/** Minimize to the dock and show lyrics fullscreen. */
+export function openLyrics(): void {
+	playerUi.expanded = false;
+	playerUi.lyricsOpen = true;
+}
+
+export function closeLyrics(): void {
+	playerUi.lyricsOpen = false;
 }
 
 export function toggleMute(): void {

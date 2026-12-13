@@ -374,6 +374,7 @@ export function stop(): void {
 	player.queue = [];
 	player.index = -1;
 	originalQueue = null;
+	playerUi.lyricsOpen = false;
 	playerUi.currentTime = 0;
 	playerUi.duration = 0;
 }
