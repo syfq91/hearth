@@ -9,7 +9,11 @@
 		cycleRepeat,
 		toggleShuffle,
 		toggleFavorite,
-		retryWithTranscode
+		retryWithTranscode,
+		playTranscodedAt,
+		registerSeekHandler,
+		seekPreview,
+		seekCommit
 	} from '../player.svelte';
 	import { api } from '../api/client';
 	import type { TrackLyricsResponse } from '../api/types';
@@ -132,6 +136,10 @@
 		}
 		if (element.src !== new URL(src, window.location.origin).href) {
 			element.src = src;
+			// Paused playback and ReplayGain remounts rebuild the element, so
+			// restore the current position. A transcode URL carries its offset.
+			if (player.transcoded) element.currentTime = 0;
+			else if (playerUi.currentTime > 0) element.currentTime = playerUi.currentTime;
 			if (shouldPlay) void element.play().catch(() => {
 				/* autoplay blocked until the user interacts */
 			});
@@ -139,6 +147,18 @@
 		}
 		if (shouldPlay && element.paused) void element.play().catch(() => {});
 		if (!shouldPlay && !element.paused) element.pause();
+	});
+
+	// Direct playback seeks the element; transcoded streams are restarted by
+	// the store at the requested offset instead.
+	$effect(() => {
+		return registerSeekHandler((seconds) => {
+			const element = audio;
+			if (!element) return;
+			const duration = element.duration;
+			element.currentTime =
+				Number.isFinite(duration) && duration > 0 ? Math.min(seconds, duration) : seconds;
+		});
 	});
 
 	// Gapless attempt: warm the next queued track's stream so the handoff on
@@ -216,9 +236,8 @@
 		set('nexttrack', () => void playNext());
 		set('previoustrack', () => void playPrevious());
 		set('seekto', (details) => {
-			const element = audio;
-			if (element && details.seekTime != null && Number.isFinite(details.seekTime)) {
-				element.currentTime = details.seekTime;
+			if (details.seekTime != null && Number.isFinite(details.seekTime)) {
+				seekCommit(details.seekTime);
 			}
 		});
 		return () => {
@@ -269,9 +288,16 @@
 	}
 
 	function handleEnded(): void {
-		if (player.repeat === 'one' && audio) {
-			audio.currentTime = 0;
-			void audio.play().catch(() => {});
+		if (player.repeat === 'one') {
+			player.playing = true;
+			if (player.transcoded) {
+				void playTranscodedAt(0);
+				return;
+			}
+			if (audio) {
+				audio.currentTime = 0;
+				void audio.play().catch(() => {});
+			}
 			return;
 		}
 		void playNext();
@@ -283,15 +309,35 @@
 		void retryWithTranscode(audio?.error?.code ?? null);
 	}
 
+	// Position and duration come from the element for direct playback. A
+	// transcode stream reports no duration and restarts at an offset, so the
+	// track's metadata duration and the transcode start form a virtual timeline.
 	function handleTimeUpdate(): void {
-		if (!('mediaSession' in navigator) || !audio) return;
-		const duration = audio.duration;
-		if (!Number.isFinite(duration) || duration <= 0) return;
+		const element = audio;
+		const track = player.track;
+		if (!element || !track) return;
+
+		const streamDuration = element.duration;
+		const trackDuration = track.durationSeconds;
+		const duration =
+			player.transcoded || !Number.isFinite(streamDuration) || streamDuration <= 0
+				? trackDuration && trackDuration > 0
+					? trackDuration
+					: 0
+				: streamDuration;
+		playerUi.duration = duration;
+		if (!playerUi.scrubbing && Number.isFinite(element.currentTime)) {
+			playerUi.currentTime = player.transcoded
+				? player.transcodeStart + element.currentTime
+				: element.currentTime;
+		}
+
+		if (!('mediaSession' in navigator) || duration <= 0) return;
 		try {
 			navigator.mediaSession.setPositionState({
 				duration,
-				position: Math.min(Math.max(0, audio.currentTime), duration),
-				playbackRate: audio.playbackRate || 1
+				position: Math.min(Math.max(0, playerUi.currentTime), duration),
+				playbackRate: element.playbackRate || 1
 			});
 		} catch {
 			/* some browsers throw for unusual values */
@@ -353,7 +399,9 @@
 				min="0"
 				max={playerUi.duration > 0 ? playerUi.duration : 1}
 				step="0.1"
-				bind:value={playerUi.currentTime}
+				value={playerUi.currentTime}
+				oninput={(event) => seekPreview(event.currentTarget.valueAsNumber)}
+				onchange={(event) => seekCommit(event.currentTarget.valueAsNumber)}
 				disabled={!(playerUi.duration > 0)}
 				aria-label="Seek"
 				aria-valuetext={`${formatTime(playerUi.currentTime)} of ${formatTime(playerUi.duration)}`}
@@ -530,13 +578,12 @@
 		<!-- A MediaElementAudioSourceNode belongs to one element for life: a
 		     second createMediaElementSource on the same element throws. Remount
 		     the element when ReplayGain is toggled so the fresh element can be
-		     routed (or left on direct output); bind:currentTime restores the
+		     routed (or left on direct output); the src effect restores the
 		     position and player.playing resumes it. -->
 		{#key playerUi.replayGain}
 			<audio
 				bind:this={audio}
-				bind:currentTime={playerUi.currentTime}
-				bind:duration={playerUi.duration}
+				onloadedmetadata={handleTimeUpdate}
 				ontimeupdate={handleTimeUpdate}
 				onplay={handlePlay}
 				onpause={() => (player.playing = false)}

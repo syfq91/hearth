@@ -14,7 +14,9 @@
 		toggleFavorite,
 		removeFromQueue,
 		cycleRepeat,
-		toggleShuffle
+		toggleShuffle,
+		seekPreview,
+		seekCommit
 	} from '../player.svelte';
 	import {
 		playerUi,
@@ -203,7 +205,9 @@
 							min="0"
 							max={playerUi.duration > 0 ? playerUi.duration : 1}
 							step="0.1"
-							bind:value={playerUi.currentTime}
+							value={playerUi.currentTime}
+							oninput={(event) => seekPreview(event.currentTarget.valueAsNumber)}
+							onchange={(event) => seekCommit(event.currentTarget.valueAsNumber)}
 							disabled={!(playerUi.duration > 0)}
 							aria-label="Seek"
 							aria-valuetext={`${formatTime(playerUi.currentTime)} of ${formatTime(playerUi.duration)}`}

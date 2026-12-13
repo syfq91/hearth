@@ -13,8 +13,13 @@ export function pickTranscodeFormat(canPlay: (mime: string) => boolean): AudioTr
 }
 
 /** API path for a track's transcoded stream; the media token is appended separately. */
-export function audioTranscodeUrl(trackId: string, format: AudioTranscodeFormat): string {
-	return `/api/v1/stream/audio/${encodeURIComponent(trackId)}/transcode?format=${format}`;
+export function audioTranscodeUrl(
+	trackId: string,
+	format: AudioTranscodeFormat,
+	start = 0
+): string {
+	const offset = start > 0 ? `&start=${start}` : '';
+	return `/api/v1/stream/audio/${encodeURIComponent(trackId)}/transcode?format=${format}${offset}`;
 }
 
 /** MediaError codes that mean the browser will not decode this source. */

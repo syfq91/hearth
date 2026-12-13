@@ -5,7 +5,7 @@
 	 */
 	import { tick } from 'svelte';
 	import { ChevronDown } from '@lucide/svelte';
-	import { player } from '../player.svelte';
+	import { player, seekCommit } from '../player.svelte';
 	import { playerUi, closeLyrics } from '../player/ui.svelte';
 	import { activeLyricIndex } from '../player/lyrics';
 
@@ -86,7 +86,7 @@
 								data-lyric-index={index}
 								aria-current={index === activeLine || undefined}
 								onclick={() => {
-									if (line.time_seconds != null) playerUi.currentTime = line.time_seconds;
+									if (line.time_seconds != null) seekCommit(line.time_seconds);
 								}}
 							>
 								{line.text}

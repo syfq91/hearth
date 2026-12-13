@@ -128,6 +128,7 @@ async def stream_audio_track_transcode(
     session: SessionDep,
     format: Literal["opus", "mp3", "aac"] = Query(default="opus"),
     bitrate: int = Query(default=192, ge=32, le=320),
+    start: float = Query(default=0, ge=0),
 ) -> Response:
     """Stream an audio track transcoded on the fly to Opus, MP3, or AAC."""
     track = await session.get(Track, track_id)
@@ -140,6 +141,7 @@ async def stream_audio_track_transcode(
         session,
         format_name=format,
         bitrate_kbps=bitrate,
+        start_seconds=start,
     )
 
 
@@ -164,6 +166,7 @@ async def stream_file_transcode(
     session: SessionDep,
     format: Literal["opus", "mp3", "aac"] = Query(default="opus"),
     bitrate: int = Query(default=192, ge=32, le=320),
+    start: float = Query(default=0, ge=0),
 ) -> Response:
     """Stream an audio file transcoded on the fly to Opus, MP3, or AAC."""
     return await _stream_transcoded_audio(
@@ -173,6 +176,7 @@ async def stream_file_transcode(
         session,
         format_name=format,
         bitrate_kbps=bitrate,
+        start_seconds=start,
     )
 
 
@@ -350,6 +354,7 @@ async def _stream_transcoded_audio(
     session: AsyncSession,
     format_name: Literal["opus", "mp3", "aac"],
     bitrate_kbps: int,
+    start_seconds: float = 0,
 ) -> Response:
     media_file = await session.get(MediaFile, file_id)
     if media_file is None:
@@ -406,6 +411,12 @@ async def _stream_transcoded_audio(
         "-hide_banner",
         "-loglevel",
         "error",
+    ]
+    # Seeking the input (before -i) avoids encoding everything up to `start`;
+    # accurate_seek is on by default, so the first output frame lands there.
+    if start_seconds > 0:
+        cmd += ["-ss", f"{start_seconds:.3f}"]
+    cmd += [
         "-i",
         str(path),
         "-vn",

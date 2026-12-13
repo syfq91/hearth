@@ -16742,6 +16742,17 @@
             }
           },
           {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Start",
+              "type": "number"
+            }
+          },
+          {
             "description": "Media access token",
             "in": "query",
             "name": "token",
@@ -16923,6 +16934,17 @@
               "minimum": 32,
               "title": "Bitrate",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Start",
+              "type": "number"
             }
           },
           {

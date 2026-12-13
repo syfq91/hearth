@@ -10127,6 +10127,7 @@ export interface operations {
             query?: {
                 format?: "opus" | "mp3" | "aac";
                 bitrate?: number;
+                start?: number;
                 /** @description Media access token */
                 token?: string | null;
             };
@@ -10208,6 +10209,7 @@ export interface operations {
             query?: {
                 format?: "opus" | "mp3" | "aac";
                 bitrate?: number;
+                start?: number;
                 /** @description Media access token */
                 token?: string | null;
             };

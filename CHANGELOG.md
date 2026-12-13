@@ -148,6 +148,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicate legacy `lucide-svelte` dependency from the web client, in favor of `@lucide/svelte`.
 
 ### Fixed
+- Transcoded music now has a working timeline: the seekbar shows the track duration and elapsed progress, and seeking restarts the transcode stream at the chosen offset through the new `start` parameter on the audio transcode endpoints.
 - The music player now retries through the server's on-the-fly audio transcode when the browser reports a decode or unsupported-source error, so tracks the browser cannot play directly (such as ALAC in non-Safari browsers) play instead of failing silently.
 - Home "New in …" shelves now show a single newly added episode as that episode's card (`S01E01 · Episode title`) instead of a series card with the year, and no longer count one new episode as two.
 - Outbound provider requests now send a `User-Agent` that tracks the running Hearth version from one shared constant, replacing the stale `0.1.0` string and the incorrect repository URL.

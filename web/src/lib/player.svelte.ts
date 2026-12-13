@@ -11,6 +11,7 @@
  * wired up in `AudioBar`, which owns the element.
  */
 import { withMediaToken } from './media-token.svelte';
+import { tick } from 'svelte';
 import { api } from './api/client';
 import { playerUi } from './player/ui.svelte';
 import {
@@ -58,6 +59,10 @@ export const player = $state<{
 	favorite: boolean;
 	repeat: RepeatMode;
 	shuffle: boolean;
+	/** True when the current source is the server audio transcode stream. */
+	transcoded: boolean;
+	/** Absolute track position (seconds) where the current transcode starts. */
+	transcodeStart: number;
 }>({
 	track: null,
 	src: null,
@@ -67,7 +72,9 @@ export const player = $state<{
 	index: -1,
 	favorite: false,
 	repeat: 'off',
-	shuffle: false
+	shuffle: false,
+	transcoded: false,
+	transcodeStart: 0
 });
 
 /** Queue order before shuffling, restored when shuffle is switched off. */
@@ -121,6 +128,11 @@ async function loadTrack(index: number, autoplay: boolean): Promise<void> {
 	player.index = index;
 	player.track = track;
 	player.favorite = track.favorite ?? false;
+	player.transcoded = false;
+	player.transcodeStart = 0;
+	playerUi.currentTime = 0;
+	playerUi.duration =
+		track.durationSeconds && track.durationSeconds > 0 ? track.durationSeconds : 0;
 	try {
 		const src = await resolveSrc(track);
 		if (generation !== loadGeneration) return;
@@ -153,12 +165,38 @@ export async function retryWithTranscode(errorCode?: number | null): Promise<boo
 		return false;
 	}
 	transcodedTrackId = track.id;
+	return playTranscodedAt(0);
+}
+
+/**
+ * Restart the current track's transcode stream at an absolute position.
+ *
+ * The transcode endpoint returns a chunked stream with no length, so the
+ * element cannot seek it. Seeking therefore swaps the source for a new stream
+ * that begins at `seconds`; the UI tracks the offset as a virtual timeline.
+ */
+export async function playTranscodedAt(seconds: number): Promise<boolean> {
+	const track = player.track;
+	if (!track) return false;
 	try {
 		const src = await withMediaToken(
-			audioTranscodeUrl(track.id, pickTranscodeFormat(canPlayAudio))
+			audioTranscodeUrl(track.id, pickTranscodeFormat(canPlayAudio), seconds)
 		);
 		if (player.track?.id !== track.id) return false;
+		// Repeating a transcode at the same offset yields an identical URL; drop
+		// the source first so the element reloads instead of ignoring the value.
+		if (player.src === src) {
+			player.src = null;
+			await tick();
+			if (player.track?.id !== track.id) return false;
+		}
+		player.transcoded = true;
+		player.transcodeStart = seconds;
 		player.error = null;
+		playerUi.currentTime = seconds;
+		if (track.durationSeconds && track.durationSeconds > 0) {
+			playerUi.duration = track.durationSeconds;
+		}
 		player.src = src;
 		return true;
 	} catch (e) {
@@ -167,6 +205,41 @@ export async function retryWithTranscode(errorCode?: number | null): Promise<boo
 		}
 		return false;
 	}
+}
+
+/** The component that owns the `<audio>` element registers how to seek it. */
+let seekHandler: ((seconds: number) => void) | null = null;
+
+export function registerSeekHandler(handler: (seconds: number) => void): () => void {
+	seekHandler = handler;
+	return () => {
+		if (seekHandler === handler) seekHandler = null;
+	};
+}
+
+function clampSeek(seconds: number): number {
+	const duration =
+		playerUi.duration > 0 ? playerUi.duration : (player.track?.durationSeconds ?? 0);
+	if (!Number.isFinite(seconds)) return 0;
+	const position = Math.max(0, seconds);
+	return duration > 0 ? Math.min(position, duration) : position;
+}
+
+/** Show a seek target while the user drags without restarting the stream. */
+export function seekPreview(seconds: number): void {
+	const position = clampSeek(seconds);
+	playerUi.scrubbing = true;
+	playerUi.currentTime = position;
+	if (!player.transcoded) seekHandler?.(position);
+}
+
+/** Apply a seek; transcoded sources restart at the new offset. */
+export function seekCommit(seconds: number): void {
+	const position = clampSeek(seconds);
+	playerUi.scrubbing = false;
+	playerUi.currentTime = position;
+	if (player.transcoded) void playTranscodedAt(position);
+	else seekHandler?.(position);
 }
 
 /** Jump to a track in the current queue (used by the full-page player). */
@@ -374,7 +447,10 @@ export function stop(): void {
 	player.queue = [];
 	player.index = -1;
 	originalQueue = null;
+	player.transcoded = false;
+	player.transcodeStart = 0;
 	playerUi.lyricsOpen = false;
+	playerUi.scrubbing = false;
 	playerUi.currentTime = 0;
 	playerUi.duration = 0;
 }

@@ -131,3 +131,18 @@ async def test_audio_transcoding_endpoints(
     )
     assert aac_res.status_code == 200
     assert "audio/aac" in aac_res.headers["Content-Type"]
+
+    # 5. A start offset seeks into the source before encoding
+    seek_res = await api_client.get(
+        f"/api/v1/stream/audio/{trk_id}/transcode?format=opus&start=5",
+        headers=_bearer(admin_tokens),
+    )
+    assert seek_res.status_code == 200
+    assert "audio/ogg" in seek_res.headers["Content-Type"]
+
+    # 6. Negative offsets are rejected
+    bad_start = await api_client.get(
+        f"/api/v1/stream/audio/{trk_id}/transcode?start=-1",
+        headers=_bearer(admin_tokens),
+    )
+    assert bad_start.status_code == 422

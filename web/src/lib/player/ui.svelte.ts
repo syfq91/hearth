@@ -14,6 +14,8 @@ export const playerUi = $state<{
 	lyricsOpen: boolean;
 	currentTime: number;
 	duration: number;
+	/** True while the user drags a seekbar, so time updates do not fight it. */
+	scrubbing: boolean;
 	volume: number;
 	/** Mirrors the reader header's visibility so the dock can fade with it. */
 	readerChromeVisible: boolean;
@@ -35,6 +37,7 @@ export const playerUi = $state<{
 	lyricsOpen: false,
 	currentTime: 0,
 	duration: 0,
+	scrubbing: false,
 	volume: 1,
 	readerChromeVisible: true,
 	readerStatusBarOffset: 0,

@@ -29,6 +29,13 @@ test('audioTranscodeUrl targets the track transcode endpoint with the chosen for
 	);
 });
 
+test('audioTranscodeUrl adds a start offset when seeking a transcode', () => {
+	assert.strictEqual(
+		audioTranscodeUrl('track', 'mp3', 42.5),
+		'/api/v1/stream/audio/track/transcode?format=mp3&start=42.5'
+	);
+});
+
 test('isCodecFailure accepts decode and unsupported-source errors only', () => {
 	assert.strictEqual(isCodecFailure(3), true);
 	assert.strictEqual(isCodecFailure(4), true);

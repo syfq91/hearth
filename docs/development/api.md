@@ -442,8 +442,8 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/collections/{id}/items/{item_id}` | DELETE | Admin | Remove an item from a collection |
 | **Streaming** | `/api/v1/stream/{file_id}` | GET | Viewer | Direct play file stream with Range support |
 | | `/api/v1/stream/audio/{track_id}` | GET | Viewer | Direct audio stream with Range support |
-| | `/api/v1/stream/audio/{track_id}/transcode` | GET | Viewer | Live audio transcoding (Opus, MP3, AAC) |
-| | `/api/v1/stream/{file_id}/transcode` | GET | Viewer | Live file audio transcoding (`format=opus/mp3/aac`, `bitrate` 32–320 kbps; defaults opus/192) |
+| | `/api/v1/stream/audio/{track_id}/transcode` | GET | Viewer | Live audio transcoding (Opus, MP3, AAC; optional `start` offset in seconds) |
+| | `/api/v1/stream/{file_id}/transcode` | GET | Viewer | Live file audio transcoding (`format=opus/mp3/aac`, `bitrate` 32–320 kbps; `start` offset in seconds; defaults opus/192) |
 | | `/api/v1/trickplay/{file_id}/sprite.jpg` | GET | Viewer | Cached hover-preview sprite sheet (media token accepted) |
 | | `/api/v1/hls/{session_id}/master.m3u8` | GET | Viewer | HLS fMP4 master playlist |
 | | `/api/v1/hls/{session_id}/media.m3u8` | GET | Viewer | HLS media playlist (token rewritten onto segment URLs) |
