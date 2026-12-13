@@ -33,7 +33,6 @@
 		buildChapterMarkers,
 		type RawChapter
 	} from '../player/seekbar';
-	import { loadPlayerPreferences } from '../player/preferences';
 	import {
 		loadSubtitleStyle,
 		subtitleCueCssVars,
@@ -92,7 +91,6 @@
 	let openMenu = $state<
 		'audio' | 'subtitle' | 'tracks' | 'chapter' | 'speed' | 'quality' | 'settings' | null
 	>(null);
-	const preferences = loadPlayerPreferences();
 	let aspectMode = $state<AspectMode>('contain');
 	let pointerHeld = $state(false);
 	let chromeVisible = $state(true);
@@ -160,8 +158,9 @@
 	const currentSubOffset = $derived(controller.currentSubOffset);
 	const nowMs = $derived(controller.nowMs);
 	const subtitleManager = $derived(controller.subtitleManager);
-	const skipForward = $derived(preferences.skip_forward_seconds);
-	const skipBack = $derived(preferences.skip_back_seconds);
+	// Fixed transport skip lengths for the buttons, keyboard and seekbar arrows.
+	const skipForward = 10;
+	const skipBack = 10;
 
 	const availableAudio = $derived(info?.audio_streams ?? []);
 	const availableSubtitles = $derived(info?.subtitles ?? []);

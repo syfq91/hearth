@@ -87,7 +87,7 @@ test('Space on a focused control activates it without toggling playback', async 
 	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
 });
 
-test('seekbar arrows use the configured skip length once', async ({ page, request }) => {
+test('seekbar arrows use the fixed skip length once', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);
 	await openMovieDetail(page);
@@ -380,12 +380,10 @@ test('chapter controls stay hidden without chapters', async ({ page, request }) 
 	await expect(page.getByRole('button', { name: 'Chapters' })).toHaveCount(0);
 });
 
-test('configured skip length moves playback by the chosen delta', async ({ page, request }) => {
+test('forward skip moves playback by the fixed ten-second delta', async ({ page, request }) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);
 	await page.setViewportSize({ width: 600, height: 800 });
-	await page.goto('/profile');
-	await page.getByRole('spinbutton', { name: 'Forward skip seconds' }).fill('30');
 	await openMovieDetail(page);
 	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
 
@@ -397,7 +395,7 @@ test('configured skip length moves playback by the chosen delta', async ({ page,
 	await video.evaluate((el: HTMLVideoElement) => el.pause());
 	await page.mouse.move(10, 10);
 
-	const forward = page.getByRole('button', { name: 'Forward 30 seconds' });
+	const forward = page.getByRole('button', { name: 'Forward 10 seconds' });
 	await expect(forward).toBeVisible();
 	const before = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
 	await forward.click();
@@ -406,7 +404,7 @@ test('configured skip length moves playback by the chosen delta', async ({ page,
 			() =>
 				video.evaluate(
 					(el: HTMLVideoElement, target: number) => Math.abs(el.currentTime - target) < 4,
-					before + 30
+					before + 10
 				),
 			{ timeout: 15_000 }
 		)

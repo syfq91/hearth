@@ -3,12 +3,6 @@
 	import { api, ApiError } from '../../lib/api/client';
 	import { reloadUser, session } from '../../lib/auth.svelte';
 	import { COMMON_LANGUAGES } from '../../lib/languages';
-	import {
-		clampPreference,
-		loadPlayerPreferences,
-		savePlayerPreferences,
-		type PlayerPreferences
-	} from '../../lib/player/preferences';
 	import { loadReplayGain, playerUi, setReplayGain } from '../../lib/player/ui.svelte';
 
 	let user = $derived(session.user);
@@ -20,17 +14,6 @@
 	// The audio dock normally loads this, but the profile page can be reached
 	// directly (and the dock is hidden on video pages), so load it here too.
 	loadReplayGain();
-
-	/* ---- Playback shortcuts (local browser preferences) ---- */
-	let playerPrefs = $state<PlayerPreferences>(loadPlayerPreferences());
-
-	function updatePlayerPreference<K extends keyof PlayerPreferences>(key: K, raw: string): void {
-		if (raw.trim() === '') return;
-		const value = Number(raw);
-		if (!Number.isFinite(value)) return;
-		playerPrefs = { ...playerPrefs, [key]: clampPreference(key, value) };
-		savePlayerPreferences(playerPrefs);
-	}
 
 	/* ---- Playback preferences ---- */
 	let preferredAudio = $state('');
@@ -556,37 +539,6 @@
 				<p class="err" role="alert">{prefError}</p>
 			{/if}
 		</form>
-	</section>
-
-	<section class="card" aria-labelledby="shortcuts-heading">
-		<h2 id="shortcuts-heading">Playback shortcuts</h2>
-		<p class="hint">Stored in this browser.</p>
-		<div class="stack">
-			<label>
-				<span>Forward skip (s)</span>
-				<input
-					type="number"
-					min="1"
-					max="120"
-					step="1"
-					value={playerPrefs.skip_forward_seconds}
-					aria-label="Forward skip seconds"
-					oninput={(e) => updatePlayerPreference('skip_forward_seconds', e.currentTarget.value)}
-				/>
-			</label>
-			<label>
-				<span>Replay skip (s)</span>
-				<input
-					type="number"
-					min="1"
-					max="120"
-					step="1"
-					value={playerPrefs.skip_back_seconds}
-					aria-label="Replay skip seconds"
-					oninput={(e) => updatePlayerPreference('skip_back_seconds', e.currentTarget.value)}
-				/>
-			</label>
-		</div>
 	</section>
 
 	<section class="card" aria-labelledby="music-heading">
