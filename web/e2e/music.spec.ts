@@ -45,7 +45,10 @@ test('play a track from an album', async ({ page, request }) => {
 	await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
 });
 
-test('sidecar lyrics show in the full player and seek on click', async ({ page, request }) => {
+test('sidecar lyrics open fullscreen over the mini player and seek on click', async ({
+	page,
+	request
+}) => {
 	const pair = await seedServer(request);
 	await signIn(page, pair);
 
@@ -59,13 +62,18 @@ test('sidecar lyrics show in the full player and seek on click', async ({ page, 
 	await expect(page.locator('audio')).toHaveJSProperty('paused', true);
 
 	await bar.getByRole('button', { name: 'Open full screen player' }).click();
-	const dialog = page.getByRole('dialog', { name: 'Full screen player' });
-	await dialog.getByRole('button', { name: 'Show lyrics' }).click();
-	await expect(dialog.getByRole('button', { name: 'First fixture lyric line' })).toBeVisible();
-	await expect(dialog.getByRole('button', { name: 'Third fixture lyric line' })).toBeVisible();
+	const player = page.getByRole('dialog', { name: 'Full screen player' });
+	await player.getByRole('button', { name: 'Show lyrics fullscreen' }).click();
+
+	// Lyrics minimize the player to the dock instead of staying in the overlay.
+	await expect(page.getByRole('dialog', { name: 'Full screen player' })).toHaveCount(0);
+	await expect(bar).toBeVisible();
+	const lyrics = page.getByRole('dialog', { name: 'Lyrics' });
+	await expect(lyrics.getByRole('button', { name: 'First fixture lyric line' })).toBeVisible();
+	await expect(lyrics.getByRole('button', { name: 'Third fixture lyric line' })).toBeVisible();
 
 	// Clicking a synced line seeks the shared audio element.
-	await dialog.getByRole('button', { name: 'Second fixture lyric line' }).click();
+	await lyrics.getByRole('button', { name: 'Second fixture lyric line' }).click();
 	await expect
 		.poll(() => page.locator('audio').evaluate((el: HTMLAudioElement) => el.currentTime), {
 			timeout: 10_000
