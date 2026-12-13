@@ -709,7 +709,7 @@
 		font: inherit;
 		font-size: 1.15rem;
 		line-height: 1.5;
-		text-align: left;
+		text-align: center;
 		padding: 0.2rem 0.4rem;
 		border-radius: var(--radius);
 		cursor: pointer;
@@ -737,6 +737,7 @@
 		white-space: pre-line;
 		line-height: 1.7;
 		font-size: 1.05rem;
+		text-align: center;
 		margin: 0;
 	}
 

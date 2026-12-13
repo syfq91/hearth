@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated [`docs/archive/audits/performance-audit.md`](docs/archive/audits/performance-audit.md) performance review and resolutions log.
 
 ### Changed
+- Music player lyrics are now centre-aligned in the full-page player, for both synced and plain lyrics.
 - CBZ/CBR and EPUB reader footers now centre the book title (EPUB: the chapter label, falling back to the book title) between the progress and page counters, hide it when the footer is narrower than 24rem, and use a shorter bar with smaller text.
 - Video player seekbar now supports pointer dragging to scrub with live time and preview updates, seeking on release; clicking or tapping the video while the control bar is visible toggles play/pause (tapping while hidden still reveals the bar).
 - Video player **Playback shortcuts** (forward/replay skip lengths and chrome hide delay) moved to the user Profile page, the **Playback speed** button uses a gear icon, and the Stream Info popup drops the redundant bitrate/throughput line above its statistics panel.
