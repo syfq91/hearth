@@ -8,7 +8,8 @@
 		nextTrackSrc,
 		cycleRepeat,
 		toggleShuffle,
-		toggleFavorite
+		toggleFavorite,
+		retryWithTranscode
 	} from '../player.svelte';
 	import { api } from '../api/client';
 	import type { TrackLyricsResponse } from '../api/types';
@@ -274,6 +275,12 @@
 		void playNext();
 	}
 
+	// Some containers hold a codec the browser cannot decode (ALAC outside
+	// Safari, for example). Retry those through the server transcode endpoint.
+	function handleAudioError(): void {
+		void retryWithTranscode(audio?.error?.code ?? null);
+	}
+
 	function handleTimeUpdate(): void {
 		if (!('mediaSession' in navigator) || !audio) return;
 		const duration = audio.duration;
@@ -529,6 +536,7 @@
 				onplay={handlePlay}
 				onpause={() => (player.playing = false)}
 				onended={handleEnded}
+				onerror={handleAudioError}
 			></audio>
 		{/key}
 	</div>

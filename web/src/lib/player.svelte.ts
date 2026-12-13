@@ -20,6 +20,7 @@ import {
 	shuffledUpcoming,
 	type RepeatMode
 } from './player/queue';
+import { audioTranscodeUrl, isCodecFailure, pickTranscodeFormat } from './player/fallback';
 
 export interface PlayerTrack {
 	id: string;
@@ -96,6 +97,15 @@ export async function playQueue(tracks: PlayerTrack[], startIndex = 0): Promise<
 /** Guards against an older token resolution overwriting a newer track's src. */
 let loadGeneration = 0;
 
+/** Track already retried through the transcode endpoint for the current load. */
+let transcodedTrackId: string | null = null;
+
+/** Whether the browser can decode a MIME type through an `<audio>` element. */
+function canPlayAudio(mime: string): boolean {
+	if (typeof document === 'undefined') return false;
+	return document.createElement('audio').canPlayType(mime) !== '';
+}
+
 /**
  * Load a queue entry into the player. Only callers that actually start playback
  * pass `autoplay: true`; queue-only actions leave `player.playing` untouched.
@@ -106,6 +116,8 @@ async function loadTrack(index: number, autoplay: boolean): Promise<void> {
 	const generation = ++loadGeneration;
 	const track = player.queue[index];
 	if (!track) return;
+	transcodedTrackId = null;
+	player.error = null;
 	player.index = index;
 	player.track = track;
 	player.favorite = track.favorite ?? false;
@@ -123,6 +135,38 @@ async function loadTrack(index: number, autoplay: boolean): Promise<void> {
 
 async function playIndex(index: number): Promise<void> {
 	await loadTrack(index, true);
+}
+
+/**
+ * Retry the current track through the server's on-the-fly audio transcode.
+ *
+ * Browsers without a codec (for example ALAC in non-Safari browsers) surface a
+ * decode or unsupported-source error on the `<audio>` element after the direct
+ * stream fails. Each load gets a single retry so a failing transcode cannot
+ * loop; a second failure reports an error instead.
+ */
+export async function retryWithTranscode(errorCode?: number | null): Promise<boolean> {
+	const track = player.track;
+	if (!track || !isCodecFailure(errorCode)) return false;
+	if (transcodedTrackId === track.id) {
+		player.error = 'This track could not be played.';
+		return false;
+	}
+	transcodedTrackId = track.id;
+	try {
+		const src = await withMediaToken(
+			audioTranscodeUrl(track.id, pickTranscodeFormat(canPlayAudio))
+		);
+		if (player.track?.id !== track.id) return false;
+		player.error = null;
+		player.src = src;
+		return true;
+	} catch (e) {
+		if (player.track?.id === track.id) {
+			player.error = e instanceof Error ? e.message : String(e);
+		}
+		return false;
+	}
 }
 
 /** Jump to a track in the current queue (used by the full-page player). */
