@@ -11,7 +11,6 @@
  * wired up in `AudioBar`, which owns the element.
  */
 import { withMediaToken } from './media-token.svelte';
-import { tick } from 'svelte';
 import { api } from './api/client';
 import { playerUi } from './player/ui.svelte';
 import {
@@ -107,6 +106,9 @@ let loadGeneration = 0;
 /** Track already retried through the transcode endpoint for the current load. */
 let transcodedTrackId: string | null = null;
 
+/** Distinguishes reloads of the same transcode URL (repeat-one, same seek). */
+let transcodeReload = 0;
+
 /** Whether the browser can decode a MIME type through an `<audio>` element. */
 function canPlayAudio(mime: string): boolean {
 	if (typeof document === 'undefined') return false;
@@ -179,16 +181,14 @@ export async function playTranscodedAt(seconds: number): Promise<boolean> {
 	const track = player.track;
 	if (!track) return false;
 	try {
-		const src = await withMediaToken(
+		let src = await withMediaToken(
 			audioTranscodeUrl(track.id, pickTranscodeFormat(canPlayAudio), seconds)
 		);
 		if (player.track?.id !== track.id) return false;
-		// Repeating a transcode at the same offset yields an identical URL; drop
-		// the source first so the element reloads instead of ignoring the value.
+		// Repeat-one and re-seeking to the same offset produce the same URL;
+		// make it unique so the element reloads instead of ignoring the value.
 		if (player.src === src) {
-			player.src = null;
-			await tick();
-			if (player.track?.id !== track.id) return false;
+			src = `${src}&_=${++transcodeReload}`;
 		}
 		player.transcoded = true;
 		player.transcodeStart = seconds;
