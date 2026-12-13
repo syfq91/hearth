@@ -236,7 +236,6 @@
 	});
 
 	const chrome = createAutoHideChrome({
-		hideDelayMs: preferences.chrome_hide_ms,
 		persist: () =>
 			isPaused ||
 			loading ||

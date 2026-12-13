@@ -586,18 +586,6 @@
 					oninput={(e) => updatePlayerPreference('skip_back_seconds', e.currentTarget.value)}
 				/>
 			</label>
-			<label>
-				<span>Chrome delay (ms)</span>
-				<input
-					type="number"
-					min="1000"
-					max="10000"
-					step="100"
-					value={playerPrefs.chrome_hide_ms}
-					aria-label="Chrome hide delay milliseconds"
-					oninput={(e) => updatePlayerPreference('chrome_hide_ms', e.currentTarget.value)}
-				/>
-			</label>
 		</div>
 	</section>
 

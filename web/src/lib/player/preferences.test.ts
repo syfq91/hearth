@@ -52,35 +52,29 @@ test('out-of-range and non-numeric fields are ignored, valid fields kept', () =>
 	);
 	assert.deepEqual(loadPlayerPreferences(storage), {
 		skip_forward_seconds: 10,
-		skip_back_seconds: 10,
-		chrome_hide_ms: 4000
+		skip_back_seconds: 10
 	});
 });
 
 test('a partial object fills the remaining defaults', () => {
 	assert.deepEqual(normalizePlayerPreferences({ skip_forward_seconds: 30 }), {
 		skip_forward_seconds: 30,
-		skip_back_seconds: 10,
-		chrome_hide_ms: 2500
+		skip_back_seconds: 10
 	});
 });
 
 test('saving clamps out-of-range UI values to the allowed bounds', () => {
 	const storage = new FakeStorage();
-	savePlayerPreferences(
-		{ skip_forward_seconds: 0, skip_back_seconds: 500, chrome_hide_ms: 999 },
-		storage
-	);
+	savePlayerPreferences({ skip_forward_seconds: 0, skip_back_seconds: 500 }, storage);
 	assert.deepEqual(loadPlayerPreferences(storage), {
 		skip_forward_seconds: 1,
-		skip_back_seconds: 120,
-		chrome_hide_ms: 1000
+		skip_back_seconds: 120
 	});
 });
 
 test('clampPreference falls back for non-finite input', () => {
 	assert.equal(clampPreference('skip_forward_seconds', Number.NaN), 10);
-	assert.equal(clampPreference('chrome_hide_ms', 20_000), 10_000);
+	assert.equal(clampPreference('skip_back_seconds', 20_000), 120);
 });
 
 test('blocked storage never throws', () => {

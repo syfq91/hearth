@@ -4,9 +4,8 @@
  * Browser playback settings stay in localStorage: no API, schema or account
  * sync is involved. Stored values are validated on read; malformed JSON and
  * out-of-range fields fall back to defaults instead of driving the player with
- * a bad skip length or hide delay.
+ * a bad skip length.
  */
-import { CHROME_HIDE_MS } from '../chrome/auto-hide.ts';
 
 const STORAGE_KEY = 'hearth.player_preferences_v1';
 
@@ -19,19 +18,16 @@ export interface PreferenceStorage {
 export interface PlayerPreferences {
 	skip_forward_seconds: number;
 	skip_back_seconds: number;
-	chrome_hide_ms: number;
 }
 
 export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = {
 	skip_forward_seconds: 10,
-	skip_back_seconds: 10,
-	chrome_hide_ms: CHROME_HIDE_MS
+	skip_back_seconds: 10
 };
 
 const LIMITS: Record<keyof PlayerPreferences, { min: number; max: number }> = {
 	skip_forward_seconds: { min: 1, max: 120 },
-	skip_back_seconds: { min: 1, max: 120 },
-	chrome_hide_ms: { min: 1000, max: 10000 }
+	skip_back_seconds: { min: 1, max: 120 }
 };
 
 function currentStorage(): PreferenceStorage | null {
@@ -89,8 +85,7 @@ export function savePlayerPreferences(
 	if (!storage) return;
 	const normalized = normalizePlayerPreferences({
 		skip_forward_seconds: clampPreference('skip_forward_seconds', preferences.skip_forward_seconds),
-		skip_back_seconds: clampPreference('skip_back_seconds', preferences.skip_back_seconds),
-		chrome_hide_ms: clampPreference('chrome_hide_ms', preferences.chrome_hide_ms)
+		skip_back_seconds: clampPreference('skip_back_seconds', preferences.skip_back_seconds)
 	});
 	try {
 		storage.setItem(STORAGE_KEY, JSON.stringify(normalized));
