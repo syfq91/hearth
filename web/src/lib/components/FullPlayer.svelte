@@ -184,17 +184,30 @@
 								{[player.track.artistName, player.track.albumTitle].filter(Boolean).join(' · ')}
 							</p>
 						</div>
-						<button
-							type="button"
-							class="icon-btn fav-btn title-fav"
-							class:active={player.favorite}
-							onclick={() => void toggleFavorite()}
-							aria-label={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
-							aria-pressed={player.favorite}
-							title={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
-						>
-							<Heart size={20} fill={player.favorite ? 'currentColor' : 'none'} />
-						</button>
+						<div class="title-actions">
+							{#if playerUi.lyrics}
+								<button
+									type="button"
+									class="icon-btn title-lyrics"
+									onclick={openLyrics}
+									aria-label="Show lyrics fullscreen"
+									title="Lyrics"
+								>
+									<MicVocal size={20} />
+								</button>
+							{/if}
+							<button
+								type="button"
+								class="icon-btn fav-btn title-fav"
+								class:active={player.favorite}
+								onclick={() => void toggleFavorite()}
+								aria-label={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
+								aria-pressed={player.favorite}
+								title={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
+							>
+								<Heart size={20} fill={player.favorite ? 'currentColor' : 'none'} />
+							</button>
+						</div>
 					</div>
 
 					<div class="seek-row">
@@ -283,7 +296,7 @@
 							{#if playerUi.lyrics}
 								<button
 									type="button"
-									class="icon-btn"
+									class="icon-btn controls-lyrics"
 									onclick={openLyrics}
 									aria-label="Show lyrics fullscreen"
 									title="Lyrics"
@@ -508,7 +521,15 @@
 
 	/* One favourite control, two placements: beside the volume on wide
 	   screens, beside the track details on narrow ones. */
-	.title-fav {
+	.title-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex: 0 0 auto;
+	}
+
+	.title-fav,
+	.title-lyrics {
 		display: none;
 	}
 
@@ -776,11 +797,13 @@
 			justify-content: center;
 		}
 
-		.title-fav {
+		.title-fav,
+		.title-lyrics {
 			display: inline-flex;
 		}
 
-		.controls-fav {
+		.controls-fav,
+		.controls-lyrics {
 			display: none;
 		}
 
