@@ -452,7 +452,7 @@ def _extract_mp4(mp4: MP4Tags, tags: AudioTags) -> None:
         _apply_named_tag(tags, name, val_str)
 
     # Embedded cover
-    if "covr" in mp4 and mp4["covr"]:
+    if mp4.get("covr"):
         cover = mp4["covr"][0]
         mime = "image/jpeg"
         if getattr(cover, "imageformat", None) == MP4Cover.FORMAT_PNG:

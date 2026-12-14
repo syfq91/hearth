@@ -295,7 +295,7 @@ class LocalProvider(MetadataProvider):
             kind: str | None = None
             if tag == "poster" or (tag == "thumb" and id(element) not in fanart_thumbs):
                 kind = "poster"
-            elif tag == "thumb" and id(element) in fanart_thumbs or tag == "fanart":
+            elif (tag == "thumb" and id(element) in fanart_thumbs) or tag == "fanart":
                 kind = "backdrop"
             else:
                 continue

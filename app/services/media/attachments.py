@@ -189,8 +189,8 @@ def _link_or_copy(source: Path, destination: Path) -> None:
 
 
 __all__ = [
-    "AttachmentExtractionError",
     "EXTRACT_TIMEOUT_SECONDS",
+    "AttachmentExtractionError",
     "attachment_cache_path",
     "extract_attachment",
     "font_filename",

@@ -379,9 +379,9 @@ def resolve_client_capabilities(
 
 __all__ = [
     "BUILTIN_PRESETS",
+    "QUALITY_LIMITS",
     "ClientCapabilities",
     "PresetName",
-    "QUALITY_LIMITS",
     "QualityLevel",
     "QualityLimit",
     "SubtitleProfile",
