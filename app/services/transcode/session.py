@@ -171,7 +171,7 @@ class TranscodeSession:
 
             loop_time = now if now is not None else time.monotonic()
         remaining = self.circuit_open_until - loop_time
-        return max(1, int(math.ceil(remaining)))
+        return max(1, math.ceil(remaining))
 
     def touch(self) -> None:
         """Mark recent client activity."""
@@ -243,8 +243,8 @@ class TranscodeSession:
             if duration <= self.first_segment_duration:
                 return 1
             remaining = duration - self.first_segment_duration
-            return 1 + int(math.ceil(remaining / self.segment_duration))
-        return max(1, int(math.ceil(duration / self.segment_duration)))
+            return 1 + math.ceil(remaining / self.segment_duration)
+        return max(1, math.ceil(duration / self.segment_duration))
 
     def segment_duration_at(self, index: int, total_duration: float) -> float:
         """Nominal duration of segment ``index``, clamped by the media length."""
@@ -259,7 +259,7 @@ class TranscodeSession:
     @property
     def playlist_target_duration(self) -> int:
         """HLS target duration: the longest segment in the grid."""
-        return max(1, int(math.ceil(self.segment_duration)))
+        return max(1, math.ceil(self.segment_duration))
 
     @property
     def encoded_time_seconds(self) -> float:

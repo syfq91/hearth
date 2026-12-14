@@ -57,7 +57,7 @@ def _parse_h264_level(level: int | float | str | None) -> int | None:
         if isinstance(level, str):
             level = float(level) if "." in level else int(level)
         if isinstance(level, float):
-            return int(round(level * 10))
+            return round(level * 10)
         if isinstance(level, int):
             if level < 10:
                 return level * 10
@@ -76,10 +76,10 @@ def _parse_hevc_level(level: int | float | str | None) -> int | None:
             if s.startswith("L") or s.startswith("H"):
                 s = s[1:]
             if "." in s:
-                return int(round(float(s) * 30))
+                return round(float(s) * 30)
             return int(s)
         if isinstance(level, float):
-            return int(round(level * 30))
+            return round(level * 30)
         if isinstance(level, int):
             return level
     except (ValueError, TypeError):

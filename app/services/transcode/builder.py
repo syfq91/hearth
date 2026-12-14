@@ -240,7 +240,7 @@ def build_ffmpeg_hls_command(
             cmd.extend(["-low_power", "1"])
 
         # Forced keyframes for hardware encoders (INV-11)
-        gop = max(1, int(round(fps * segment_duration)))
+        gop = max(1, round(fps * segment_duration))
         cmd.extend(
             [
                 "-force_key_frames",
