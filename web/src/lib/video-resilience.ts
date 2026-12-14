@@ -42,12 +42,9 @@ export function sendStopBeacon(sessionId: string, token?: string | null): boolea
 
 	if (typeof fetch === 'function') {
 		try {
-			const body = token ? JSON.stringify({ token }) : undefined;
 			void fetch(url, {
 				method: 'POST',
-				keepalive: true,
-				headers: body ? { 'Content-Type': 'application/json' } : undefined,
-				body
+				keepalive: true
 			}).catch(() => {});
 			return true;
 		} catch {
