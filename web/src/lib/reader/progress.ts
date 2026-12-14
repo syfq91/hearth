@@ -44,31 +44,33 @@ export class ProgressSync {
 			clearTimeout(this.#timer);
 			this.#timer = null;
 		}
-		const body = JSON.stringify({
+		const payload = {
 			locator: state.locator,
 			percentage: state.percentage,
 			completed: state.completed ?? state.percentage >= 99,
 			device_name: this.#deviceName
-		});
+		};
 		if (immediate) {
 			// A closing page cannot await a request: use keepalive fetch so the
 			// final locator still lands (sendBeacon cannot attach headers).
 			// Token comes from the API client's in-memory holder, the single
 			// source of truth also used by the normal (non-immediate) path.
+			const token = getAccessToken();
+			const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+			if (token) {
+				headers.Authorization = `Bearer ${token}`;
+			}
 			void fetch(`/api/v1/books/${this.#bookId}/progress`, {
 				method: 'PUT',
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: `Bearer ${getAccessToken() ?? ''}`
-				},
-				body,
+				headers,
+				body: JSON.stringify(payload),
 				keepalive: true
 			}).catch(() => {});
 			return;
 		}
 		void api
 			.put(`/books/${this.#bookId}/progress`, {
-				body: JSON.parse(body) as Record<string, unknown>
+				body: payload
 			})
 			.catch(() => {
 				/* progress is best-effort */
