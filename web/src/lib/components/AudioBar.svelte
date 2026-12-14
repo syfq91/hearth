@@ -439,6 +439,22 @@
 
 			<div class="transport">
 				<div class="transport-buttons">
+					{#if playerUi.lyrics}
+						<button
+							type="button"
+							class="ghost mobile-lyrics"
+							class:active={playerUi.lyricsOpen}
+							onclick={() => {
+								if (playerUi.lyricsOpen) closeLyrics();
+								else openLyrics();
+							}}
+							aria-label={playerUi.lyricsOpen ? 'Hide lyrics' : 'Show lyrics'}
+							aria-pressed={playerUi.lyricsOpen}
+							title="Lyrics"
+						>
+							<MicVocal size={16} />
+						</button>
+					{/if}
 					<button
 						type="button"
 						class="ghost"
@@ -464,7 +480,7 @@
 					</button>
 					<button
 						type="button"
-						class="ghost"
+						class="ghost stop-btn"
 						onclick={stop}
 						aria-label="Stop playback"
 						title="Stop"
@@ -828,6 +844,16 @@
 		cursor: default;
 	}
 
+	/* Phones move the lyrics toggle into the transport row; wider docks keep
+	   it with the extra controls on the right. */
+	.mobile-lyrics {
+		display: none;
+	}
+
+	.mobile-lyrics.active {
+		color: var(--accent);
+	}
+
 	.extra-controls {
 		display: inline-flex;
 		align-items: center;
@@ -960,8 +986,8 @@
 		}
 
 		/* Phones keep the dock to the essentials: metadata on the left and
-		   prev/play/stop/next on the right. Extra controls, volume and the
-		   time readout live in the full-screen player. */
+		   lyrics/prev/play/next on the right. Extra controls, stop, volume and
+		   the time readout live in the full-screen player. */
 		.transport {
 			grid-column: 2;
 			grid-row: 1;
@@ -973,6 +999,14 @@
 
 		.ghost {
 			padding: 0.35rem 0.5rem;
+		}
+
+		.mobile-lyrics {
+			display: inline-flex;
+		}
+
+		.stop-btn {
+			display: none;
 		}
 
 		.right {
