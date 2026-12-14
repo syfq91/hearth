@@ -60,11 +60,57 @@ export interface RetryOptions {
 	maxDelayMs?: number;
 }
 
+interface HlsLoaderErrorLike {
+	code?: number;
+	response?: { status?: number };
+}
+
+interface HlsNetworkDetailsLike {
+	status?: number;
+	response?: { status?: number };
+	getResponseHeader?: (name: string) => string | null;
+	responseHeaders?: Record<string, string | undefined>;
+}
+
+interface HlsLoaderCallbacksLike<
+	TContext = unknown,
+	TError = HlsLoaderErrorLike,
+	TNetworkDetails = HlsNetworkDetailsLike,
+	TStats = unknown
+> {
+	onError?: (
+		error: TError,
+		context: TContext,
+		networkDetails: TNetworkDetails,
+		stats: TStats
+	) => void;
+}
+
+interface HlsLoaderInstance<
+	TContext = unknown,
+	TConfig = unknown,
+	TCallbacks extends HlsLoaderCallbacksLike<TContext> = HlsLoaderCallbacksLike<TContext>
+> {
+	load(context: TContext, config: TConfig, callbacks: TCallbacks): void;
+	abort?(): void;
+	destroy?(): void;
+}
+
+type HlsLoaderConstructor<
+	TContext = unknown,
+	TConfig = unknown,
+	TCallbacks extends HlsLoaderCallbacksLike<TContext> = HlsLoaderCallbacksLike<TContext>
+> = {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	new (...args: any[]): HlsLoaderInstance<TContext, TConfig, TCallbacks>;
+};
+
 /**
  * Factory for hls.js custom loader that honors 503 Retry-After headers with backoff.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createHlsRetryLoaderClass(BaseLoader: any, options: RetryOptions = {}) {
+export function createHlsRetryLoaderClass<
+	TBase extends HlsLoaderConstructor<any, any, any>
+>(BaseLoader: TBase, options: RetryOptions = {}): TBase {
 	const maxAttempts = options.maxAttempts ?? 5;
 	const maxDelayMs = options.maxDelayMs ?? 10_000;
 
@@ -79,18 +125,24 @@ export function createHlsRetryLoaderClass(BaseLoader: any, options: RetryOptions
 			}
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		load(context: any, config: any, callbacks: any) {
+		override load(
+			context: Parameters<InstanceType<TBase>['load']>[0],
+			config: Parameters<InstanceType<TBase>['load']>[1],
+			callbacks: Parameters<InstanceType<TBase>['load']>[2]
+		) {
 			this.aborted = false;
 			this.clearRetryTimer();
 			const originalOnError = callbacks.onError;
 			let attempts = 0;
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const wrappedCallbacks = {
 				...callbacks,
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				onError: (error: any, ctx: any, networkDetails: any, stats: any) => {
+				onError: (
+					error: HlsLoaderErrorLike,
+					ctx: unknown,
+					networkDetails: HlsNetworkDetailsLike,
+					stats: unknown
+				) => {
 					if (this.aborted) return;
 					const status =
 						error?.code ??
@@ -127,13 +179,13 @@ export function createHlsRetryLoaderClass(BaseLoader: any, options: RetryOptions
 			super.load(context, config, wrappedCallbacks);
 		}
 
-		abort(): void {
+		override abort(): void {
 			this.aborted = true;
 			this.clearRetryTimer();
 			super.abort?.();
 		}
 
-		destroy(): void {
+		override destroy(): void {
 			this.aborted = true;
 			this.clearRetryTimer();
 			super.destroy?.();

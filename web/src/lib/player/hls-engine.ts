@@ -103,8 +103,7 @@ export class HlsEngine {
 			maxMaxBufferLength: maxBufferLength,
 			lowLatencyMode: false,
 			backBufferLength: isHighBitrate ? 10 : 60,
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			loader: RetryLoader as any
+			loader: RetryLoader
 		});
 
 		if (options.debug) {
