@@ -155,14 +155,17 @@ class MusicBrainzClient:
         if not name:
             return None
 
-        genres_list: list[str] = []
-        for g in payload.get("genres") or []:
-            if isinstance(g, dict) and g.get("name"):
-                genres_list.append(str(g["name"]).title())
+        genres_list = [
+            str(g["name"]).title()
+            for g in payload.get("genres") or []
+            if isinstance(g, dict) and g.get("name")
+        ]
         if not genres_list:
-            for t in payload.get("tags") or []:
-                if isinstance(t, dict) and t.get("name"):
-                    genres_list.append(str(t["name"]).title())
+            genres_list = [
+                str(t["name"]).title()
+                for t in payload.get("tags") or []
+                if isinstance(t, dict) and t.get("name")
+            ]
 
         overview: str | None = None
         if payload.get("annotation") and isinstance(payload["annotation"], dict):
@@ -283,14 +286,17 @@ class MusicBrainzClient:
         if isinstance(rg, dict):
             rg_id = rg.get("id")
 
-        genres_list: list[str] = []
-        for g in payload.get("genres") or []:
-            if isinstance(g, dict) and g.get("name"):
-                genres_list.append(str(g["name"]).title())
+        genres_list = [
+            str(g["name"]).title()
+            for g in payload.get("genres") or []
+            if isinstance(g, dict) and g.get("name")
+        ]
         if rg and isinstance(rg, dict):
-            for g in rg.get("genres") or []:
-                if isinstance(g, dict) and g.get("name"):
-                    genres_list.append(str(g["name"]).title())
+            genres_list.extend(
+                str(g["name"]).title()
+                for g in rg.get("genres") or []
+                if isinstance(g, dict) and g.get("name")
+            )
 
         poster_url = f"{self.caa_base_url}/release/{album_id}/front"
         images = (

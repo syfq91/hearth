@@ -191,17 +191,15 @@ class ProbeResult(BaseModel):
         """All container attachments, with fallback to stream inspection."""
         if self.attachments:
             return self.attachments
-        fallback: list[AttachmentStream] = []
-        for s in self.streams:
-            if s.codec_type == "attachment":
-                fallback.append(
-                    AttachmentStream(
-                        index=s.index,
-                        filename=s.filename,
-                        mime_type=s.mime_type,
-                    )
-                )
-        return fallback
+        return [
+            AttachmentStream(
+                index=s.index,
+                filename=s.filename,
+                mime_type=s.mime_type,
+            )
+            for s in self.streams
+            if s.codec_type == "attachment"
+        ]
 
     @property
     def font_attachments(self) -> list[AttachmentStream]:

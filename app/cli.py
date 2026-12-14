@@ -117,13 +117,11 @@ async def _run_worker(settings: Settings) -> None:
                     LibraryWatcher(settings, sessionmaker).run(stop), name="library-watcher"
                 )
             )
-        for plugin in plugin_manager.get_plugins_with_capability(PluginCapability.SCHEDULED):
-            if isinstance(plugin, ScheduledPlugin):
-                tasks.append(
-                    asyncio.create_task(
-                        plugin.run(stop), name=f"plugin-scheduler-{plugin.manifest.id}"
-                    )
-                )
+        tasks.extend(
+            asyncio.create_task(plugin.run(stop), name=f"plugin-scheduler-{plugin.manifest.id}")
+            for plugin in plugin_manager.get_plugins_with_capability(PluginCapability.SCHEDULED)
+            if isinstance(plugin, ScheduledPlugin)
+        )
 
         logger.info(
             "worker started",

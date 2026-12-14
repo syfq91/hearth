@@ -1253,8 +1253,7 @@ class MetadataMatcher:
             fetched_unseasoned = await asyncio.gather(
                 *(fetch_season(year) for year in unseasoned_years)
             )
-            for year, season_meta in zip(unseasoned_years, fetched_unseasoned, strict=True):
-                unseasoned_metas_by_year[year] = season_meta
+            unseasoned_metas_by_year = dict(zip(unseasoned_years, fetched_unseasoned, strict=True))
 
         async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
