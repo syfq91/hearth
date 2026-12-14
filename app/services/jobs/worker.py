@@ -255,7 +255,7 @@ class JobWorker:
             # Leave the row running; shutdown requeues it so another process
             # can resume without losing the attempt count.
             raise
-        except Exception as exc:  # noqa: BLE001 - handler failures are data
+        except Exception as exc:
             logger.exception("job handler raised", extra={"job_id": job.id})
             await self._retry_or_fail(
                 job.id,

@@ -81,7 +81,7 @@ class ScanScheduler:
                     await self.tick()
                 except asyncio.CancelledError:
                     raise
-                except Exception:  # noqa: BLE001 - a failing tick must not kill the worker
+                except Exception:
                     logger.exception("scan scheduler tick failed")
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(

@@ -169,7 +169,7 @@ class LibraryWatcher:
                             break
                 except asyncio.CancelledError:
                     raise
-                except Exception:  # noqa: BLE001 - watcher failures are recoverable
+                except Exception:
                     logger.exception("library watcher stopped unexpectedly; retrying")
                     await self._sleep(stop, 5.0)
                 finally:
