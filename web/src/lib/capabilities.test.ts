@@ -3,7 +3,9 @@ import assert from 'node:assert';
 import {
 	detectBrowserCapabilities,
 	getCapabilitiesWithBurnInFallback,
-	clearCapabilitiesCache
+	clearCapabilitiesCache,
+	normalizeVideoCodec,
+	suppressVideoCodec
 } from './capabilities.ts';
 
 test('detectBrowserCapabilities emits H.264-only profile when MediaSource only supports H.264', () => {
@@ -157,6 +159,49 @@ test('detectBrowserCapabilities caches result per page load', () => {
 		const caps2 = detectBrowserCapabilities();
 		assert.strictEqual(callCount, countAfterFirst, 'Second call must use cached result without re-probing');
 		assert.strictEqual(caps1, caps2, 'Cached instance should be returned');
+	} finally {
+		(globalThis as any).window = origWindow;
+		clearCapabilitiesCache();
+	}
+});
+
+test('normalizeVideoCodec canonicalizes browser and probe aliases', () => {
+	assert.strictEqual(normalizeVideoCodec('hvc1'), 'hevc');
+	assert.strictEqual(normalizeVideoCodec('HEV1'), 'hevc');
+	assert.strictEqual(normalizeVideoCodec('h265'), 'hevc');
+	assert.strictEqual(normalizeVideoCodec('hevc'), 'hevc');
+	assert.strictEqual(normalizeVideoCodec('avc1'), 'h264');
+	assert.strictEqual(normalizeVideoCodec('av01'), 'av1');
+	assert.strictEqual(normalizeVideoCodec('vp9'), 'vp9');
+});
+
+test('suppressVideoCodec drops a codec from pass-through, encoder prefs and targets', () => {
+	clearCapabilitiesCache();
+
+	const origWindow = (globalThis as any).window;
+	(globalThis as any).window = {
+		MediaSource: {
+			isTypeSupported: (type: string) => {
+				const t = type.toLowerCase();
+				return t.includes('avc1') || t.includes('hvc1') || t.includes('mp4a.40.2') || t === 'video/mp4';
+			}
+		}
+	};
+
+	try {
+		const caps = detectBrowserCapabilities();
+		assert.deepStrictEqual(caps.video_codecs, ['h264', 'hevc']);
+		assert.deepStrictEqual(caps.video_transcode_codecs, ['h264', 'hevc']);
+		assert.deepStrictEqual(caps.transcode_targets?.[0].video_codecs, ['h264', 'hevc']);
+
+		// A failed decode reports the probe name; the alias still matches.
+		assert.strictEqual(suppressVideoCodec('hvc1'), true);
+		assert.deepStrictEqual(caps.video_codecs, ['h264']);
+		assert.deepStrictEqual(caps.video_transcode_codecs, ['h264']);
+		assert.deepStrictEqual(caps.transcode_targets?.[0].video_codecs, ['h264']);
+
+		// Suppressing again reports no change so the controller cannot loop.
+		assert.strictEqual(suppressVideoCodec('hevc'), false);
 	} finally {
 		(globalThis as any).window = origWindow;
 		clearCapabilitiesCache();

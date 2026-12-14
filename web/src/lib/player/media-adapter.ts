@@ -15,7 +15,12 @@ export interface MediaAdapterCallbacks {
 	onProgress?: () => void;
 	onStats?: (stats: HlsStreamStats) => void;
 	onLevelLoaded?: (levels: HlsQualityLevel[]) => void;
-	onError?: (message: string) => void;
+	/**
+	 * `code` is the element's `MediaError.code` when available. Decode and
+	 * unsupported-source codes tell the controller the browser could not play
+	 * the negotiated source, which triggers a transcode renegotiation.
+	 */
+	onError?: (message: string, code?: number | null) => void;
 }
 
 export interface MediaAdapter {

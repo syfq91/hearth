@@ -1,8 +1,10 @@
 import { api } from '../api/client.ts';
+import { MEDIA_ERR_DECODE } from './fallback.ts';
 import {
 	HlsEngine,
 	hlsStartPosition,
 	isHlsSupported,
+	isMediaDecodeError,
 	shouldUseNativeHls
 } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
@@ -61,7 +63,10 @@ export class HlsAdapter implements MediaAdapter {
 		const onProgress = () => this.callbacks.onProgress?.();
 		const onError = () => {
 			if (video.error) {
-				this.callbacks.onError?.(video.error.message || 'HLS decode failed');
+				this.callbacks.onError?.(
+					video.error.message || 'HLS decode failed',
+					video.error.code
+				);
 			}
 		};
 
@@ -119,7 +124,10 @@ export class HlsAdapter implements MediaAdapter {
 			onLevelLoaded: (levels) => this.callbacks.onLevelLoaded?.(levels),
 			onStats: (stats) => this.callbacks.onStats?.(stats),
 			onError: (err) => {
-				this.callbacks.onError?.(`Playback error: ${err.details || 'stream failure'}`);
+				this.callbacks.onError?.(
+					`Playback error: ${err.details || 'stream failure'}`,
+					isMediaDecodeError(err) ? MEDIA_ERR_DECODE : null
+				);
 			}
 		});
 	}

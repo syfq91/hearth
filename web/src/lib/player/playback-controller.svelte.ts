@@ -1,11 +1,17 @@
 import { api } from '../api/client.ts';
 import type { PlaybackInfoRequest, PlaybackInfoResponse } from '../api/types.ts';
 import { session } from '../auth.svelte.ts';
-import { detectBrowserCapabilities, getCapabilitiesWithBurnInFallback } from '../capabilities.ts';
+import {
+	detectBrowserCapabilities,
+	getCapabilitiesWithBurnInFallback,
+	normalizeVideoCodec,
+	suppressVideoCodec
+} from '../capabilities.ts';
 import { resolveAutoSubtitle } from '../languages.ts';
 import { sendStopBeacon } from '../video-resilience.ts';
 import { attachmentFontUrls } from '../video-subtitles.ts';
 import { DirectPlayAdapter } from './direct-adapter.ts';
+import { isCodecFailure } from './fallback.ts';
 import { HlsAdapter } from './hls-adapter.ts';
 import type { HlsStreamStats } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
@@ -279,7 +285,7 @@ export class PlaybackController {
 			}
 		}
 
-		this.attachSource(response);
+		this.attachSource(response, generation);
 	}
 
 	private stopActiveSession(): void {
@@ -292,7 +298,7 @@ export class PlaybackController {
 		}
 	}
 
-	private attachSource(response: PlaybackInfoResponse): void {
+	private attachSource(response: PlaybackInfoResponse, generation: number): void {
 		if (!this.videoEl) return;
 		this.lastReportWallMs = 0;
 		this.streamStats = null;
@@ -368,8 +374,9 @@ export class PlaybackController {
 			onStats: (stats) => {
 				this.streamStats = stats;
 			},
-			onError: (msg) => {
-				this.loadError = msg;
+			onError: (msg, code) => {
+				if (generation !== this.startGeneration) return;
+				this.handlePlaybackError(msg, code);
 			}
 		};
 
@@ -401,6 +408,40 @@ export class PlaybackController {
 		void this.adapter.play().catch(() => {
 			/* Autoplay might be blocked by browser policy */
 		});
+	}
+
+	/**
+	 * Turn a decode failure into a renegotiation.
+	 *
+	 * Browsers sometimes advertise a codec through `isTypeSupported` /
+	 * `canPlayType` and then fail to decode it (HEVC on Firefox for Android is
+	 * the common case). Without this, the server trusts the advertised profile,
+	 * keeps attempting direct play or an HEVC remux, and the user sees an error.
+	 * Suppressing the codec drops it from the next capability profile, so the
+	 * decision engine reports it unsupported and requests a transcode.
+	 *
+	 * `suppressVideoCodec` returns false once a codec is already suppressed, so
+	 * a second failure cannot loop.
+	 */
+	private handlePlaybackError(message: string, code?: number | null): void {
+		if (this.destroyed) return;
+		if (isCodecFailure(code)) {
+			const codec = this.info?.video_stream?.codec_name;
+			// H.264 is the universal transcode target; suppressing it would leave
+			// nothing to fall back to.
+			if (
+				codec &&
+				normalizeVideoCodec(codec) !== 'h264' &&
+				suppressVideoCodec(codec)
+			) {
+				console.warn(
+					`[PlaybackController] ${codec} could not be decoded; retrying with a transcode`
+				);
+				void this.startPlayback();
+				return;
+			}
+		}
+		this.loadError = message;
 	}
 
 	private embeddedSubtitleUrl(index: number) {

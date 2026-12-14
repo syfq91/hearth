@@ -62,6 +62,16 @@ export function isNativeHlsSupported(video: HTMLVideoElement): boolean {
 }
 
 /**
+ * True when hls.js reported a fatal media (decode) failure rather than a
+ * network failure. A decode failure means the browser cannot handle the
+ * negotiated codec, so the controller can renegotiate a transcode instead of
+ * retrying the same stream.
+ */
+export function isMediaDecodeError(error: ErrorData): boolean {
+	return error.type === ErrorTypes.MEDIA_ERROR;
+}
+
+/**
  * Decide whether to hand an HLS URL straight to the native `<video>` element.
  *
  * Native demuxers answer "maybe" to canPlayType() but have no Retry-After

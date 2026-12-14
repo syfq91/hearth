@@ -13,11 +13,57 @@ export type ClientCapabilities = S['ClientCapabilities'];
 let cachedCapabilities: ClientCapabilities | null = null;
 let runtimeWatchInstalled = false;
 
+/** Canonical codec names keyed by the aliases browsers and ffprobe report. */
+const VIDEO_CODEC_ALIASES: Record<string, string> = {
+	h265: 'hevc',
+	hev1: 'hevc',
+	hvc1: 'hevc',
+	avc: 'h264',
+	avc1: 'h264',
+	av01: 'av1'
+};
+
+/** Canonicalize a video codec name so probe results and profile entries compare. */
+export function normalizeVideoCodec(codec: string): string {
+	const lower = codec.toLowerCase().trim();
+	return VIDEO_CODEC_ALIASES[lower] ?? lower;
+}
+
 /**
  * Reset the cached capabilities. Primarily useful in automated test suites.
  */
 export function clearCapabilitiesCache(): void {
 	cachedCapabilities = null;
+}
+
+/**
+ * Drop a video codec from the cached client profile after a failed decode.
+ *
+ * `MediaSource.isTypeSupported` and `canPlayType` answer optimistically for
+ * some codecs: HEVC on Firefox for Android commonly reports support and then
+ * fails to decode. A failed decode is the authoritative signal, so the codec
+ * is removed from the pass-through list, the encoder preference list, and the
+ * transcode targets for the rest of the page session. Removing it from the
+ * transcode targets matters too: otherwise the server would pick HEVC as the
+ * transcode output because it matches the source codec.
+ *
+ * Returns true when the codec was present and has been suppressed.
+ */
+export function suppressVideoCodec(codec: string): boolean {
+	const target = normalizeVideoCodec(codec);
+	const caps = detectBrowserCapabilities();
+	const isMatch = (value: string) => normalizeVideoCodec(value) === target;
+
+	const before = caps.video_codecs?.length ?? 0;
+	caps.video_codecs = (caps.video_codecs ?? []).filter((value) => !isMatch(value));
+	caps.video_transcode_codecs = (caps.video_transcode_codecs ?? []).filter(
+		(value) => !isMatch(value)
+	);
+	caps.transcode_targets = (caps.transcode_targets ?? []).map((entry) => ({
+		...entry,
+		video_codecs: (entry.video_codecs ?? []).filter((value) => !isMatch(value))
+	}));
+	return caps.video_codecs.length < before;
 }
 
 /**

@@ -55,7 +55,10 @@ export class DirectPlayAdapter implements MediaAdapter {
 		const onProgress = () => this.callbacks.onProgress?.();
 		const onError = () => {
 			if (video.error) {
-				this.callbacks.onError?.(video.error.message || 'Media decode failed');
+				this.callbacks.onError?.(
+					video.error.message || 'Media decode failed',
+					video.error.code
+				);
 			}
 		};
 
