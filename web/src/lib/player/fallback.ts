@@ -24,7 +24,7 @@ export function audioTranscodeUrl(
 
 /** MediaError codes that mean the browser will not decode this source. */
 export const MEDIA_ERR_DECODE = 3;
-export const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
+const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
 
 /** True for decode and unsupported-source failures, not network or abort errors. */
 export function isCodecFailure(code: number | null | undefined): boolean {
