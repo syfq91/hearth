@@ -2,6 +2,7 @@
 	import { api } from '../../../lib/api/client';
 	import type { ItemPage, ItemSummary } from '../../../lib/api/types';
 	import MediaCard from '../../../lib/components/MediaCard.svelte';
+	import { groupItemsByLibraryType } from '../../../lib/history-groups';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,6 +16,7 @@
 	let error = $state<string | null>(null);
 
 	const items = $derived([...data.history.items, ...extraItems]);
+	const groups = $derived(groupItemsByLibraryType(items));
 	const total = $derived(lastTotal ?? data.history.total);
 	const hasMore = $derived(data.history.has_more && lastPageHasMore);
 
@@ -62,14 +64,22 @@
 	<p class="empty">Nothing here yet. Played and watched items appear here.</p>
 {:else}
 	<p class="hint" role="status">{total} {total === 1 ? 'item' : 'items'}</p>
-	<ul class="grid">
-		{#each items as item (item.id)}
-			<li>
-				<MediaCard {item} />
-				<p class="activity">{lastActivity(item)}{plays(item)}</p>
-			</li>
-		{/each}
-	</ul>
+	{#each groups as group (group.key)}
+		<section class="group" aria-labelledby={`history-${group.key}`}>
+			<div class="group-header">
+				<h2 id={`history-${group.key}`}>{group.label}</h2>
+				<span class="group-count">{group.items.length}</span>
+			</div>
+			<ul class="grid">
+				{#each group.items as item (item.id)}
+					<li>
+						<MediaCard {item} />
+						<p class="activity">{lastActivity(item)}{plays(item)}</p>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/each}
 	{#if hasMore}
 		<button type="button" onclick={loadMore} disabled={loading}>
 			{loading ? 'Loading…' : 'Load more'}
@@ -102,13 +112,34 @@
 		padding: 2rem 0;
 	}
 
+	.group {
+		margin: 1.5rem 0;
+	}
+
+	.group-header {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.group-header h2 {
+		font-size: 1.15rem;
+		margin: 0;
+	}
+
+	.group-count {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 		gap: 1.25rem 1rem;
 		list-style: none;
 		padding: 0;
-		margin: 1rem 0;
+		margin: 0;
 	}
 
 	.activity {

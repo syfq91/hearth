@@ -19,9 +19,13 @@ interface Item {
 	[key: string]: unknown;
 }
 
-const ITEMS: Item[] = ['First', 'Second', 'Third'].map((title, index) => ({
+const ITEMS: Item[] = [
+	{ title: 'First', type: 'movie' },
+	{ title: 'Second', type: 'episode' },
+	{ title: 'Third', type: 'book' }
+].map(({ title, type }, index) => ({
 	id: `item-${index + 1}`,
-	type: 'movie',
+	type,
 	title,
 	sort_title: title,
 	added_at: '2026-01-01T00:00:00Z',
@@ -36,7 +40,7 @@ const ITEMS: Item[] = ['First', 'Second', 'Third'].map((title, index) => ({
 	}
 }));
 
-test('history page lists played items and loads more', async ({ page, request }) => {
+test('history page groups played items by library type and loads more', async ({ page, request }) => {
 	const pair = await ensureAccount(request);
 	await signIn(page, pair);
 
@@ -61,12 +65,16 @@ test('history page lists played items and loads more', async ({ page, request })
 	await page.goto('/profile/history');
 
 	await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Movies' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'TV Shows' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Books' })).toHaveCount(0);
 	await expect(page.getByText('First', { exact: true })).toBeVisible();
 	await expect(page.getByText('Second', { exact: true })).toBeVisible();
 	await expect(page.getByText(/Last played/).first()).toBeVisible();
 	await expect(page.getByText('Third', { exact: true })).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Books' })).toBeVisible();
 	await expect(page.getByText('Third', { exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
 	expect(offsets).toEqual([0, 2]);
