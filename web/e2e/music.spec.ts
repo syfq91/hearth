@@ -79,6 +79,12 @@ test('sidecar lyrics open fullscreen over the mini player and seek on click', as
 			timeout: 10_000
 		})
 		.toBeGreaterThan(1.5);
+
+	// The close button at the top right stops playback and closes the mini player.
+	await lyrics.getByRole('button', { name: 'Stop playback and close player' }).click();
+	await expect(page.getByRole('dialog', { name: 'Lyrics' })).toHaveCount(0);
+	await expect(bar).toHaveCount(0);
+	await expect(page.locator('audio')).toHaveCount(0);
 });
 
 test('album actions shuffle playback and toggle the album favorite', async ({

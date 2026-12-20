@@ -4,8 +4,8 @@
 	 * player instead of replacing it, so the dock stays visible and usable.
 	 */
 	import { tick } from 'svelte';
-	import { ChevronDown } from '@lucide/svelte';
-	import { player, seekCommit } from '../player.svelte';
+	import { ChevronDown, X } from '@lucide/svelte';
+	import { player, seekCommit, stop } from '../player.svelte';
 	import { playerUi, closeLyrics } from '../player/ui.svelte';
 	import { activeLyricIndex } from '../player/lyrics';
 
@@ -17,10 +17,6 @@
 		playerUi.lyrics?.synced
 			? activeLyricIndex(playerUi.lyrics.lines, playerUi.currentTime)
 			: -1
-	);
-
-	const subtitle = $derived(
-		[player.track?.artistName, player.track?.albumTitle].filter(Boolean).join(' · ')
 	);
 
 	$effect(() => {
@@ -66,12 +62,15 @@
 				<ChevronDown size={20} />
 			</button>
 			<span class="label">Lyrics</span>
-			<span class="track">
-				<span class="title">{player.track.title}</span>
-				{#if subtitle}
-					<span class="sub">{subtitle}</span>
-				{/if}
-			</span>
+			<button
+				type="button"
+				class="icon-btn close-player"
+				onclick={stop}
+				aria-label="Stop playback and close player"
+				title="Stop playback and close player"
+			>
+				<X size={20} />
+			</button>
 		</header>
 
 		<div class="content">
@@ -158,29 +157,8 @@
 		flex: 0 0 auto;
 	}
 
-	.track {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
+	.close-player {
 		margin-left: auto;
-		min-width: 0;
-		text-align: right;
-	}
-
-	.title {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.sub {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--muted);
-		font-size: 0.85rem;
 	}
 
 	.content {
@@ -239,11 +217,5 @@
 		text-align: center;
 		color: var(--muted);
 		margin: 3rem 0;
-	}
-
-	@media (max-width: 480px) {
-		.sub {
-			display: none;
-		}
 	}
 </style>
