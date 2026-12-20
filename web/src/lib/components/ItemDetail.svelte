@@ -2,7 +2,7 @@
 	import Poster from './Poster.svelte';
 	import { api } from '../api/client';
 	import type { ItemDetail } from '../api/types';
-	import { formatRuntime } from '../runtime';
+	import { formatEndsAt, formatReleaseDate, formatRuntime } from '../runtime';
 	import { buildMediaInfo, type MediaTrack } from '../media-info';
 	import {
 		readStoredSubtitleChoice,
@@ -72,13 +72,35 @@
 		}
 	}
 
+	const isEpisode = $derived(item.type === 'episode');
+
+	const detailImage = $derived(isEpisode ? item.poster : (item.backdrop ?? item.poster));
+
+	const episodeSubtitle = $derived.by(() => {
+		if (!isEpisode) return null;
+		const title = item.title?.trim();
+		if (item.season_number != null && item.episode_number != null) {
+			const prefix = `Season ${item.season_number} - ${item.episode_number}.`;
+			return title ? `${prefix} ${title}` : `Season ${item.season_number} - Episode ${item.episode_number}`;
+		}
+		if (item.episode_number != null) {
+			return title ? `Episode ${item.episode_number}. ${title}` : `Episode ${item.episode_number}`;
+		}
+		return title || null;
+	});
+
+	const releaseLabel = $derived(formatReleaseDate(item.release_date) ?? (item.year ? String(item.year) : null));
 	const runtimeLabel = $derived(formatRuntime(item.runtime_seconds));
+	const endsAtLabel = $derived(
+		formatEndsAt(item.runtime_seconds, watched ? 0 : item.watch_state?.position_ms)
+	);
 
 	const meta = $derived(
 		[
-			item.year,
+			releaseLabel,
 			runtimeLabel,
-			item.content_rating
+			item.content_rating,
+			endsAtLabel
 		].filter(Boolean)
 	);
 
@@ -143,13 +165,26 @@
 
 <article class="detail">
 	<div class="art">
-		<Poster image={item.poster} alt="" width={400} />
+		<Poster image={detailImage} alt="" aspect="16 / 9" width={640} />
 	</div>
 
 	<div class="info">
-		<h1>{item.title}</h1>
-		{#if item.tagline}
-			<p class="tagline">{item.tagline}</p>
+		{#if isEpisode && item.series_title}
+			<h1>
+				{#if item.series_id}
+					<a class="series-link" href={`/series/${item.series_id}`}>{item.series_title}</a>
+				{:else}
+					{item.series_title}
+				{/if}
+			</h1>
+			{#if episodeSubtitle}
+				<p class="subtitle">{episodeSubtitle}</p>
+			{/if}
+		{:else}
+			<h1>{item.title}</h1>
+			{#if item.tagline}
+				<p class="tagline">{item.tagline}</p>
+			{/if}
 		{/if}
 		{#if meta.length > 0 || item.rating}
 			<p class="meta">
@@ -259,7 +294,7 @@
 <style>
 	.detail {
 		display: grid;
-		grid-template-columns: minmax(200px, 280px) 1fr;
+		grid-template-columns: minmax(280px, 440px) 1fr;
 		gap: 2rem;
 		align-items: start;
 	}
@@ -271,6 +306,22 @@
 
 	.info h1 {
 		font-size: 1.8rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.series-link {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.series-link:hover {
+		text-decoration: underline;
+	}
+
+	.subtitle {
+		font-size: 1.05rem;
+		font-weight: 600;
+		margin: 0 0 0.4rem;
 	}
 
 	.tagline {
@@ -424,7 +475,7 @@
 		}
 
 		.art {
-			max-width: 220px;
+			max-width: 440px;
 		}
 	}
 </style>
