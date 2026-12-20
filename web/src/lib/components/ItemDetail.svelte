@@ -1,9 +1,11 @@
 <script lang="ts">
 	import Poster from './Poster.svelte';
 	import { api } from '../api/client';
+	import { session } from '../auth.svelte';
 	import type { ItemDetail } from '../api/types';
 	import { formatEndsAt, formatReleaseDate, formatRuntime } from '../runtime';
 	import { buildMediaInfo, type MediaTrack } from '../media-info';
+	import { matchesLanguage, resolveAutoSubtitle } from '../languages';
 	import {
 		readStoredSubtitleChoice,
 		SUBTITLE_OFF,
@@ -112,6 +114,23 @@
 	);
 	const media = $derived(buildMediaInfo(mediaFile));
 
+	/** Audio stream matching the server playback planner's preference rule. */
+	const preferredAudioStream = $derived.by(() => {
+		const audioStreams = (mediaFile?.streams ?? []).filter((s) => s.codec_type === 'audio');
+		if (audioStreams.length === 0) return null;
+		const pref = session.user?.preferred_audio_language;
+		if (pref) {
+			const match = audioStreams.find((s) => matchesLanguage(s.language, s.title, pref));
+			if (match) return match;
+		}
+		return audioStreams.find((s) => s.is_default) ?? audioStreams[0];
+	});
+
+	let selectedAudio = $state('');
+	$effect(() => {
+		selectedAudio = preferredAudioStream ? `stream:${preferredAudioStream.index}` : '';
+	});
+
 	/** Player choice keys are `emb:<index>` / `ext:<id>`; detail rows use `stream:` / `external:`. */
 	const subtitleOptions = $derived(
 		media.subtitles.map((track) => ({
@@ -122,14 +141,38 @@
 		}))
 	);
 
+	const preferredSubtitleChoice = $derived.by(() => {
+		const embeddedSubtitles = (mediaFile?.streams ?? []).filter(
+			(s) => s.codec_type === 'subtitle'
+		);
+		return resolveAutoSubtitle({
+			subtitles: mediaFile?.subtitles,
+			embeddedSubtitles,
+			activeAudio: preferredAudioStream,
+			preferredAudioLanguage: session.user?.preferred_audio_language,
+			preferredSubtitleLanguage: session.user?.preferred_subtitle_language,
+			subtitleMode: session.user?.subtitle_mode
+		});
+	});
+
 	let selectedSubtitle = $state<string>(SUBTITLE_OFF);
 
-	// Restore any saved choice for the item and drop stale ids left by a rescan.
+	// Restore any saved choice for the item; otherwise show the user's preferred
+	// subtitle track from their profile settings.
 	$effect(() => {
 		const id = item.id;
 		const values = subtitleOptions.map((option) => option.value);
 		const saved = readStoredSubtitleChoice(id);
-		selectedSubtitle = saved && values.includes(saved) ? saved : SUBTITLE_OFF;
+		if (saved === '') {
+			selectedSubtitle = SUBTITLE_OFF;
+		} else if (saved && values.includes(saved)) {
+			selectedSubtitle = saved;
+		} else {
+			selectedSubtitle =
+				preferredSubtitleChoice && values.includes(preferredSubtitleChoice)
+					? preferredSubtitleChoice
+					: SUBTITLE_OFF;
+		}
 	});
 
 	function saveSubtitleChoice(): void {
@@ -150,7 +193,11 @@
 			<dt>{label}</dt>
 			<dd>
 				{#if tracks.length > 1}
-					<select aria-label={`${label} track`} title={`${label} tracks`}>
+					<select
+						aria-label={`${label} track`}
+						title={`${label} tracks`}
+						bind:value={selectedAudio}
+					>
 						{#each tracks as track (track.value)}
 							<option value={track.value}>{track.label}</option>
 						{/each}
