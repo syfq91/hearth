@@ -1580,6 +1580,13 @@
 		font-family: var(--sub-font-family, system-ui, -apple-system, sans-serif);
 	}
 
+	/* Prevent WebKit/Chromium shadow-DOM cue containers from painting a second
+	   backdrop box behind the styled ::cue background. */
+	video::-webkit-media-text-track-display,
+	video::-webkit-media-text-track-display-backdrop {
+		background-color: transparent !important;
+	}
+
 	:global(.video-container .JASSUB) {
 		position: absolute;
 		top: 0;
