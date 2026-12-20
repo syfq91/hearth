@@ -168,7 +168,7 @@ async def test_remux_playlist_declares_stream_start_for_hls_js(
         headers=headers,
     )
     assert response.status_code == 200, response.text
-    assert "#EXT-X-START:TIME_OFFSET=0.000" in response.text
+    assert "#EXT-X-START:TIME-OFFSET=0.000" in response.text
     assert "seg_000.m4s" in response.text
 
 
@@ -206,7 +206,7 @@ async def test_remux_playlist_declares_resume_offset_for_hls_js(
         headers=headers,
     )
     assert response.status_code == 200, response.text
-    assert "#EXT-X-START:TIME_OFFSET=10.000" in response.text
+    assert "#EXT-X-START:TIME-OFFSET=10.000" in response.text
     assert "#EXT-X-MEDIA-SEQUENCE:0" in response.text
     assert "seg_000.m4s" in response.text
     assert "seg_002.m4s" in response.text
@@ -241,6 +241,6 @@ async def test_media_playlist_advertises_full_timeline_after_resume(
     assert "seg_000.m4s" in response.text
     assert "seg_001.m4s" in response.text
     assert "#EXT-X-MEDIA-SEQUENCE:0" in response.text
-    assert "#EXT-X-START:TIME_OFFSET=6.000" in response.text
+    assert "#EXT-X-START:TIME-OFFSET=6.000" in response.text
     # Timeline durations stay absolute so the client can seek anywhere.
     assert _extinf(response.text) == pytest.approx([2.0, 4.0, 4.0, 4.0, 4.0, 2.0])

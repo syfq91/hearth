@@ -306,7 +306,7 @@ async def get_media_playlist(
         # this hint an HLS client can begin at the playlist's time zero and
         # buffer segments from a later absolute time than the saved position.
         if session.start_offset > 0:
-            lines.append(f"#EXT-X-START:TIME_OFFSET={session.start_offset:.3f}")
+            lines.append(f"#EXT-X-START:TIME-OFFSET={session.start_offset:.3f}")
 
         # Advertise the whole VOD timeline as ordinary segments. ffmpeg only
         # produces segments from the resume/seek offset onward, but the segment
@@ -347,7 +347,7 @@ async def get_media_playlist(
                     # stream start so a fresh play begins at zero instead of
                     # wherever ffmpeg has encoded to by the time the client
                     # loads the playlist.
-                    lines.append(f"#EXT-X-START:TIME_OFFSET={session.start_offset:.3f}")
+                    lines.append(f"#EXT-X-START:TIME-OFFSET={session.start_offset:.3f}")
                     if media_seq > 0:
                         remux_pts = getattr(session, "remux_start_pts", None)
                         prefix_total = (
