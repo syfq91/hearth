@@ -2552,7 +2552,7 @@ export interface paths {
         };
         /**
          * List Tracks
-         * @description List tracks with optional album or artist filtering.
+         * @description List tracks with optional album, artist, genre, or title filtering.
          */
         get: operations["list_tracks_api_v1_tracks_get"];
         put?: never;
@@ -5339,6 +5339,11 @@ export interface components {
             disc_number: number;
             /** Duration Seconds */
             duration_seconds?: number | null;
+            /**
+             * Genres
+             * @default []
+             */
+            genres: string[];
             /** Id */
             id: string;
             /** Musicbrainz Track Id */
@@ -5407,6 +5412,11 @@ export interface components {
             disc_number: number;
             /** Duration Seconds */
             duration_seconds?: number | null;
+            /**
+             * Genres
+             * @default []
+             */
+            genres: string[];
             /** Id */
             id: string;
             /** Replaygain Album Gain */
@@ -10319,6 +10329,7 @@ export interface operations {
             query?: {
                 album_id?: string | null;
                 artist_id?: string | null;
+                genre?: string | null;
                 query?: string | null;
                 limit?: number;
                 offset?: number;

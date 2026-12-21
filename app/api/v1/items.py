@@ -844,7 +844,7 @@ def card_load_options() -> tuple[Any, ...]:
     )
     album = (
         lazyload(Album.tracks),
-        selectinload(Album.item).options(*nested_item, lazyload(MediaItem.genres)),
+        selectinload(Album.item).options(*nested_item, selectinload(MediaItem.genres)),
     )
     return (
         *_CARD_UNUSED,

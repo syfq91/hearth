@@ -522,6 +522,40 @@ async def test_tracks_api(
     assert summary["replaygain_track_peak"] == 0.98
     assert summary["replaygain_album_gain"] == -7.1
     assert summary["replaygain_album_peak"] == 0.99
+    assert summary["genres"] == ["Rock"]
+
+    # Filter by genre (case-insensitive; inherits album genres)
+    res = await api_client.get("/api/v1/tracks?genre=rock", headers=_bearer(admin))
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] == 2
+    assert {t["id"] for t in data["items"]} == {ids["tr1_id"], ids["tr2_id"]}
+    assert all(t["genres"] == ["Rock"] for t in data["items"])
+
+    res = await api_client.get("/api/v1/tracks?genre=Electronic", headers=_bearer(admin))
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] == 1
+    assert data["items"][0]["id"] == ids["tr3_id"]
+    assert data["items"][0]["genres"] == ["Electronic"]
+
+    # Direct track genres are included and unioned with album genres
+    async with db_sessionmaker() as session:
+        indie = Genre(id="genre_indie", name="Indie")
+        session.add(indie)
+        await session.flush()
+        session.add(ItemGenre(item_id=ids["tr4_id"], genre_id="genre_indie"))
+        session.add(ItemGenre(item_id=ids["tr1_id"], genre_id="genre_indie"))
+        await session.commit()
+
+    res = await api_client.get("/api/v1/tracks?genre=indie", headers=_bearer(admin))
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] == 2
+    by_id = {t["id"]: t for t in data["items"]}
+    assert set(by_id) == {ids["tr1_id"], ids["tr4_id"]}
+    assert by_id[ids["tr1_id"]]["genres"] == ["Indie", "Rock"]
+    assert by_id[ids["tr4_id"]]["genres"] == ["Indie"]
 
     # Track detail
     res = await api_client.get(f"/api/v1/tracks/{ids['tr1_id']}", headers=_bearer(admin))
@@ -532,6 +566,7 @@ async def test_tracks_api(
     assert track["track_number"] == 1
     assert track["duration_seconds"] == 284.0
     assert track["container"] == "flac"
+    assert track["genres"] == ["Indie", "Rock"]
     assert track["replaygain_track_gain"] == -6.2
     assert track["stream_url"] == f"/api/v1/stream/audio/{ids['tr1_id']}"
 

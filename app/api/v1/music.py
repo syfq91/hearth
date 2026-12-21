@@ -86,6 +86,7 @@ class TrackSummary(BaseModel):
     bitrate: int | None = None
     sample_rate: int | None = None
     channels: int | None = None
+    genres: list[str] = []
     replaygain_track_gain: float | None = None
     replaygain_track_peak: float | None = None
     replaygain_album_gain: float | None = None
@@ -162,6 +163,7 @@ class TrackDetail(BaseModel):
     sample_rate: int | None = None
     channels: int | None = None
     container: str | None = None
+    genres: list[str] = []
     replaygain_track_gain: float | None = None
     replaygain_track_peak: float | None = None
     replaygain_album_gain: float | None = None
@@ -246,6 +248,15 @@ def _album_artist_name(album: Album | None) -> str | None:
     return None
 
 
+def _track_genres(track_item: MediaItem) -> list[str]:
+    """Return sorted genres attached directly to the track or inherited from its album."""
+    names = {g.name for g in track_item.genres}
+    tr = track_item.track
+    if tr and tr.album and tr.album.item:
+        names.update(g.name for g in tr.album.item.genres)
+    return sorted(names)
+
+
 def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackSummary:
     tr = track_item.track
     album_id = tr.album_id if tr else None
@@ -265,6 +276,7 @@ def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackS
         bitrate=tr.bitrate if tr else None,
         sample_rate=tr.sample_rate if tr else None,
         channels=tr.channels if tr else None,
+        genres=_track_genres(track_item),
         replaygain_track_gain=tr.replaygain_track_gain if tr else None,
         replaygain_track_peak=tr.replaygain_track_peak if tr else None,
         replaygain_album_gain=tr.replaygain_album_gain if tr else None,
@@ -677,11 +689,12 @@ async def list_tracks(
     session: SessionDep,
     album_id: Annotated[str | None, Query(max_length=36)] = None,
     artist_id: Annotated[str | None, Query(max_length=36)] = None,
+    genre: Annotated[str | None, Query(max_length=64)] = None,
     query: Annotated[str | None, Query(max_length=255)] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> TrackListResponse:
-    """List tracks with optional album or artist filtering."""
+    """List tracks with optional album, artist, genre, or title filtering."""
     base = (
         select(MediaItem)
         .where(is_visible())
@@ -694,6 +707,25 @@ async def list_tracks(
         base = base.where(Track.album_id == album_id)
     if artist_id:
         base = base.where(Track.artist_id == artist_id)
+    if genre:
+        clean_g = genre.strip().casefold()
+        if clean_g:
+            album_has_genre = (
+                select(1)
+                .select_from(ItemGenre)
+                .join(Genre, Genre.id == ItemGenre.genre_id)
+                .where(
+                    ItemGenre.item_id == Track.album_id,
+                    func.lower(Genre.name) == clean_g,
+                )
+                .exists()
+            )
+            base = base.where(
+                or_(
+                    MediaItem.genres.any(func.lower(Genre.name) == clean_g),
+                    album_has_genre,
+                )
+            )
     if query:
         clean_q = query.strip()
         if clean_q:
@@ -762,6 +794,7 @@ async def get_track_detail(
         sample_rate=tr.sample_rate,
         channels=tr.channels,
         container=container,
+        genres=_track_genres(item),
         replaygain_track_gain=tr.replaygain_track_gain,
         replaygain_track_peak=tr.replaygain_track_peak,
         replaygain_album_gain=tr.replaygain_album_gain,

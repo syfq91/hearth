@@ -7075,6 +7075,14 @@
             ],
             "title": "Duration Seconds"
           },
+          "genres": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Genres",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -7332,6 +7340,14 @@
               }
             ],
             "title": "Duration Seconds"
+          },
+          "genres": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Genres",
+            "type": "array"
           },
           "id": {
             "title": "Id",
@@ -17170,7 +17186,7 @@
     },
     "/api/v1/tracks": {
       "get": {
-        "description": "List tracks with optional album or artist filtering.",
+        "description": "List tracks with optional album, artist, genre, or title filtering.",
         "operationId": "list_tracks_api_v1_tracks_get",
         "parameters": [
           {
@@ -17205,6 +17221,23 @@
                 }
               ],
               "title": "Artist Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "genre",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Genre"
             }
           },
           {
