@@ -474,8 +474,8 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/artists/{id}` | GET | User | Artist detail with albums |
 | | `/api/v1/albums` | GET | User | Browse albums |
 | | `/api/v1/albums/{id}` | GET | User | Album detail with tracks |
-| | `/api/v1/tracks` | GET | User | Browse individual tracks |
-| | `/api/v1/tracks/{id}` | GET | User | Track detail |
+| | `/api/v1/tracks` | GET | User | Browse individual tracks (supports `album_id`, `artist_id`, case-insensitive `genre`, and `query` filters; includes `genres` unioned from the track and its album) |
+| | `/api/v1/tracks/{id}` | GET | User | Track detail (includes `genres` unioned from the track and its album) |
 | | `/api/v1/tracks/{id}/lyrics` | GET | User | Parsed track lyrics (sidecar `.lrc` or embedded tags); 404 `lyrics_not_found` when neither exists |
 | | `/api/v1/genres` | GET | User | Browse genres with album and track counts |
 | | `/api/v1/music/search` | GET | User | Search artists/albums/tracks |

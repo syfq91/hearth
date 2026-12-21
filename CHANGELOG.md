@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `genre` query filter on `GET /api/v1/tracks` and `genres` field on `TrackSummary` and `TrackDetail`. Both match/return the case-insensitive, deduplicated union of genres attached directly to a track and those inherited from its album.
 - "Remember me" checkbox on the login page. It is checked by default and keeps the session in `localStorage`; clearing it stores the token pair in `sessionStorage` so closing the browser signs the user out (ADR 085).
 - Track lyrics in the music player, backed by `GET /api/v1/tracks/{id}/lyrics`: a same-stem `.lrc` sidecar (read live, no rescan needed) wins over lyrics embedded in ID3 (`USLT`/`SYLT`), Vorbis/FLAC, MP4, or APE tags. Synced LRC lines highlight and seek; unsynced lyrics show as plain text (ADR 080).
 - Raw sidecar ASS endpoint `GET /api/v1/subtitles/{id}.ass` for styled client-side rendering (libass/JASSUB). ASS/SSA sidecars in item/playback-info subtitle lists now advertise this URL instead of the WebVTT conversion; the `.vtt` conversion and `?raw=true` remain available.
