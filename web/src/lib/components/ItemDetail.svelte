@@ -52,6 +52,7 @@
 	});
 	let favorite = $derived(favoriteOverride ?? item.watch_state?.favorite ?? false);
 	let watched = $derived(watchedOverride ?? item.watch_state?.watched ?? false);
+	let canResume = $derived(!watched && Boolean(item.watch_state?.position_ms));
 	let toggling = $state(false);
 
 	async function setFavorite(): Promise<void> {
@@ -254,11 +255,16 @@
 		{/if}
 
 		<div class="actions">
-			<a class="play" href={`/watch/${item.id}`}>
+			<a
+				class="play"
+				href={!canResume && item.watch_state?.position_ms
+					? `/watch/${item.id}?start=0`
+					: `/watch/${item.id}`}
+			>
 				<Play size={16} />
-				<span>{item.watch_state?.position_ms ? 'Resume' : 'Play'}</span>
+				<span>{canResume ? 'Resume' : 'Play'}</span>
 			</a>
-			{#if item.watch_state?.position_ms}
+			{#if canResume}
 				<a
 					class="ghost icon"
 					href={`/watch/${item.id}?start=0`}

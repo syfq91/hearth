@@ -20,9 +20,12 @@ export const load: PageLoad = ({ params, url }) => ({
 		}
 		return {
 			item,
-			// Resume point for movies and episodes alike, unless the detail
-			// page's "play from start" button asked for a fresh playthrough.
-			startAtMs: url.searchParams.get('start') === '0' ? 0 : (item.watch_state?.position_ms ?? 0)
+			// Resume point for movies and episodes alike, unless the item is
+			// already watched or the caller asked for a fresh playthrough.
+			startAtMs:
+				url.searchParams.get('start') === '0' || item.watch_state?.watched
+					? 0
+					: (item.watch_state?.position_ms ?? 0)
 		};
 	})()
 });
