@@ -190,13 +190,15 @@
 										<p class="field-desc">{prop.description}</p>
 									{/if}
 								{:else if prop.secret}
+									{@const fieldId = `plugin-cfg-${key}`}
+									{@const descId = `plugin-cfg-desc-${key}`}
 									<div class="field-head">
-										<span class="field-title">
+										<label class="field-title" for={fieldId}>
 											{prop.title ?? key}
 											{#if schema.required?.includes(key)}
 												<span class="required" aria-hidden="true">*</span>
 											{/if}
-										</span>
+										</label>
 										{#if currentConfig[key]}
 											<span class="badge configured">
 												Configured ({currentConfig[key]})
@@ -205,12 +207,14 @@
 									</div>
 
 									{#if prop.description}
-										<p class="field-desc">{prop.description}</p>
+										<p class="field-desc" id={descId}>{prop.description}</p>
 									{/if}
 
 									<div class="secret-row">
 										<div class="input-with-action">
 											<input
+												id={fieldId}
+												aria-describedby={prop.description ? descId : undefined}
 												type={showSecrets[key] ? 'text' : 'password'}
 												bind:value={newSecrets[key]}
 												placeholder={currentConfig[key]
