@@ -43,6 +43,25 @@ export interface SubtitleManagerOptions {
 	onCrash?: (error: unknown) => void;
 }
 
+/**
+ * Wait for an initial subtitle load to finish before starting playback,
+ * bounded so a stalled subtitle or font request cannot block video start forever.
+ */
+export async function waitForInitialSubtitles(
+	promise: Promise<void>,
+	timeoutMs = 10_000
+): Promise<void> {
+	let timer: ReturnType<typeof setTimeout> | null = null;
+	const timeout = new Promise<void>((resolve) => {
+		timer = setTimeout(resolve, timeoutMs);
+	});
+	try {
+		await Promise.race([promise.catch(() => {}), timeout]);
+	} finally {
+		if (timer !== null) clearTimeout(timer);
+	}
+}
+
 export class SubtitleManager {
 	private video: HTMLVideoElement;
 	private jassubInstance: JASSUB | null = null;

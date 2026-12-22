@@ -21,11 +21,12 @@ import {
 	clearStoredSubtitleChoice,
 	readStoredSubtitleChoice
 } from './subtitle-choice.ts';
-import { SubtitleManager } from './subtitles.svelte.ts';
+import { SubtitleManager, waitForInitialSubtitles } from './subtitles.svelte.ts';
 
 export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
 
 const REPORT_INTERVAL_MS = 10_000;
+const INITIAL_SUBTITLE_WAIT_MS = 10_000;
 const DEVICE_ID_KEY = 'hearth.device_id';
 
 let fallbackDeviceId: string | null = null;
@@ -286,7 +287,7 @@ export class PlaybackController {
 			}
 		}
 
-		this.attachSource(response, generation);
+		await this.attachSource(response, generation);
 	}
 
 	private stopActiveSession(): void {
@@ -299,7 +300,7 @@ export class PlaybackController {
 		}
 	}
 
-	private attachSource(response: PlaybackInfoResponse, generation: number): void {
+	private async attachSource(response: PlaybackInfoResponse, generation: number): Promise<void> {
 		if (!this.videoEl) return;
 		this.lastReportWallMs = 0;
 		this.streamStats = null;
@@ -408,9 +409,13 @@ export class PlaybackController {
 
 		this.adapter.attach(this.videoEl);
 		this.adapter.setPlaybackRate(this.playbackRate);
-		void this.applySubtitleChoice();
 
-		if (this.destroyed) return;
+		// Wait for the initial subtitle track (e.g. ASS/SSA via JASSUB WASM + fonts)
+		// to finish mounting before starting playback so opening dialogue is not missed.
+		// Bounded so a stalled subtitle or font request cannot block playback forever.
+		await waitForInitialSubtitles(this.applySubtitleChoice(), INITIAL_SUBTITLE_WAIT_MS);
+
+		if (this.destroyed || generation !== this.startGeneration) return;
 		this.loading = false;
 		void this.adapter.play().catch(() => {
 			/* Autoplay might be blocked by browser policy */

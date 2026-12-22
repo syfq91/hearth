@@ -6,7 +6,7 @@ if (typeof (globalThis as any).$state === 'undefined') {
 	(globalThis as any).$state = (v: any) => v;
 }
 
-import { SubtitleManager } from './subtitles.svelte.ts';
+import { SubtitleManager, waitForInitialSubtitles } from './subtitles.svelte.ts';
 
 test('SubtitleManager applies only the user offset', () => {
 	const mockVideo = {
@@ -322,4 +322,31 @@ test('setChromeVisible and setBottomOffset position default cues and restore the
 	} finally {
 		env.restore();
 	}
+});
+
+test('waitForInitialSubtitles waits for track load before resolving', async () => {
+	let settled = false;
+	let resolveLoad!: () => void;
+	const load = new Promise<void>((resolve) => {
+		resolveLoad = () => {
+			settled = true;
+			resolve();
+		};
+	});
+
+	const wait = waitForInitialSubtitles(load, 500);
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	assert.strictEqual(settled, false);
+	resolveLoad();
+	await wait;
+	assert.strictEqual(settled, true);
+});
+
+test('waitForInitialSubtitles resolves after timeout and swallows rejection', async () => {
+	const never = new Promise<void>(() => {});
+	const start = Date.now();
+	await waitForInitialSubtitles(never, 40);
+	assert.ok(Date.now() - start >= 35);
+
+	await waitForInitialSubtitles(Promise.reject(new Error('boom')), 500);
 });
