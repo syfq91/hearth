@@ -37,6 +37,7 @@ logger = logging.getLogger("hearth.transcode.session")
 _FRAME_RE = re.compile(r"frame=\s*(\d+)")
 _FPS_RE = re.compile(r"fps=\s*([\d.]+)")
 _SPEED_RE = re.compile(r"speed=\s*([\d.]+)x")
+_VIDEO_ZERO_RE = re.compile(r"\bvideo:\s*0\s*(?:KiB|kB|B)\b", re.IGNORECASE)
 
 
 class TranscodeSession:
@@ -96,6 +97,8 @@ class TranscodeSession:
         self.is_hardware = plan.hwaccel == "vaapi"
         self.is_stopped = False
         self.has_fallen_back = False
+        self.has_fallen_back_to_transcode = False
+        self.remux_failed = False
 
         self.process: asyncio.subprocess.Process | None = None
         self._monitor_task: asyncio.Task[None] | None = None
@@ -625,6 +628,21 @@ class TranscodeSession:
             await self.process.wait()
             returncode = self.process.returncode
 
+            if (
+                not self.is_stopped
+                and self._has_zero_video_output()
+                and not self.has_fallen_back_to_transcode
+            ):
+                logger.warning(
+                    "remux session %s produced zero video output (exit code %s); "
+                    "falling back to software transcode_hls",
+                    self.id,
+                    returncode,
+                    extra={"session_id": self.id, "returncode": returncode},
+                )
+                await self._fallback_remux_to_transcode()
+                return
+
             if returncode != 0 and not self.is_stopped:
                 tail = "".join(list(self.stderr_buffer)[-10:])
                 logger.warning(
@@ -650,11 +668,64 @@ class TranscodeSession:
         except Exception:
             logger.exception("error monitoring transcode session %s", self.id)
 
+    def _has_zero_video_output(self) -> bool:
+        """Return True when ffmpeg finished a stream copy with zero video bytes."""
+        if self.plan.video_action != "copy" or self.source_video is None:
+            return False
+        if self.frame is not None and self.frame > 0:
+            return False
+        return any(_VIDEO_ZERO_RE.search(line) for line in self.stderr_buffer)
+
+    def _will_fallback(self) -> bool:
+        """Return True when an exited process is eligible for automatic fallback."""
+        if self.is_hardware and not self.has_fallen_back:
+            return True
+        return self._has_zero_video_output() and not self.has_fallen_back_to_transcode
+
+    async def _fallback_remux_to_transcode(self) -> None:
+        """Switch a broken stream-copy session to software HLS transcoding."""
+        self.has_fallen_back_to_transcode = True
+        self.remux_failed = True
+        self.plan.mode = "transcode_hls"
+        self.plan.video_action = "transcode"
+        self.plan.video_codec = "libx264"
+        self.plan.audio_action = "transcode"
+        self.plan.audio_codec = "aac"
+        self.plan.hwaccel = "none"
+        self.is_hardware = False
+        self.remux_start_pts = None
+        if "RemuxProducedNoVideo" not in self.plan.reasons:
+            self.plan.reasons.append("RemuxProducedNoVideo")
+
+        configured_first = self.settings.transcode_first_segment_duration_seconds
+        if 0 < configured_first < self.segment_duration:
+            self.first_segment_duration = float(configured_first)
+
+        def _quarantine_broken_output() -> None:
+            if not self.output_dir.exists():
+                return
+            quarantine_dir = self.output_dir / ".remux-failed"
+            quarantine_dir.mkdir(exist_ok=True)
+            for pattern in ("seg_*.m4s*", "init.mp4*", "media.m3u8*"):
+                for path in self.output_dir.glob(pattern):
+                    with contextlib.suppress(OSError):
+                        path.rename(quarantine_dir / path.name)
+
+        await asyncio.to_thread(_quarantine_broken_output)
+
+        if not self.is_circuit_open():
+            await self.start_process()
+
     async def wait_for_first_segment(self, timeout: float = 15.0) -> bool:
         """Wait until media.m3u8 and init.mp4 exist on disk."""
         m3u8 = self.output_dir / "media.m3u8"
         init = self.output_dir / "init.mp4"
-        if m3u8.exists() and init.exists() and init.stat().st_size > 0:
+        if (
+            m3u8.exists()
+            and init.exists()
+            and init.stat().st_size > 0
+            and not (self._has_zero_video_output() and not self.has_fallen_back_to_transcode)
+        ):
             self.record_success()
             return True
 
@@ -664,21 +735,30 @@ class TranscodeSession:
         start = asyncio.get_running_loop().time()
 
         while asyncio.get_running_loop().time() - start < timeout:
-            if m3u8.exists() and init.exists() and init.stat().st_size > 0:
+            if (
+                m3u8.exists()
+                and init.exists()
+                and init.stat().st_size > 0
+                and not (self._has_zero_video_output() and not self.has_fallen_back_to_transcode)
+            ):
                 self.record_success()
                 return True
             if self.is_circuit_open():
                 return False
-            if (
-                self.process
-                and self.process.returncode is not None
-                and (not self.is_hardware or self.has_fallen_back)
-            ):
-                # Died even after fallback (or died during software transcode)
-                return False
+            if self.process and self.process.returncode is not None:
+                if not self._will_fallback():
+                    # Died even after fallback (or died during software transcode)
+                    return False
+                await asyncio.sleep(0.1)
+                continue
             await asyncio.sleep(0.1)
 
-        return m3u8.exists() and init.exists() and init.stat().st_size > 0
+        return (
+            m3u8.exists()
+            and init.exists()
+            and init.stat().st_size > 0
+            and not (self._has_zero_video_output() and not self.has_fallen_back_to_transcode)
+        )
 
     async def wait_for_segment_ready(self, segment_index: int, timeout: float) -> bool:
         """Wait for one segment to be produced without triggering a new seek.
@@ -698,12 +778,11 @@ class TranscodeSession:
                 return True
             if self.is_circuit_open():
                 return False
-            if (
-                self.process
-                and self.process.returncode is not None
-                and (not self.is_hardware or self.has_fallen_back)
-            ):
-                return False
+            if self.process and self.process.returncode is not None:
+                if not self._will_fallback():
+                    return False
+                await asyncio.sleep(0.05)
+                continue
             await asyncio.sleep(0.05)
         return seg.exists() and seg.stat().st_size > 0
 
@@ -761,12 +840,11 @@ class TranscodeSession:
                     return True
                 if self.is_circuit_open():
                     return False
-                if (
-                    self.process
-                    and self.process.returncode is not None
-                    and (not self.is_hardware or self.has_fallen_back)
-                ):
-                    return False
+                if self.process and self.process.returncode is not None:
+                    if not self._will_fallback():
+                        return False
+                    await asyncio.sleep(0.05)
+                    continue
                 await asyncio.sleep(0.05)
 
             return seg_file.exists() and seg_file.stat().st_size > 0

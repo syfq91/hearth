@@ -426,3 +426,166 @@ async def test_idle_reaper_timeouts_hls_vs_progressive(tmp_path: Path) -> None:
         assert session_hls.id in manager.sessions
 
         await manager.stop_all()
+
+
+def _remux_plan() -> TranscodePlan:
+    return TranscodePlan(
+        mode="remux_hls",
+        video_action="copy",
+        video_codec="copy",
+        audio_action="copy",
+        audio_codec="copy",
+        audio_channels=2,
+        subtitle_action="none",
+        hwaccel="none",
+        reasons=["ContainerNotSupported"],
+    )
+
+
+def _sample_video_stream():
+    from app.services.media.probe import ProbeStream
+
+    return ProbeStream(
+        index=0,
+        codec_type="video",
+        codec_name="av1",
+        width=1920,
+        height=1080,
+    )
+
+
+@pytest.mark.asyncio
+async def test_remux_zero_video_falls_back_to_software_transcode(tmp_path: Path) -> None:
+    transcode_dir = tmp_path / "transcode"
+    settings = Settings(transcode_dir=transcode_dir)
+    manager = SessionManager(settings)
+
+    remux_proc = MockProcess(
+        exit_code=0,
+        stderr_lines=[
+            b"[out#0/hls @ 0x1] video:0KiB audio:50082KiB subtitle:0KiB other streams:0KiB\n",
+            b"frame=    0 fps=0.0 q=-1.0 Lsize=N/A time=00:23:19.02 bitrate=N/A speed= 451x\n",
+            b"",
+        ],
+    )
+    transcode_proc = MockProcess(
+        exit_code=0,
+        stderr_lines=[
+            b"frame=  120 fps= 55.0 q=23.0 size=N/A time=00:00:05.00 bitrate=N/A speed=2.29x\n",
+            b"",
+        ],
+    )
+
+    spawned_cmds: list[tuple[object, ...]] = []
+
+    async def _fake_exec(*cmd: object, **kwargs: object) -> MockProcess:
+        spawned_cmds.append(cmd)
+        if len(spawned_cmds) == 1:
+            return remux_proc
+        return transcode_proc
+
+    with patch("asyncio.create_subprocess_exec", side_effect=_fake_exec):
+        session = await manager.create_session(
+            user_id="user_1",
+            item_id="item_1",
+            file_id="file_1",
+            input_path=Path("/media/broken-keyframes.mkv"),
+            plan=_remux_plan(),
+            source_video=_sample_video_stream(),
+        )
+        # Simulate the broken audio-only artifacts left by the remux.
+        (session.output_dir / "init.mp4").write_bytes(b"bad-init")
+        (session.output_dir / "seg_000.m4s").write_bytes(b"audio-only")
+        (session.output_dir / "media.m3u8").write_text("#EXTM3U\n#EXTINF:0.000000,\nseg_000.m4s\n")
+
+        # Wait for _monitor_stderr to detect zero video and trigger fallback.
+        for _ in range(40):
+            if session.has_fallen_back_to_transcode and len(spawned_cmds) >= 2:
+                break
+            await asyncio.sleep(0.025)
+
+        assert session.remux_failed is True
+        assert session.has_fallen_back_to_transcode is True
+        assert session.plan.mode == "transcode_hls"
+        assert session.plan.video_action == "transcode"
+        assert session.plan.video_codec == "libx264"
+        assert session.plan.audio_action == "transcode"
+        assert session.plan.audio_codec == "aac"
+        assert "RemuxProducedNoVideo" in session.plan.reasons
+        assert not (session.output_dir / "seg_000.m4s").exists()
+        assert not (session.output_dir / "init.mp4").exists()
+        assert not (session.output_dir / "media.m3u8").exists()
+        assert len(spawned_cmds) == 2
+        assert "libx264" in spawned_cmds[1]
+
+        await manager.stop_all()
+
+
+@pytest.mark.asyncio
+async def test_remux_normal_video_does_not_fall_back(tmp_path: Path) -> None:
+    transcode_dir = tmp_path / "transcode"
+    settings = Settings(transcode_dir=transcode_dir)
+    manager = SessionManager(settings)
+
+    remux_proc = MockProcess(
+        exit_code=0,
+        stderr_lines=[
+            b"[out#0/hls @ 0x1] video:10240KiB audio:512KiB subtitle:0KiB other streams:0KiB\n",
+            b"frame=  240 fps=0.0 q=-1.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 40x\n",
+            b"",
+        ],
+    )
+
+    with patch(
+        "asyncio.create_subprocess_exec", new=AsyncMock(return_value=remux_proc)
+    ) as mock_exec:
+        session = await manager.create_session(
+            user_id="user_1",
+            item_id="item_1",
+            file_id="file_1",
+            input_path=Path("/media/good.mkv"),
+            plan=_remux_plan(),
+            source_video=_sample_video_stream(),
+        )
+        await asyncio.sleep(0.05)
+
+        assert session.has_fallen_back_to_transcode is False
+        assert session.remux_failed is False
+        assert session.plan.mode == "remux_hls"
+        assert mock_exec.call_count == 1
+
+        await manager.stop_all()
+
+
+@pytest.mark.asyncio
+async def test_remux_audio_only_source_does_not_fall_back(tmp_path: Path) -> None:
+    transcode_dir = tmp_path / "transcode"
+    settings = Settings(transcode_dir=transcode_dir)
+    manager = SessionManager(settings)
+
+    remux_proc = MockProcess(
+        exit_code=0,
+        stderr_lines=[
+            b"[out#0/hls @ 0x1] video:0KiB audio:512KiB subtitle:0KiB other streams:0KiB\n",
+            b"",
+        ],
+    )
+
+    with patch(
+        "asyncio.create_subprocess_exec", new=AsyncMock(return_value=remux_proc)
+    ) as mock_exec:
+        session = await manager.create_session(
+            user_id="user_1",
+            item_id="item_1",
+            file_id="file_1",
+            input_path=Path("/media/audio.flac"),
+            plan=_remux_plan(),
+            source_video=None,
+        )
+        await asyncio.sleep(0.05)
+
+        assert session.has_fallen_back_to_transcode is False
+        assert session.remux_failed is False
+        assert mock_exec.call_count == 1
+
+        await manager.stop_all()
