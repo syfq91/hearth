@@ -136,37 +136,27 @@
 			{:else}
 				<ul class="folder-list">
 					{#each entries as entry (entry.path)}
-						<li
-							class="folder-row"
-							class:selected={selectedPath === entry.path}
-							onclick={() => {
-								selectedPath = entry.path;
-							}}
-							ondblclick={() => void loadPath(entry.path)}
-							onkeydown={(e) => {
-								if (e.key === 'Enter') void loadPath(entry.path);
-							}}
-							role="option"
-							aria-selected={selectedPath === entry.path}
-							tabindex="0"
-						>
-							<div class="folder-info">
-								<span class="folder-icon"><Folder size={18} /></span>
+						<li class="folder-row" class:selected={selectedPath === entry.path}>
+							<button
+								type="button"
+								class="folder-select-btn"
+								aria-pressed={selectedPath === entry.path}
+								onclick={() => {
+									selectedPath = entry.path;
+								}}
+								ondblclick={() => void loadPath(entry.path)}
+							>
+								<span class="folder-icon" aria-hidden="true"><Folder size={18} /></span>
 								<span class="folder-name">{entry.name}</span>
-							</div>
-							<div class="folder-actions">
-								<button
-									type="button"
-									class="open-btn"
-									onclick={(e) => {
-										e.stopPropagation();
-										void loadPath(entry.path);
-									}}
-									title="Open folder"
-								>
-									Open →
-								</button>
-							</div>
+							</button>
+							<button
+								type="button"
+								class="open-btn"
+								onclick={() => void loadPath(entry.path)}
+								title="Open folder"
+							>
+								Open <ChevronRight size={14} aria-hidden="true" />
+							</button>
 						</li>
 					{/each}
 				</ul>
@@ -288,7 +278,7 @@
 	.crumb-btn {
 		background: transparent;
 		border: 0;
-		color: var(--accent);
+		color: var(--text);
 		cursor: pointer;
 		padding: 0.15rem 0.3rem;
 		border-radius: 4px;
@@ -345,10 +335,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.5rem 0.75rem;
+		gap: 0.5rem;
+		padding: 0.25rem 0.5rem;
 		border-radius: 6px;
-		cursor: pointer;
-		user-select: none;
 		border: 1px solid transparent;
 		transition: background 0.1s ease;
 	}
@@ -362,15 +351,23 @@
 		border-color: var(--accent);
 	}
 
-	.folder-info {
+	.folder-select-btn {
+		flex: 1;
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
 		min-width: 0;
+		padding: 0.3rem 0.25rem;
+		background: transparent;
+		border: 0;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
 	}
 
 	.folder-icon {
-		font-size: 1.1rem;
+		display: inline-flex;
+		align-items: center;
 		flex-shrink: 0;
 	}
 
@@ -382,13 +379,17 @@
 	}
 
 	.open-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.15rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: 4px;
 		color: var(--muted);
-		padding: 0.2rem 0.55rem;
+		padding: 0.2rem 0.5rem;
 		font-size: 0.75rem;
 		cursor: pointer;
+		flex-shrink: 0;
 	}
 
 	.open-btn:hover {
