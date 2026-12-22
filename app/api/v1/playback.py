@@ -714,6 +714,13 @@ async def playback_info(
             trickplay=trickplay,
         )
 
+    source_subtitle = (
+        embedded_subtitles[plan.subtitle_stream_index]
+        if plan.subtitle_stream_index is not None
+        and 0 <= plan.subtitle_stream_index < len(embedded_subtitles)
+        else None
+    )
+
     # Launch or get HLS transcoding session
     manager = get_session_manager(settings)
     transcode_session = await manager.create_session(
@@ -726,6 +733,7 @@ async def playback_info(
         duration_seconds=media_file.duration_seconds or probe_res.duration_seconds or 0.0,
         source_video=probe_res.primary_video,
         source_audio=source_audio,
+        source_subtitle=source_subtitle,
         font_attachments=probe_res.font_attachments,
         subtitle_sidecar_path=sidecar_path if plan.subtitle_sidecar_id else None,
     )

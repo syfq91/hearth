@@ -56,6 +56,7 @@ class TranscodeSession:
         duration_seconds: float = 0.0,
         source_video: ProbeStream | None = None,
         source_audio: ProbeStream | None = None,
+        source_subtitle: ProbeStream | None = None,
         source_fps: float | None = None,
         font_attachments: list[AttachmentStream] | None = None,
         subtitle_sidecar_path: Path | None = None,
@@ -72,6 +73,7 @@ class TranscodeSession:
         self.duration_seconds = duration_seconds
         self.source_video = source_video
         self.source_audio = source_audio
+        self.source_subtitle = source_subtitle
         self.source_fps = source_fps
         self.font_attachments = font_attachments or []
         self.subtitle_sidecar_path = subtitle_sidecar_path
@@ -393,6 +395,21 @@ class TranscodeSession:
         )
         ass_path = embedded_subtitle_cache_path(cache_dir, ordinal, "ass")
         vtt_path = embedded_subtitle_cache_path(cache_dir, ordinal, "vtt")
+        codec = (self.source_subtitle.codec_name or "").lower() if self.source_subtitle else ""
+        if codec in {"ass", "ssa"}:
+            if not ass_path.is_file():
+                await ensure_embedded_subtitles(
+                    self.input_path,
+                    [EmbeddedSubtitleTrack(ordinal=ordinal, formats=("ass",))],
+                    cache_dir,
+                    ffmpeg_binary=self.settings.ffmpeg_binary,
+                )
+            if ass_path.is_file() and ass_path.stat().st_size > 0:
+                return ass_path
+            # Fall back to ffmpeg demuxing the container stream so ASS styling
+            # and fonts are preserved rather than downgrading to WebVTT.
+            return None
+
         if not (ass_path.is_file() or vtt_path.is_file()):
             await ensure_embedded_subtitles(
                 self.input_path,
@@ -861,6 +878,7 @@ class SessionManager:
         duration_seconds: float = 0.0,
         source_video: ProbeStream | None = None,
         source_audio: ProbeStream | None = None,
+        source_subtitle: ProbeStream | None = None,
         source_fps: float | None = None,
         font_attachments: list[AttachmentStream] | None = None,
         subtitle_sidecar_path: Path | None = None,
@@ -915,6 +933,7 @@ class SessionManager:
                 duration_seconds=duration_seconds,
                 source_video=source_video,
                 source_audio=source_audio,
+                source_subtitle=source_subtitle,
                 source_fps=source_fps,
                 font_attachments=font_attachments,
                 subtitle_sidecar_path=subtitle_sidecar_path,
