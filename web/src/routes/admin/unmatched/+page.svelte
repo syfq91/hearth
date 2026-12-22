@@ -317,7 +317,7 @@
 		min-width: 0;
 		background: var(--surface-2);
 		color: inherit;
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-control);
 		border-radius: var(--radius);
 		padding: 0.35rem 0.6rem;
 	}

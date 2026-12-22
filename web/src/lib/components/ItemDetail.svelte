@@ -488,7 +488,7 @@
 	.media-row select {
 		width: min(28rem, 100%);
 		background: var(--surface-2);
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-control);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.6rem;
 		cursor: pointer;
