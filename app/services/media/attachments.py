@@ -8,13 +8,17 @@ ASS/SSA burn-in with the fonts shipped inside the container.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import os
 import re
 import shutil
+import weakref
+from collections.abc import Sequence
 from pathlib import Path
 
 from app.core.ids import new_id
+from app.core.locks import LoopAwareLock
 from app.services.media.probe import AttachmentStream
 
 logger = logging.getLogger("hearth.media.attachments")
@@ -47,6 +51,11 @@ def attachment_cache_path(cache_dir: Path, file_id: str, index: int) -> Path:
     return cache_dir / f"{file_id}_{index}.bin"
 
 
+_ATTACHMENT_CACHE_LOCKS: weakref.WeakValueDictionary[tuple[Path, str], LoopAwareLock] = (
+    weakref.WeakValueDictionary()
+)
+
+
 def _cached_attachment_fresh(cache_path: Path, video_path: Path) -> bool:
     """Whether cached attachment bytes exist and are not older than the source.
 
@@ -59,6 +68,135 @@ def _cached_attachment_fresh(cache_path: Path, video_path: Path) -> bool:
         return cache_path.stat().st_mtime >= video_path.stat().st_mtime
     except OSError:
         return True
+
+
+def build_dump_attachments_command(
+    video_path: Path,
+    targets: Sequence[tuple[AttachmentStream, Path]],
+    *,
+    ffmpeg_binary: str = "ffmpeg",
+) -> list[str]:
+    """Build one FFmpeg invocation that dumps all requested attachments."""
+    cmd = [ffmpeg_binary, "-hide_banner", "-loglevel", "warning", "-y"]
+    for attachment, temp_path in targets:
+        cmd.extend([f"-dump_attachment:{attachment.index}", str(temp_path)])
+    cmd.extend(["-i", str(video_path), "-t", "0", "-f", "null", "-"])
+    return cmd
+
+
+def _missing_attachments(
+    attachments: Sequence[AttachmentStream],
+    cache_dir: Path,
+    file_id: str,
+    video_path: Path,
+) -> list[AttachmentStream]:
+    return [
+        attachment
+        for attachment in attachments
+        if not _cached_attachment_fresh(
+            attachment_cache_path(cache_dir, file_id, attachment.index), video_path
+        )
+    ]
+
+
+def _promote_attachment_outputs(targets: Sequence[tuple[Path, Path]]) -> None:
+    for temp_path, cache_path in targets:
+        if temp_path.is_file() and temp_path.stat().st_size > 0:
+            with contextlib.suppress(OSError):
+                temp_path.replace(cache_path)
+
+
+def _cleanup_temp_files(temp_paths: Sequence[Path]) -> None:
+    for temp_path in temp_paths:
+        with contextlib.suppress(OSError):
+            temp_path.unlink(missing_ok=True)
+
+
+async def ensure_attachments(
+    video_path: Path,
+    attachments: Sequence[AttachmentStream],
+    cache_dir: Path,
+    file_id: str,
+    *,
+    ffmpeg_binary: str = "ffmpeg",
+    timeout: float = EXTRACT_TIMEOUT_SECONDS,
+) -> None:
+    """Extract all missing attachments for ``file_id`` in a single FFmpeg pass.
+
+    Concurrent requests for different fonts in the same file share one lock and
+    wait for the single pass to finish instead of spawning N competing FFmpeg
+    processes against the same container.
+    """
+    if not attachments:
+        return
+    if not await asyncio.to_thread(
+        _missing_attachments, attachments, cache_dir, file_id, video_path
+    ):
+        return
+
+    lock_key = (cache_dir, file_id)
+    lock = _ATTACHMENT_CACHE_LOCKS.get(lock_key)
+    if lock is None:
+        lock = LoopAwareLock()
+        _ATTACHMENT_CACHE_LOCKS[lock_key] = lock
+
+    async with lock:
+        missing = await asyncio.to_thread(
+            _missing_attachments, attachments, cache_dir, file_id, video_path
+        )
+        if not missing:
+            return
+
+        await asyncio.to_thread(cache_dir.mkdir, parents=True, exist_ok=True)
+        run_id = new_id()
+        entries: list[tuple[AttachmentStream, Path, Path]] = []
+        for attachment in missing:
+            cache_path = attachment_cache_path(cache_dir, file_id, attachment.index)
+            entries.append(
+                (attachment, cache_path, cache_path.with_name(f"{cache_path.name}.tmp.{run_id}"))
+            )
+        cmd = build_dump_attachments_command(
+            video_path,
+            [(attachment, temp_path) for attachment, _cache_path, temp_path in entries],
+            ffmpeg_binary=ffmpeg_binary,
+        )
+        proc: asyncio.subprocess.Process | None = None
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            _, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+            if proc.returncode != 0:
+                logger.warning(
+                    "ffmpeg batch attachment extraction failed (exit %d) for %s: %s",
+                    proc.returncode,
+                    video_path,
+                    stderr.decode("utf-8", errors="replace")[:500],
+                )
+            await asyncio.to_thread(
+                _promote_attachment_outputs,
+                [(temp_path, cache_path) for _attachment, cache_path, temp_path in entries],
+            )
+        except asyncio.CancelledError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                await proc.wait()
+            raise
+        except TimeoutError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                await proc.wait()
+            logger.warning("ffmpeg batch attachment extraction timed out for %s", video_path)
+        except OSError as exc:
+            logger.warning("ffmpeg batch attachment extraction error for %s: %s", video_path, exc)
+        finally:
+            await asyncio.to_thread(
+                _cleanup_temp_files, [temp_path for _attachment, _cache_path, temp_path in entries]
+            )
 
 
 async def extract_attachment(
@@ -158,6 +296,13 @@ async def prepare_font_directory(
         return None
 
     await asyncio.to_thread(fonts_dir.mkdir, parents=True, exist_ok=True)
+    await ensure_attachments(
+        video_path,
+        fonts,
+        cache_dir,
+        file_id,
+        ffmpeg_binary=ffmpeg_binary,
+    )
     extracted = 0
     for attachment in fonts:
         try:
@@ -192,6 +337,8 @@ __all__ = [
     "EXTRACT_TIMEOUT_SECONDS",
     "AttachmentExtractionError",
     "attachment_cache_path",
+    "build_dump_attachments_command",
+    "ensure_attachments",
     "extract_attachment",
     "font_filename",
     "prepare_font_directory",

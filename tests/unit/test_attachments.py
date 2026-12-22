@@ -117,3 +117,78 @@ def test_attachment_stream_default_attributes():
     assert att.filename == "unknown"
     assert att.mime_type is None
     assert att.is_font is False
+
+
+def test_build_dump_attachments_command_batches_all_before_input(tmp_path):
+    """All -dump_attachment flags must precede -i in a single FFmpeg invocation."""
+    from app.services.media.attachments import build_dump_attachments_command
+
+    video = tmp_path / "movie.mkv"
+    att1 = AttachmentStream(index=4, filename="a.ttf", mime_type="font/ttf")
+    att2 = AttachmentStream(index=7, filename="b.otf", mime_type="font/otf")
+    t1 = tmp_path / "4.tmp"
+    t2 = tmp_path / "7.tmp"
+
+    cmd = build_dump_attachments_command(video, [(att1, t1), (att2, t2)], ffmpeg_binary="ffmpeg")
+    input_idx = cmd.index("-i")
+    assert cmd.index("-dump_attachment:4") < input_idx
+    assert cmd.index("-dump_attachment:7") < input_idx
+    assert cmd[cmd.index("-dump_attachment:4") + 1] == str(t1)
+    assert cmd[cmd.index("-dump_attachment:7") + 1] == str(t2)
+    assert cmd[input_idx + 1] == str(video)
+
+
+async def test_ensure_attachments_single_pass_and_coalesced_callers(tmp_path, monkeypatch):
+    """Concurrent callers for the same file share a single FFmpeg pass."""
+    import asyncio
+    from pathlib import Path
+
+    from app.services.media import attachments as mod
+
+    video = tmp_path / "show.mkv"
+    video.write_bytes(b"fake-video")
+    cache_dir = tmp_path / "fonts"
+    fonts = [
+        AttachmentStream(index=4, filename="a.ttf", mime_type="font/ttf"),
+        AttachmentStream(index=5, filename="b.ttf", mime_type="font/ttf"),
+    ]
+    calls: list[tuple[str, ...]] = []
+
+    class FakeProc:
+        returncode = 0
+
+        def __init__(self, args: tuple[str, ...]):
+            self.args = args
+
+        async def communicate(self):
+            await asyncio.sleep(0.02)
+            for i, arg in enumerate(self.args):
+                if arg.startswith("-dump_attachment:"):
+                    Path(self.args[i + 1]).write_bytes(b"font-data")
+            return b"", b""
+
+        def kill(self):
+            pass
+
+        async def wait(self):
+            return 0
+
+    async def fake_exec(*args, **kwargs):
+        calls.append(args)
+        return FakeProc(args)
+
+    monkeypatch.setattr(mod.asyncio, "create_subprocess_exec", fake_exec)
+
+    await asyncio.gather(
+        mod.ensure_attachments(video, fonts, cache_dir, "file-1"),
+        mod.ensure_attachments(video, fonts, cache_dir, "file-1"),
+        mod.ensure_attachments(video, fonts, cache_dir, "file-1"),
+    )
+
+    assert len(calls) == 1
+    assert mod.attachment_cache_path(cache_dir, "file-1", 4).read_bytes() == b"font-data"
+    assert mod.attachment_cache_path(cache_dir, "file-1", 5).read_bytes() == b"font-data"
+
+    # Subsequent call hits warm cache without spawning FFmpeg.
+    await mod.ensure_attachments(video, fonts, cache_dir, "file-1")
+    assert len(calls) == 1

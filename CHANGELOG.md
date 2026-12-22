@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated [`docs/archive/audits/performance-audit.md`](docs/archive/audits/performance-audit.md) performance review and resolutions log.
 
 ### Changed
+- Embedded container font attachments are now extracted in a single `ffmpeg` pass per file with a per-file lock (`ensure_attachments`) and prewarmed alongside embedded subtitles when `POST /api/v1/items/{item_id}/playback-info` returns, replacing parallel per-font `ffmpeg` processes on cold cache.
 - The music player's lyrics button now minimizes to the mini dock and opens lyrics fullscreen over it, with centre-aligned synced and plain lyrics; the full-page player always shows the queue.
 - CBZ/CBR and EPUB reader footers now centre the book title (EPUB: the chapter label, falling back to the book title) between the progress and page counters, hide it when the footer is narrower than 24rem, and use a shorter bar with smaller text.
 - Video player seekbar now supports pointer dragging to scrub with live time and preview updates, seeking on release; clicking or tapping the video while the control bar is visible toggles play/pause (tapping while hidden still reveals the bar).
@@ -149,6 +150,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicate legacy `lucide-svelte` dependency from the web client, in favor of `@lucide/svelte`.
 
 ### Fixed
+- The web video player now waits for the initial subtitle track (e.g. ASS/SSA via JASSUB WASM and embedded fonts, bounded at 10 s) before starting playback so opening dialogue is no longer skipped while subtitles initialize.
 - Leaving the video player or book/comic/PDF reader immediately after finishing no longer races `GET /api/v1/home` against the final progress save: `PlaybackController` now awaits its `stopped` report before firing `onEnded` and sends it before setting `destroyed` on unmount (deduplicated with `stoppedSent`), the player back button awaits the final report before navigating, and `ProgressSync.flush()` lets the reader's Back button and `Escape` handler wait for pending or in-flight `PUT /books/{id}/progress` requests before leaving.
 - Video playback now renegotiates instead of showing a permanent error when the browser advertises a codec it cannot decode (notably HEVC on Firefox for Android). A decode or unsupported-source failure suppresses that codec in the client profile and re-requests playback, so the server transcodes to H.264; the fallback is bounded so a second failure shows the error.
 - Transcoded music now has a working timeline: the seekbar shows the track duration and elapsed progress, and seeking restarts the transcode stream at the chosen offset through the new `start` parameter on the audio transcode endpoints.

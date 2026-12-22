@@ -52,6 +52,7 @@ from app.db.models import (
 from app.db.session import SessionDep
 from app.services.events import publish_event
 from app.services.libraries import path_is_within_roots
+from app.services.media.attachments import ensure_attachments
 from app.services.media.probe import ProbeResult, ProbeStream
 from app.services.media.segments import MediaSegmentType, segments_from_chapters
 from app.services.playback_sessions import (
@@ -678,6 +679,7 @@ async def playback_info(
         burn_in_complex_subtitles=settings.transcode_complex_subtitles,
     )
     _prewarm_embedded_subtitles(media_file, probe_res, settings)
+    _prewarm_font_attachments(media_file, probe_res, settings)
 
     if plan.mode == "direct_play":
         url = f"/api/v1/stream/{media_file.id}?token={encoded_token}"
@@ -954,6 +956,32 @@ def _prewarm_embedded_subtitles(
             video_path,
             tracks,
             cache_dir,
+            ffmpeg_binary=settings.ffmpeg_binary,
+        )
+    )
+    _PREWARM_TASKS.add(task)
+    task.add_done_callback(_PREWARM_TASKS.discard)
+
+
+def _prewarm_font_attachments(
+    media_file: MediaFile,
+    probe_res: ProbeResult,
+    settings: Settings,
+) -> None:
+    """Start single-pass extraction of font attachments so JASSUB hits warm cache."""
+    fonts = probe_res.font_attachments
+    if not fonts:
+        return
+    video_path = Path(media_file.path)
+    if not video_path.is_file():
+        return
+    fonts_dir = Path(settings.transcode_dir) / "fonts"
+    task = asyncio.create_task(
+        ensure_attachments(
+            video_path,
+            fonts,
+            fonts_dir,
+            media_file.id,
             ffmpeg_binary=settings.ffmpeg_binary,
         )
     )

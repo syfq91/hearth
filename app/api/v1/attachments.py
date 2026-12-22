@@ -14,6 +14,7 @@ from app.services.libraries import path_is_within_roots
 from app.services.media.attachments import (
     AttachmentExtractionError,
     attachment_cache_path,
+    ensure_attachments,
     extract_attachment,
 )
 from app.services.media.probe import ProbeResult
@@ -130,6 +131,15 @@ async def get_attachment(
 
     fonts_dir = Path(settings.transcode_dir) / "fonts"
     cache_path = attachment_cache_path(fonts_dir, media_file.id, attachment_index)
+
+    if attachment.is_font and probe_res.font_attachments:
+        await ensure_attachments(
+            video_path,
+            probe_res.font_attachments,
+            fonts_dir,
+            media_file.id,
+            ffmpeg_binary=settings.ffmpeg_binary,
+        )
 
     try:
         await extract_attachment(

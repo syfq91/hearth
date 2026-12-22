@@ -275,7 +275,7 @@ When playing media files containing embedded fonts (typically Matroska `.mkv` fi
   ]
 }
 ```
-Clients rendering ASS subtitles client-side (via WebAssembly/JASSUB) supply these attachment URLs to the font loader. When the server burns in text subtitles instead, it extracts the same attachments into the transcode session and passes the directory to FFmpeg's `subtitles` filter as `fontsdir`, so the burn-in uses the container's fonts rather than a host font.
+Clients rendering ASS subtitles client-side (via WebAssembly/JASSUB) supply these attachment URLs to the font loader. On the first cold-cache font request (and as a background prewarm when `POST /api/v1/items/{item_id}/playback-info` returns), the server extracts all missing font attachments for the file in a single `ffmpeg` pass guarded by a per-file lock so concurrent font requests coalesce onto one extraction. When the server burns in text subtitles instead, it extracts the same attachments into the transcode session and passes the directory to FFmpeg's `subtitles` filter as `fontsdir`, so the burn-in uses the container's fonts rather than a host font.
 
 When an embedded subtitle is selected, `PlaybackInfoResponse` may also include `embedded_subtitle_url` and `embedded_subtitle_format` (`vtt` or `ass`). This is populated when the server is not delivering the subtitle inside an HLS manifest: direct-play `sidecar_vtt` tracks and client-rendered `external_ass` tracks. Clients load that URL directly (`text/vtt` into a native text track, `text/x-ssa` into JASSUB). For HLS `sidecar_vtt` delivery the master playlist advertises the rendition instead, and these fields are null.
 
