@@ -821,8 +821,8 @@
 	}
 
 	.status-pill.on {
-		border-color: #22c55e;
-		color: #4ade80;
+		border-color: var(--success-bg);
+		color: var(--success);
 	}
 
 	.simkl-account {

@@ -253,7 +253,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		color: #eab308;
+		color: var(--rating);
 		font-weight: 600;
 	}
 

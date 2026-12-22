@@ -456,8 +456,8 @@
 	}
 
 	.badge.configured {
-		border-color: #2ea043;
-		color: #3fb950;
+		border-color: var(--success-bg);
+		color: var(--success);
 	}
 
 	.check-label {
@@ -604,7 +604,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		color: #3fb950;
+		color: var(--success);
 		font-size: 0.85rem;
 		margin: 0;
 	}

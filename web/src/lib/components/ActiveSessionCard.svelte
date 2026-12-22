@@ -262,7 +262,7 @@
 
 	.progress-fill {
 		height: 100%;
-		background: var(--accent, #e07a5f);
+		background: var(--accent);
 		transition: width 0.3s ease;
 	}
 
@@ -314,7 +314,7 @@
 	}
 
 	.stop-btn:hover:not(:disabled) {
-		border-color: #ef4444;
-		color: #ef4444;
+		border-color: var(--danger);
+		color: var(--danger);
 	}
 </style>

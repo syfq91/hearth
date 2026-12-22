@@ -703,7 +703,7 @@
 	}
 
 	.dropdown-item.danger {
-		color: #e57373;
+		color: var(--danger);
 	}
 
 	.dropdown-item.danger:hover {

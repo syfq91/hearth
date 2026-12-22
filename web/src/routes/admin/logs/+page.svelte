@@ -599,7 +599,7 @@
 	.live-pulse {
 		width: 8px;
 		height: 8px;
-		background: #22c55e;
+		background: var(--success);
 		border-radius: 50%;
 		box-shadow: 0 0 8px #22c55e;
 		display: inline-block;
@@ -971,12 +971,12 @@
 	.level-chip.warning {
 		background: rgba(245, 158, 11, 0.18);
 		color: #f59e0b;
-		border: 1px solid #d97706;
+		border: 1px solid var(--warning);
 	}
 
 	.level-chip.info {
 		background: rgba(56, 189, 248, 0.15);
-		color: #38bdf8;
+		color: var(--info);
 		border: 1px solid rgba(56, 189, 248, 0.35);
 	}
 
@@ -1032,11 +1032,11 @@
 	}
 
 	.status-2xx {
-		color: #4ade80;
+		color: var(--success);
 	}
 
 	.status-3xx {
-		color: #38bdf8;
+		color: var(--info);
 	}
 
 	.status-4xx {
@@ -1073,7 +1073,7 @@
 	}
 
 	.copied-check {
-		color: #22c55e;
+		color: var(--success);
 	}
 
 	/* Expanded Details Area */
@@ -1144,7 +1144,7 @@
 		background: #0d1117;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 6px;
-		color: #c9d1d9;
+		color: var(--text);
 		font-size: 0.76rem;
 		line-height: 1.45;
 		overflow-x: auto;

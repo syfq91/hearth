@@ -309,8 +309,8 @@
 	}
 
 	.round-button.active {
-		background: #16a34a;
-		border-color: #16a34a;
+		background: var(--success-bg);
+		border-color: var(--success-bg);
 	}
 
 	.favorite-button.active {

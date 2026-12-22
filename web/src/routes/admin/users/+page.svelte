@@ -489,8 +489,8 @@
 	}
 
 	.chip.warn {
-		border-color: var(--warn, #e6a23c);
-		color: var(--warn, #e6a23c);
+		border-color: var(--warning);
+		color: var(--warning);
 	}
 
 	.actions,

@@ -288,8 +288,8 @@
 
 	.banner.ok {
 		background: rgba(46, 160, 67, 0.15);
-		border: 1px solid #2ea043;
-		color: #3fb950;
+		border: 1px solid var(--success-bg);
+		color: var(--success);
 	}
 
 	.banner.err {
@@ -387,8 +387,8 @@
 
 	.status-badge.active {
 		background: rgba(46, 160, 67, 0.15);
-		border-color: #2ea043;
-		color: #3fb950;
+		border-color: var(--success-bg);
+		color: var(--success);
 	}
 
 	.status-badge.disabled {
@@ -399,8 +399,8 @@
 
 	.status-badge.config_required {
 		background: rgba(230, 162, 60, 0.15);
-		border-color: #e6a23c;
-		color: #e6a23c;
+		border-color: var(--warning);
+		color: var(--warning);
 	}
 
 	.status-badge.failed {
@@ -492,12 +492,12 @@
 
 	.action-btn.enable {
 		background: rgba(46, 160, 67, 0.15);
-		border-color: #2ea043;
-		color: #3fb950;
+		border-color: var(--success-bg);
+		color: var(--success);
 	}
 
 	.action-btn.enable:hover:not(:disabled) {
-		background: #2ea043;
+		background: var(--success-bg);
 		color: #fff;
 	}
 

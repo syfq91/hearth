@@ -323,7 +323,7 @@
 	}
 
 	.checkmark-badge {
-		background: #16a34a;
+		background: var(--success-bg);
 		color: #ffffff;
 		width: 1.35rem;
 		height: 1.35rem;

@@ -526,7 +526,7 @@
 	}
 
 	.ok-banner {
-		border-left-color: var(--accent, #4caf50);
+		border-left-color: var(--accent);
 		color: var(--text);
 	}
 

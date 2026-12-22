@@ -14,12 +14,18 @@ html {
 	--surface: #161b22;
 	--surface-2: #1f2630;
 	--border: #2b3441;
+	--border-control: #637286;
 	--text: #e6edf3;
 	--muted: #9aa7b4;
 	--accent: #ff8a3d;
 	--accent-contrast: #1a1205;
 	--focus-ring: #7cc4ff;
 	--danger: #ff6b6b;
+	--success: #4ade80;
+	--success-bg: #15803d;
+	--warning: #e6a23c;
+	--info: #38bdf8;
+	--rating: #eab308;
 	--radius: 10px;
 	--gap: 1rem;
 	font-family:
