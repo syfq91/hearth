@@ -140,6 +140,11 @@ elevation:
 
 # Design System: Hearth
 
+> Normative tokens live in [`DESIGN.md`](../../DESIGN.md) at the repository root.
+> This document keeps the long-form rationale, component styling catalogue, and
+> Stitch generation prompts; if the two disagree on a token value, `DESIGN.md`
+> wins and this file should be corrected.
+
 ## 1. Visual Theme & Atmosphere
 
 Hearth embodies the warmth, dependability, and intimacy of a home hearth. Built as a single-node, self-hosted media server for movies, TV series, music, books, and comics, its visual identity is strictly media-first and dark-only. The interface steps back into the shadows with deep obsidian and slate surfaces (`#0e1116`, `#161b22`), allowing vibrant cover art, photographic film stills, and album sleeves to command the screen. Accented with the radiant glow of fireplace ember orange (`#ff8a3d`), interactive elements feel lively and welcoming without fatiguing eyes during late-night home theater sessions.
@@ -178,7 +183,7 @@ The design philosophy prioritizes zero-friction resumption. Unfinished media dom
 ### Hierarchy & Weights
 The typography system relies on clean, high-performance system font stacks (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`) with monospace fallbacks for timestamps and system identifiers.
 
-* **Display Heading 1 (`1.8rem` / `700 bold` / `line-height: 1.25`):** Reserved for media detail titles (`ItemDetail.svelte`), sign-in screens, and top-level admin dashboards.
+* **Display Heading 1 (`1.8rem` / `700 bold` / `line-height: 1.25`):** Reserved for movie and series detail titles (`ItemDetail.svelte`). Other top-level page headings keep the browser default `2rem`.
 * **Section Heading 2 (`1.1rem` / `600 semibold` / `line-height: 1.25`):** Used for horizontal shelf titles (`Continue watching`, `Next up`, `Recently added`) and catalog section headers.
 * **Card Heading 3 (`0.95rem` / `600 semibold` / `line-height: 1.3`):** Media card titles on shelves and grids. Single-line truncation with CSS ellipsis.
 * **Body Base (`1rem` / `16px` / `400 regular` / `line-height: 1.5`):** General copy, synopses, and dialog body text.
@@ -232,11 +237,9 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
   - User Dropdown: Trigger button with avatar icon and chevron, popping an elevated container (`box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25)`).
 
 ### Inputs & Forms
-* **Form Inputs (`input`, `select`, `textarea`):**
-  - Background: `var(--bg)` (`#0e1116`)
-  - Border: `1px solid var(--border)` (`#2b3441`)
-  - Radius: `var(--radius)` (`10px`)
-  - Padding: `0.55rem 0.7rem`
+* **Form Inputs:** Two treatments are in use, both with the steel border, silver text, and the global focus ring.
+  - **Auth and setup screens** (`login`, `setup`): background `var(--bg)` (`#0e1116`), radius `var(--radius)` (`10px`), padding `0.55rem 0.7rem`.
+  - **Admin and profile forms:** background `var(--surface-2)` (`#1f2630`), radius `6px`, padding `0.45rem 0.6rem` for table density.
   - Focus state: `:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }`
 
 ### Dedicated Media Players & Readers
@@ -245,7 +248,7 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
   - Contains track title, artist/album subtitle, a top-edge seek slider, transport controls (`SkipBack`, `Play/Pause`, `SkipForward`), repeat (off/all/one), shuffle and favourite toggles beside the volume scrubber, and tabular timestamp counters.
 * **Video Theater (`VideoPlayer.svelte`):**
   - Full-screen immersion with a native HTML5 `<video>` element, `hls.js` for HLS modes, and the WebAssembly ASS/SSA canvas renderer (`jassub`, dynamically imported). Playback runs through `MediaAdapter`/`PlaybackController` layers; there is no Video.js dependency.
-  - Overlay gradient controls (`rgba(0, 0, 0, 0.85)` to transparent).
+  - Video controls float as translucent pills (`rgba(15, 18, 24, 0.58)` with `backdrop-filter: blur(8px)`) over `background: none` overlays; the shared auto-hiding chrome still fades them (0.18s). Readers keep the shared gradient top/bottom bars (`rgba(0, 0, 0, 0.85)`–`0.9` to transparent).
   - Stream mode badge: Pill chip indicating playback engine (`direct_play`, `remux_hls`, `transcode_hls`; displayed as Direct play / Remux / Transcoding).
 * **Book & Comic Readers (`EpubReader`, `PdfReader`, `ComicReader`):**
   - Full-bleed viewer with minimal floating pagination controls.
@@ -263,7 +266,7 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 ### Grid & Structure
 * **Maximum Content Width:** `1400px` centered with auto margins (`margin: 0 auto;`).
 * **Mobile / Desktop Padding:** `0.75rem` (`12px`) on compact viewports (<720px), `1.25rem` (`20px`) on desktop.
-* **Item Detail Grid:** Asymmetric two-column split (`grid-template-columns: minmax(200px, 280px) 1fr; gap: 2rem;`), collapsing to single-column on mobile (<720px).
+* **Item Detail Grid:** Asymmetric two-column split — `minmax(280px, 440px) 1fr` for item detail and `minmax(180px, 260px) 1fr` for series, music, and book detail — with a `2rem` gap, collapsing to single-column on mobile (<720px).
 
 ### Whitespace Strategy
 * **Base Gap (`--gap`):** `1rem`, used consistently across layouts.
@@ -276,7 +279,7 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 ### Responsive Behavior
 * **Proportional Rem Scaling:** All sizing uses `rem` units, so changing the root font size scales typography, card clamps, buttons, and gaps in unison.
 * **Keyboard Navigation:** Interactive elements support native keyboard focus with a visible `:focus-visible` ring; no custom spatial-navigation layer is required.
-* **Accessibility & Reduced Motion:** Respects `prefers-reduced-motion` by clamping transition and animation durations to `0.01ms`.
+* **Accessibility & Reduced Motion:** Respects `prefers-reduced-motion` by clamping animations to `0.01ms` and limiting transitions to subtle opacity/color cues (`120ms`).
 
 ---
 

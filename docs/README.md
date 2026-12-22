@@ -12,7 +12,7 @@ rules and read order.
 | Add or change a setting | [Configuration](guides/configuration.md) | [Recipe 2](development/agent-recipes.md) | `./scripts/verify.sh` |
 | Add a job type | [Architecture](development/architecture.md) | [Recipe 3](development/agent-recipes.md) | `./scripts/verify.sh` |
 | Change the database schema | [Architecture](development/architecture.md) | [Recipe 4](development/agent-recipes.md) | `./scripts/verify.sh` |
-| Change the web UI | [Design system](design/design-system.md) | [Recipe 5](development/agent-recipes.md) | `./scripts/verify.sh` |
+| Change the web UI | [`DESIGN.md`](../DESIGN.md), [Design system](design/design-system.md) | [Recipe 5](development/agent-recipes.md) | `./scripts/verify.sh` |
 | Change playback or transcoding | [API reference](development/api.md) §3, [ADR index](decisions/decisions.md) | [Recipe 6](development/agent-recipes.md) | `./scripts/verify.sh` |
 | Add or change a plugin | [Plugins](guides/plugins.md) | [Recipe 7](development/agent-recipes.md) | `./scripts/verify.sh` |
 | Fix a bug or add a test | [Development guide](development/development.md) (test map) | [Recipe 8](development/agent-recipes.md) | Focused `pytest`, then `./scripts/verify.sh` |
@@ -32,7 +32,9 @@ One home per fact. Elsewhere, link instead of copying.
 | Settings and environment variables | [Configuration](guides/configuration.md) |
 | Deployment and maintenance | [`guides/`](guides/) |
 | Design decisions | [ADRs](decisions/decisions.md) |
-| UI tokens and components | [Design system](design/design-system.md) |
+| Product framing and users | [`PRODUCT.md`](../PRODUCT.md) |
+| Visual tokens and design rules | [`DESIGN.md`](../DESIGN.md) |
+| Design rationale, mockups, generation prompts | [Design system](design/design-system.md) |
 | User-facing changes | [`CHANGELOG.md`](../CHANGELOG.md) |
 
 ## Operator guides
@@ -93,11 +95,13 @@ Historical audits are snapshots. Verify findings against current source.
 
 ## Design
 
-UI design system and static mockups.
+Visual design system: normative tokens at the repository root, rationale and
+mockups here.
 
 | Document | Contents |
 | --- | --- |
-| [Design System](design/design-system.md) | Colors, typography, spacing, and component tokens |
+| [`DESIGN.md`](../DESIGN.md) | Normative tokens, rules, and component contracts |
+| [Design System](design/design-system.md) | Colors, typography, spacing, and component tokens (long-form) |
 | `design/*.html` | Reference mockups for login, setup, home, library, and admin |
 
 ## Reference

@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T00:52:08Z",
+  "title": "Design System: Hearth",
+  "extensions": {
+    "colorMeta": {
+      "obsidian": {
+        "role": "neutral",
+        "displayName": "Obsidian",
+        "canonical": "#0e1116",
+        "tonalRamp": ["#101214", "#292b2f", "#45484d", "#62666d", "#82868d", "#a4a8ae", "#c7cbd0", "#eceef2"]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#161b22",
+        "tonalRamp": ["#101215", "#282c31", "#43484f", "#60676f", "#808790", "#a2a8b1", "#c6cbd2", "#ebeff3"]
+      },
+      "slate-highlight": {
+        "role": "neutral",
+        "displayName": "Slate Highlight",
+        "canonical": "#1f2630",
+        "tonalRamp": ["#0f1216", "#272c33", "#414852", "#5f6773", "#7e8793", "#a0a8b4", "#c5cbd4", "#eaeff5"]
+      },
+      "steel-border": {
+        "role": "neutral",
+        "displayName": "Steel Border",
+        "canonical": "#2b3441",
+        "tonalRamp": ["#0e1217", "#262c35", "#404854", "#5d6775", "#7c8796", "#9fa9b7", "#c3cbd7", "#eaeff7"]
+      },
+      "silver": {
+        "role": "neutral",
+        "displayName": "Silver",
+        "canonical": "#e6edf3",
+        "tonalRamp": ["#101214", "#282c2f", "#43484d", "#61676c", "#81878c", "#a3a8ad", "#c6cbcf", "#eceff2"]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#9aa7b4",
+        "tonalRamp": ["#0e1216", "#252c33", "#3f4953", "#5c6873", "#7b8894", "#9ea9b5", "#c2ccd5", "#e9eff6"]
+      },
+      "ember": {
+        "role": "primary",
+        "displayName": "Ember",
+        "canonical": "#ff8a3d",
+        "tonalRamp": ["#290300", "#550d00", "#812300", "#ac3e00", "#d26100", "#ef894a", "#ffb484", "#ffe1c2"]
+      },
+      "ember-contrast": {
+        "role": "on-primary",
+        "displayName": "Ember Contrast",
+        "canonical": "#1a1205",
+        "tonalRamp": ["#15110b", "#302a20", "#4f4639", "#6f6554", "#8f8574", "#b0a697", "#d1c9bd", "#f3eee5"]
+      },
+      "sky-focus": {
+        "role": "secondary",
+        "displayName": "Sky Focus",
+        "canonical": "#7cc4ff",
+        "tonalRamp": ["#001326", "#002e4f", "#044b78", "#206ba1", "#458cc4", "#71aee1", "#a0d1fa", "#d3f3ff"]
+      },
+      "amber-rating": {
+        "role": "tertiary",
+        "displayName": "Amber Rating",
+        "canonical": "#eab308",
+        "tonalRamp": ["#1f0d00", "#432300", "#693d00", "#8e5b00", "#b17c00", "#cfa01f", "#ebc570", "#ffecb7"]
+      },
+      "amber-warning": {
+        "role": "warning",
+        "displayName": "Amber Warning",
+        "canonical": "#e6a23c",
+        "tonalRamp": ["#210b00", "#472000", "#6e3900", "#945500", "#b77600", "#d69b46", "#f1c182", "#ffe9c1"]
+      },
+      "coral-danger": {
+        "role": "error",
+        "displayName": "Coral Danger",
+        "canonical": "#ff6b6b",
+        "tonalRamp": ["#2c0002", "#5b0008", "#89031a", "#b72531", "#de4d50", "#fc7a78", "#ffa8a4", "#ffdad5"]
+      },
+      "green-watched": {
+        "role": "success",
+        "displayName": "Green Watched",
+        "canonical": "#16a34a",
+        "tonalRamp": ["#001a00", "#003a00", "#005b0d", "#007f26", "#10a148", "#59c172", "#91e0a0", "#cbfed3"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Movie and series detail titles; top-level page headings keep the browser default 2rem."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Shelf titles and section headers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, single-line with ellipsis."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Synopses and dialog copy; prose measures cap near 60ch."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Secondary metadata such as year, type, series, artist, and album."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, badges, transcode tags, and job statuses."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "File paths, logs, API keys, and player timecode."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dropdown",
+        "value": "0 4px 20px rgba(0, 0, 0, 0.25)",
+        "purpose": "Dropdown menus and the user menu."
+      },
+      {
+        "name": "modal",
+        "value": "0 12px 32px rgba(0, 0, 0, 0.45)",
+        "purpose": "Modals and dialogs."
+      },
+      {
+        "name": "video-panel",
+        "value": "0 8px 30px rgba(0, 0, 0, 0.5)",
+        "purpose": "Error banners and panels over video."
+      },
+      {
+        "name": "badge",
+        "value": "0 2px 6px rgba(0, 0, 0, 0.4)",
+        "purpose": "Small badges pinned to posters."
+      },
+      {
+        "name": "heavy-modal",
+        "value": "0 16px 40px rgba(0, 0, 0, 0.55)",
+        "purpose": "The heaviest modal, used by plugin configuration."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "ease",
+        "purpose": "Default timing function for hover, color, opacity, and transform transitions."
+      },
+      {
+        "name": "duration-fast",
+        "value": "0.15s",
+        "purpose": "Buttons, cards, nav links, inputs, and menu interactions."
+      },
+      {
+        "name": "duration-chrome",
+        "value": "0.18s",
+        "purpose": "Auto-hiding player and reader chrome fade."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms !important",
+        "purpose": "prefers-reduced-motion clamps animations and transitions to near-zero."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-topbar",
+        "value": "600px"
+      },
+      {
+        "name": "mobile",
+        "value": "720px"
+      },
+      {
+        "name": "full-player",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single ember-filled action a screen exists for: Play, Sign in, Save.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Play</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.4rem; background: #ff8a3d; color: #1a1205; font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.5; border: 0; border-radius: 10px; padding: 0.6rem 1.6rem; cursor: pointer; transition: filter 0.15s ease; } .ds-btn-primary:hover { filter: brightness(1.05); } .ds-btn-primary:active { filter: brightness(0.95); } .ds-btn-primary:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: default; filter: none; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on slate highlight; hover steps down to charcoal instead of brightening.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Add to list</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 0.4rem; background: #1f2630; color: #e6edf3; font-family: inherit; font-size: 1rem; line-height: 1.5; border: 1px solid #2b3441; border-radius: 10px; padding: 0.6rem 1.1rem; cursor: pointer; transition: background 0.15s ease; } .ds-btn-ghost:hover { background: #161b22; } .ds-btn-ghost:active { background: #0e1116; } .ds-btn-ghost:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-btn-ghost:disabled { opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-ghost-icon",
+      "description": "Square ghost button for toolbar and shelf arrow controls.",
+      "html": "<button class=\"ds-btn-icon\" type=\"button\" aria-label=\"Search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"></circle><path d=\"m20 20-3.5-3.5\"></path></svg></button>",
+      "css": ".ds-btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0.6rem; background: #1f2630; color: #e6edf3; border: 1px solid #2b3441; border-radius: 10px; cursor: pointer; transition: background 0.15s ease; } .ds-btn-icon:hover { background: #161b22; } .ds-btn-icon:active { background: #0e1116; } .ds-btn-icon:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-btn-icon:disabled { opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Media Card",
+      "kind": "card",
+      "refersTo": "media-card",
+      "description": "The atom of the product: fixed-ratio poster, single-line title and metadata, progress bar, and badge.",
+      "html": "<article class=\"ds-media-card\"><a class=\"ds-media-card-link\" href=\"#\" aria-label=\"Continue watching Example Movie\"><span class=\"ds-media-card-poster\"><span class=\"ds-media-card-badge\">2</span><span class=\"ds-media-card-progress\"><span style=\"width: 62%\"></span></span></span></a><h3 class=\"ds-media-card-title\"><a href=\"#\">Example Movie</a></h3><p class=\"ds-media-card-subtitle\">2024 · Movie</p></article>",
+      "css": ".ds-media-card { display: flex; flex-direction: column; gap: 0.4rem; width: 180px; font-family: inherit; } .ds-media-card-link { display: block; border-radius: 10px; overflow: hidden; text-decoration: none; transition: filter 0.15s ease; } .ds-media-card-link:hover { filter: brightness(1.08); } .ds-media-card-link:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-media-card-poster { position: relative; display: block; aspect-ratio: 2 / 3; background: #161b22; border: 1px solid #2b3441; border-radius: 10px; overflow: hidden; } .ds-media-card-badge { position: absolute; top: 0.4rem; right: 0.4rem; min-width: 1.35rem; height: 1.35rem; line-height: 1.35rem; padding: 0 0.35rem; border-radius: 999px; background: #ff8a3d; color: #1a1205; font-size: 0.75rem; font-weight: 700; text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); } .ds-media-card-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.2); } .ds-media-card-progress span { display: block; height: 100%; background: #ff8a3d; } .ds-media-card-title { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-media-card-title a { color: inherit; text-decoration: none; } .ds-media-card-title a:hover { color: #ff8a3d; text-decoration: underline; } .ds-media-card-title a:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; border-radius: 2px; } .ds-media-card-subtitle { margin: 0; font-size: 0.8rem; color: #9aa7b4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Auth and setup input on obsidian with a 10px radius.",
+      "html": "<label class=\"ds-field\">Username<input class=\"ds-input\" type=\"text\" placeholder=\"admin\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.3rem; font-family: inherit; font-size: 0.9rem; color: #9aa7b4; } .ds-input { background: #0e1116; color: #e6edf3; border: 1px solid #2b3441; border-radius: 10px; padding: 0.55rem 0.7rem; font: inherit; } .ds-input::placeholder { color: #9aa7b4; } .ds-input:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-input:disabled { opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Dense Input",
+      "kind": "input",
+      "refersTo": "input-dense",
+      "description": "Admin and profile input on slate highlight with a 6px radius for table density.",
+      "html": "<input class=\"ds-input-dense\" type=\"text\" placeholder=\"Search\" aria-label=\"Search\" />",
+      "css": ".ds-input-dense { background: #1f2630; color: #e6edf3; border: 1px solid #2b3441; border-radius: 6px; padding: 0.45rem 0.6rem; font: inherit; } .ds-input-dense::placeholder { color: #9aa7b4; } .ds-input-dense:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-input-dense:disabled { opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill carrying a status word such as direct_play, hw, or queued; never an action.",
+      "html": "<span class=\"ds-chip\">direct_play</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; font-family: inherit; font-size: 0.75rem; line-height: 1.2; color: #e6edf3; background: #1f2630; border: 1px solid #2b3441; border-radius: 999px; padding: 0 0.5rem; }"
+    },
+    {
+      "name": "Navigation Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Topbar link: muted at rest, silver when current.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Example\"><a class=\"ds-nav-link\" href=\"#\">Home</a><a class=\"ds-nav-link ds-nav-link-active\" href=\"#\" aria-current=\"page\">Movies</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 0.6rem; font-family: inherit; font-size: 0.95rem; } .ds-nav-link { display: inline-flex; align-items: center; gap: 0.4rem; color: #9aa7b4; padding: 0.25rem 0.35rem; border-radius: 10px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: color 0.15s ease, background 0.15s ease; } .ds-nav-link:hover { color: #e6edf3; } .ds-nav-link:active { background: #1f2630; } .ds-nav-link:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; } .ds-nav-link-active { color: #e6edf3; font-weight: 600; }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "surface-card",
+      "description": "Static charcoal container with a hairline steel border and 10px radius.",
+      "html": "<section class=\"ds-surface-card\"><h2 class=\"ds-surface-card-title\">Recently added</h2><p class=\"ds-surface-card-body\">New movies and shows from the last scan.</p></section>",
+      "css": ".ds-surface-card { background: #161b22; color: #e6edf3; border: 1px solid #2b3441; border-radius: 10px; padding: 1.5rem; font-family: inherit; } .ds-surface-card-title { margin: 0 0 0.75rem; font-size: 1.05rem; font-weight: 600; line-height: 1.25; } .ds-surface-card-body { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #9aa7b4; max-width: 60ch; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hearth Room",
+    "overview": "Hearth is a dark room where the poster is the light source. The interface holds one warm ember (#ff8a3d) against an obsidian canvas (#0e1116) so that cover art, film stills, and album sleeves carry the color while the chrome around them recedes into charcoal. It is a household room, not a control room: someone flops onto the couch, opens a browser, and resumes the thing they were watching last night.\n\nEverything is proportional. Type, spacing, card widths, and hit targets are in `rem`, so raising the root font size scales the whole room instead of breaking it. Motion is short and functional (0.15s ease, with 0.18s for auto-hiding chrome) and collapses to near-zero under `prefers-reduced-motion`.\n\nThe system is dark-only by construction (`color-scheme: dark`) and has no separate 10-foot or TV mode (ADR 078). Standard Tab order and a sky-blue focus ring serve every viewport.",
+    "keyCharacteristics": [
+      "Obsidian canvas, charcoal surfaces, hairline steel borders — no light panels.",
+      "One ember accent for primary action and playback progress; everything else neutral.",
+      "Poster-first hierarchy with fixed 2:3, 16:9, and 1:1 media ratios.",
+      "Horizontal scroll-snap shelves for unfinished media; vertical grids for browsing.",
+      "Sky-blue 3px focus ring on interactive elements, with ember variants inside immersive player chrome.",
+      "Shadows are sparse and dark, used only to lift menus, modals, and player panels."
+    ],
+    "rules": [
+      {
+        "name": "The Poster Is the Light Rule",
+        "body": "Surfaces stay inside #0e1116 to #1f2630. If a new screen needs emphasis, add artwork, weight, or spacing — never a lighter panel or a saturated fill that competes with a poster.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ember Rule",
+        "body": "Ember marks one primary action per view, plus progress fills and the wordmark. A second ember button on the same screen means one of them is a ghost.",
+        "section": "colors"
+      },
+      {
+        "name": "The Border-Not-Shadow Rule",
+        "body": "A static container gets a 1px #2b3441 border. If it needs a shadow to read as separate, it should be a floating layer instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every surface within #0e1116 to #1f2630 and let artwork supply the color.",
+      "Do use `var(--radius)` (10px) for cards, buttons, inputs, and posters so a token change moves the whole system.",
+      "Do give interactive elements the 3px `#7cc4ff` focus ring at 2px offset by default, and keep focus visible inside auto-hiding chrome.",
+      "Do size in `rem` so the layout scales with the root font size.",
+      "Do keep card titles and metadata on one ellipsized line; shelf rhythm depends on uniform card heights.",
+      "Do express hover as `brightness(1.05–1.08)` or a step down the neutral ramp, never as a new hue.",
+      "Do respect `prefers-reduced-motion` by clamping transitions and animations to 0.01ms."
+    ],
+    "donts": [
+      "Don't introduce a light theme, white panels, or `color-scheme: light`; the system is dark-only.",
+      "Don't put two ember-filled buttons in one view, or use ember for body text and large fills.",
+      "Don't use sky focus blue as a decorative accent, link color, or fill.",
+      "Don't add shadows to inline content or cards at rest; use the steel border and tonal ramp.",
+      "Don't fill a destructive action with solid red; coral text on a tinted hover is the established pattern.",
+      "Don't introduce webfonts or a second display family; the system stack is the brand voice.",
+      "Don't reintroduce a 10-foot/TV mode or spatial-navigation layer (ADR 078)."
+    ]
+  }
+}
