@@ -128,7 +128,7 @@
 
 	input:not([type='checkbox']) {
 		background: var(--bg);
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-control);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.7rem;
 		color: var(--text);

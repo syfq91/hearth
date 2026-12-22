@@ -289,7 +289,6 @@
 		border: 1px solid rgba(255, 255, 255, 0.4);
 		background: rgba(0, 0, 0, 0.55);
 		color: #ffffff;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 		cursor: pointer;
 		transition:
 			background 0.15s ease,

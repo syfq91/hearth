@@ -601,7 +601,7 @@
 		height: 8px;
 		background: var(--success);
 		border-radius: 50%;
-		box-shadow: 0 0 8px #22c55e;
+		box-shadow: none;
 		display: inline-block;
 	}
 
@@ -725,7 +725,7 @@
 	.search-box input {
 		width: 100%;
 		background: var(--surface-2);
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-control);
 		border-radius: 6px;
 		padding: 0.35rem 1.8rem 0.35rem 2rem;
 		color: var(--text);
@@ -734,7 +734,6 @@
 
 	.search-box input:focus {
 		border-color: var(--accent);
-		outline: none;
 	}
 
 	.clear-search {
@@ -769,7 +768,7 @@
 
 	.select-label select {
 		background: var(--surface-2);
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-control);
 		border-radius: 6px;
 		padding: 0.3rem 0.55rem;
 		color: var(--text);
@@ -778,7 +777,6 @@
 
 	.select-label select:focus {
 		border-color: var(--accent);
-		outline: none;
 	}
 
 	.bulk-expand {

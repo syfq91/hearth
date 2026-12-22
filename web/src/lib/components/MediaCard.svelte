@@ -318,7 +318,6 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 		z-index: 2;
 	}
 
