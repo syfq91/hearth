@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T00:52:08Z",
+  "generatedAt": "2026-12-22T04:15:00Z",
   "title": "Design System: Hearth",
   "extensions": {
     "colorMeta": {
@@ -79,8 +79,8 @@
       "green-watched": {
         "role": "success",
         "displayName": "Green Watched",
-        "canonical": "#16a34a",
-        "tonalRamp": ["#001a00", "#003a00", "#005b0d", "#007f26", "#10a148", "#59c172", "#91e0a0", "#cbfed3"]
+        "canonical": "#15803d",
+        "tonalRamp": ["#001a00", "#003a00", "#005b0d", "#15803d", "#10a148", "#59c172", "#91e0a0", "#cbfed3"]
       }
     },
     "typographyMeta": {
@@ -158,8 +158,8 @@
       },
       {
         "name": "reduced-motion",
-        "value": "0.01ms !important",
-        "purpose": "prefers-reduced-motion clamps animations and transitions to near-zero."
+        "value": "0.01ms animations, 120ms opacity/color transitions",
+        "purpose": "prefers-reduced-motion clamps animations to near-zero while preserving subtle opacity and color feedback."
       }
     ],
     "breakpoints": [
@@ -286,7 +286,7 @@
       "Do size in `rem` so the layout scales with the root font size.",
       "Do keep card titles and metadata on one ellipsized line; shelf rhythm depends on uniform card heights.",
       "Do express hover as `brightness(1.05–1.08)` or a step down the neutral ramp, never as a new hue.",
-      "Do respect `prefers-reduced-motion` by clamping transitions and animations to 0.01ms."
+      "Do respect `prefers-reduced-motion` by clamping animations to 0.01ms and limiting transitions to subtle opacity/color cues (120ms)."
     ],
     "donts": [
       "Don't introduce a light theme, white panels, or `color-scheme: light`; the system is dark-only.",
