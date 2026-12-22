@@ -127,6 +127,14 @@ test('resume picks up where playback stopped', async ({ page, request }) => {
 
 	await openMovieDetail(page);
 	const detailUrl = page.url();
+	// Earlier specs (e.g. home-overlay) may leave the shared movie marked
+	// watched, which intentionally disables Resume.
+	const itemId = new URL(detailUrl).pathname.split('/').pop()!;
+	await request.post(`/api/v1/items/${itemId}/watched`, {
+		headers: { Authorization: `Bearer ${pair.access_token}` },
+		data: { watched: false }
+	});
+	await page.reload();
 	await page.getByRole('link', { name: /^(Play|Resume)$/ }).click();
 
 	const video = page.locator('video');

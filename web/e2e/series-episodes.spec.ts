@@ -59,7 +59,7 @@ test('episode still and title open details, not playback', async ({ page, reques
 	await expect(title).toHaveAttribute('href', /\/episodes\//);
 	await title.click();
 	await expect(page).toHaveURL(/\/episodes\//);
-	await expect(page.getByRole('heading', { level: 1 })).toContainText(EPISODE_TITLE);
+	await expect(page.locator('.subtitle')).toContainText(EPISODE_TITLE);
 });
 
 test('a late next-episode lookup cannot show the previous episode prompt', async ({

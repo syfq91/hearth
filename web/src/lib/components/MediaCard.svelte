@@ -263,9 +263,11 @@
 				<a class="text-link" href={withLib(`/episodes/${item.id}`)}>{seriesTitle ?? item.title}</a>
 			{/if}
 		</svelte:element>
-		<p class="subtitle">
-			<a class="text-link" href={withLib(`/episodes/${item.id}`)}>{episodeLabel}</a>
-		</p>
+		{#if seriesTitle || episodeLabel !== item.title}
+			<p class="subtitle">
+				<a class="text-link" href={withLib(`/episodes/${item.id}`)}>{episodeLabel}</a>
+			</p>
+		{/if}
 	{:else}
 		<svelte:element this={`h${level}`} class="title">
 			<a class="text-link" href={withLib(detailHref(item as S['ItemSummary']))}>{item.title}</a>
