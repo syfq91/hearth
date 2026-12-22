@@ -240,6 +240,17 @@
 		}
 	}
 
+	async function leaveReader(fallbackHref?: string): Promise<void> {
+		await sync?.flush();
+		if (fallbackHref) {
+			await goto(fallbackHref);
+		} else if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+		} else {
+			await goto(`/books/${data.book.id}`);
+		}
+	}
+
 	$effect(() => {
 		const onFsChange = () => {
 			isNativeFullscreen = Boolean(document.fullscreenElement);
@@ -249,7 +260,7 @@
 			if (tocOpen || settingsOpen || comicSettingsOpen) {
 				closeHeaderMenus();
 			} else if (!document.fullscreenElement) {
-				void goto(`/books/${data.book.id}`);
+				void leaveReader(`/books/${data.book.id}`);
 			}
 		};
 		// ActivityBridge owns reveal/re-arm; this only closes popovers on an
@@ -283,10 +294,8 @@
 				href={`/books/${data.book.id}`}
 				class="back-btn"
 				onclick={(event) => {
-					if (typeof window !== 'undefined' && window.history.length > 1) {
-						event.preventDefault();
-						window.history.back();
-					}
+					event.preventDefault();
+					void leaveReader();
 				}}
 				aria-label="Back"
 				title="Back"

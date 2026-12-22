@@ -150,6 +150,7 @@ To guarantee instantaneous page flips without network lag:
 
 - **Page Turn Debounce**: Debounce `PUT /api/v1/books/{id}/progress` by **1500 ms** to prevent hammering the server during rapid page skimming.
 - **Immediate Sync on Exit**:
+  - In-app exit controls (Back button and `Escape`) await `ProgressSync.flush()` before navigating away, flushing any pending debounced update and waiting for any in-flight `PUT /api/v1/books/{id}/progress` so the destination shelf reflects the final reading state immediately.
   - Listen to `visibilitychange` (`document.visibilityState === "hidden"`) and `pagehide`.
   - Flush pending progress immediately without waiting for the debounce timer via `fetch(..., { keepalive: true })` carrying the `Authorization: Bearer` header. `navigator.sendBeacon` cannot set that header, and the progress endpoint accepts no query/body token (it is bearer-only), so beacons cannot be used here.
 

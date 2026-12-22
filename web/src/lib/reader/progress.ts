@@ -5,7 +5,7 @@
  * by 1500ms, and flush immediately on `visibilitychange`/`pagehide` using a
  * keepalive request so a closed tab still lands its last locator.
  */
-import { api, getAccessToken } from '../api/client';
+import { api, getAccessToken } from '../api/client.ts';
 
 const DEBOUNCE_MS = 1500;
 
@@ -19,6 +19,7 @@ export class ProgressSync {
 	#bookId: string;
 	#timer: ReturnType<typeof setTimeout> | null = null;
 	#pending: ProgressState | null = null;
+	#inFlight: Promise<void> | null = null;
 	#flushHandler = () => this.#flush(true);
 	#deviceName: string;
 
@@ -36,9 +37,20 @@ export class ProgressSync {
 		this.#timer = setTimeout(() => this.#flush(false), DEBOUNCE_MS);
 	}
 
-	#flush(immediate: boolean): void {
+	/**
+	 * Flush any pending or in-flight progress update and wait for it to settle.
+	 * Call before navigating away so the destination shelf sees the final state.
+	 */
+	async flush(): Promise<void> {
+		const request = this.#flush(false);
+		if (request) {
+			await request;
+		}
+	}
+
+	#flush(immediate: boolean): Promise<void> | null {
 		const state = this.#pending;
-		if (!state) return;
+		if (!state) return this.#inFlight;
 		this.#pending = null;
 		if (this.#timer) {
 			clearTimeout(this.#timer);
@@ -66,15 +78,23 @@ export class ProgressSync {
 				body: JSON.stringify(payload),
 				keepalive: true
 			}).catch(() => {});
-			return;
+			return this.#inFlight;
 		}
-		void api
+		const current = api
 			.put(`/books/${this.#bookId}/progress`, {
 				body: payload
 			})
+			.then(() => {})
 			.catch(() => {
 				/* progress is best-effort */
+			})
+			.finally(() => {
+				if (this.#inFlight === current) {
+					this.#inFlight = null;
+				}
 			});
+		this.#inFlight = current;
+		return current;
 	}
 
 	dispose(): void {

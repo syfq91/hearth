@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import {
 		ArrowLeft,
 		Play,
@@ -797,10 +798,13 @@
 			<a
 				href="/"
 				class="back-btn"
-				onclick={(e) => {
+				onclick={async (e) => {
+					e.preventDefault();
+					await controller.report('stopped');
 					if (typeof window !== 'undefined' && window.history.length > 1) {
-						e.preventDefault();
 						window.history.back();
+					} else {
+						await goto('/');
 					}
 				}}
 				aria-label="Home"

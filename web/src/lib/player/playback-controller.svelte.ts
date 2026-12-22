@@ -96,6 +96,7 @@ export class PlaybackController {
 	private forceBurnIn = false;
 	private resumePositionMs = 0;
 	private lastReportWallMs = 0;
+	private stoppedSent = false;
 	private destroyed = false;
 	private startGeneration = 0;
 	private triedVttFallbackFor = new Set<string>();
@@ -360,15 +361,21 @@ export class PlaybackController {
 				if (paused) {
 					this.subtitleManager?.renderManualFrame(true);
 					void this.report('paused');
+				} else {
+					this.stoppedSent = false;
 				}
 			},
 			onSeeked: () => {
 				this.nowMs = Date.now();
+				this.stoppedSent = false;
 				this.subtitleManager?.renderManualFrame(true);
 			},
 			onEnded: () => {
-				void this.report('stopped');
-				this.onEnded?.();
+				// Wait for the final progress report before invoking onEnded so
+				// leaving immediately to Home sees the updated watched state.
+				void this.report('stopped').finally(() => {
+					if (!this.destroyed) this.onEnded?.();
+				});
 			},
 			onProgress: () => this.updateBufferedRanges(),
 			onStats: (stats) => {
@@ -682,6 +689,11 @@ export class PlaybackController {
 
 	public async report(state: 'playing' | 'paused' | 'stopped'): Promise<void> {
 		if (!this.videoEl || this.destroyed) return;
+		if (state === 'stopped') {
+			this.stoppedSent = true;
+		} else {
+			this.stoppedSent = false;
+		}
 		const cur = this.videoEl.currentTime ?? 0;
 		const dur = this.mediaDurationRaw;
 		const position_ms = Math.max(0, Math.floor(cur * 1000));
@@ -709,9 +721,11 @@ export class PlaybackController {
 	}
 
 	public destroy(): void {
+		if (!this.destroyed && !this.stoppedSent) {
+			void this.report('stopped');
+		}
 		this.destroyed = true;
 		++this.startGeneration;
-		void this.report('stopped');
 		this.stopActiveSession();
 		this.adapter?.destroy();
 		this.adapter = null;
