@@ -203,7 +203,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 0.15rem 0.5rem;
 		border-radius: 999px;
@@ -288,7 +288,7 @@
 	}
 
 	.chip {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: 999px;

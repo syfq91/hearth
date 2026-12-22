@@ -677,7 +677,7 @@
 	}
 
 	.counter-badge {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 0.05rem 0.4rem;
 		border-radius: 999px;
@@ -951,7 +951,7 @@
 
 	.level-chip {
 		display: inline-block;
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 0.08rem 0.4rem;
 		border-radius: 4px;
@@ -995,7 +995,7 @@
 		color: var(--muted);
 		border-radius: 4px;
 		padding: 0.08rem 0.45rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 	}
 
 	.col-msg {
@@ -1022,7 +1022,7 @@
 	}
 
 	.extra-item {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		background: rgba(255, 255, 255, 0.06);
 		padding: 0.05rem 0.35rem;
 		border-radius: 3px;
@@ -1127,7 +1127,7 @@
 
 	.extra-heading {
 		color: var(--muted);
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 	}

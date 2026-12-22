@@ -464,7 +464,7 @@
 		align-self: stretch;
 		flex-shrink: 0;
 		padding: 0.1rem 0.75rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.2;
 		container-type: inline-size;
 	}

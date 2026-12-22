@@ -377,7 +377,7 @@
 	}
 
 	.status-badge {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		padding: 0.15rem 0.55rem;
 		border-radius: 999px;
 		font-weight: 600;

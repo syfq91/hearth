@@ -168,7 +168,7 @@
 
 	.chip {
 		display: inline-block;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		background: var(--surface-2);
 		border: 1px solid var(--border);
 		border-radius: 999px;

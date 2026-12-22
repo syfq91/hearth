@@ -399,7 +399,7 @@
 		background: var(--surface-2);
 		color: var(--text);
 		border: 1px solid var(--border);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		min-width: 1.35rem;
 		height: 1.35rem;
