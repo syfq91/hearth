@@ -467,4 +467,16 @@
 	.muted {
 		color: var(--muted);
 	}
+
+	@media (pointer: coarse) {
+		.close-btn,
+		.open-btn,
+		.nav-btn {
+			min-width: 2.75rem;
+			min-height: 2.75rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+	}
 </style>

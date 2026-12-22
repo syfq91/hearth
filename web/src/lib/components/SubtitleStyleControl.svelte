@@ -241,6 +241,13 @@
 		background: var(--surface-2);
 	}
 
+	@media (pointer: coarse) {
+		.close-btn {
+			min-width: 2.75rem;
+			min-height: 2.75rem;
+		}
+	}
+
 	.preview {
 		background: linear-gradient(135deg, #1b2230 0%, #0d1117 100%);
 		border: 1px solid var(--border);

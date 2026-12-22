@@ -779,4 +779,18 @@
 			padding: 0.35rem;
 		}
 	}
+
+	@media (pointer: coarse) {
+		.icon-btn {
+			min-width: 2.75rem;
+			min-height: 2.75rem;
+		}
+
+		.topbar nav a,
+		.topbar .nav-dropdown-btn {
+			min-height: 2.75rem;
+			min-width: 2.75rem;
+			justify-content: center;
+		}
+	}
 </style>
