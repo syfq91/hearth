@@ -842,7 +842,7 @@
 
 	.chip-warn {
 		background: rgba(245, 158, 11, 0.15);
-		color: #f59e0b;
+		color: var(--warning);
 		border: 1px solid rgba(245, 158, 11, 0.35);
 	}
 
@@ -852,7 +852,7 @@
 
 	/* Main Log Container */
 	.log-container {
-		background: #090c10;
+		background: var(--bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		overflow: hidden;
@@ -899,7 +899,7 @@
 	}
 
 	.log-row.lvl-warn {
-		border-left: 3px solid #f59e0b;
+		border-left: 3px solid var(--warning);
 		background: rgba(245, 158, 11, 0.03);
 	}
 
@@ -968,7 +968,7 @@
 
 	.level-chip.warning {
 		background: rgba(245, 158, 11, 0.18);
-		color: #f59e0b;
+		color: var(--warning);
 		border: 1px solid var(--warning);
 	}
 
@@ -1038,7 +1038,7 @@
 	}
 
 	.status-4xx {
-		color: #f59e0b;
+		color: var(--warning);
 	}
 
 	.status-5xx {
@@ -1139,7 +1139,7 @@
 	.code-box {
 		margin: 0;
 		padding: 0.6rem 0.8rem;
-		background: #0d1117;
+		background: var(--bg);
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 6px;
 		color: var(--text);
@@ -1151,8 +1151,8 @@
 	}
 
 	.exc-box {
-		color: #ff9494;
-		background: #180d0d;
+		color: var(--danger);
+		background: color-mix(in srgb, var(--danger) 10%, var(--bg));
 		border-color: rgba(255, 107, 107, 0.2);
 	}
 

@@ -209,14 +209,14 @@
 		border-radius: 999px;
 		background: rgba(34, 197, 94, 0.22);
 		border: 1px solid rgba(34, 197, 94, 0.5);
-		color: #bbf7d0;
+		color: var(--success);
 		white-space: nowrap;
 	}
 
 	.state-badge.paused {
 		background: rgba(234, 179, 8, 0.22);
 		border-color: rgba(234, 179, 8, 0.5);
-		color: #fef08a;
+		color: var(--rating);
 	}
 
 	.bottom-row {

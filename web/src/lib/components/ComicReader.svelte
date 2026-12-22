@@ -512,7 +512,7 @@
 	.banner {
 		background: rgba(220, 38, 38, 0.15);
 		border: 1px solid rgba(220, 38, 38, 0.4);
-		color: #fca5a5;
+		color: var(--danger);
 		padding: 1rem 1.5rem;
 		border-radius: var(--radius);
 	}

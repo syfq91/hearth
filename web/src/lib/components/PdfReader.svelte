@@ -225,15 +225,15 @@
 		gap: 1rem;
 		position: sticky;
 		bottom: 0;
-		background: var(--surface, #161b22);
+		background: var(--surface);
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius);
 	}
 
 	.toolbar button {
-		background: var(--surface-dim, #0e1116);
+		background: var(--bg);
 		color: inherit;
-		border: 1px solid var(--outline, #2b3441);
+		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.75rem;
 		cursor: pointer;
