@@ -60,6 +60,8 @@ def _start_container(name: str, volume: str, media_root: str) -> str:
         name,
         "--read-only",
         "--tmpfs",
+        "/data:size=64m,mode=1777",
+        "--tmpfs",
         "/transcode:size=64m,mode=1777",
         "--tmpfs",
         "/tmp:size=16m",

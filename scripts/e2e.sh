@@ -34,6 +34,10 @@ chmod 0777 "$CONFIG_DIR"
 # see the same transcode directory (a per-container tmpfs would hide them).
 TRANSCODE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-transcode.XXXXXX")"
 chmod 0777 "$TRANSCODE_DIR"
+# Caches, trickplay and backups live under /data and are shared by API and
+# worker. It is a real directory for the same uid-1000 reason as /config.
+DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-data.XXXXXX")"
+chmod 0777 "$DATA_DIR"
 
 log() { echo "e2e: $*" >&2; }
 
@@ -52,9 +56,9 @@ _cleanup() {
 	# real test result. Remove the tree as root inside a throwaway container,
 	# then best-effort remove the (now empty) dir from the host. Cleanup must
 	# never fail the job: keep the original exit status.
-	docker run --rm --user root -v "$CONFIG_DIR:/config" -v "$TRANSCODE_DIR:/transcode" "$IMAGE" \
-		find /config /transcode -mindepth 1 -delete >/dev/null 2>&1 || true
-	rm -rf "$CONFIG_DIR" "$TRANSCODE_DIR" 2>/dev/null || true
+	docker run --rm --user root -v "$CONFIG_DIR:/config" -v "$DATA_DIR:/data" -v "$TRANSCODE_DIR:/transcode" "$IMAGE" \
+		find /config /data /transcode -mindepth 1 -delete >/dev/null 2>&1 || true
+	rm -rf "$CONFIG_DIR" "$DATA_DIR" "$TRANSCODE_DIR" 2>/dev/null || true
 	exit "$status"
 }
 trap _cleanup EXIT
@@ -68,6 +72,7 @@ common_args=(
 	--read-only
 	--tmpfs "/tmp:size=64m"
 	-v "$CONFIG_DIR:/config"
+	-v "$DATA_DIR:/data"
 	-v "$TRANSCODE_DIR:/transcode"
 	-v "$FIXTURES:/media:ro"
 	-e "HEARTH_SECRET_KEY=$SECRET_KEY"

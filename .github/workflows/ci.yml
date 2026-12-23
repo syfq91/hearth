@@ -137,6 +137,7 @@ jobs:
           docker run -d --name hearth-ci \
             --read-only \
             --tmpfs /config:size=64m,mode=1777 \
+            --tmpfs /data:size=64m,mode=1777 \
             --tmpfs /transcode:size=1g,mode=1777 \
             --tmpfs /tmp:size=64m \
             -p 8000:8000 \
