@@ -132,12 +132,12 @@ async def trickplay_generate_job(context: JobContext) -> dict[str, Any]:
             return {"status": "frame_cap", "file_id": file_id, "frames": frames}
 
         target = sprite_dir(
-            settings.transcode_dir,
+            settings.trickplay_root,
             file_id,
             partial_hash,
             interval,
         )
-        sprite_root = settings.transcode_dir / "trickplay"
+        sprite_root = settings.trickplay_root
         if not is_within(sprite_root, target):
             return {"status": "invalid_target", "file_id": file_id}
         sprite_path = target / "sprite.jpg"

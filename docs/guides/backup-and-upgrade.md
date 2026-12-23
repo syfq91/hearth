@@ -15,11 +15,14 @@ creation metadata). Through the database it therefore carries:
 - Administrative settings and library configurations.
 - User accounts, watch history, reading progress, and scrobble/plugin credentials stored in the database.
 
-Note: Media files, cached transcode chunks (`/transcode`), cached artwork,
-installed plugin files (`/config/plugins`), and the generated signing secret
+Note: Media files, cached transcode chunks (`/transcode`), cached artwork and
+comic pages (`/data/cache`), trickplay sprites (`/data/trickplay`), installed
+plugin files (`/config/plugins`), and the generated signing secret
 (`/config/secret_key`) are **not** bundled in the backup archive. Back up
 `/config/secret_key` alongside the archive: without it, existing sessions and
 media URLs become invalid after a restore (see [Configuration](configuration.md)).
+In the Compose deployment, back up the `/config` volume only; `/data` holds
+disposable caches and backup archives, and `/transcode` is tmpfs.
 
 ### Method A: Admin Web UI & REST API
 
@@ -34,13 +37,13 @@ curl -X POST http://localhost:8000/api/v1/admin/backup \
 
 Inside the container or via Docker Compose:
 ```bash
-docker compose -f docker/compose.yaml exec hearth hearth backup --output /config/backups/hearth-backup.tar.gz
+docker compose -f docker/compose.yaml exec hearth hearth backup --output /data/backups/hearth-backup.tar.gz
 ```
 
 ### Automated Nightly Backups (Cron Example)
 
 ```bash
-0 3 * * * docker compose -f /opt/hearth/docker/compose.yaml exec -T hearth hearth backup --output /config/backups/daily.tar.gz
+0 3 * * * docker compose -f /opt/hearth/docker/compose.yaml exec -T hearth hearth backup --output /data/backups/daily.tar.gz
 ```
 
 ---

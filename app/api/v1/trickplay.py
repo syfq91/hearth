@@ -43,8 +43,8 @@ async def trickplay_sprite(
         raise NotFoundError("Trickplay sprite not found", code="trickplay_not_found")
 
     media_file = await load_accessible_file(session, viewer, file_id)
-    sprite_root = settings.transcode_dir / "trickplay"
-    target = sprite_dir(settings.transcode_dir, file_id, media_file.partial_hash, interval)
+    sprite_root = settings.trickplay_root
+    target = sprite_dir(sprite_root, file_id, media_file.partial_hash, interval)
     if not is_within(sprite_root, target):
         raise NotFoundError("Trickplay sprite not found", code="trickplay_not_found")
 

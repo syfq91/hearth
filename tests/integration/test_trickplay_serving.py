@@ -77,7 +77,7 @@ async def _seed_item(
         session.add(media_file)
         await session.commit()
 
-        target = sprite_dir(settings.transcode_dir, media_file.id, digest, INTERVAL)
+        target = sprite_dir(settings.trickplay_root, media_file.id, digest, INTERVAL)
         target.mkdir(parents=True, exist_ok=True)
         (target / "sprite.jpg").write_bytes(b"JPEGDATA")
         return item.id, media_file.id
@@ -154,5 +154,5 @@ async def test_sprite_not_found_when_disabled_or_missing(
     )
     assert wrong_interval.status_code == 404
 
-    target = sprite_dir(db_settings.transcode_dir, file_id, "a" * 40, INTERVAL)
-    assert target.parent.parent == db_settings.transcode_dir / "trickplay"
+    target = sprite_dir(db_settings.trickplay_root, file_id, "a" * 40, INTERVAL)
+    assert target.parent.parent == db_settings.trickplay_root

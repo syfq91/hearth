@@ -36,7 +36,7 @@ def create_backup(settings: Settings, destination_path: Path | None = None) -> P
         target_path.parent.mkdir(parents=True, exist_ok=True)
     else:
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        backups_dir = settings.data_dir / "backups"
+        backups_dir = settings.backups_dir
         backups_dir.mkdir(parents=True, exist_ok=True)
         target_path = backups_dir / f"hearth_backup_{timestamp}.tar.gz"
 

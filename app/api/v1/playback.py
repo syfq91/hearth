@@ -1151,7 +1151,7 @@ def _trickplay_target(settings: Settings, media_file: MediaFile) -> Path | None:
     if frames <= 0:
         return None
     return sprite_dir(
-        settings.transcode_dir,
+        settings.trickplay_root,
         media_file.id,
         media_file.partial_hash,
         settings.trickplay_interval_seconds,

@@ -104,7 +104,7 @@ async def test_job_skips_when_disk_budget_is_exceeded(
     settings = db_settings.model_copy(
         update={"transcode_dir": tmp_path / "transcode", "trickplay_disk_budget_mb": 16}
     )
-    sprite_root = settings.transcode_dir / "trickplay"
+    sprite_root = settings.trickplay_root
     sprite_root.mkdir(parents=True)
     with (sprite_root / "large.bin").open("wb") as handle:
         handle.truncate(17 * 1024 * 1024)

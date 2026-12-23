@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     # Filesystem directories
     data_dir: Path = Path("/config")
     transcode_dir: Path = Path("/transcode")
+    trickplay_dir: Path | None = None
+    backup_dir: Path | None = None
     media_dir: Path = Path("/media")
     db_path: Path = Path("/config/hearth.db")
     db_pool_size: int = 5
@@ -68,7 +70,7 @@ class Settings(BaseSettings):
     transcode_capability_probe_retry_delay_seconds: float = 5.0
 
     # Trickplay sprites. Opt-in: generation is lazy and bounded because it
-    # spends CPU and scratch disk on demand.
+    # spends CPU and cache disk on demand.
     trickplay_enabled: bool = False
     trickplay_interval_seconds: int = Field(default=10, ge=1, le=120)
     trickplay_max_frames: int = Field(default=100, ge=1, le=1000)
@@ -168,8 +170,9 @@ class Settings(BaseSettings):
     openlibrary_covers_base_url: str = "https://covers.openlibrary.org"
     google_books_base_url: str = "https://www.googleapis.com/books/v1"
 
-    # Images
+    # Images and comic pages
     image_cache_dir: Path | None = None
+    comic_cache_dir: Path | None = None
     image_download_timeout_seconds: float = 20.0
     image_max_download_bytes: int = 20 * 1024 * 1024
     image_variant_quality: int = 82
@@ -198,9 +201,19 @@ class Settings(BaseSettings):
         return self.image_cache_dir or (self.data_dir / "cache" / "images")
 
     @property
-    def comic_cache_dir(self) -> Path:
+    def comics_dir(self) -> Path:
         """Root directory for extracted and resized comic pages."""
-        return self.data_dir / "cache" / "comics"
+        return self.comic_cache_dir or (self.data_dir / "cache" / "comics")
+
+    @property
+    def trickplay_root(self) -> Path:
+        """Root directory for trickplay sprites."""
+        return self.trickplay_dir or (self.transcode_dir / "trickplay")
+
+    @property
+    def backups_dir(self) -> Path:
+        """Default directory for generated backup archives."""
+        return self.backup_dir or (self.data_dir / "backups")
 
     @property
     def user_plugins_dir(self) -> Path:

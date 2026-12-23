@@ -39,7 +39,7 @@ Local setup, command list, and generated-artifact workflow:
 
 - The container runs as UID/GID 1000 with a read-only root filesystem, dropped
   capabilities, `no-new-privileges`, read-only `/media`, and writable `/config`
-  only. Do not weaken these defaults.
+  and `/data` only. Do not weaken these defaults.
 - Secrets never go in the repository, logs, or API responses. The app persists
   or derives keys; tests pass an explicit `secret_key`.
 - Media tokens are scoped, short-lived, and accepted only as media credentials,

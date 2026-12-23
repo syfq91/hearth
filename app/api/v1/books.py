@@ -639,7 +639,7 @@ async def get_comic_page(
         raise NotFoundError("Comic file missing on disk", code="file_not_found")
 
     # Cache file path
-    cache_dir = settings.comic_cache_dir / book_id
+    cache_dir = settings.comics_dir / book_id
     await asyncio.to_thread(cache_dir.mkdir, parents=True, exist_ok=True)
     cache_file = (
         cache_dir / f"p{page_number}_w{width}.jpg"

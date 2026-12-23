@@ -18,10 +18,10 @@ def test_cache_key_uses_hash_and_interval() -> None:
 
 
 def test_sprite_dir_sanitizes_identifiers() -> None:
-    root = Path("/transcode")
+    root = Path("/transcode/trickplay")
     first = sprite_dir(root, "file-1", "b" * 40, 10)
     second = sprite_dir(root, "../file-1", "b" * 40, 10)
-    assert first == root / "trickplay" / "file-1" / f"{'b' * 40}-10s"
+    assert first == root / "file-1" / f"{'b' * 40}-10s"
     assert second == first
     assert is_within(root, first)
 

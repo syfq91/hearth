@@ -179,13 +179,14 @@ so they cannot reach the JSON read or management endpoints.
 `Settings` is loaded once per process from `HEARTH_*` variables (optionally a
 `.env` file) and cached. The app factory accepts explicit settings so tests use
 temporary paths. Defaults assume the container filesystem contract:
-`/config` persistent, `/transcode` tmpfs, `/media` read-only, and
-`/dev/dri/renderD128` optional.
+`/config` persistent, `/data` persistent caches, `/transcode` tmpfs, `/media`
+read-only, and `/dev/dri/renderD128` optional.
 
 ## Security boundaries
 
 - The container runs as UID/GID 1000 with a read-only root filesystem, all
-  Linux capabilities dropped, `no-new-privileges`, and only `/config` writable.
+  Linux capabilities dropped, `no-new-privileges`, and only `/config` and
+  `/data` writable.
 - Media is mounted read-only and every served path is a registered
   `media_file` inside a library root; item and artwork routes return 404 unless
   the caller has a grant (or is an administrator).

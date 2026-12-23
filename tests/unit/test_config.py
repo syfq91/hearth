@@ -1,6 +1,7 @@
 """Unit tests for core configuration settings."""
 
 import os
+from pathlib import Path
 from unittest import mock
 
 from app.core.config import Settings, get_settings
@@ -59,6 +60,31 @@ def test_plugin_directories_overrides() -> None:
     settings = Settings(plugins_dir=custom_user, builtin_plugins_dir=custom_builtin)
     assert settings.user_plugins_dir == custom_user
     assert settings.core_plugins_dir == custom_builtin
+
+
+def test_storage_directories_default_to_data_dir_or_transcode() -> None:
+    """Verify cache and backup directories keep their legacy defaults."""
+    settings = Settings(data_dir=Path("/config"), transcode_dir=Path("/transcode"))
+    assert settings.images_dir == Path("/config/cache/images")
+    assert settings.comics_dir == Path("/config/cache/comics")
+    assert settings.trickplay_root == Path("/transcode/trickplay")
+    assert settings.backups_dir == Path("/config/backups")
+
+
+def test_storage_directories_accept_overrides() -> None:
+    """Verify cache and backup directories can move outside the config volume."""
+    settings = Settings(
+        data_dir=Path("/config"),
+        transcode_dir=Path("/transcode"),
+        image_cache_dir=Path("/data/cache/images"),
+        comic_cache_dir=Path("/data/cache/comics"),
+        trickplay_dir=Path("/data/trickplay"),
+        backup_dir=Path("/data/backups"),
+    )
+    assert settings.images_dir == Path("/data/cache/images")
+    assert settings.comics_dir == Path("/data/cache/comics")
+    assert settings.trickplay_root == Path("/data/trickplay")
+    assert settings.backups_dir == Path("/data/backups")
 
 
 def test_provider_user_agent_tracks_version() -> None:

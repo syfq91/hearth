@@ -64,8 +64,8 @@ RUN sed -i \
 
 RUN groupadd --gid 1000 hearth \
     && useradd --uid 1000 --gid hearth --create-home --shell /usr/sbin/nologin hearth \
-    && mkdir -p /config /transcode \
-    && chown hearth:hearth /config /transcode
+    && mkdir -p /config /data /transcode \
+    && chown hearth:hearth /config /data /transcode
 
 WORKDIR /app
 COPY --from=builder --chown=root:root /app/.venv /app/.venv

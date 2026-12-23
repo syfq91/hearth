@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated [`docs/archive/audits/performance-audit.md`](docs/archive/audits/performance-audit.md) performance review and resolutions log.
 
 ### Changed
+- Compose now mounts a persistent `hearth-data` volume at `/data` and stores trickplay sprites, artwork and comic caches, and generated backup archives there. `/config` stays small for backups, while `/transcode` remains tmpfs (ADR 086). New settings: `HEARTH_TRICKPLAY_DIR`, `HEARTH_COMIC_CACHE_DIR`, and `HEARTH_BACKUP_DIR`.
 - Embedded container font attachments are now extracted in a single `ffmpeg` pass per file with a per-file lock (`ensure_attachments`) and prewarmed alongside embedded subtitles when `POST /api/v1/items/{item_id}/playback-info` returns, replacing parallel per-font `ffmpeg` processes on cold cache.
 - The music player's lyrics button now minimizes to the mini dock and opens lyrics fullscreen over it, with centre-aligned synced and plain lyrics; the full-page player always shows the queue.
 - CBZ/CBR and EPUB reader footers now centre the book title (EPUB: the chapter label, falling back to the book title) between the progress and page counters, hide it when the footer is narrower than 24rem, and use a shorter bar with smaller text.

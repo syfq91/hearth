@@ -105,7 +105,8 @@ Drivers, permissions, render GIDs, and verification commands are covered in the
 - **Back up:** use the `hearth backup` command or
   `POST /api/v1/admin/backup`; see
   [Backup and Upgrade](docs/guides/backup-and-upgrade.md). Back up `/config`, which
-  holds the database and signing secret.
+  holds the database, signing secret, and plugins. `/data` holds disposable
+  caches and backup archives; `/transcode` is tmpfs.
 - **Put it behind TLS:** ready-made Caddy, Traefik, and Nginx examples are in
   [Reverse Proxy](docs/guides/reverse-proxy.md).
 - **Something broken?** Start with [Troubleshooting](docs/guides/troubleshooting.md).

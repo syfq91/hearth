@@ -26,7 +26,7 @@ def cache_key(partial_hash: str | None, interval_seconds: int) -> str:
 def sprite_dir(root: Path, file_id: str, partial_hash: str | None, interval_seconds: int) -> Path:
     """Return the cache directory for one file/hash/interval combination."""
     safe_id = _SAFE_ID.sub("", file_id)[:36] or "unknown"
-    return root / "trickplay" / safe_id / cache_key(partial_hash, interval_seconds)
+    return root / safe_id / cache_key(partial_hash, interval_seconds)
 
 
 def is_within(root: Path, candidate: Path) -> bool:

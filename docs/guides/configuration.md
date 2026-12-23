@@ -9,8 +9,9 @@ In the Compose deployment, the host `.env` file only feeds Compose
 interpolation for the variables `docker/compose.yaml` names: `HEARTH_ENV`,
 `HEARTH_LOG_LEVEL`, `HEARTH_EMBED_WORKER`, `HEARTH_METRICS_ENABLED`,
 `HEARTH_TRUST_PROXY_HEADERS`, `HEARTH_MAX_REQUEST_BODY_BYTES`, the
-`HEARTH_TRICKPLAY_*` variables, and the Compose-only variables listed under
-[Compose-only variables](#compose-only-variables) below. Any other `HEARTH_*`
+`HEARTH_TRICKPLAY_*` variables, `HEARTH_IMAGE_CACHE_DIR`,
+`HEARTH_COMIC_CACHE_DIR`, `HEARTH_BACKUP_DIR`, and the Compose-only variables
+listed under [Compose-only variables](#compose-only-variables) below. Any other `HEARTH_*`
 variable set in that `.env` file is silently ignored by the container; pass it
 with `docker run -e` or add a passthrough line to `compose.yaml` instead.
 
@@ -28,13 +29,16 @@ documents every `HEARTH_*` setting, grouped from everyday to advanced.
 | `HEARTH_HOST` / `HEARTH_PORT` | `0.0.0.0` / `8000` | API bind address (container port; Compose publishes it as `HEARTH_HTTP_PORT`, see below) |
 | `HEARTH_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) |
 | `HEARTH_METRICS_ENABLED` | `false` | Serve Prometheus text at `GET /metrics` (no auth; keep it off proxied/public surfaces) |
-| `HEARTH_DATA_DIR` | `/config` | Persistent application data (artwork cache, secret, plugins). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
+| `HEARTH_DATA_DIR` | `/config` | Persistent application data (secret, plugins, fallback caches and backups). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
 | `HEARTH_IMAGE_CACHE_DIR` | `<data_dir>/cache/images` | Cached artwork originals and variants |
+| `HEARTH_COMIC_CACHE_DIR` | `<data_dir>/cache/comics` | Extracted and resized comic pages |
+| `HEARTH_BACKUP_DIR` | `<data_dir>/backups` | Default directory for generated backup archives |
 | `HEARTH_DB_PATH` | `/config/hearth.db` | SQLite database file (independent of `HEARTH_DATA_DIR`) |
 | `HEARTH_DB_POOL_SIZE` | `5` | SQLite async connection pool size |
 | `HEARTH_DB_MAX_OVERFLOW` | `10` | Maximum overflow connections above pool size |
 | `HEARTH_MEDIA_DIR` | `/media` | Root that library paths are validated against |
 | `HEARTH_TRANSCODE_DIR` | `/transcode` | Scratch space for transcoding sessions (tmpfs in Compose) |
+| `HEARTH_TRICKPLAY_DIR` | `<transcode_dir>/trickplay` | Persistent sprite cache when set; Compose uses `/data/trickplay` |
 | `HEARTH_EMBED_WORKER` | `false` | Run the background worker inside the API process; Compose sets `true` |
 | `HEARTH_CORS_ORIGINS` | `["*"]` | Allowed browser origins for the API |
 | `HEARTH_TRUST_PROXY_HEADERS` | `false` | Honor `X-Forwarded-For`; enable only behind a trusted reverse proxy |
@@ -146,15 +150,17 @@ keys.
 | `HEARTH_TRICKPLAY_INTERVAL_SECONDS` | `10` | Seconds between sprite frames (1-120) |
 | `HEARTH_TRICKPLAY_MAX_FRAMES` | `100` | Maximum frames per sprite (1-1000); longer files are skipped |
 | `HEARTH_TRICKPLAY_CONCURRENCY` | `1` | In-process cap on simultaneous sprite generation (1-4) |
-| `HEARTH_TRICKPLAY_DISK_BUDGET_MB` | `512` | Soft cap on total bytes under `HEARTH_TRANSCODE_DIR/trickplay` before new work (16-8192) |
+| `HEARTH_TRICKPLAY_DISK_BUDGET_MB` | `512` | Soft cap on total bytes under `HEARTH_TRICKPLAY_DIR` before new work (16-8192) |
 | `HEARTH_TRICKPLAY_FRAME_WIDTH` | `320` | Sprite frame width in pixels (64-640) |
 | `HEARTH_TRICKPLAY_FRAME_HEIGHT` | `180` | Sprite frame height in pixels (64-640) |
 | `HEARTH_TRICKPLAY_COLUMNS` | `10` | Sprite grid columns (1-20) |
 
-Sprites live under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/` and are keyed by
-the file's `partial_hash` plus the configured interval. They are regenerated if
-either changes. Generation is a durable `trickplay.generate` job; playback does
-not wait for it, and the plain time tooltip is used until a sprite exists.
+Sprites live under `HEARTH_TRICKPLAY_DIR/{file_id}/` and are keyed by the
+file's `partial_hash` plus the configured interval. They are regenerated if
+either changes. In Compose, `HEARTH_TRICKPLAY_DIR` defaults to `/data/trickplay`
+on the persistent `hearth-data` volume, so sprites survive restarts without
+enlarging `/config`. Generation is a durable `trickplay.generate` job; playback
+does not wait for it, and the plain time tooltip is used until a sprite exists.
 
 Session caps and the idle timeout can also be adjusted at runtime from
 **Admin → Transcoding**. Runtime changes are not written to disk and reset when
@@ -248,8 +254,9 @@ group. Only these paths are writable:
 
 | Path | Mount | Contents |
 | --- | --- | --- |
-| `/config` | named volume | SQLite database, cached artwork, generated secret, backups |
-| `/transcode` | tmpfs, `size=4g,mode=1777` | In-progress transcode segments and trickplay sprites (safe to lose) |
+| `/config` | named volume `hearth-config` | SQLite database, generated secret, plugins; keep in backups |
+| `/data` | named volume `hearth-data` | Trickplay sprites, artwork/comic caches, backup archives; regenerable or disposable |
+| `/transcode` | tmpfs, `size=4g,mode=1777` | In-progress transcode segments, extracted subtitle/font scratch (safe to lose) |
 | `/tmp` | tmpfs, `size=64m` | Short-lived working files |
 
 Media is mounted read-only. Library paths added in Hearth must resolve inside

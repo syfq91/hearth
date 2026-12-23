@@ -19,6 +19,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 020: OpenAPI Snapshot and Drift Check](#adr-020-openapi-snapshot-and-drift-check)
 - [ADR 035: Developer Test Player Delivery and Scope](#adr-035-developer-test-player-delivery-and-scope)
 - [ADR 070: Move Container Base Image to Debian 13 (Trixie)](#adr-070-move-container-base-image-to-debian-13-trixie)
+- [ADR 086: Persistent Data Volume for Regenerable Caches](#adr-086-persistent-data-volume-for-regenerable-caches)
 
 ### Identity and access
 
@@ -1344,3 +1345,37 @@ Check these before proposing a change in the affected area.
     persisted on a shared device, which is the problem being solved.
   - Always using `sessionStorage` unless remembered: rejected as the default
     because it would change existing behaviour for every household device.
+
+## ADR 086: Persistent Data Volume for Regenerable Caches
+
+- **Date:** 2026-12-23
+- **Status:** Accepted (extends ADR 007 and ADR 077)
+- **Context:**
+  `/config` holds the SQLite database, signing secret and user plugins, and is
+  the folder operators back up. Artwork caches, extracted comic pages,
+  trickplay sprites and generated backup archives also lived under `/config` or
+  the `/transcode` tmpfs. That bloated `/config` backups, and tmpfs wiped
+  trickplay sprites on every restart so they had to be regenerated.
+- **Decision:**
+  - Add a persistent `/data` volume owned by UID/GID 1000. Compose mounts it as
+    `hearth-data` and keeps `/transcode` as tmpfs for active transcode scratch.
+  - Add `HEARTH_TRICKPLAY_DIR`, `HEARTH_COMIC_CACHE_DIR` and
+    `HEARTH_BACKUP_DIR`; `HEARTH_IMAGE_CACHE_DIR` already exists. Compose points
+    them at `/data/trickplay`, `/data/cache/comics`, `/data/backups` and
+    `/data/cache/images`.
+  - Application defaults remain under `data_dir` (and `transcode_dir/trickplay`
+    for trickplay) so non-Compose deployments keep their existing paths. The
+    container image creates `/data` so named-volume ownership is writable by
+    the app user.
+  - `/config` remains the backup target for database, secret and plugins;
+    `/data` is disposable and excluded from configuration backups.
+  - Media stays read-only; `/data` is never used to write next to library files.
+- **Alternatives Considered:**
+  - Write trickplay next to media files like Jellyfin: rejected because the
+    media mount is read-only and writing there breaks path containment,
+    backups and network filesystems.
+  - Make `/transcode` persistent: rejected because it would persist active
+    transcode segments and stale session directories, not just caches.
+  - Move everything under `/config` and rely on backup exclusions: rejected
+    because `hearth backup` archives only the database, and folder-level
+    backups still include the large caches.
