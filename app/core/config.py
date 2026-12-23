@@ -29,8 +29,8 @@ class Settings(BaseSettings):
     # Filesystem directories
     data_dir: Path = Path("/config")
     transcode_dir: Path = Path("/transcode")
-    trickplay_dir: Path | None = None
-    backup_dir: Path | None = None
+    trickplay_dir: Path = Path("/data/trickplay")
+    backup_dir: Path = Path("/data/backups")
     media_dir: Path = Path("/media")
     db_path: Path = Path("/config/hearth.db")
     db_pool_size: int = 5
@@ -171,8 +171,8 @@ class Settings(BaseSettings):
     google_books_base_url: str = "https://www.googleapis.com/books/v1"
 
     # Images and comic pages
-    image_cache_dir: Path | None = None
-    comic_cache_dir: Path | None = None
+    image_cache_dir: Path = Path("/data/cache/images")
+    comic_cache_dir: Path = Path("/data/cache/comics")
     image_download_timeout_seconds: float = 20.0
     image_max_download_bytes: int = 20 * 1024 * 1024
     image_variant_quality: int = 82
@@ -198,22 +198,22 @@ class Settings(BaseSettings):
     @property
     def images_dir(self) -> Path:
         """Root directory for cached artwork originals and variants."""
-        return self.image_cache_dir or (self.data_dir / "cache" / "images")
+        return self.image_cache_dir
 
     @property
     def comics_dir(self) -> Path:
         """Root directory for extracted and resized comic pages."""
-        return self.comic_cache_dir or (self.data_dir / "cache" / "comics")
+        return self.comic_cache_dir
 
     @property
     def trickplay_root(self) -> Path:
         """Root directory for trickplay sprites."""
-        return self.trickplay_dir or (self.transcode_dir / "trickplay")
+        return self.trickplay_dir
 
     @property
     def backups_dir(self) -> Path:
         """Default directory for generated backup archives."""
-        return self.backup_dir or (self.data_dir / "backups")
+        return self.backup_dir
 
     @property
     def user_plugins_dir(self) -> Path:

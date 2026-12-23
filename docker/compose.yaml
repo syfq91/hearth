@@ -23,10 +23,6 @@ services:
       HEARTH_TRICKPLAY_FRAME_WIDTH: ${HEARTH_TRICKPLAY_FRAME_WIDTH:-320}
       HEARTH_TRICKPLAY_FRAME_HEIGHT: ${HEARTH_TRICKPLAY_FRAME_HEIGHT:-180}
       HEARTH_TRICKPLAY_COLUMNS: ${HEARTH_TRICKPLAY_COLUMNS:-10}
-      HEARTH_TRICKPLAY_DIR: ${HEARTH_TRICKPLAY_DIR:-/data/trickplay}
-      HEARTH_IMAGE_CACHE_DIR: ${HEARTH_IMAGE_CACHE_DIR:-/data/cache/images}
-      HEARTH_COMIC_CACHE_DIR: ${HEARTH_COMIC_CACHE_DIR:-/data/cache/comics}
-      HEARTH_BACKUP_DIR: ${HEARTH_BACKUP_DIR:-/data/backups}
       TZ: ${TZ:-UTC}
       # Hardware acceleration driver (VA-API):
       # LIBVA_DRIVER_NAME: ${LIBVA_DRIVER_NAME:-iHD} # Intel (8th Gen+ / Coffee Lake and newer uses iHD by default; pre-Gen8 parts have no driver in the image and fall back to software transcoding)

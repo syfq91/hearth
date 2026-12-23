@@ -1359,14 +1359,12 @@ Check these before proposing a change in the affected area.
 - **Decision:**
   - Add a persistent `/data` volume owned by UID/GID 1000. Compose mounts it as
     `hearth-data` and keeps `/transcode` as tmpfs for active transcode scratch.
-  - Add `HEARTH_TRICKPLAY_DIR`, `HEARTH_COMIC_CACHE_DIR` and
-    `HEARTH_BACKUP_DIR`; `HEARTH_IMAGE_CACHE_DIR` already exists. Compose points
-    them at `/data/trickplay`, `/data/cache/comics`, `/data/backups` and
-    `/data/cache/images`.
-  - Application defaults remain under `data_dir` (and `transcode_dir/trickplay`
-    for trickplay) so non-Compose deployments keep their existing paths. The
-    container image creates `/data` so named-volume ownership is writable by
-    the app user.
+  - Cache and backup paths default to `/data/trickplay`,
+    `/data/cache/images`, `/data/cache/comics` and `/data/backups`, matching
+    the persistent volume. `HEARTH_TRICKPLAY_DIR`, `HEARTH_IMAGE_CACHE_DIR`,
+    `HEARTH_COMIC_CACHE_DIR` and `HEARTH_BACKUP_DIR` override them for custom
+    layouts. The container image creates `/data` so named-volume ownership is
+    writable by the app user.
   - `/config` remains the backup target for database, secret and plugins;
     `/data` is disposable and excluded from configuration backups.
   - Media stays read-only; `/data` is never used to write next to library files.

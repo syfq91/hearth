@@ -27,7 +27,13 @@ export HEARTH_DATA_DIR=./.dev-data
 export HEARTH_DB_PATH=./.dev-data/hearth.db
 export HEARTH_MEDIA_DIR=./media
 export HEARTH_TRANSCODE_DIR=./.dev-transcode
-mkdir -p "$HEARTH_DATA_DIR" "$HEARTH_MEDIA_DIR" "$HEARTH_TRANSCODE_DIR"
+export HEARTH_TRICKPLAY_DIR=./.dev-data/trickplay
+export HEARTH_IMAGE_CACHE_DIR=./.dev-data/cache/images
+export HEARTH_COMIC_CACHE_DIR=./.dev-data/cache/comics
+export HEARTH_BACKUP_DIR=./.dev-data/backups
+mkdir -p "$HEARTH_DATA_DIR" "$HEARTH_MEDIA_DIR" "$HEARTH_TRANSCODE_DIR" \
+  "$HEARTH_TRICKPLAY_DIR" "$HEARTH_IMAGE_CACHE_DIR" "$HEARTH_COMIC_CACHE_DIR" \
+  "$HEARTH_BACKUP_DIR"
 
 uv run hearth api --reload     # http://localhost:8000, OpenAPI at /docs
 ```

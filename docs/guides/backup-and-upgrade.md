@@ -35,7 +35,8 @@ curl -X POST http://localhost:8000/api/v1/admin/backup \
 
 ### Method B: CLI Command
 
-Inside the container or via Docker Compose:
+`hearth backup` writes to `HEARTH_BACKUP_DIR` (`/data/backups` by default) when
+`--output` is omitted. Inside the container or via Docker Compose:
 ```bash
 docker compose -f docker/compose.yaml exec hearth hearth backup --output /data/backups/hearth-backup.tar.gz
 ```

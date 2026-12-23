@@ -62,29 +62,29 @@ def test_plugin_directories_overrides() -> None:
     assert settings.core_plugins_dir == custom_builtin
 
 
-def test_storage_directories_default_to_data_dir_or_transcode() -> None:
-    """Verify cache and backup directories keep their legacy defaults."""
+def test_storage_directories_default_to_data_volume() -> None:
+    """Verify caches and backups default to the persistent /data volume."""
     settings = Settings(data_dir=Path("/config"), transcode_dir=Path("/transcode"))
-    assert settings.images_dir == Path("/config/cache/images")
-    assert settings.comics_dir == Path("/config/cache/comics")
-    assert settings.trickplay_root == Path("/transcode/trickplay")
-    assert settings.backups_dir == Path("/config/backups")
-
-
-def test_storage_directories_accept_overrides() -> None:
-    """Verify cache and backup directories can move outside the config volume."""
-    settings = Settings(
-        data_dir=Path("/config"),
-        transcode_dir=Path("/transcode"),
-        image_cache_dir=Path("/data/cache/images"),
-        comic_cache_dir=Path("/data/cache/comics"),
-        trickplay_dir=Path("/data/trickplay"),
-        backup_dir=Path("/data/backups"),
-    )
     assert settings.images_dir == Path("/data/cache/images")
     assert settings.comics_dir == Path("/data/cache/comics")
     assert settings.trickplay_root == Path("/data/trickplay")
     assert settings.backups_dir == Path("/data/backups")
+
+
+def test_storage_directories_accept_overrides() -> None:
+    """Verify cache and backup directories can move to custom paths."""
+    settings = Settings(
+        data_dir=Path("/config"),
+        transcode_dir=Path("/transcode"),
+        image_cache_dir=Path("/custom/cache/images"),
+        comic_cache_dir=Path("/custom/cache/comics"),
+        trickplay_dir=Path("/custom/trickplay"),
+        backup_dir=Path("/custom/backups"),
+    )
+    assert settings.images_dir == Path("/custom/cache/images")
+    assert settings.comics_dir == Path("/custom/cache/comics")
+    assert settings.trickplay_root == Path("/custom/trickplay")
+    assert settings.backups_dir == Path("/custom/backups")
 
 
 def test_provider_user_agent_tracks_version() -> None:

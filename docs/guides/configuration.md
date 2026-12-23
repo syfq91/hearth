@@ -9,9 +9,8 @@ In the Compose deployment, the host `.env` file only feeds Compose
 interpolation for the variables `docker/compose.yaml` names: `HEARTH_ENV`,
 `HEARTH_LOG_LEVEL`, `HEARTH_EMBED_WORKER`, `HEARTH_METRICS_ENABLED`,
 `HEARTH_TRUST_PROXY_HEADERS`, `HEARTH_MAX_REQUEST_BODY_BYTES`, the
-`HEARTH_TRICKPLAY_*` variables, `HEARTH_IMAGE_CACHE_DIR`,
-`HEARTH_COMIC_CACHE_DIR`, `HEARTH_BACKUP_DIR`, and the Compose-only variables
-listed under [Compose-only variables](#compose-only-variables) below. Any other `HEARTH_*`
+`HEARTH_TRICKPLAY_*` tuning variables, and the Compose-only variables listed
+under [Compose-only variables](#compose-only-variables) below. Any other `HEARTH_*`
 variable set in that `.env` file is silently ignored by the container; pass it
 with `docker run -e` or add a passthrough line to `compose.yaml` instead.
 
@@ -29,16 +28,16 @@ documents every `HEARTH_*` setting, grouped from everyday to advanced.
 | `HEARTH_HOST` / `HEARTH_PORT` | `0.0.0.0` / `8000` | API bind address (container port; Compose publishes it as `HEARTH_HTTP_PORT`, see below) |
 | `HEARTH_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) |
 | `HEARTH_METRICS_ENABLED` | `false` | Serve Prometheus text at `GET /metrics` (no auth; keep it off proxied/public surfaces) |
-| `HEARTH_DATA_DIR` | `/config` | Persistent application data (secret, plugins, fallback caches and backups). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
-| `HEARTH_IMAGE_CACHE_DIR` | `<data_dir>/cache/images` | Cached artwork originals and variants |
-| `HEARTH_COMIC_CACHE_DIR` | `<data_dir>/cache/comics` | Extracted and resized comic pages |
-| `HEARTH_BACKUP_DIR` | `<data_dir>/backups` | Default directory for generated backup archives |
+| `HEARTH_DATA_DIR` | `/config` | Persistent application data (secret, plugins). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
+| `HEARTH_IMAGE_CACHE_DIR` | `/data/cache/images` | Cached artwork originals and variants |
+| `HEARTH_COMIC_CACHE_DIR` | `/data/cache/comics` | Extracted and resized comic pages |
+| `HEARTH_BACKUP_DIR` | `/data/backups` | Default directory for generated backup archives |
 | `HEARTH_DB_PATH` | `/config/hearth.db` | SQLite database file (independent of `HEARTH_DATA_DIR`) |
 | `HEARTH_DB_POOL_SIZE` | `5` | SQLite async connection pool size |
 | `HEARTH_DB_MAX_OVERFLOW` | `10` | Maximum overflow connections above pool size |
 | `HEARTH_MEDIA_DIR` | `/media` | Root that library paths are validated against |
 | `HEARTH_TRANSCODE_DIR` | `/transcode` | Scratch space for transcoding sessions (tmpfs in Compose) |
-| `HEARTH_TRICKPLAY_DIR` | `<transcode_dir>/trickplay` | Persistent sprite cache when set; Compose uses `/data/trickplay` |
+| `HEARTH_TRICKPLAY_DIR` | `/data/trickplay` | Persistent sprite cache |
 | `HEARTH_EMBED_WORKER` | `false` | Run the background worker inside the API process; Compose sets `true` |
 | `HEARTH_CORS_ORIGINS` | `["*"]` | Allowed browser origins for the API |
 | `HEARTH_TRUST_PROXY_HEADERS` | `false` | Honor `X-Forwarded-For`; enable only behind a trusted reverse proxy |
@@ -157,10 +156,10 @@ keys.
 
 Sprites live under `HEARTH_TRICKPLAY_DIR/{file_id}/` and are keyed by the
 file's `partial_hash` plus the configured interval. They are regenerated if
-either changes. In Compose, `HEARTH_TRICKPLAY_DIR` defaults to `/data/trickplay`
-on the persistent `hearth-data` volume, so sprites survive restarts without
-enlarging `/config`. Generation is a durable `trickplay.generate` job; playback
-does not wait for it, and the plain time tooltip is used until a sprite exists.
+either changes. The default is `/data/trickplay` on the persistent `/data`
+volume, so sprites survive restarts without enlarging `/config`. Generation is
+a durable `trickplay.generate` job; playback does not wait for it, and the plain
+time tooltip is used until a sprite exists.
 
 Session caps and the idle timeout can also be adjusted at runtime from
 **Admin → Transcoding**. Runtime changes are not written to disk and reset when
