@@ -660,6 +660,7 @@ curl "$BASE/api/v1/home/favorites?limit=20"         -H "Authorization: Bearer $T
 ```
 
 The composite `GET /api/v1/home` returns all shelves in a single response (`continue_watching`, `continue_reading`, `next_up`, `recent_libraries`, `recent_albums`) to eliminate client request waterfalls.
+Items already present in `continue_watching` are omitted from `next_up` in the composite response.
 Individual shelves return `{"items": [...], "has_more": bool}`. `continue-watching`
 and `continue-reading` are per user and ordered by most recent activity.
 `recently-added` groups multiple new episodes of one series into a single series

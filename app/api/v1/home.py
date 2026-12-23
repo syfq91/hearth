@@ -120,6 +120,9 @@ async def home_overview(
     built_shelves = await asyncio.gather(*(library_shelf(lib) for lib in libs))
     recent_libs = [shelf for shelf in built_shelves if shelf is not None]
 
+    cw_ids = {item.id for item in cw.items}
+    nu = NextUpShelf(items=[item for item in nu.items if item.id not in cw_ids])
+
     return HomeOverview(
         continue_watching=cw,
         continue_reading=cr,

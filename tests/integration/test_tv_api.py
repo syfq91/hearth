@@ -459,6 +459,49 @@ async def test_continue_watching_merges_movies_and_episodes(
     assert next_shelf[0]["series_title"] == "Dark"
 
 
+async def test_home_overview_omits_continue_watching_items_from_next_up(
+    api_client: httpx.AsyncClient,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    db_settings: Settings,
+) -> None:
+    tokens = await _setup(api_client)
+    headers = _bearer(tokens)
+
+    tv_lib_id = await _create_tv_library(db_settings, db_sessionmaker)
+    show_a = await _seed_show_hierarchy(
+        db_sessionmaker, tv_lib_id, title="Show A", season_counts={1: 2}
+    )
+    show_b = await _seed_show_hierarchy(
+        db_sessionmaker, tv_lib_id, title="Show B", season_counts={1: 2}
+    )
+
+    # Show A: S01E01 is in progress -> appears in continue_watching, not next_up.
+    prog_resp = await api_client.post(
+        f"/api/v1/items/{show_a['s1e1']}/progress",
+        json={"position_ms": 60000, "duration_ms": 2700000, "state": "paused"},
+        headers=headers,
+    )
+    assert prog_resp.status_code == 200
+
+    # Show B: S01E01 is finished -> S01E02 should still appear in next_up.
+    watched_resp = await api_client.post(
+        f"/api/v1/items/{show_b['s1e1']}/watched",
+        json={"watched": True},
+        headers=headers,
+    )
+    assert watched_resp.status_code == 200
+
+    home_resp = await api_client.get("/api/v1/home", headers=headers)
+    assert home_resp.status_code == 200, home_resp.text
+    data = home_resp.json()
+
+    cw_ids = [item["id"] for item in data["continue_watching"]["items"]]
+    nu_ids = [item["id"] for item in data["next_up"]["items"]]
+    assert show_a["s1e1"] in cw_ids
+    assert show_a["s1e1"] not in nu_ids
+    assert show_b["s1e2"] in nu_ids
+
+
 async def test_tv_access_control_and_user_isolation(
     api_client: httpx.AsyncClient,
     db_sessionmaker: async_sessionmaker[AsyncSession],
