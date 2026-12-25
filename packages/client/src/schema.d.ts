@@ -144,6 +144,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/libraries/refresh-metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh All Libraries Metadata
+         * @description Queue a forced metadata and artwork refresh across all libraries.
+         */
+        post: operations["refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/libraries/scan": {
         parameters: {
             query?: never;
@@ -158,6 +178,26 @@ export interface paths {
          * @description Trigger an immediate scan across all libraries.
          */
         post: operations["scan_all_libraries_api_v1_admin_libraries_scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/libraries/{library_id}/refresh-metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Single Library Metadata
+         * @description Queue a forced metadata and artwork refresh for a specific library.
+         */
+        post: operations["refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6226,6 +6266,26 @@ export interface operations {
             };
         };
     };
+    refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"][];
+                };
+            };
+        };
+    };
     scan_all_libraries_api_v1_admin_libraries_scan_post: {
         parameters: {
             query?: never;
@@ -6242,6 +6302,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobResponse"][];
+                };
+            };
+        };
+    };
+    refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

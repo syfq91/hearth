@@ -36,7 +36,7 @@ from app.services.runtime_settings import (
     apply_runtime_settings,
     save_runtime_settings,
 )
-from app.services.scanner.jobs import enqueue_scan
+from app.services.scanner.jobs import enqueue_metadata_refresh, enqueue_scan
 from app.services.transcode.capabilities import (
     ServerTranscodeCapabilities,
     probe_transcode_capabilities,
@@ -425,6 +425,65 @@ async def scan_all_libraries(
                 session,
                 actor_id=actor.id,
                 action="library.scan",
+                target_type="library",
+                target_id=library.id,
+                details={"name": library.name, "job_id": job.id},
+            )
+        job_responses.append(JobResponse.from_row(job))
+
+    await session.commit()
+    return job_responses
+
+
+@router.post(
+    "/libraries/{library_id}/refresh-metadata",
+    response_model=JobResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def refresh_single_library_metadata(
+    library_id: str,
+    actor: RequireAdmin,
+    session: SessionDep,
+) -> JobResponse:
+    """Queue a forced metadata and artwork refresh for a specific library."""
+    library = await session.get(Library, library_id)
+    if library is None:
+        raise NotFoundError("Library not found", code="library_not_found")
+
+    job, created = await enqueue_metadata_refresh(session, library.id)
+    if created:
+        record_audit(
+            session,
+            actor_id=actor.id,
+            action="library.refresh_metadata",
+            target_type="library",
+            target_id=library.id,
+            details={"name": library.name, "job_id": job.id},
+        )
+    await session.commit()
+    return JobResponse.from_row(job)
+
+
+@router.post(
+    "/libraries/refresh-metadata",
+    response_model=list[JobResponse],
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def refresh_all_libraries_metadata(
+    actor: RequireAdmin,
+    session: SessionDep,
+) -> list[JobResponse]:
+    """Queue a forced metadata and artwork refresh across all libraries."""
+    libraries = list((await session.scalars(select(Library))).all())
+    job_responses: list[JobResponse] = []
+
+    for library in libraries:
+        job, created = await enqueue_metadata_refresh(session, library.id)
+        if created:
+            record_audit(
+                session,
+                actor_id=actor.id,
+                action="library.refresh_metadata",
                 target_type="library",
                 target_id=library.id,
                 details={"name": library.name, "job_id": job.id},

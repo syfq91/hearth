@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Job, Library
+from app.db.models import Job, Library, MediaItem
 from app.services.events import publish_event
 from app.services.jobs.types import JobCancelled, JobContext
 from app.services.metadata.factory import build_metadata_matcher
@@ -19,6 +19,8 @@ from app.services.scanner.scanner import LibraryScanner, ScanCancelled
 logger = logging.getLogger("hearth.scanner.jobs")
 
 SCAN_JOB_TYPE = "scan.library"
+REFRESH_METADATA_JOB_TYPE = "metadata.refresh"
+_REFRESHABLE_ITEM_TYPES = ("movie", "series", "artist", "album", "book")
 
 
 def build_scanner(context: JobContext, matcher: MetadataMatcher) -> LibraryScanner:
@@ -117,4 +119,101 @@ async def scan_library_job(context: JobContext) -> dict[str, Any]:
             await session.commit()
 
     logger.info("scan job completed", extra=result)
+    return result
+
+
+async def enqueue_metadata_refresh(
+    session: AsyncSession,
+    library_id: str,
+) -> tuple[Job, bool]:
+    """Queue one metadata refresh per library, returning ``(job, created)``.
+
+    If a refresh for the library is already pending or running, its job is
+    returned with ``created=False``. Callers own the transaction.
+    """
+    active = await session.scalars(
+        select(Job).where(
+            Job.type == REFRESH_METADATA_JOB_TYPE,
+            Job.status.in_(("pending", "running")),
+        )
+    )
+    for existing in active:
+        if (existing.payload or {}).get("library_id") == library_id:
+            return existing, False
+
+    job = Job(type=REFRESH_METADATA_JOB_TYPE, payload={"library_id": library_id})
+    session.add(job)
+    await session.flush()
+    return job, True
+
+
+async def refresh_metadata_job(context: JobContext) -> dict[str, Any]:
+    """Force-refresh metadata and artwork for all items in one library."""
+    library_id = context.payload.get("library_id")
+    if not isinstance(library_id, str) or not library_id:
+        raise ValueError("metadata.refresh requires a string library_id")
+
+    async with context.sessionmaker() as session:
+        item_ids = list(
+            await session.scalars(
+                select(MediaItem.id)
+                .where(
+                    MediaItem.library_id == library_id,
+                    MediaItem.type.in_(_REFRESHABLE_ITEM_TYPES),
+                )
+                .order_by(MediaItem.added_at.desc(), MediaItem.id.desc())
+            )
+        )
+
+    total = len(item_ids)
+    matched = 0
+    unmatched = 0
+    images_stored = 0
+    errors = 0
+
+    if total == 0:
+        await context.report_progress(1.0)
+        return {
+            "library_id": library_id,
+            "total": 0,
+            "refreshed": 0,
+            "matched": 0,
+            "unmatched": 0,
+            "images_stored": 0,
+            "errors": 0,
+        }
+
+    matcher = build_metadata_matcher(context.settings, context.sessionmaker, context.plugin_manager)
+    try:
+        for index, item_id in enumerate(item_ids, start=1):
+            if await context.is_cancelled():
+                raise JobCancelled
+            try:
+                outcome = await matcher.match_item(item_id, force=True)
+                images_stored += outcome.images
+                if outcome.state == "matched":
+                    matched += 1
+                elif outcome.state == "unmatched":
+                    unmatched += 1
+            except Exception:  # noqa: BLE001 - continue refreshing remaining items
+                errors += 1
+                logger.warning(
+                    "metadata refresh failed for item",
+                    extra={"library_id": library_id, "item_id": item_id},
+                    exc_info=True,
+                )
+            await context.report_progress(index / total)
+    finally:
+        await matcher.close()
+
+    result = {
+        "library_id": library_id,
+        "total": total,
+        "refreshed": matched + unmatched + errors,
+        "matched": matched,
+        "unmatched": unmatched,
+        "images_stored": images_stored,
+        "errors": errors,
+    }
+    logger.info("metadata refresh job completed", extra=result)
     return result

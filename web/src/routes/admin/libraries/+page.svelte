@@ -176,6 +176,36 @@
 		}
 	}
 
+	let refreshingId = $state<string | null>(null);
+	let refreshingAll = $state(false);
+
+	async function refreshLibraryMetadata(libraryId: string): Promise<void> {
+		refreshingId = libraryId;
+		error = null;
+		try {
+			await api.post(`/admin/libraries/${libraryId}/refresh-metadata`);
+			message = 'Metadata refresh queued. Check the admin overview for job progress.';
+		} catch (e) {
+			error = e instanceof Error ? e.message : String(e);
+		} finally {
+			refreshingId = null;
+		}
+	}
+
+	async function refreshAllMetadata(): Promise<void> {
+		refreshingAll = true;
+		error = null;
+		try {
+			await api.post('/admin/libraries/refresh-metadata');
+			message =
+				'Metadata refreshes queued for all libraries. Check the admin overview for job progress.';
+		} catch (e) {
+			error = e instanceof Error ? e.message : String(e);
+		} finally {
+			refreshingAll = false;
+		}
+	}
+
 	async function removeLibrary(libraryId: string, libraryName: string): Promise<void> {
 		if (!confirm(`Delete the library “${libraryName}”? Its files are not touched.`)) return;
 		error = null;
@@ -387,15 +417,26 @@
 	<div class="card-header-row">
 		<h2 id="existing-heading">Libraries</h2>
 		{#if libraries.length > 0}
-			<button
-				type="button"
-				class="ghost inline-action"
-				onclick={scanAllLibraries}
-				disabled={scanningAll}
-			>
-				<RefreshCw size={14} class={scanningAll ? 'spin' : ''} />
-				{scanningAll ? 'Queuing scans…' : 'Scan all libraries'}
-			</button>
+			<div class="actions">
+				<button
+					type="button"
+					class="ghost inline-action"
+					onclick={refreshAllMetadata}
+					disabled={refreshingAll}
+				>
+					<RefreshCw size={14} class={refreshingAll ? 'spin' : ''} />
+					{refreshingAll ? 'Queuing refreshes…' : 'Refresh all metadata'}
+				</button>
+				<button
+					type="button"
+					class="ghost inline-action"
+					onclick={scanAllLibraries}
+					disabled={scanningAll}
+				>
+					<RefreshCw size={14} class={scanningAll ? 'spin' : ''} />
+					{scanningAll ? 'Queuing scans…' : 'Scan all libraries'}
+				</button>
+			</div>
 		{/if}
 	</div>
 	{#if libraries.length === 0}
@@ -566,6 +607,15 @@
 							>
 								<RefreshCw size={14} class={scanningId === library.id ? 'spin' : ''} />
 								{scanningId === library.id ? 'Queuing…' : 'Scan'}
+							</button>
+							<button
+								type="button"
+								class="ghost inline-action"
+								onclick={() => refreshLibraryMetadata(library.id)}
+								disabled={refreshingId === library.id}
+							>
+								<RefreshCw size={14} class={refreshingId === library.id ? 'spin' : ''} />
+								{refreshingId === library.id ? 'Queuing…' : 'Refresh metadata'}
 							</button>
 							<button
 								type="button"

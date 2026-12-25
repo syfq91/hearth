@@ -9503,6 +9503,37 @@
         ]
       }
     },
+    "/api/v1/admin/libraries/refresh-metadata": {
+      "post": {
+        "description": "Queue a forced metadata and artwork refresh across all libraries.",
+        "operationId": "refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JobResponse"
+                  },
+                  "title": "Response Refresh All Libraries Metadata Api V1 Admin Libraries Refresh Metadata Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh All Libraries Metadata",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/libraries/scan": {
       "post": {
         "description": "Trigger an immediate scan across all libraries.",
@@ -9529,6 +9560,54 @@
           }
         ],
         "summary": "Scan All Libraries",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/libraries/{library_id}/refresh-metadata": {
+      "post": {
+        "description": "Queue a forced metadata and artwork refresh for a specific library.",
+        "operationId": "refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "library_id",
+            "required": true,
+            "schema": {
+              "title": "Library Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Single Library Metadata",
         "tags": [
           "admin"
         ]
