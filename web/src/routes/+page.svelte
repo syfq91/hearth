@@ -187,7 +187,9 @@
 									}}
 								/>
 							</div>
-							<h3 class="title">{book.title}</h3>
+							<h3 class="title">
+								<a class="text-link" href={`/books/${book.id}`}>{book.title}</a>
+							</h3>
 							{#if volume}
 								<p class="subtitle">{volume}</p>
 							{:else if book.author}
@@ -443,6 +445,26 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.text-link {
+		color: inherit;
+		text-decoration: none;
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.text-link:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.text-link:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+		border-radius: 2px;
 	}
 
 	.subtitle {
