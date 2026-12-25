@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BookCover from '../../../lib/components/BookCover.svelte';
+	import FixMatchDialog from '../../../lib/components/FixMatchDialog.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: { data: Awaited<PageProps['data']['detail']> } = $props();
@@ -68,9 +69,13 @@
 						{progress && !progress.completed ? 'Resume' : 'Read'} {format.toUpperCase()}
 					</a>
 				{/each}
+				<FixMatchDialog itemId={data.book.id} title={data.book.title} year={data.book.year} />
 			</div>
 		{:else}
-			<p class="muted">No readable format available for this book.</p>
+			<div class="actions">
+				<p class="muted">No readable format available for this book.</p>
+				<FixMatchDialog itemId={data.book.id} title={data.book.title} year={data.book.year} />
+			</div>
 		{/if}
 
 		{#if data.book.overview}

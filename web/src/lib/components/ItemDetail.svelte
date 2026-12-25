@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Poster from './Poster.svelte';
+	import FixMatchDialog from './FixMatchDialog.svelte';
 	import { api } from '../api/client';
 	import { session } from '../auth.svelte';
 	import type { ItemDetail } from '../api/types';
@@ -294,6 +295,7 @@
 			>
 				<Check size={16} color={watched ? 'var(--accent)' : 'currentColor'} />
 			</button>
+			<FixMatchDialog itemId={item.id} title={item.title} year={item.year} />
 		</div>
 
 		{#if media.video || media.audio.length > 0 || media.subtitles.length > 0}

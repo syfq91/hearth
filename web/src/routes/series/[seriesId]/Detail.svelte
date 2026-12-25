@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Poster from '../../../lib/components/Poster.svelte';
 	import PosterOverlay from '../../../lib/components/PosterOverlay.svelte';
+	import FixMatchDialog from '../../../lib/components/FixMatchDialog.svelte';
 	import { api } from '../../../lib/api/client';
 	import type { EpisodeDetail, NextUpEpisode } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
@@ -136,6 +137,7 @@
 						<Play size={16} /> <span>Play {playTarget.sub ? `(${playTarget.sub})` : ''}</span>
 					{/if}
 				</a>
+				<FixMatchDialog itemId={series.id} title={series.title} year={series.year} />
 			</div>
 			{#if series.genres.length > 0}
 				<p class="genres">{series.genres.join(' · ')}</p>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Poster from '../../../../lib/components/Poster.svelte';
+	import FixMatchDialog from '../../../../lib/components/FixMatchDialog.svelte';
 	import { api } from '../../../../lib/api/client';
 	import {
 		addToQueue,
@@ -156,6 +157,7 @@
 			>
 				<Heart size={18} fill={favorite ? 'currentColor' : 'none'} />
 			</button>
+			<FixMatchDialog itemId={data.album.id} title={data.album.title} year={data.album.year} />
 		</div>
 	</div>
 </article>
