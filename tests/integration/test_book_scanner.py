@@ -334,3 +334,122 @@ async def test_scan_comics_with_per_file_comic_info_sidecars(
         assert two.book.series_index == 2.0
         assert one.book.author is not None and one.book.author.name == "Alan Moore"
         assert two.book.author is not None and two.book.author.name == "Dave Gibbons"
+
+
+async def test_refresh_book_recovers_missing_cbz_embedded_cover_when_no_online_provider(
+    tmp_path: Path,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """When no online provider matches, metadata refresh extracts the CBZ cover."""
+    media_root = tmp_path / "media"
+    media_root.mkdir(exist_ok=True)
+    _create_cbz(
+        media_root / "Manga Vol 01.cbz",
+        title="Manga Vol 01",
+        series="Manga",
+        number="1",
+        writer="Author",
+    )
+
+    lib_id = "lib-cbz-refresh"
+    async with db_sessionmaker() as session:
+        lib = Library(id=lib_id, name="Manga", type="book")
+        lib.paths.append(LibraryPath(id="lp-cbz-refresh", library_id=lib_id, path=str(media_root)))
+        session.add(lib)
+        await session.commit()
+
+    img_pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=img_pipeline)
+    scanner = LibraryScanner(db_settings, db_sessionmaker, matcher=matcher)
+    await scanner.scan_library(lib_id)
+
+    async with db_sessionmaker() as session:
+        item = await session.scalar(select(MediaItem).where(MediaItem.library_id == lib_id))
+        assert item is not None
+        item_id = item.id
+        img = await session.scalar(select(Image).where(Image.item_id == item_id))
+        assert img is not None
+        old_id = img.id
+        old_path = Path(img.local_path)
+        assert old_path.is_file()
+        old_path.unlink()
+
+    result = await matcher.match_item(item_id, force=True)
+    assert result.state == "unmatched"
+    assert result.images == 1
+
+    async with db_sessionmaker() as session:
+        images = list(await session.scalars(select(Image).where(Image.item_id == item_id)))
+        assert len(images) == 1
+        assert images[0].id != old_id
+        assert images[0].provider == "embedded"
+        assert images[0].is_primary is True
+        assert Path(images[0].local_path).is_file()
+
+
+async def test_refresh_book_recovers_epub_embedded_cover_when_online_match_has_no_images(
+    tmp_path: Path,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """When an online match returns no images, metadata refresh falls back to EPUB cover."""
+    from app.services.metadata.base import BookMetadata, SearchResult
+
+    class _NoImageBookProvider:
+        name = "fakebooks"
+        enabled = True
+        media_types = ("book",)
+
+        async def search_book(self, title: str, author: str | None = None, isbn: str | None = None):
+            return [SearchResult(provider=self.name, provider_id="bk-1", title=title)]
+
+        async def fetch_book_details(self, provider_id: str):
+            return BookMetadata(
+                provider=self.name, provider_id=provider_id, title="Dune", images=()
+            )
+
+        async def fetch_book_images(self, provider_id: str):
+            return []
+
+    media_root = tmp_path / "media"
+    media_root.mkdir(exist_ok=True)
+    _create_epub(media_root / "Dune.epub", title="Dune")
+
+    lib_id = "lib-epub-refresh"
+    async with db_sessionmaker() as session:
+        lib = Library(id=lib_id, name="Novels", type="book")
+        lib.paths.append(LibraryPath(id="lp-epub-refresh", library_id=lib_id, path=str(media_root)))
+        session.add(lib)
+        await session.commit()
+
+    img_pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(
+        db_settings,
+        db_sessionmaker,
+        providers=[_NoImageBookProvider()],  # type: ignore[list-item]
+        artwork=img_pipeline,
+    )
+    scanner = LibraryScanner(db_settings, db_sessionmaker, matcher=matcher)
+    await scanner.scan_library(lib_id)
+
+    async with db_sessionmaker() as session:
+        item = await session.scalar(select(MediaItem).where(MediaItem.library_id == lib_id))
+        assert item is not None
+        item_id = item.id
+        img = await session.scalar(select(Image).where(Image.item_id == item_id))
+        assert img is not None
+        old_id = img.id
+        Path(img.local_path).unlink()
+
+    result = await matcher.match_item(item_id, force=True)
+    assert result.state == "matched"
+    assert result.images == 1
+
+    async with db_sessionmaker() as session:
+        images = list(await session.scalars(select(Image).where(Image.item_id == item_id)))
+        assert len(images) == 1
+        assert images[0].id != old_id
+        assert images[0].provider == "embedded"
+        assert images[0].is_primary is True
+        assert Path(images[0].local_path).is_file()

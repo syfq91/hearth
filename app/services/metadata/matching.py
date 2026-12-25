@@ -39,6 +39,7 @@ from app.db.models import (
 from app.db.models import (
     Image as ImageModel,
 )
+from app.services.media.books import read_book_metadata
 from app.services.media.genres import replace_item_genres
 from app.services.media.tags import collect_genres
 from app.services.media.titles import normalize_title, sort_title
@@ -1676,13 +1677,31 @@ class MetadataMatcher:
                         images = list(details.images)
                         if not images:
                             images = await provider.fetch_book_images(best.provider_id)
-                        return await self._apply_book_match(
-                            snapshot, provider.name, best.provider_id, details, images
+                        if images:
+                            return await self._apply_book_match(
+                                snapshot, provider.name, best.provider_id, details, images
+                            )
+                        embedded = await self._extract_embedded_book_cover(snapshot)
+                        embedded_stored = await self._store_images(
+                            snapshot.id, "embedded", embedded
+                        )
+                        result = await self._apply_book_match(
+                            snapshot, provider.name, best.provider_id, details, []
+                        )
+                        return MatchResult(
+                            item_id=result.item_id,
+                            state=result.state,
+                            provider=result.provider,
+                            provider_id=result.provider_id,
+                            images=embedded_stored,
+                            error=result.error,
                         )
             except Exception as exc:  # noqa: BLE001 - one provider failure must not fail the match run; failure is logged
                 logger.warning("%s match failed for %s: %s", provider.name, snapshot.id, exc)
 
-        # No match found
+        # No online match found: fall back to cover embedded inside the book file.
+        embedded = await self._extract_embedded_book_cover(snapshot)
+        stored_count = await self._store_images(snapshot.id, "embedded", embedded)
         async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
             if item is not None:
@@ -1691,7 +1710,27 @@ class MetadataMatcher:
                     hours=self.settings.metadata_unmatched_retry_hours
                 )
                 await session.commit()
-        return MatchResult(item_id=snapshot.id, state="unmatched")
+        return MatchResult(item_id=snapshot.id, state="unmatched", images=stored_count)
+
+    async def _extract_embedded_book_cover(
+        self, snapshot: _ItemSnapshot
+    ) -> list[ProviderImage]:
+        """Extract an embedded cover image from the book file(s), if present."""
+        for file_path in snapshot.file_paths:
+            p = Path(file_path)
+            if not await asyncio.to_thread(p.is_file):
+                continue
+            tag_data = await asyncio.to_thread(read_book_metadata, p)
+            if tag_data.cover_data:
+                return [
+                    ProviderImage(
+                        kind="poster",
+                        data=tag_data.cover_data,
+                        mime_type=tag_data.cover_mime,
+                        is_primary=True,
+                    )
+                ]
+        return []
 
     async def _apply_book_match(
         self,
