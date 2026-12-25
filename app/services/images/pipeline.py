@@ -26,13 +26,15 @@ from urllib.parse import urlparse
 import blurhash
 import httpx
 from PIL import Image as PILImage
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
 from app.core.errors import ValidationError
 from app.core.ids import new_id
 from app.db.models import Image as ImageModel
+from app.db.models import LibraryPath, MediaItem
+from app.services.libraries import path_is_within_roots
 from app.services.metadata.base import ProviderImage
 
 logger = logging.getLogger("hearth.images")
@@ -213,7 +215,7 @@ class ImagePipeline:
         if not candidates:
             return 0
 
-        known = await self._known_origins(item_id)
+        known, stale_by_origin = await self._known_origins(item_id)
         stored = 0
         for provider_image in candidates:
             origin = (
@@ -233,6 +235,11 @@ class ImagePipeline:
                 continue
             if result is None:
                 continue
+            stale_ids = stale_by_origin.pop(origin, [])
+            if stale_ids:
+                async with self.sessionmaker() as session:
+                    await session.execute(delete(ImageModel).where(ImageModel.id.in_(stale_ids)))
+                    await session.commit()
             known.add(origin)
             stored += 1
         return stored
@@ -240,24 +247,32 @@ class ImagePipeline:
     async def store_image(
         self, item_id: str, provider_name: str, provider_image: ProviderImage
     ) -> StoredImage | None:
-        """Download or copy one image and write its catalog row."""
-        payload: tuple[bytes, str] | None
+        """Download remote/embedded artwork or reference a local file in place."""
+        image_id = new_id()
+        copied = False
+        destination: Path
+
         if provider_image.data:
             ext = _CONTENT_TYPE_EXT.get(provider_image.mime_type or "image/jpeg", "jpg")
-            payload = (provider_image.data, ext)
+            destination = self._original_path(item_id, image_id, ext)
+            await asyncio.to_thread(_write_bytes, destination, provider_image.data)
+            copied = True
         elif provider_image.source_url:
             payload = await self._download(provider_image.source_url)
+            if payload is None:
+                return None
+            data, extension = payload
+            destination = self._original_path(item_id, image_id, extension)
+            await asyncio.to_thread(_write_bytes, destination, data)
+            copied = True
         elif provider_image.file_path:
-            payload = await self._read_local(Path(provider_image.file_path))
+            resolved = await self._validate_local_file(Path(provider_image.file_path), item_id)
+            if resolved is None:
+                return None
+            destination = resolved
         else:
             return None
-        if payload is None:
-            return None
-        data, extension = payload
 
-        image_id = new_id()
-        destination = self._original_path(item_id, image_id, extension)
-        await asyncio.to_thread(_write_bytes, destination, data)
         try:
             width, height, blurhash_value, _ = await asyncio.to_thread(
                 _inspect_image,
@@ -265,7 +280,8 @@ class ImagePipeline:
                 self.settings.image_blurhash_components,
             )
         except Exception:
-            await asyncio.to_thread(destination.unlink, True)
+            if copied:
+                await asyncio.to_thread(destination.unlink, True)
             raise
 
         kind = _sanitize_kind(provider_image.kind)
@@ -360,15 +376,30 @@ class ImagePipeline:
 
     # -------------------------------------------------------------- internals
 
-    async def _known_origins(self, item_id: str) -> set[str]:
+    async def _known_origins(self, item_id: str) -> tuple[set[str], dict[str, list[str]]]:
         async with self.sessionmaker() as session:
-            rows = await session.scalars(
-                select(ImageModel.source_url).where(
-                    ImageModel.item_id == item_id,
-                    ImageModel.source_url.is_not(None),
+            rows = (
+                await session.execute(
+                    select(ImageModel.id, ImageModel.source_url, ImageModel.local_path).where(
+                        ImageModel.item_id == item_id,
+                        ImageModel.source_url.is_not(None),
+                    )
                 )
-            )
-            return {origin for origin in rows if origin}
+            ).all()
+
+        def _partition() -> tuple[set[str], dict[str, list[str]]]:
+            known: set[str] = set()
+            stale: dict[str, list[str]] = {}
+            for image_id, origin, local_path in rows:
+                if not origin:
+                    continue
+                if local_path and Path(local_path).is_file():
+                    known.add(origin)
+                else:
+                    stale.setdefault(origin, []).append(image_id)
+            return known, stale
+
+        return await asyncio.to_thread(_partition)
 
     def _original_path(self, item_id: str, image_id: str, extension: str) -> Path:
         return self.images_dir / "originals" / item_id / f"{image_id}.{extension}"
@@ -415,23 +446,34 @@ class ImagePipeline:
                 chunks.append(chunk)
         return b"".join(chunks), extension
 
-    async def _read_local(self, path: Path) -> tuple[bytes, str] | None:
+    async def _validate_local_file(self, path: Path, item_id: str) -> Path | None:
         try:
             is_file, size_bytes = await asyncio.to_thread(
                 lambda: (path.is_file(), path.stat().st_size) if path.is_file() else (False, 0)
             )
             if not is_file or size_bytes > self.settings.image_max_download_bytes:
                 return None
-        except OSError:
+            resolved = await asyncio.to_thread(path.resolve, strict=True)
+        except (OSError, RuntimeError):
             return None
-        extension = _ext_from_path(str(path))
-        if extension is None:
+        if _ext_from_path(str(resolved)) is None:
             return None
-        try:
-            data = await asyncio.to_thread(path.read_bytes)
-        except OSError:
+
+        async with self.sessionmaker() as session:
+            roots = list(
+                await session.scalars(
+                    select(LibraryPath.path)
+                    .join(MediaItem, MediaItem.library_id == LibraryPath.library_id)
+                    .where(MediaItem.id == item_id)
+                )
+            )
+        if roots and not await asyncio.to_thread(path_is_within_roots, resolved, roots):
+            logger.warning(
+                "refusing local artwork outside library roots",
+                extra={"item_id": item_id, "path": str(path)},
+            )
             return None
-        return data, extension
+        return resolved
 
     async def close(self) -> None:
         """Close the HTTP client this pipeline created, if any."""

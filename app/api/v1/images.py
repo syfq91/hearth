@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
+from sqlalchemy import select
 
 from app.core.deps import (
     ImagePipelineDep,
@@ -14,8 +15,9 @@ from app.core.deps import (
 )
 from app.core.errors import NotFoundError
 from app.db.models import Image as ImageModel
-from app.db.models import MediaItem
+from app.db.models import LibraryPath, MediaItem
 from app.db.session import SessionDep
+from app.services.libraries import path_is_within_roots
 from app.services.ratings import is_rating_permitted
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -66,6 +68,14 @@ async def get_image(
 
     original = Path(image.local_path)
     if not await asyncio.to_thread(original.is_file):
+        raise NotFoundError("Artwork not found", code="image_not_found")
+    roots = list(
+        await session.scalars(
+            select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+        )
+    )
+    allowed_roots = [str(pipeline.images_dir), *roots]
+    if not await asyncio.to_thread(path_is_within_roots, original, allowed_roots):
         raise NotFoundError("Artwork not found", code="image_not_found")
 
     variant = await pipeline.ensure_variant(
