@@ -19,7 +19,6 @@
 		Heart,
 		Search,
 		Shield,
-		FilePenLine,
 		LogOut,
 		User,
 		ChevronDown
@@ -391,16 +390,6 @@
 									>
 										<Shield size={15} />
 										<span>Admin</span>
-									</a>
-									<a
-										class="dropdown-item"
-										href="/admin/metadata-editor"
-										role="menuitem"
-										aria-current={isActive('/admin/metadata-editor') ? 'page' : undefined}
-										onclick={closeUserMenu}
-									>
-										<FilePenLine size={15} />
-										<span>Metadata editor</span>
 									</a>
 								{/if}
 

@@ -6,6 +6,7 @@
 		FolderTree,
 		Users,
 		FileQuestion,
+		FilePenLine,
 		Ghost,
 		Cpu,
 		Blocks,
@@ -41,6 +42,12 @@
 	</a>
 	<a href="/admin/missing" aria-current={isActive('/admin/missing') ? 'page' : undefined}>
 		<Ghost size={15} /> <span>Missing</span>
+	</a>
+	<a
+		href="/admin/metadata-editor"
+		aria-current={isActive('/admin/metadata-editor') ? 'page' : undefined}
+	>
+		<FilePenLine size={15} /> <span>Metadata editor</span>
 	</a>
 	<a href="/admin/plugins" aria-current={isActive('/admin/plugins') ? 'page' : undefined}>
 		<Blocks size={15} /> <span>Plugins</span>
