@@ -18,6 +18,7 @@ from app.db.models import (
     ItemGenre,
     ItemPerson,
     Library,
+    LibraryPath,
     MediaFile,
     MediaItem,
     Movie,
@@ -125,6 +126,16 @@ async def _add_item(
             ("backdrop", backdrop, False),
         ):
             if path is not None:
+                root = str(path.parent)
+                existing_root = await session.scalar(
+                    select(LibraryPath.id).where(
+                        LibraryPath.library_id == library_id,
+                        LibraryPath.path == root,
+                    )
+                )
+                if existing_root is None:
+                    session.add(LibraryPath(library_id=library_id, path=root))
+                    await session.flush()
                 session.add(
                     Image(
                         item_id=item.id,
