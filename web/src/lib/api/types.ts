@@ -74,4 +74,9 @@ export type FilesystemBrowseResponse = S['FilesystemBrowseResponse'];
 export type FilesystemEntry = S['FilesystemEntry'];
 export type PluginSummary = S['PluginSummary'];
 export type PluginConfigResponse = S['PluginConfigResponse'];
+export type EditableImage = S['EditableImage'];
+export type EditableMetadataResponse = S['EditableMetadataResponse'];
+export type MetadataTreeItem = S['MetadataTreeItem'];
+export type MetadataTreeResponse = S['MetadataTreeResponse'];
+export type MetadataUpdateRequest = S['MetadataUpdateRequest'];
 

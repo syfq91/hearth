@@ -9,9 +9,10 @@
 		itemId: string;
 		title: string;
 		year?: number | null;
+		onMatched?: () => void | Promise<void>;
 	}
 
-	let { itemId, title, year = null }: Props = $props();
+	let { itemId, title, year = null, onMatched }: Props = $props();
 
 	let dialogEl = $state<HTMLDialogElement | null>(null);
 	let query = $state('');
@@ -103,7 +104,11 @@
 				}
 			});
 			closeDialog();
-			await invalidateAll();
+			if (onMatched) {
+				await onMatched();
+			} else {
+				await invalidateAll();
+			}
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
 		} finally {

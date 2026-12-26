@@ -84,6 +84,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/items/{item_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Item Image
+         * @description Upload a replacement primary artwork image (raw JPEG, PNG, or WebP body).
+         */
+        post: operations["upload_item_image_api_v1_admin_items__item_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/items/{item_id}/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Editable Metadata
+         * @description Return the full editable metadata snapshot for one item.
+         */
+        get: operations["get_editable_metadata_api_v1_admin_items__item_id__metadata_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Item Metadata
+         * @description Partially update editable metadata fields for an item in the database.
+         */
+        patch: operations["update_item_metadata_api_v1_admin_items__item_id__metadata_patch"];
+        trace?: never;
+    };
     "/api/v1/admin/items/{item_id}/rematch": {
         parameters: {
             query?: never;
@@ -236,6 +280,26 @@ export interface paths {
          * @description Tail recent in-memory log entries in reverse chronological order.
          */
         get: operations["list_admin_logs_api_v1_admin_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Metadata Editor Items
+         * @description List catalog items for the admin metadata editor tree and search.
+         */
+        get: operations["list_metadata_editor_items_api_v1_admin_metadata_items_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3619,6 +3683,126 @@ export interface components {
             used_bytes: number;
         };
         /**
+         * EditableImage
+         * @description Artwork row attached to an editable item.
+         */
+        EditableImage: {
+            /** Height */
+            height?: number | null;
+            /** Id */
+            id: string;
+            /** Is Primary */
+            is_primary: boolean;
+            /** Kind */
+            kind: string;
+            /** Provider */
+            provider?: string | null;
+            /** Url */
+            url: string;
+            /** Width */
+            width?: number | null;
+        };
+        /**
+         * EditableMetadataResponse
+         * @description Full editable metadata snapshot for any catalog item.
+         */
+        EditableMetadataResponse: {
+            /** Absolute Number */
+            absolute_number?: number | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
+            /** Author Name */
+            author_name?: string | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Disambiguation */
+            disambiguation?: string | null;
+            /** Disc Number */
+            disc_number?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Edition */
+            edition?: string | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** File Paths */
+            file_paths?: string[];
+            /** First Air Date */
+            first_air_date?: string | null;
+            /** Genres */
+            genres?: string[];
+            /** Id */
+            id: string;
+            /** Images */
+            images?: components["schemas"]["EditableImage"][];
+            /** Isbn */
+            isbn?: string | null;
+            /** Language */
+            language?: string | null;
+            /** Library Id */
+            library_id: string;
+            /** Match State */
+            match_state: string;
+            /** Network */
+            network?: string | null;
+            /** Original Title */
+            original_title?: string | null;
+            /** Overview */
+            overview?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Part */
+            part?: number | null;
+            /** Provider Ids */
+            provider_ids?: {
+                [key: string]: unknown;
+            };
+            /** Published Date */
+            published_date?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Season Id */
+            season_id?: string | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Series Id */
+            series_id?: string | null;
+            /** Series Index */
+            series_index?: number | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Sort Name */
+            sort_name?: string | null;
+            /** Sort Title */
+            sort_title: string;
+            /** Status */
+            status?: string | null;
+            /** Tagline */
+            tagline?: string | null;
+            /** Title */
+            title: string;
+            /** Total Discs */
+            total_discs?: number | null;
+            /** Total Tracks */
+            total_tracks?: number | null;
+            /** Track Number */
+            track_number?: number | null;
+            /** Type */
+            type: string;
+            /** Year */
+            year?: number | null;
+        };
+        /**
          * EmbeddedSubtitleUrl
          * @description A client-renderable URL for one embedded subtitle stream.
          */
@@ -4358,6 +4542,133 @@ export interface components {
             item_id: string | null;
             /** Token */
             token: string;
+        };
+        /**
+         * MetadataTreeItem
+         * @description Compact item row for the metadata editor browser tree.
+         */
+        MetadataTreeItem: {
+            /** Disc Number */
+            disc_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /**
+             * Has Children
+             * @default false
+             */
+            has_children: boolean;
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Match State */
+            match_state: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Primary Image Id */
+            primary_image_id?: string | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Title */
+            title: string;
+            /** Track Number */
+            track_number?: number | null;
+            /** Type */
+            type: string;
+            /** Year */
+            year?: number | null;
+        };
+        /**
+         * MetadataTreeResponse
+         * @description Paginated slice of metadata editor browser rows.
+         */
+        MetadataTreeResponse: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["MetadataTreeItem"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * MetadataUpdateRequest
+         * @description Partial update payload for editing item metadata in the database.
+         */
+        MetadataUpdateRequest: {
+            /** Absolute Number */
+            absolute_number?: number | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
+            /** Author Name */
+            author_name?: string | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Disambiguation */
+            disambiguation?: string | null;
+            /** Disc Number */
+            disc_number?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Edition */
+            edition?: string | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** First Air Date */
+            first_air_date?: string | null;
+            /** Genres */
+            genres?: string[] | null;
+            /** Isbn */
+            isbn?: string | null;
+            /** Language */
+            language?: string | null;
+            /** Network */
+            network?: string | null;
+            /** Original Title */
+            original_title?: string | null;
+            /** Overview */
+            overview?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Part */
+            part?: number | null;
+            /** Published Date */
+            published_date?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Series Index */
+            series_index?: number | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Sort Name */
+            sort_name?: string | null;
+            /** Sort Title */
+            sort_title?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Tagline */
+            tagline?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Total Discs */
+            total_discs?: number | null;
+            /** Total Tracks */
+            total_tracks?: number | null;
+            /** Track Number */
+            track_number?: number | null;
+            /** Year */
+            year?: number | null;
         };
         /**
          * MissingFilePage
@@ -6168,6 +6479,105 @@ export interface operations {
             };
         };
     };
+    upload_item_image_api_v1_admin_items__item_id__images_post: {
+        parameters: {
+            query?: {
+                kind?: "poster" | "backdrop" | "still" | "thumbnail";
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableImage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_editable_metadata_api_v1_admin_items__item_id__metadata_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableMetadataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_metadata_api_v1_admin_items__item_id__metadata_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetadataUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableMetadataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rematch_item_api_v1_admin_items__item_id__rematch_post: {
         parameters: {
             query?: never;
@@ -6389,6 +6799,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogEntryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_metadata_editor_items_api_v1_admin_metadata_items_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                parent_id?: string | null;
+                type?: string | null;
+                q?: string | null;
+                match_state?: ("pending" | "matched" | "unmatched") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataTreeResponse"];
                 };
             };
             /** @description Validation Error */

@@ -220,14 +220,18 @@ async function toApiError(response: Response): Promise<ApiError> {
 async function doFetch(method: string, url: string, opts: RequestOptions): Promise<Response> {
 	const headers: Record<string, string> = { ...(opts.headers ?? {}) };
 	const hasBody = opts.body !== undefined;
-	if (hasBody) headers['Content-Type'] = 'application/json';
+	const isBinary =
+		typeof Blob !== 'undefined' && opts.body instanceof Blob;
+	if (hasBody && !isBinary && !headers['Content-Type']) {
+		headers['Content-Type'] = 'application/json';
+	}
 	if (opts.auth !== false && accessToken) {
 		headers['Authorization'] = `Bearer ${accessToken}`;
 	}
 	return fetch(url, {
 		method,
 		headers,
-		body: hasBody ? JSON.stringify(opts.body) : undefined,
+		body: hasBody ? (isBinary ? (opts.body as Blob) : JSON.stringify(opts.body)) : undefined,
 		signal: opts.signal
 	});
 }
