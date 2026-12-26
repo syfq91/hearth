@@ -41,7 +41,7 @@ from app.db.models import (
 )
 from app.services.media.books import read_book_metadata
 from app.services.media.genres import replace_item_genres
-from app.services.media.tags import collect_genres
+from app.services.media.tags import collect_genres, read_audio_tags
 from app.services.media.titles import normalize_title, sort_title
 from app.services.metadata.base import (
     BookMetadata,
@@ -68,7 +68,11 @@ from app.services.metadata.local import (
 )
 from app.services.metadata.registry import MetadataRegistry
 from app.services.metadata.urls import UrlResolutionError, parse_provider_url
-from app.services.scanner.walker import find_artist_artwork, find_series_artwork
+from app.services.scanner.walker import (
+    find_album_artwork,
+    find_artist_artwork,
+    find_series_artwork,
+)
 
 logger = logging.getLogger("hearth.metadata.matching")
 
@@ -1544,6 +1548,78 @@ class MetadataMatcher:
                 )
             )
 
+    async def _has_valid_image(self, item_id: str) -> bool:
+        """Return True if the item has at least one catalog image whose file exists."""
+        async with self.sessionmaker() as session:
+            paths = list(
+                await session.scalars(
+                    select(ImageModel.local_path).where(ImageModel.item_id == item_id)
+                )
+            )
+        if not paths:
+            return False
+
+        def _any_exists() -> bool:
+            return any(bool(p) and Path(p).is_file() for p in paths)
+
+        return await asyncio.to_thread(_any_exists)
+
+    async def _recover_album_artwork(
+        self,
+        snapshot: _ItemSnapshot,
+        track_paths: tuple[str, ...],
+        *,
+        provider_name: str | None = None,
+        provider_images: Sequence[ProviderImage] = (),
+    ) -> int:
+        """Store album cover art when the item has no valid cached image file.
+
+        Prefers embedded tags, then local sidecar artwork, then online provider art.
+        """
+        if await self._has_valid_image(snapshot.id):
+            return 0
+
+        # 1. Embedded cover in track audio tags
+        for path_str in track_paths:
+            p = Path(path_str)
+            if not await asyncio.to_thread(p.is_file):
+                continue
+            tags = await asyncio.to_thread(read_audio_tags, p)
+            if tags.embedded_cover is not None:
+                stored = await self._store_images(
+                    snapshot.id,
+                    "embedded",
+                    [
+                        ProviderImage(
+                            kind="poster",
+                            data=tags.embedded_cover.data,
+                            mime_type=tags.embedded_cover.mime_type,
+                            is_primary=True,
+                        )
+                    ],
+                )
+                if stored:
+                    return stored
+
+        # 2. Local sidecar artwork (cover.jpg, folder.jpg, etc.)
+        for path_str in track_paths:
+            p = Path(path_str)
+            for candidate_dir in (p.parent, p.parent.parent):
+                art_path = find_album_artwork(candidate_dir)
+                if art_path:
+                    stored = await self._store_images(
+                        snapshot.id,
+                        "local",
+                        [ProviderImage(kind="poster", file_path=art_path, is_primary=True)],
+                    )
+                    if stored:
+                        return stored
+
+        # 3. Online provider fallback (e.g. Cover Art Archive)
+        if provider_name and provider_images:
+            return await self._store_images(snapshot.id, provider_name, list(provider_images))
+        return 0
+
     async def _match_album(self, snapshot: _ItemSnapshot) -> MatchResult:
         track_paths = await self._album_track_paths(snapshot.id)
         file_genres = await asyncio.to_thread(collect_genres, track_paths)
@@ -1600,17 +1676,12 @@ class MetadataMatcher:
                             self._select_genres(file_genres, album_meta.genres),
                         )
                         await session.commit()
-                # If album has no poster image, fetch Cover Art Archive image
-                stored_images = 0
-                if album_meta.images:
-                    async with self.sessionmaker() as session:
-                        has_img = await session.scalar(
-                            select(ImageModel.id).where(ImageModel.item_id == snapshot.id).limit(1)
-                        )
-                    if not has_img:
-                        stored_images = await self._store_images(
-                            snapshot.id, mb.name, album_meta.images
-                        )
+                stored_images = await self._recover_album_artwork(
+                    snapshot,
+                    track_paths,
+                    provider_name=mb.name,
+                    provider_images=album_meta.images,
+                )
 
                 return MatchResult(
                     item_id=snapshot.id,
@@ -1620,9 +1691,11 @@ class MetadataMatcher:
                     score=1.0,
                     images=stored_images,
                 )
+            await self._recover_album_artwork(snapshot, track_paths)
             return await self._save_unmatched(snapshot.id, "No album match on MusicBrainz")
 
-        # MusicBrainz disabled: mark matched
+        # MusicBrainz disabled: mark matched and still recover missing artwork
+        stored_images = await self._recover_album_artwork(snapshot, track_paths)
         now = self.clock()
         async with self._write_lock, self.sessionmaker() as session:
             item = await session.get(MediaItem, snapshot.id)
@@ -1630,7 +1703,7 @@ class MetadataMatcher:
                 item.match_state = "matched"
                 item.matched_at = now
                 await session.commit()
-        return MatchResult(item_id=snapshot.id, state="matched")
+        return MatchResult(item_id=snapshot.id, state="matched", images=stored_images)
 
     async def _match_book(self, snapshot: _ItemSnapshot) -> MatchResult:
         """Match one book via local OPF, Open Library, or Google Books fallback."""
@@ -1712,9 +1785,7 @@ class MetadataMatcher:
                 await session.commit()
         return MatchResult(item_id=snapshot.id, state="unmatched", images=stored_count)
 
-    async def _extract_embedded_book_cover(
-        self, snapshot: _ItemSnapshot
-    ) -> list[ProviderImage]:
+    async def _extract_embedded_book_cover(self, snapshot: _ItemSnapshot) -> list[ProviderImage]:
         """Extract an embedded cover image from the book file(s), if present."""
         for file_path in snapshot.file_paths:
             p = Path(file_path)

@@ -375,3 +375,325 @@ async def test_graceful_degradation_on_musicbrainz_failure(
             assert item.title == "Offline Album"  # Catalog entry intact!
     finally:
         await client.aclose()
+
+
+async def test_album_recovers_stale_embedded_cover_on_refresh(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    db_settings: Settings,
+    tmp_path: Path,
+    fake_jpeg: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When an album's cached embedded image file is missing, refresh re-extracts it."""
+    from app.services.media.tags import AudioTags, EmbeddedCover
+
+    music_dir = tmp_path / "music" / "Artist" / "Album"
+    music_dir.mkdir(parents=True)
+    track_file = music_dir / "01 - Track.flac"
+    track_file.write_bytes(b"\x00" * 100)
+
+    library_id = "lib-m-rec-1"
+    artist_id = "artist-rec-1"
+    album_id = "album-rec-1"
+    track_id = "track-rec-1"
+    file_id = "file-rec-1"
+    stale_img_id = "img-stale-1"
+
+    async with db_sessionmaker() as session:
+        session.add(Library(id=library_id, name="Music", type="music"))
+        artist_item = MediaItem(
+            id=artist_id,
+            library_id=library_id,
+            type="artist",
+            title="Artist",
+            sort_title="Artist",
+            match_state="matched",
+        )
+        artist_item.artist = Artist(item_id=artist_id)
+        session.add(artist_item)
+
+        album_item = MediaItem(
+            id=album_id,
+            library_id=library_id,
+            type="album",
+            title="Album",
+            sort_title="Album",
+            match_state="matched",
+        )
+        album_item.album = Album(item_id=album_id, artist_id=artist_id, album_artist="Artist")
+        session.add(album_item)
+
+        track_item = MediaItem(
+            id=track_id,
+            library_id=library_id,
+            type="track",
+            title="Track",
+            sort_title="Track",
+            match_state="matched",
+        )
+        track_item.track = Track(
+            item_id=track_id,
+            album_id=album_id,
+            artist_id=artist_id,
+            file_id=file_id,
+            track_number=1,
+            disc_number=1,
+        )
+        session.add(track_item)
+        session.add(
+            MediaFile(
+                id=file_id,
+                item_id=track_id,
+                path=str(track_file),
+                size_bytes=100,
+                mtime=1.0,
+                partial_hash="fake",
+                container="flac",
+            )
+        )
+        session.add(
+            Image(
+                id=stale_img_id,
+                item_id=album_id,
+                kind="poster",
+                provider="embedded",
+                source_url=f"embedded:{album_id}",
+                local_path=str(tmp_path / "missing" / "old.jpg"),
+                width=500,
+                height=500,
+                is_primary=True,
+            )
+        )
+        await session.commit()
+
+    def fake_read_audio_tags(path: Path) -> AudioTags:
+        return AudioTags(
+            title="Track",
+            embedded_cover=EmbeddedCover(data=fake_jpeg, mime_type="image/jpeg"),
+        )
+
+    monkeypatch.setattr("app.services.metadata.matching.read_audio_tags", fake_read_audio_tags)
+
+    pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=pipeline)
+
+    result = await matcher.match_item(album_id, force=True)
+    assert result.state == "matched"
+    assert result.images == 1
+
+    async with db_sessionmaker() as session:
+        images = list(await session.scalars(select(Image).where(Image.item_id == album_id)))
+    assert len(images) == 1
+    assert images[0].id != stale_img_id
+    assert images[0].is_primary is True
+    assert Path(images[0].local_path).is_file()
+
+
+async def test_album_recovers_stale_cover_from_local_sidecar(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    db_settings: Settings,
+    tmp_path: Path,
+    fake_jpeg: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When embedded cover is absent and the cached image is missing, use cover.jpg."""
+    from app.db.models import LibraryPath
+    from app.services.media.tags import AudioTags
+
+    music_root = tmp_path / "music"
+    album_dir = music_root / "Artist" / "Album"
+    album_dir.mkdir(parents=True)
+    sidecar = album_dir / "cover.jpg"
+    sidecar.write_bytes(fake_jpeg)
+    track_file = album_dir / "01 - Track.mp3"
+    track_file.write_bytes(b"\x00" * 100)
+
+    library_id = "lib-m-rec-2"
+    artist_id = "artist-rec-2"
+    album_id = "album-rec-2"
+    track_id = "track-rec-2"
+    file_id = "file-rec-2"
+
+    async with db_sessionmaker() as session:
+        session.add(Library(id=library_id, name="Music", type="music"))
+        session.add(LibraryPath(id="lp-rec-2", library_id=library_id, path=str(music_root)))
+        artist_item = MediaItem(
+            id=artist_id,
+            library_id=library_id,
+            type="artist",
+            title="Artist",
+            sort_title="Artist",
+            match_state="matched",
+        )
+        artist_item.artist = Artist(item_id=artist_id)
+        session.add(artist_item)
+
+        album_item = MediaItem(
+            id=album_id,
+            library_id=library_id,
+            type="album",
+            title="Album",
+            sort_title="Album",
+            match_state="matched",
+        )
+        album_item.album = Album(item_id=album_id, artist_id=artist_id, album_artist="Artist")
+        session.add(album_item)
+
+        track_item = MediaItem(
+            id=track_id,
+            library_id=library_id,
+            type="track",
+            title="Track",
+            sort_title="Track",
+            match_state="matched",
+        )
+        track_item.track = Track(
+            item_id=track_id,
+            album_id=album_id,
+            artist_id=artist_id,
+            file_id=file_id,
+            track_number=1,
+            disc_number=1,
+        )
+        session.add(track_item)
+        session.add(
+            MediaFile(
+                id=file_id,
+                item_id=track_id,
+                path=str(track_file),
+                size_bytes=100,
+                mtime=1.0,
+                partial_hash="fake",
+                container="mp3",
+            )
+        )
+        session.add(
+            Image(
+                id="img-stale-2",
+                item_id=album_id,
+                kind="poster",
+                provider="embedded",
+                source_url=f"embedded:{album_id}",
+                local_path=str(tmp_path / "missing" / "old.jpg"),
+                width=500,
+                height=500,
+                is_primary=True,
+            )
+        )
+        await session.commit()
+
+    monkeypatch.setattr(
+        "app.services.metadata.matching.read_audio_tags",
+        lambda path: AudioTags(title="Track", embedded_cover=None),
+    )
+
+    pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=pipeline)
+
+    result = await matcher.match_item(album_id, force=True)
+    assert result.state == "matched"
+    assert result.images == 1
+
+    async with db_sessionmaker() as session:
+        images = list(
+            await session.scalars(
+                select(Image).where(Image.item_id == album_id, Image.is_primary.is_(True))
+            )
+        )
+    assert len(images) == 1
+    assert images[0].provider == "local"
+    assert Path(images[0].local_path) == sidecar.resolve()
+
+
+async def test_album_recovers_stale_cover_from_caa(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    db_settings: Settings,
+    tmp_path: Path,
+    fake_jpeg: bytes,
+) -> None:
+    """When an album has only a stale image row, refresh fetches CAA artwork."""
+    library_id = "lib-m-rec-3"
+    artist_id = "artist-rec-3"
+    album_id = "album-rec-3"
+
+    async with db_sessionmaker() as session:
+        session.add(Library(id=library_id, name="Music", type="music"))
+        artist_item = MediaItem(
+            id=artist_id,
+            library_id=library_id,
+            type="artist",
+            title="The Beatles",
+            sort_title="Beatles, The",
+            match_state="matched",
+        )
+        artist_item.artist = Artist(item_id=artist_id)
+        session.add(artist_item)
+
+        album_item = MediaItem(
+            id=album_id,
+            library_id=library_id,
+            type="album",
+            title="Abbey Road",
+            sort_title="Abbey Road",
+            match_state="matched",
+        )
+        album_item.album = Album(
+            item_id=album_id,
+            artist_id=artist_id,
+            album_artist="The Beatles",
+            musicbrainz_id="a6da631a-e4cc-4299-8ab4-3ab833630f9d",
+        )
+        session.add(album_item)
+        session.add(
+            Image(
+                id="img-stale-3",
+                item_id=album_id,
+                kind="poster",
+                provider="embedded",
+                source_url=f"embedded:{album_id}",
+                local_path=str(tmp_path / "missing" / "old.jpg"),
+                width=500,
+                height=500,
+                is_primary=True,
+            )
+        )
+        await session.commit()
+
+    def mb_handler(request: httpx.Request) -> httpx.Response:
+        if "release/a6da631a" in str(request.url):
+            return httpx.Response(200, json=MB_RELEASE_DETAILS)
+        return httpx.Response(404)
+
+    def caa_handler(request: httpx.Request) -> httpx.Response:
+        if "coverartarchive.org" in str(request.url):
+            return httpx.Response(200, content=fake_jpeg, headers={"Content-Type": "image/jpeg"})
+        return httpx.Response(404)
+
+    mb_client = httpx.AsyncClient(
+        transport=httpx.MockTransport(mb_handler),
+        base_url="https://musicbrainz.org/ws/2",
+    )
+    caa_client = httpx.AsyncClient(transport=httpx.MockTransport(caa_handler))
+    provider = make_metadata_plugin(
+        MusicBrainzPlugin, settings=db_settings, sessionmaker=db_sessionmaker, client=mb_client
+    )
+    pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker, client=caa_client)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[provider], artwork=pipeline)
+
+    try:
+        result = await matcher.match_item(album_id, force=True)
+        assert result.state == "matched"
+        assert result.images == 1
+
+        async with db_sessionmaker() as session:
+            images = list(
+                await session.scalars(
+                    select(Image).where(Image.item_id == album_id, Image.is_primary.is_(True))
+                )
+            )
+        assert len(images) == 1
+        assert images[0].provider == "musicbrainz"
+        assert Path(images[0].local_path).is_file()
+    finally:
+        await mb_client.aclose()
+        await caa_client.aclose()
