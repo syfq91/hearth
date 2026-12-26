@@ -4,10 +4,8 @@
 	import type { LibrarySummary } from '../lib/api/types';
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
 	import AudioBar from '../lib/components/AudioBar.svelte';
-	import FullPlayer from '../lib/components/FullPlayer.svelte';
-	import LyricsView from '../lib/components/LyricsView.svelte';
 	import { stop } from '../lib/player.svelte';
-	import { closeFullPlayer } from '../lib/player/ui.svelte';
+	import { closeFullPlayer, playerUi } from '../lib/player/ui.svelte';
 	import { rememberPage } from '../lib/player/return-navigation';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -421,8 +419,16 @@
 	</main>
 	{#if !isVideoPlayer}
 		<AudioBar readerOverlay={isReader} />
-		<FullPlayer />
-		<LyricsView />
+		{#if playerUi.expanded}
+			{#await import('../lib/components/FullPlayer.svelte') then { default: FullPlayer }}
+				<FullPlayer />
+			{/await}
+		{/if}
+		{#if playerUi.lyricsOpen}
+			{#await import('../lib/components/LyricsView.svelte') then { default: LyricsView }}
+				<LyricsView />
+			{/await}
+		{/if}
 	{/if}
 </div>
 
