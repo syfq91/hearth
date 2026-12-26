@@ -393,7 +393,7 @@
 	.filters input {
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.35rem 0.5rem;
 		min-width: 8rem;
 	}
@@ -496,7 +496,7 @@
 		backdrop-filter: blur(4px);
 		border: 1px solid var(--border);
 		color: var(--accent);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.25rem 0.35rem;
 		display: flex;
 		align-items: center;

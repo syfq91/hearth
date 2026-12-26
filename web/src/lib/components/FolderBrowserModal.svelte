@@ -228,7 +228,7 @@
 		font-size: 1.1rem;
 		cursor: pointer;
 		padding: 0.2rem 0.4rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.close-btn:hover {
@@ -281,7 +281,7 @@
 		color: var(--text);
 		cursor: pointer;
 		padding: 0.15rem 0.3rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		font: inherit;
 	}
 
@@ -337,7 +337,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		padding: 0.25rem 0.5rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
 		transition: background 0.1s ease;
 	}
@@ -384,7 +384,7 @@
 		gap: 0.15rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--muted);
 		padding: 0.2rem 0.5rem;
 		font-size: 0.75rem;
@@ -421,7 +421,7 @@
 		font-size: 0.8rem;
 		background: var(--surface-2);
 		padding: 0.2rem 0.45rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

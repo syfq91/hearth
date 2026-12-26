@@ -191,7 +191,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.4rem 0.6rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.song:hover {

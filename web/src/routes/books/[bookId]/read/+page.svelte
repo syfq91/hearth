@@ -608,9 +608,9 @@
 		width: 2.5rem;
 		height: 2.5rem;
 		border-radius: 50%;
-		background: rgba(15, 18, 24, 0.58);
+		background: var(--overlay-bg);
 		border: none;
-		color: #fff;
+		color: var(--on-media);
 		cursor: pointer;
 		text-decoration: none;
 		flex-shrink: 0;
@@ -622,7 +622,7 @@
 
 	.back-btn:hover,
 	.fs-button:hover {
-		background: rgba(255, 255, 255, 0.2);
+		background: color-mix(in srgb, var(--on-media) 20%, transparent);
 		color: var(--accent);
 		text-decoration: none;
 	}
@@ -630,11 +630,11 @@
 	.crumbs {
 		font-size: 1.05rem;
 		font-weight: 600;
-		color: #fff;
+		color: var(--on-media);
 		margin: 0;
 		padding: 0.4rem 0.9rem;
 		border-radius: 9999px;
-		background: rgba(15, 18, 24, 0.58);
+		background: var(--overlay-bg);
 		backdrop-filter: blur(8px);
 		white-space: nowrap;
 		overflow: hidden;
@@ -661,9 +661,9 @@
 		width: max-content;
 		max-width: min(22rem, 85vw);
 		padding: 0.4rem;
-		background: rgba(14, 17, 22, 0.96);
+		background: var(--overlay-menu-bg);
 		border: 1px solid var(--border);
-		border-radius: 10px;
+		border-radius: var(--radius);
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 		backdrop-filter: blur(10px);
 	}
@@ -783,7 +783,7 @@
 	.segment.active {
 		background: var(--accent);
 		border-color: var(--accent);
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.segment.theme.light {

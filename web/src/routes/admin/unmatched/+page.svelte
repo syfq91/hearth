@@ -347,7 +347,7 @@
 		gap: 0.75rem;
 		padding: 0.5rem 0.6rem;
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.candidate-info {

@@ -247,7 +247,7 @@
 		height: 3rem;
 		border-radius: 999px;
 		background: rgba(0, 0, 0, 0.55);
-		color: #ffffff;
+		color: var(--on-media);
 		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 		transition:
 			background 0.15s ease,
@@ -286,9 +286,9 @@
 		height: 1.85rem;
 		padding: 0;
 		border-radius: 999px;
-		border: 1px solid rgba(255, 255, 255, 0.4);
+		border: 1px solid color-mix(in srgb, var(--on-media) 40%, transparent);
 		background: rgba(0, 0, 0, 0.55);
-		color: #ffffff;
+		color: var(--on-media);
 		cursor: pointer;
 		transition:
 			background 0.15s ease,

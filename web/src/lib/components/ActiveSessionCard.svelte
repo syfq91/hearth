@@ -171,7 +171,7 @@
 			rgba(0, 0, 0, 0.45) 45%,
 			rgba(0, 0, 0, 0.85) 100%
 		);
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.top-row {
@@ -196,7 +196,7 @@
 
 	.client-name {
 		font-size: 0.75rem;
-		color: rgba(255, 255, 255, 0.75);
+		color: color-mix(in srgb, var(--on-media) 75%, transparent);
 	}
 
 	.state-badge {
@@ -207,15 +207,15 @@
 		font-weight: 600;
 		padding: 0.15rem 0.5rem;
 		border-radius: 999px;
-		background: rgba(34, 197, 94, 0.22);
-		border: 1px solid rgba(34, 197, 94, 0.5);
+		background: color-mix(in srgb, var(--success) 22%, transparent);
+		border: 1px solid color-mix(in srgb, var(--success) 50%, transparent);
 		color: var(--success);
 		white-space: nowrap;
 	}
 
 	.state-badge.paused {
-		background: rgba(234, 179, 8, 0.22);
-		border-color: rgba(234, 179, 8, 0.5);
+		background: color-mix(in srgb, var(--rating) 22%, transparent);
+		border-color: color-mix(in srgb, var(--rating) 50%, transparent);
 		color: var(--rating);
 	}
 
@@ -232,7 +232,7 @@
 
 	.media-subtitle {
 		font-size: 0.78rem;
-		color: rgba(255, 255, 255, 0.8);
+		color: color-mix(in srgb, var(--on-media) 80%, transparent);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -250,7 +250,7 @@
 	.time-code {
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
-		color: rgba(255, 255, 255, 0.85);
+		color: color-mix(in srgb, var(--on-media) 85%, transparent);
 		white-space: nowrap;
 	}
 

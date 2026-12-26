@@ -370,7 +370,7 @@
 		background: rgba(0, 0, 0, 0.45);
 		border: 1px solid var(--border);
 		border-radius: 999px;
-		color: #fff;
+		color: var(--on-media);
 		cursor: pointer;
 		opacity: 0.75;
 		transition:

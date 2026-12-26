@@ -386,7 +386,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.25rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		line-height: 1;
 	}
 
@@ -522,7 +522,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.25rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		display: flex;
 		align-items: center;
 	}

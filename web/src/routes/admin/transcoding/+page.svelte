@@ -249,7 +249,7 @@
 	input {
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.45rem 0.6rem;
 		color: var(--text);
 		font: inherit;

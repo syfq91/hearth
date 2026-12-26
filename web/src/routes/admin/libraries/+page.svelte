@@ -738,7 +738,7 @@
 	select {
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.5rem 0.6rem;
 		color: var(--text);
 		font: inherit;
@@ -808,7 +808,7 @@
 		padding: 0.4rem 0.75rem;
 		background: var(--surface-2);
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-family: ui-monospace, monospace;
 		font-size: 0.85rem;
 	}
@@ -825,7 +825,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.15rem 0.4rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		font-size: 0.85rem;
 	}
 
@@ -929,7 +929,7 @@
 		cursor: pointer;
 		font-size: 1rem;
 		padding: 0.2rem 0.4rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.close-edit-btn:hover {

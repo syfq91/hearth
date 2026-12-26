@@ -306,7 +306,7 @@
 	.season-picker select {
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.35rem 0.5rem;
 	}
 

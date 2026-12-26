@@ -381,7 +381,7 @@
 		background: rgba(0, 0, 0, 0.45);
 		border: 1px solid var(--border);
 		border-radius: 999px;
-		color: #fff;
+		color: var(--on-media);
 		cursor: pointer;
 		opacity: 0.75;
 		transition:
@@ -510,8 +510,8 @@
 	}
 
 	.banner {
-		background: rgba(220, 38, 38, 0.15);
-		border: 1px solid rgba(220, 38, 38, 0.4);
+		background: color-mix(in srgb, var(--danger) 15%, transparent);
+		border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
 		color: var(--danger);
 		padding: 1rem 1.5rem;
 		border-radius: var(--radius);

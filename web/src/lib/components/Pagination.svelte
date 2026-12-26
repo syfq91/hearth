@@ -103,7 +103,7 @@
 		padding: 0.4rem 0.6rem;
 		background: var(--surface-2);
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 	}
 
