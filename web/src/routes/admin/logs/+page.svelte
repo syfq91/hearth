@@ -434,66 +434,61 @@
 					class:lvl-info={lvl === 'INFO'}
 					class:lvl-debug={lvl === 'DEBUG'}
 				>
-					<div
-						class="log-row-header"
-						role="button"
-						tabindex="0"
-						onclick={() => toggleExpand(index)}
-						onkeydown={(e) => {
-							if (e.key === 'Enter' || e.key === ' ') {
-								e.preventDefault();
-								toggleExpand(index);
-							}
-						}}
-						aria-expanded={isExpanded}
-					>
-						<span class="expander" aria-hidden="true">
-							{#if isExpanded}
-								<ChevronDown size={14} />
-							{:else}
-								<ChevronRight size={14} />
-							{/if}
-						</span>
+					<div class="log-row-header">
+						<button
+							type="button"
+							class="log-row-toggle"
+							onclick={() => toggleExpand(index)}
+							aria-expanded={isExpanded}
+						>
+							<span class="expander" aria-hidden="true">
+								{#if isExpanded}
+									<ChevronDown size={14} />
+								{:else}
+									<ChevronRight size={14} />
+								{/if}
+							</span>
 
-						<span class="col-time" title={entry.timestamp}>
-							<span class="time-date">{formatDate(entry.timestamp)}</span>
-							<span class="time-clock">{formatTime(entry.timestamp)}</span>
-						</span>
+							<span class="col-time" title={entry.timestamp}>
+								<span class="time-date">{formatDate(entry.timestamp)}</span>
+								<span class="time-clock">{formatTime(entry.timestamp)}</span>
+							</span>
 
-						<span class="col-level">
-							<span class="level-chip {lvl.toLowerCase()}">{lvl}</span>
-						</span>
+							<span class="col-level">
+								<span class="level-chip {lvl.toLowerCase()}">{lvl}</span>
+							</span>
 
-						<span class="col-source" title={entry.logger}>
-							<span class="source-tag">{getCategoryForLogger(entry.logger)}</span>
-						</span>
+							<span class="col-source" title={entry.logger}>
+								<span class="source-tag">{getCategoryForLogger(entry.logger)}</span>
+							</span>
 
-						<span class="col-msg">
-							<span class="msg-text">{entry.message}</span>
-							{#if entry.extra && Object.keys(entry.extra).length > 0}
-								<span class="extra-preview">
-									{#if entry.extra.path}
-										<span class="extra-item">{String(entry.extra.method ?? '')} {String(entry.extra.path)}</span>
-									{/if}
-									{#if entry.extra.status_code}
-										<span class="extra-item status-{String(entry.extra.status_code).charAt(0)}xx">
-											{String(entry.extra.status_code)}
-										</span>
-									{/if}
-									{#if entry.extra.duration_ms}
-										<span class="extra-item">{String(entry.extra.duration_ms)}ms</span>
-									{/if}
-									{#if entry.extra.session_id}
-										<span class="extra-item">sess:{String(entry.extra.session_id).slice(0, 8)}</span>
-									{/if}
-									{#if entry.extra.job_id}
-										<span class="extra-item">job:{String(entry.extra.job_id).slice(0, 8)}</span>
-									{/if}
-								</span>
-							{/if}
-						</span>
+							<span class="col-msg">
+								<span class="msg-text">{entry.message}</span>
+								{#if entry.extra && Object.keys(entry.extra).length > 0}
+									<span class="extra-preview">
+										{#if entry.extra.path}
+											<span class="extra-item">{String(entry.extra.method ?? '')} {String(entry.extra.path)}</span>
+										{/if}
+										{#if entry.extra.status_code}
+											<span class="extra-item status-{String(entry.extra.status_code).charAt(0)}xx">
+												{String(entry.extra.status_code)}
+											</span>
+										{/if}
+										{#if entry.extra.duration_ms}
+											<span class="extra-item">{String(entry.extra.duration_ms)}ms</span>
+										{/if}
+										{#if entry.extra.session_id}
+											<span class="extra-item">sess:{String(entry.extra.session_id).slice(0, 8)}</span>
+										{/if}
+										{#if entry.extra.job_id}
+											<span class="extra-item">job:{String(entry.extra.job_id).slice(0, 8)}</span>
+										{/if}
+									</span>
+								{/if}
+							</span>
+						</button>
 
-						<div class="row-actions" onclick={(e) => e.stopPropagation()} role="none">
+						<div class="row-actions">
 							<button
 								type="button"
 								class="icon-btn"
@@ -661,7 +656,10 @@
 		font-size: 0.85rem;
 		color: var(--muted);
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.pill:hover {
@@ -685,7 +683,7 @@
 	}
 
 	.counter-badge.error {
-		background: rgba(255, 107, 107, 0.2);
+		background: color-mix(in srgb, var(--danger) 20%, transparent);
 		color: var(--danger);
 		border: 1px solid var(--danger);
 	}
@@ -726,7 +724,7 @@
 		width: 100%;
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.35rem 1.8rem 0.35rem 2rem;
 		color: var(--text);
 		font-size: 0.85rem;
@@ -769,7 +767,7 @@
 	.select-label select {
 		background: var(--surface-2);
 		border: 1px solid var(--border-control);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.3rem 0.55rem;
 		color: var(--text);
 		font-size: 0.85rem;
@@ -835,15 +833,15 @@
 	}
 
 	.chip-err {
-		background: rgba(255, 107, 107, 0.15);
+		background: color-mix(in srgb, var(--danger) 15%, transparent);
 		color: var(--danger);
-		border: 1px solid rgba(255, 107, 107, 0.35);
+		border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 	}
 
 	.chip-warn {
-		background: rgba(245, 158, 11, 0.15);
+		background: color-mix(in srgb, var(--warning) 15%, transparent);
 		color: var(--warning);
-		border: 1px solid rgba(245, 158, 11, 0.35);
+		border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
 	}
 
 	.reset-btn {
@@ -881,26 +879,26 @@
 	}
 
 	.log-row {
-		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+		border-bottom: 1px solid color-mix(in srgb, var(--on-media) 5%, transparent);
 		transition: background 0.1s ease;
 	}
 
 	.log-row:hover {
-		background: rgba(255, 255, 255, 0.02);
+		background: color-mix(in srgb, var(--on-media) 2%, transparent);
 	}
 
 	.log-row.expanded {
-		background: rgba(255, 255, 255, 0.03);
+		background: color-mix(in srgb, var(--on-media) 3%, transparent);
 	}
 
 	.log-row.lvl-error {
 		border-left: 3px solid var(--danger);
-		background: rgba(255, 107, 107, 0.04);
+		background: color-mix(in srgb, var(--danger) 4%, transparent);
 	}
 
 	.log-row.lvl-warn {
 		border-left: 3px solid var(--warning);
-		background: rgba(245, 158, 11, 0.03);
+		background: color-mix(in srgb, var(--warning) 3%, transparent);
 	}
 
 	.log-row.lvl-info {
@@ -915,11 +913,25 @@
 	.log-row-header {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0.45rem 0.75rem;
-		cursor: pointer;
+		gap: 0.4rem;
+		padding-right: 0.5rem;
 		font-size: 0.82rem;
 		line-height: 1.4;
+	}
+
+	.log-row-toggle {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.45rem 0 0.45rem 0.75rem;
+		background: transparent;
+		border: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
 		user-select: none;
 	}
 
@@ -954,28 +966,28 @@
 		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 0.08rem 0.4rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 	}
 
 	.level-chip.error,
 	.level-chip.critical {
-		background: rgba(255, 107, 107, 0.2);
+		background: color-mix(in srgb, var(--danger) 20%, transparent);
 		color: var(--danger);
 		border: 1px solid var(--danger);
 	}
 
 	.level-chip.warning {
-		background: rgba(245, 158, 11, 0.18);
+		background: color-mix(in srgb, var(--warning) 18%, transparent);
 		color: var(--warning);
 		border: 1px solid var(--warning);
 	}
 
 	.level-chip.info {
-		background: rgba(56, 189, 248, 0.15);
+		background: color-mix(in srgb, var(--info) 15%, transparent);
 		color: var(--info);
-		border: 1px solid rgba(56, 189, 248, 0.35);
+		border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
 	}
 
 	.level-chip.debug {
@@ -991,9 +1003,9 @@
 	.source-tag {
 		display: inline-block;
 		background: var(--surface-2);
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		border: 1px solid var(--hairline);
 		color: var(--muted);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		padding: 0.08rem 0.45rem;
 		font-size: 0.75rem;
 	}
@@ -1023,7 +1035,7 @@
 
 	.extra-item {
 		font-size: 0.75rem;
-		background: rgba(255, 255, 255, 0.06);
+		background: color-mix(in srgb, var(--on-media) 6%, transparent);
 		padding: 0.05rem 0.35rem;
 		border-radius: 3px;
 		color: var(--muted);
@@ -1059,7 +1071,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.2rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -1067,7 +1079,7 @@
 
 	.icon-btn:hover {
 		color: var(--text);
-		background: rgba(255, 255, 255, 0.08);
+		background: var(--hairline);
 	}
 
 	.copied-check {
@@ -1077,7 +1089,7 @@
 	/* Expanded Details Area */
 	.log-details {
 		padding: 0.75rem 1rem 1rem 2.2rem;
-		border-top: 1px dashed rgba(255, 255, 255, 0.08);
+		border-top: 1px dashed var(--hairline);
 		background: rgba(0, 0, 0, 0.2);
 		font-size: 0.8rem;
 		display: flex;
@@ -1140,8 +1152,8 @@
 		margin: 0;
 		padding: 0.6rem 0.8rem;
 		background: var(--bg);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 6px;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-sm);
 		color: var(--text);
 		font-size: 0.76rem;
 		line-height: 1.45;
@@ -1153,7 +1165,7 @@
 	.exc-box {
 		color: var(--danger);
 		background: color-mix(in srgb, var(--danger) 10%, var(--bg));
-		border-color: rgba(255, 107, 107, 0.2);
+		border-color: color-mix(in srgb, var(--danger) 20%, transparent);
 	}
 
 	.banner {
@@ -1172,5 +1184,31 @@
 
 	.muted {
 		color: var(--muted);
+	}
+
+	@media (max-width: 720px) {
+		.log-row-toggle {
+			flex-wrap: wrap;
+			gap: 0.35rem 0.5rem;
+		}
+
+		.col-msg {
+			flex: 1 1 100%;
+			flex-wrap: wrap;
+			padding-left: 1.35rem;
+		}
+
+		.msg-text {
+			white-space: normal;
+			word-break: break-word;
+		}
+
+		.extra-preview {
+			flex-wrap: wrap;
+		}
+
+		.log-details {
+			padding: 0.65rem 0.75rem 0.85rem;
+		}
 	}
 </style>

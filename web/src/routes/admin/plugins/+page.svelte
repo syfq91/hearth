@@ -287,13 +287,13 @@
 	}
 
 	.banner.ok {
-		background: rgba(46, 160, 67, 0.15);
+		background: color-mix(in srgb, var(--success) 15%, transparent);
 		border: 1px solid var(--success-bg);
 		color: var(--success);
 	}
 
 	.banner.err {
-		background: rgba(255, 107, 107, 0.15);
+		background: color-mix(in srgb, var(--danger) 15%, transparent);
 		border: 1px solid var(--danger);
 		color: var(--danger);
 	}
@@ -317,7 +317,7 @@
 
 	.plugins-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 		gap: 1.25rem;
 	}
 
@@ -386,7 +386,7 @@
 	}
 
 	.status-badge.active {
-		background: rgba(46, 160, 67, 0.15);
+		background: color-mix(in srgb, var(--success) 15%, transparent);
 		border-color: var(--success-bg);
 		color: var(--success);
 	}
@@ -398,13 +398,13 @@
 	}
 
 	.status-badge.config_required {
-		background: rgba(230, 162, 60, 0.15);
+		background: color-mix(in srgb, var(--warning) 15%, transparent);
 		border-color: var(--warning);
 		color: var(--warning);
 	}
 
 	.status-badge.failed {
-		background: rgba(255, 107, 107, 0.15);
+		background: color-mix(in srgb, var(--danger) 15%, transparent);
 		border-color: var(--danger);
 		color: var(--danger);
 	}
@@ -423,10 +423,10 @@
 		gap: 0.4rem;
 		font-size: 0.8rem;
 		color: var(--danger);
-		background: rgba(255, 107, 107, 0.1);
-		border: 1px solid rgba(255, 107, 107, 0.25);
+		background: color-mix(in srgb, var(--danger) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 		padding: 0.4rem 0.65rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.caps-wrap {
@@ -454,7 +454,7 @@
 	.cap-chip {
 		background: var(--surface-2);
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		padding: 0.1rem 0.4rem;
 		font-size: 0.75rem;
 		color: var(--muted);
@@ -487,18 +487,21 @@
 		cursor: pointer;
 		font-weight: 500;
 		border: 1px solid transparent;
-		transition: all 0.15s ease;
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.action-btn.enable {
-		background: rgba(46, 160, 67, 0.15);
+		background: color-mix(in srgb, var(--success) 15%, transparent);
 		border-color: var(--success-bg);
 		color: var(--success);
 	}
 
 	.action-btn.enable:hover:not(:disabled) {
 		background: var(--success-bg);
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.action-btn.disable {
@@ -538,5 +541,12 @@
 
 	.muted {
 		color: var(--muted);
+	}
+
+	@media (max-width: 720px) {
+		.card-head,
+		.card-footer {
+			flex-wrap: wrap;
+		}
 	}
 </style>

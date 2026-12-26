@@ -90,4 +90,19 @@
 		font-weight: 600;
 		border-bottom-color: var(--accent);
 	}
+
+	@media (max-width: 720px) {
+		.tabs {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: thin;
+		}
+
+		.tabs a {
+			flex-shrink: 0;
+			white-space: nowrap;
+			padding: 0.55rem 0.75rem;
+		}
+	}
 </style>
