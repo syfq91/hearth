@@ -26,6 +26,12 @@ html {
 	--warning: #e6a23c;
 	--info: #38bdf8;
 	--rating: #eab308;
+	--on-media: #ffffff;
+	--overlay-bg: rgba(14, 17, 22, 0.85);
+	--overlay-menu-bg: rgba(14, 17, 22, 0.96);
+	--hairline: rgba(255, 255, 255, 0.08);
+	--radius-xs: 4px;
+	--radius-sm: 6px;
 	--radius: 10px;
 	--gap: 1rem;
 	font-family:
@@ -82,7 +88,7 @@ textarea {
 :focus-visible {
 	outline: 3px solid var(--focus-ring);
 	outline-offset: 2px;
-	border-radius: 4px;
+	border-radius: var(--radius-xs);
 }
 
 .visually-hidden {
