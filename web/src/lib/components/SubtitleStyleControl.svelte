@@ -197,7 +197,7 @@
 		width: min(92vw, 24rem);
 		max-height: min(75vh, 34rem);
 		overflow-y: auto;
-		background: rgba(14, 17, 22, 0.95);
+		background: var(--overlay-menu-bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 1rem 1.25rem;
@@ -220,7 +220,7 @@
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 600;
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.close-btn {
@@ -229,7 +229,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.25rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -237,7 +237,7 @@
 	}
 
 	.close-btn:hover {
-		color: #fff;
+		color: var(--on-media);
 		background: var(--surface-2);
 	}
 
@@ -251,9 +251,9 @@
 	.preview {
 		background: linear-gradient(135deg, #1b2230 0%, #0d1117 100%);
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.85rem 0.75rem;
-		font-size: 0.6rem;
+		font-size: 0.85rem;
 		text-align: center;
 		min-height: 3.4rem;
 		display: flex;
@@ -318,7 +318,7 @@
 		gap: 0.35rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--text);
 		font-size: 0.8rem;
 		padding: 0.3rem 0.55rem;
@@ -329,13 +329,13 @@
 	.opt-btn:hover {
 		background: var(--surface-2);
 		border-color: var(--accent);
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.opt-btn.selected {
-		background: rgba(255, 138, 61, 0.15);
+		background: color-mix(in srgb, var(--accent) 15%, transparent);
 		border-color: var(--accent);
-		color: #fff;
+		color: var(--on-media);
 		font-weight: 600;
 	}
 
@@ -348,7 +348,7 @@
 		width: 0.65rem;
 		height: 0.65rem;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.35);
+		border: 1px solid color-mix(in srgb, var(--on-media) 35%, transparent);
 	}
 
 	.footer {
@@ -363,7 +363,7 @@
 		gap: 0.35rem;
 		background: transparent;
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--muted);
 		font-size: 0.78rem;
 		padding: 0.35rem 0.65rem;
@@ -371,7 +371,7 @@
 	}
 
 	.reset-btn:hover {
-		color: #fff;
+		color: var(--on-media);
 		border-color: var(--muted);
 	}
 </style>

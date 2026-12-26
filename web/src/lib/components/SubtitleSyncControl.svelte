@@ -117,7 +117,7 @@
 		right: 1.5rem;
 		z-index: 30;
 		width: min(90vw, 22rem);
-		background: rgba(14, 17, 22, 0.95);
+		background: var(--overlay-menu-bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 1rem 1.25rem;
@@ -140,7 +140,7 @@
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 600;
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.close-btn {
@@ -149,7 +149,7 @@
 		color: var(--muted);
 		cursor: pointer;
 		padding: 0.25rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -157,7 +157,7 @@
 	}
 
 	.close-btn:hover {
-		color: #fff;
+		color: var(--on-media);
 		background: var(--surface-2);
 	}
 
@@ -174,10 +174,10 @@
 		font-weight: 700;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		color: var(--accent);
-		background: rgba(255, 138, 61, 0.1);
-		border: 1px solid rgba(255, 138, 61, 0.3);
+		background: color-mix(in srgb, var(--accent) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 		padding: 0.4rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.slider-row {
@@ -227,7 +227,7 @@
 	.step-btn {
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--text);
 		font-size: 0.8rem;
 		padding: 0.35rem 0.5rem;
@@ -238,7 +238,7 @@
 	.step-btn:hover {
 		background: var(--surface-2);
 		border-color: var(--accent);
-		color: #fff;
+		color: var(--on-media);
 	}
 
 	.step-btn:focus-visible {
@@ -258,7 +258,7 @@
 		gap: 0.35rem;
 		background: transparent;
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--muted);
 		font-size: 0.75rem;
 		padding: 0.3rem 0.6rem;
@@ -267,7 +267,7 @@
 	}
 
 	.reset-btn:not(:disabled):hover {
-		color: #fff;
+		color: var(--on-media);
 		border-color: var(--muted);
 	}
 
