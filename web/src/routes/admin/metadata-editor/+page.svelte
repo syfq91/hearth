@@ -627,51 +627,61 @@
 
 	<div class="workspace">
 		<aside class="browser" aria-label="Library browser">
-			<form
-				class="filters"
-				onsubmit={(e) => {
-					e.preventDefault();
-					expanded = {};
-					void loadTopItems(false);
-				}}
-			>
-				<select
-					aria-label="Filter by library"
-					bind:value={selectedLibraryId}
-					onchange={() => {
+			<search aria-label="Filter library items">
+				<form
+					class="filters"
+					aria-label="Filter library items"
+					onsubmit={(e) => {
+						e.preventDefault();
 						expanded = {};
 						void loadTopItems(false);
 					}}
 				>
-					<option value="">All libraries</option>
-					{#each data.libraries as lib (lib.id)}
-						<option value={lib.id}>{lib.name}</option>
-					{/each}
-				</select>
-				<div class="search-wrap">
-					<Search size={14} class="search-icon" />
-					<input
-						type="search"
-						aria-label="Search items"
-						placeholder="Search titles…"
-						bind:value={searchQuery}
-					/>
-				</div>
-				<select
-					aria-label="Filter by match state"
-					bind:value={matchFilter}
-					onchange={() => {
-						expanded = {};
-						void loadTopItems(false);
-					}}
-				>
-					<option value="">All states</option>
-					<option value="matched">Matched</option>
-					<option value="unmatched">Unmatched</option>
-					<option value="pending">Pending</option>
-				</select>
-				<button type="submit" class="filter-btn">Filter</button>
-			</form>
+					<select
+						name="library_id"
+						aria-label="Filter by library"
+						bind:value={selectedLibraryId}
+						onchange={() => {
+							expanded = {};
+							void loadTopItems(false);
+						}}
+					>
+						<option value="">All libraries</option>
+						{#each data.libraries as lib (lib.id)}
+							<option value={lib.id}>{lib.name}</option>
+						{/each}
+					</select>
+					<div class="search-wrap">
+						<Search size={14} class="search-icon" />
+						<input
+							type="search"
+							name="q"
+							aria-label="Search items"
+							placeholder="Search titles…"
+							autocorrect="off"
+							autocapitalize="none"
+							spellcheck="false"
+							enterkeyhint="search"
+							bind:value={searchQuery}
+						/>
+					</div>
+					<select
+						name="match_state"
+						aria-label="Filter by match state"
+						bind:value={matchFilter}
+						onchange={() => {
+							expanded = {};
+							void loadTopItems(false);
+						}}
+					>
+						<option value="">All states</option>
+						<option value="matched">Matched</option>
+						<option value="unmatched">Unmatched</option>
+						<option value="pending">Pending</option>
+					</select>
+					<button type="submit" class="filter-btn">Filter</button>
+				</form>
+			</search>
 
 			{#if listError}
 				<p class="err" role="alert">{listError}</p>
@@ -702,6 +712,8 @@
 								<button
 									type="button"
 									class="node-btn"
+									aria-current={!item.is_folder && selectedId === item.id ? 'true' : undefined}
+									aria-expanded={item.is_folder ? Boolean(expanded[item.id]) : undefined}
 									onclick={() =>
 										item.is_folder ? void toggleExpand(item) : void selectItem(item.id)}
 								>
@@ -837,18 +849,19 @@
 					</div>
 				</div>
 
-				<form class="meta-form" onsubmit={(e) => void saveChanges(e)}>
+				<form class="meta-form" aria-label="Edit item metadata" onsubmit={(e) => void saveChanges(e)}>
 					<fieldset>
 						<legend>General</legend>
 						<div class="grid">
 							<label class="full">
-								<span>Title</span>
-								<input type="text" required bind:value={formTitle} />
+								<span>Title <span aria-hidden="true">*</span></span>
+								<input type="text" name="title" required bind:value={formTitle} />
 							</label>
 							<label class="full">
 								<span>Sort title</span>
 								<input
 									type="text"
+									name="sort_title"
 									bind:value={formSortTitle}
 									oninput={() => (sortTitleTouched = true)}
 									placeholder="Auto-computed from title"
@@ -856,27 +869,27 @@
 							</label>
 							<label>
 								<span>Year</span>
-								<input type="number" min="1" max="2200" bind:value={formYear} />
+								<input type="number" name="year" min="1" max="2200" bind:value={formYear} />
 							</label>
 							<label>
 								<span>Content rating</span>
-								<input type="text" bind:value={formContentRating} placeholder="PG-13, TV-MA…" />
+								<input type="text" name="content_rating" bind:value={formContentRating} placeholder="PG-13, TV-MA…" />
 							</label>
 							<label>
 								<span>Rating (0–10)</span>
-								<input type="number" min="0" max="10" step="0.1" bind:value={formRating} />
+								<input type="number" name="rating" min="0" max="10" step="0.1" bind:value={formRating} />
 							</label>
 							<label>
 								<span>Runtime (seconds)</span>
-								<input type="number" min="0" bind:value={formRuntimeSeconds} />
+								<input type="number" name="runtime_seconds" min="0" bind:value={formRuntimeSeconds} />
 							</label>
 							<label class="full">
 								<span>Genres (comma-separated)</span>
-								<input type="text" bind:value={formGenres} placeholder="Drama, Sci-Fi, Thriller" />
+								<input type="text" name="genres" bind:value={formGenres} placeholder="Drama, Sci-Fi, Thriller" />
 							</label>
 							<label class="full">
 								<span>Overview</span>
-								<textarea rows="5" bind:value={formOverview}></textarea>
+								<textarea name="overview" rows="5" bind:value={formOverview}></textarea>
 							</label>
 						</div>
 					</fieldset>
@@ -887,23 +900,31 @@
 							<div class="grid">
 								<label class="full">
 									<span>Original title</span>
-									<input type="text" bind:value={formOriginalTitle} />
+									<input type="text" name="original_title" bind:value={formOriginalTitle} />
 								</label>
 								<label class="full">
 									<span>Tagline</span>
-									<input type="text" bind:value={formTagline} />
+									<input type="text" name="tagline" bind:value={formTagline} />
 								</label>
 								<label>
-									<span>Release date</span>
-									<input type="text" bind:value={formReleaseDate} placeholder="YYYY-MM-DD" />
+									<span>Release date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="release_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formReleaseDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 								<label>
 									<span>Edition</span>
-									<input type="text" bind:value={formEdition} />
+									<input type="text" name="edition" bind:value={formEdition} />
 								</label>
 								<label>
 									<span>Part</span>
-									<input type="number" min="0" bind:value={formPart} />
+									<input type="number" name="part" min="0" bind:value={formPart} />
 								</label>
 							</div>
 						</fieldset>
@@ -913,19 +934,27 @@
 							<div class="grid">
 								<label class="full">
 									<span>Original title</span>
-									<input type="text" bind:value={formOriginalTitle} />
+									<input type="text" name="original_title" bind:value={formOriginalTitle} />
 								</label>
 								<label>
 									<span>Status</span>
-									<input type="text" bind:value={formStatus} placeholder="Returning, Ended…" />
+									<input type="text" name="status" bind:value={formStatus} placeholder="Returning, Ended…" />
 								</label>
 								<label>
-									<span>First air date</span>
-									<input type="text" bind:value={formFirstAirDate} placeholder="YYYY-MM-DD" />
+									<span>First air date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="first_air_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formFirstAirDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 								<label>
 									<span>Network</span>
-									<input type="text" bind:value={formNetwork} />
+									<input type="text" name="network" bind:value={formNetwork} />
 								</label>
 							</div>
 						</fieldset>
@@ -935,11 +964,19 @@
 							<div class="grid">
 								<label>
 									<span>Season number</span>
-									<input type="number" min="0" bind:value={formSeasonNumber} />
+									<input type="number" name="season_number" min="0" bind:value={formSeasonNumber} />
 								</label>
 								<label>
-									<span>Air date</span>
-									<input type="text" bind:value={formAirDate} placeholder="YYYY-MM-DD" />
+									<span>Air date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="air_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formAirDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 							</div>
 						</fieldset>
@@ -949,19 +986,27 @@
 							<div class="grid">
 								<label>
 									<span>Season number</span>
-									<input type="number" min="0" bind:value={formSeasonNumber} />
+									<input type="number" name="season_number" min="0" bind:value={formSeasonNumber} />
 								</label>
 								<label>
 									<span>Episode number</span>
-									<input type="number" min="0" bind:value={formEpisodeNumber} />
+									<input type="number" name="episode_number" min="0" bind:value={formEpisodeNumber} />
 								</label>
 								<label>
 									<span>Absolute number</span>
-									<input type="number" min="0" bind:value={formAbsoluteNumber} />
+									<input type="number" name="absolute_number" min="0" bind:value={formAbsoluteNumber} />
 								</label>
 								<label>
-									<span>Air date</span>
-									<input type="text" bind:value={formAirDate} placeholder="YYYY-MM-DD" />
+									<span>Air date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="air_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formAirDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 							</div>
 						</fieldset>
@@ -971,35 +1016,58 @@
 							<div class="grid">
 								<label>
 									<span>Author</span>
-									<input type="text" bind:value={formAuthorName} />
+									<input type="text" name="author_name" bind:value={formAuthorName} />
 								</label>
 								<label>
-									<span>Language</span>
-									<input type="text" bind:value={formLanguage} placeholder="en, ja…" />
+									<span>Language (e.g. en, ja)</span>
+									<input
+										type="text"
+										name="language"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formLanguage}
+										placeholder="en, ja…"
+									/>
 								</label>
 								<label>
 									<span>Series</span>
-									<input type="text" bind:value={formSeriesName} />
+									<input type="text" name="series_name" bind:value={formSeriesName} />
 								</label>
 								<label>
 									<span>Series index / Volume</span>
-									<input type="number" step="0.1" min="0" bind:value={formSeriesIndex} />
+									<input type="number" name="series_index" step="0.1" min="0" bind:value={formSeriesIndex} />
 								</label>
 								<label>
 									<span>ISBN</span>
-									<input type="text" bind:value={formIsbn} />
+									<input
+										type="text"
+										name="isbn"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formIsbn}
+									/>
 								</label>
 								<label>
 									<span>Publisher</span>
-									<input type="text" bind:value={formPublisher} />
+									<input type="text" name="publisher" bind:value={formPublisher} />
 								</label>
 								<label>
-									<span>Published date</span>
-									<input type="text" bind:value={formPublishedDate} placeholder="YYYY-MM-DD" />
+									<span>Published date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="published_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formPublishedDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 								<label>
 									<span>Page count</span>
-									<input type="number" min="0" bind:value={formPageCount} />
+									<input type="number" name="page_count" min="0" bind:value={formPageCount} />
 								</label>
 							</div>
 						</fieldset>
@@ -1009,15 +1077,15 @@
 							<div class="grid">
 								<label>
 									<span>Sort name</span>
-									<input type="text" bind:value={formSortName} />
+									<input type="text" name="sort_name" bind:value={formSortName} />
 								</label>
 								<label>
 									<span>Country</span>
-									<input type="text" bind:value={formCountry} />
+									<input type="text" name="country" bind:value={formCountry} />
 								</label>
 								<label class="full">
 									<span>Disambiguation</span>
-									<input type="text" bind:value={formDisambiguation} />
+									<input type="text" name="disambiguation" bind:value={formDisambiguation} />
 								</label>
 							</div>
 						</fieldset>
@@ -1027,19 +1095,27 @@
 							<div class="grid">
 								<label>
 									<span>Album artist</span>
-									<input type="text" bind:value={formAlbumArtist} />
+									<input type="text" name="album_artist" bind:value={formAlbumArtist} />
 								</label>
 								<label>
-									<span>Release date</span>
-									<input type="text" bind:value={formReleaseDate} placeholder="YYYY-MM-DD" />
+									<span>Release date (YYYY-MM-DD)</span>
+									<input
+										type="text"
+										name="release_date"
+										autocorrect="off"
+										autocapitalize="none"
+										spellcheck="false"
+										bind:value={formReleaseDate}
+										placeholder="YYYY-MM-DD"
+									/>
 								</label>
 								<label>
 									<span>Total discs</span>
-									<input type="number" min="0" bind:value={formTotalDiscs} />
+									<input type="number" name="total_discs" min="0" bind:value={formTotalDiscs} />
 								</label>
 								<label>
 									<span>Total tracks</span>
-									<input type="number" min="0" bind:value={formTotalTracks} />
+									<input type="number" name="total_tracks" min="0" bind:value={formTotalTracks} />
 								</label>
 							</div>
 						</fieldset>
@@ -1049,15 +1125,15 @@
 							<div class="grid">
 								<label>
 									<span>Disc number</span>
-									<input type="number" min="0" bind:value={formDiscNumber} />
+									<input type="number" name="disc_number" min="0" bind:value={formDiscNumber} />
 								</label>
 								<label>
 									<span>Track number</span>
-									<input type="number" min="0" bind:value={formTrackNumber} />
+									<input type="number" name="track_number" min="0" bind:value={formTrackNumber} />
 								</label>
 								<label>
 									<span>Duration (seconds)</span>
-									<input type="number" step="0.01" min="0" bind:value={formDurationSeconds} />
+									<input type="number" name="duration_seconds" step="0.01" min="0" bind:value={formDurationSeconds} />
 								</label>
 							</div>
 						</fieldset>
@@ -1141,6 +1217,20 @@
 		padding: 0.4rem 0.6rem;
 		font: inherit;
 		font-size: 0.88rem;
+	}
+
+	.meta-form input:user-invalid,
+	.meta-form textarea:user-invalid {
+		border-color: var(--danger);
+	}
+
+	@media (pointer: coarse) {
+		.expand-btn,
+		.expand-spacer {
+			width: 2rem;
+			height: 2rem;
+			flex: 0 0 2rem;
+		}
 	}
 
 	.search-wrap {
@@ -1400,7 +1490,20 @@
 	}
 
 	.upload-btn input {
-		display: none;
+		position: absolute;
+		clip-path: inset(50%);
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		border: 0;
+		white-space: nowrap;
+	}
+
+	.upload-btn:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.upload-btn.disabled {
