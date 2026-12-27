@@ -564,3 +564,42 @@ async def test_tv_access_control_and_user_isolation(
     )
     assert admin_next.status_code == 200
     assert admin_next.json()["id"] == ids["s1e1"]
+
+
+async def test_next_up_keeps_next_episode_when_previous_watched_is_missing(
+    api_client: httpx.AsyncClient,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    db_settings: Settings,
+) -> None:
+    tokens = await _setup(api_client)
+    headers = _bearer(tokens)
+
+    tv_lib_id = await _create_tv_library(db_settings, db_sessionmaker)
+    ids = await _seed_show_hierarchy(
+        db_sessionmaker, tv_lib_id, title="Starship", season_counts={1: 2}
+    )
+
+    # User watches ep1.
+    watched_resp = await api_client.post(
+        f"/api/v1/items/{ids['s1e1']}/watched",
+        json={"watched": True},
+        headers=headers,
+    )
+    assert watched_resp.status_code == 200
+
+    # ep1 is subsequently removed from disk and marked missing.
+    async with db_sessionmaker() as session:
+        ep1 = await session.get(MediaItem, ids["s1e1"])
+        assert ep1 is not None
+        ep1.availability_state = "missing"
+        await session.commit()
+
+    # Both the home shelf and the series endpoint should still surface ep2.
+    shelf_resp = await api_client.get("/api/v1/shows/next-up", headers=headers)
+    assert shelf_resp.status_code == 200, shelf_resp.text
+    shelf_ids = [item["id"] for item in shelf_resp.json()["items"]]
+    assert ids["s1e2"] in shelf_ids
+
+    series_resp = await api_client.get(f"/api/v1/series/{ids['series']}/next-up", headers=headers)
+    assert series_resp.status_code == 200, series_resp.text
+    assert series_resp.json()["id"] == ids["s1e2"]

@@ -158,3 +158,32 @@ def test_next_up_uses_specials_when_only_specials_exist() -> None:
     next_up = select_next_up_episode(episodes, states)
     assert next_up is not None
     assert next_up.item_id == "ep-s0e1"
+
+
+def test_next_up_anchors_on_unavailable_watched_episode() -> None:
+    episodes = [
+        _ep("ep-10", 1, 10),
+        _ep("ep-11", 1, 11),
+        _ep("ep-12", 1, 12),
+    ]
+    states = {
+        "ep-11": _state("ep-11", played=True, played_at=NOW - timedelta(hours=1)),
+    }
+    # ep-11 was watched and then deleted; only ep-12 is visible.
+    next_up = select_next_up_episode(episodes, states, visible_item_ids={"ep-12"})
+    assert next_up is not None
+    assert next_up.item_id == "ep-12"
+
+
+def test_next_up_skips_unavailable_unwatched_episodes() -> None:
+    episodes = [
+        _ep("ep-1", 1, 1),
+        _ep("ep-2", 1, 2),
+        _ep("ep-3", 1, 3),
+    ]
+    states = {
+        "ep-1": _state("ep-1", played=True, played_at=NOW - timedelta(hours=1)),
+    }
+    next_up = select_next_up_episode(episodes, states, visible_item_ids={"ep-1", "ep-3"})
+    assert next_up is not None
+    assert next_up.item_id == "ep-3"

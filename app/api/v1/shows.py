@@ -384,18 +384,34 @@ async def get_series_next_up(
     ):
         raise NotFoundError("Series not found", code="series_not_found")
 
+    # Load all episodes (including unavailable/missing ones) so a watched
+    # episode that was deleted still anchors the next-up selection.
     episodes = list(
         await session.scalars(
             select(Episode)
-            .where(Episode.series_id == series_id, Episode.item.has(is_visible()))
+            .where(Episode.series_id == series_id)
             .order_by(Episode.season_number.asc(), Episode.episode_number.asc())
         )
     )
-    if not episodes:
+    visible_ids = (
+        set(
+            (
+                await session.scalars(
+                    select(MediaItem.id).where(
+                        MediaItem.id.in_([ep.item_id for ep in episodes]),
+                        is_visible(),
+                    )
+                )
+            ).all()
+        )
+        if episodes
+        else set()
+    )
+    if not visible_ids:
         raise NotFoundError("No episodes found for series", code="next_up_not_found")
 
     states = await watch_states(session, user.id, [ep.item_id for ep in episodes])
-    next_ep = select_next_up_episode(episodes, states)
+    next_ep = select_next_up_episode(episodes, states, visible_item_ids=visible_ids)
     if next_ep is None:
         raise NotFoundError("All episodes watched", code="next_up_not_found")
 
@@ -427,9 +443,11 @@ async def list_next_up(
     if library_id is not None:
         await require_library_access(library_id, user, session)
 
-    # Find series where the user has watched or in-progress episodes. Access
-    # filtering and the limit live in SQL so a library-restricted user does not
-    # pay for inaccessible series before they are discarded.
+    # Find series where the user has watched or in-progress episodes. Do not
+    # require the watched episode itself to remain visible, so deleting an
+    # earlier watched episode does not hide the next available episode.
+    # Access filtering and the limit live in SQL so a library-restricted user
+    # does not pay for inaccessible series before they are discarded.
     query = (
         select(Episode.series_id, func.max(UserItemState.last_played_at).label("last_active"))
         .join(UserItemState, UserItemState.item_id == Episode.item_id)
@@ -437,7 +455,6 @@ async def list_next_up(
         .where(
             UserItemState.user_id == user.id,
             (UserItemState.played.is_(True) | (UserItemState.position_ms > 0)),
-            Episode.item.has(is_visible()),
         )
     )
     if library_id is not None:
@@ -475,7 +492,7 @@ async def list_next_up(
     for episode in (
         await session.scalars(
             select(Episode)
-            .where(Episode.series_id.in_(series_ids), Episode.item.has(is_visible()))
+            .where(Episode.series_id.in_(series_ids))
             .order_by(
                 Episode.series_id,
                 Episode.season_number.asc(),
@@ -486,6 +503,17 @@ async def list_next_up(
         episodes_by_series[episode.series_id].append(episode)
 
     episode_ids = [ep.item_id for episodes in episodes_by_series.values() for ep in episodes]
+    visible_episode_ids = (
+        set(
+            (
+                await session.scalars(
+                    select(MediaItem.id).where(MediaItem.id.in_(episode_ids), is_visible())
+                )
+            ).all()
+        )
+        if episode_ids
+        else set()
+    )
     states = await watch_states(session, user.id, episode_ids)
 
     season_ids = {
@@ -514,7 +542,9 @@ async def list_next_up(
         if series_item is None:
             continue
         episodes = episodes_by_series.get(series_id, [])
-        next_ep = select_next_up_episode(episodes, states)
+        next_ep = select_next_up_episode(
+            episodes, states, visible_item_ids=visible_episode_ids
+        )
         if next_ep is None:
             continue
 
