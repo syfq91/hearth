@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Live ongoing job progress on **Admin → Overview** (`/admin`): subscribes to `event: job` on `/api/v1/events`, displays running and pending jobs with progress bars, target library names, an active count badge, timestamps/attempt counts, and inline cancellation controls. Completed, failed, and cancelled jobs remain in a compact **Recent** list with inline error details.
 - `genre` query filter on `GET /api/v1/tracks` and `genres` field on `TrackSummary` and `TrackDetail`. Both match/return the case-insensitive, deduplicated union of genres attached directly to a track and those inherited from its album.
 - "Remember me" checkbox on the login page. It is checked by default and keeps the session in `localStorage`; clearing it stores the token pair in `sessionStorage` so closing the browser signs the user out (ADR 085).
 - Track lyrics in the music player, backed by `GET /api/v1/tracks/{id}/lyrics`: a same-stem `.lrc` sidecar (read live, no rescan needed) wins over lyrics embedded in ID3 (`USLT`/`SYLT`), Vorbis/FLAC, MP4, or APE tags. Synced LRC lines highlight and seek; unsynced lyrics show as plain text (ADR 080).
@@ -83,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated [`docs/archive/audits/performance-audit.md`](docs/archive/audits/performance-audit.md) performance review and resolutions log.
 
 ### Changed
+- Watched checkmark badges on media cards and the watched toggle in poster overlays now use the amber accent color (`--accent` / `--accent-contrast`) instead of green.
 - Upgraded Python dependencies (`fastapi 0.168.5`, `starlette 1.11.2`, `uvicorn 0.58.0`, `sqlalchemy 2.1.10`, `alembic 1.20.1`, `pydantic 2.14.4`, `httpx 0.29.0`, `typer 0.30.1`, `python-dateutil 4.0.0`, and tooling) and in-range web dependencies (`svelte 5.63.0`, `@sveltejs/kit 3.7.0`, `vite 8.4.6`, `hls.js 1.7.5`, `jassub 2.5.39`, `pdfjs-dist 6.5.438`, and tooling); `typescript` (`6.0.3`) and `@types/node` (`24.19.5`) remain on their current major versions.
 - Caches and backups now default to `/data`: trickplay sprites (`/data/trickplay`), artwork (`/data/cache/images`), comic pages (`/data/cache/comics`), and generated backup archives (`/data/backups`). Compose only mounts the persistent `hearth-data` volume at `/data`; `/config` stays small for backups, and `/transcode` remains tmpfs (ADR 086). The paths remain overridable with `HEARTH_TRICKPLAY_DIR`, `HEARTH_IMAGE_CACHE_DIR`, `HEARTH_COMIC_CACHE_DIR`, and `HEARTH_BACKUP_DIR`.
 - Embedded container font attachments are now extracted in a single `ffmpeg` pass per file with a per-file lock (`ensure_attachments`) and prewarmed alongside embedded subtitles when `POST /api/v1/items/{item_id}/playback-info` returns, replacing parallel per-font `ffmpeg` processes on cold cache.
@@ -138,6 +140,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation refreshed against current code: the API route catalog now covers every core operation, `docs/guides/configuration.md` documents Compose forwarding and Compose-only variables exactly, and the backup, hardware-transcoding, reverse-proxy, and architecture guides were corrected. `docker/compose.yaml` now forwards the `HEARTH_TRICKPLAY_*` variables that `.env.example` already advertised (previously ignored) and mounts `RENDER_DEVICE` at the same container path.
 
 ### Removed
+- Redundant `Admin` heading above the admin tab bar and the large library-name heading on library pages (the `Libraries / <Name>` breadcrumb now sits inline with the **Filter** button).
 - The **Playback shortcuts** card on the user Profile page and its `hearth.player_preferences_v1` local storage. Video skip buttons, keyboard shortcuts and seekbar arrows return to the fixed 10-second forward/replay lengths, and controls auto-hide after 2.5 seconds.
 - Query-string access tokens for `GET /api/v1/events`: the SSE stream now requires `Authorization: Bearer <token>` (ADR 083). The admin dashboard reads it with `fetch` and refreshes once on a 401; media tokens still cannot authenticate management endpoints (ADR 014).
 - Per-user item ratings: `PUT /api/v1/items/{id}/rating`, the `rating` field on `WatchStateResponse`, and the `user_item_state.rating` column (migration `0016_drop_user_item_rating`). Provider scores (`media_items.rating`) and content ratings are unaffected (ADR 081).
