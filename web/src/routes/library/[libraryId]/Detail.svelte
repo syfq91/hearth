@@ -163,14 +163,12 @@
 	<title>{data.library.name} · Hearth</title>
 </svelte:head>
 
-<nav class="crumbs" aria-label="Breadcrumb">
-	<a href="/library">Libraries</a>
-	<span aria-hidden="true">/</span>
-	<span>{data.library.name}</span>
-</nav>
-
 <div class="title-row">
-	<h1>{data.library.name}</h1>
+	<nav class="crumbs" aria-label="Breadcrumb">
+		<a href="/library">Libraries</a>
+		<span aria-hidden="true">/</span>
+		<span>{data.library.name}</span>
+	</nav>
 	<button
 		type="button"
 		class="filter-toggle"
@@ -335,7 +333,6 @@
 		gap: 0.5rem;
 		color: var(--muted);
 		font-size: 0.9rem;
-		margin-bottom: 0.5rem;
 	}
 
 	.title-row {
@@ -344,10 +341,6 @@
 		justify-content: space-between;
 		gap: 1rem;
 		margin-bottom: 1rem;
-	}
-
-	.title-row h1 {
-		margin: 0;
 	}
 
 	.filter-toggle {
