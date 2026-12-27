@@ -542,9 +542,7 @@ async def list_next_up(
         if series_item is None:
             continue
         episodes = episodes_by_series.get(series_id, [])
-        next_ep = select_next_up_episode(
-            episodes, states, visible_item_ids=visible_episode_ids
-        )
+        next_ep = select_next_up_episode(episodes, states, visible_item_ids=visible_episode_ids)
         if next_ep is None:
             continue
 
