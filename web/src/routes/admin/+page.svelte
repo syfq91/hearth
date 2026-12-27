@@ -7,23 +7,39 @@
 		streamEvents,
 		type ServerEvent
 	} from '../../lib/api/client';
-	import type { ActiveSessionResponse } from '../../lib/api/types';
+	import type { ActiveSessionResponse, JobResponse } from '../../lib/api/types';
+	import {
+		formatJobType,
+		getJobProgressPct,
+		getJobTargetLabel,
+		isActiveJob,
+		upsertJob
+	} from '../../lib/jobs';
 	import ActiveSessionCard from '../../lib/components/ActiveSessionCard.svelte';
 	import { invalidateAll } from '$app/navigation';
-	import { RefreshCw } from '@lucide/svelte';
+	import { RefreshCw, X } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	let scanningAll = $state(false);
+	let cancellingJobId = $state<string | null>(null);
 	let actionMessage = $state<string | null>(null);
 	let actionError = $state<string | null>(null);
 
 	let activeSessions = $state<ActiveSessionResponse[]>([]);
+	let jobs = $state<JobResponse[]>([]);
 
 	$effect(() => {
 		activeSessions = data.activeSessions ?? [];
 	});
+
+	$effect(() => {
+		jobs = data.jobs ?? [];
+	});
+
+	let ongoingJobs = $derived(jobs.filter(isActiveJob));
+	let recentJobs = $derived(jobs.filter((job) => !isActiveJob(job)));
 
 	$effect(() => {
 		const token = getAccessToken();
@@ -95,8 +111,20 @@
 			}
 		};
 
+		const handleJob = (raw: string) => {
+			try {
+				const incoming = JSON.parse(raw) as JobResponse;
+				if (!incoming?.id || !incoming?.type || !incoming?.status) return;
+				jobs = upsertJob(jobs, incoming, 10);
+			} catch {
+				/* ignore malformed SSE frame */
+			}
+		};
+
 		const handle = (event: ServerEvent) => {
-			if (event.event === 'playback.stopped') {
+			if (event.event === 'job') {
+				handleJob(event.data);
+			} else if (event.event === 'playback.stopped') {
 				handleStopped(event.data);
 			} else if (
 				event.event === 'playback.active' ||
@@ -195,6 +223,24 @@
 			actionError = e instanceof Error ? e.message : String(e);
 		} finally {
 			scanningAll = false;
+		}
+	}
+
+	async function cancelJob(jobId: string): Promise<void> {
+		cancellingJobId = jobId;
+		actionMessage = null;
+		actionError = null;
+		try {
+			const updated = await api.post<JobResponse>(`/admin/jobs/${jobId}/cancel`);
+			jobs = upsertJob(jobs, updated, 10);
+			actionMessage =
+				updated.status === 'cancelled'
+					? 'Job cancelled.'
+					: 'Cancellation requested for running job.';
+		} catch (e) {
+			actionError = e instanceof Error ? e.message : String(e);
+		} finally {
+			cancellingJobId = null;
 		}
 	}
 
@@ -331,7 +377,12 @@
 
 <section class="card" aria-labelledby="jobs-heading">
 	<div class="card-header-row">
-		<h2 id="jobs-heading">Recent jobs</h2>
+		<div class="jobs-heading-group">
+			<h2 id="jobs-heading">Jobs</h2>
+			{#if ongoingJobs.length > 0}
+				<span class="chip chip-running">{ongoingJobs.length} active</span>
+			{/if}
+		</div>
 		<button
 			type="button"
 			class="ghost inline-action"
@@ -342,19 +393,111 @@
 			{scanningAll ? 'Queuing scans…' : 'Scan all libraries'}
 		</button>
 	</div>
-	{#if data.jobs.length === 0}
-		<p class="muted">No jobs recorded.</p>
-	{:else}
-		<ul class="list">
-			{#each data.jobs as job (job.id)}
-				<li>
-					<strong>{job.type}</strong>
-					<span class="chip">{job.status}</span>
-					<span class="muted">· {Math.round((job.progress ?? 0) * 100)}% · {formatTime(job.created_at)}</span>
-				</li>
-			{/each}
-		</ul>
+
+	{#if ongoingJobs.length > 0}
+		<div class="jobs-subsection" aria-labelledby="ongoing-jobs-heading">
+			<h3 id="ongoing-jobs-heading" class="subhead">Ongoing</h3>
+			<ul class="ongoing-jobs">
+				{#each ongoingJobs as job (job.id)}
+					<li class="job-card">
+						<div class="job-card-top">
+							<div class="job-card-title">
+								<strong>{formatJobType(job.type)}</strong>
+								{#if getJobTargetLabel(job, data.libraryNames)}
+									<span class="muted">· {getJobTargetLabel(job, data.libraryNames)}</span>
+								{/if}
+								<span
+									class={[
+										'chip',
+										{
+											'chip-running': job.status === 'running' && !job.cancel_requested,
+											'chip-pending': job.status === 'pending' || job.cancel_requested
+										}
+									]}
+								>
+									{job.status === 'running' && job.cancel_requested ? 'cancelling' : job.status}
+								</span>
+							</div>
+							<div class="job-card-actions">
+								<span class="job-pct">{getJobProgressPct(job)}%</span>
+								<button
+									type="button"
+									class="ghost inline-action cancel-btn"
+									onclick={() => cancelJob(job.id)}
+									disabled={cancellingJobId === job.id || job.cancel_requested}
+									aria-label={`Cancel ${formatJobType(job.type)}${getJobTargetLabel(job, data.libraryNames) ? ` for ${getJobTargetLabel(job, data.libraryNames)}` : ''}`}
+								>
+									<X size={13} />
+									{job.cancel_requested
+										? 'Cancelling…'
+										: cancellingJobId === job.id
+											? 'Cancelling…'
+											: 'Cancel'}
+								</button>
+							</div>
+						</div>
+						<div
+							class="job-progress-track"
+							role="progressbar"
+							aria-label={`${formatJobType(job.type)} progress`}
+							aria-valuenow={getJobProgressPct(job)}
+							aria-valuemin={0}
+							aria-valuemax={100}
+						>
+							<div
+								class={['job-progress-fill', { 'is-pending': job.status === 'pending' }]}
+								style:width="{job.status === 'pending' ? 0 : getJobProgressPct(job)}%"
+							></div>
+						</div>
+						<div class="job-card-meta muted">
+							<span>{job.type}</span>
+							<span>
+								· {job.started_at
+									? `Started ${formatTime(job.started_at)}`
+									: `Queued ${formatTime(job.created_at)}`}
+							</span>
+							{#if job.attempts > 1}
+								<span>· Attempt {job.attempts}/{job.max_attempts}</span>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</div>
 	{/if}
+
+	<div class="jobs-subsection" aria-labelledby="recent-jobs-heading">
+		{#if ongoingJobs.length > 0}
+			<h3 id="recent-jobs-heading" class="subhead">Recent</h3>
+		{/if}
+		{#if recentJobs.length === 0}
+			{#if ongoingJobs.length === 0}
+				<p class="muted">No jobs recorded.</p>
+			{:else}
+				<p class="muted">No completed jobs yet.</p>
+			{/if}
+		{:else}
+			<ul class="list">
+				{#each recentJobs as job (job.id)}
+					<li>
+						<strong>{formatJobType(job.type)}</strong>
+						{#if getJobTargetLabel(job, data.libraryNames)}
+							<span class="muted">· {getJobTargetLabel(job, data.libraryNames)}</span>
+						{/if}
+						<span class={['chip', { 'chip-failed': job.status === 'failed' }]}>
+							{job.status}
+						</span>
+						<span class="muted">
+							· {getJobProgressPct(job)}% · {formatTime(job.finished_at ?? job.created_at)}
+						</span>
+						{#if job.error}
+							<div class="job-error">{job.error}</div>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
 </section>
 
 <section class="card" aria-labelledby="audit-heading">
@@ -548,6 +691,123 @@
 		gap: 0.35rem;
 		font-size: 0.85rem;
 		padding: 0.35rem 0.65rem;
+	}
+
+	.jobs-heading-group {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.jobs-subsection + .jobs-subsection {
+		margin-top: 1rem;
+	}
+
+	.subhead {
+		font-size: 0.82rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+		margin: 0 0 0.5rem;
+	}
+
+	.ongoing-jobs {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.65rem;
+	}
+
+	.job-card {
+		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		padding: 0.75rem 0.9rem;
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.job-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.job-card-title {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		font-size: 0.92rem;
+	}
+
+	.job-card-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.job-pct {
+		font-size: 0.85rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cancel-btn {
+		padding: 0.2rem 0.55rem;
+		font-size: 0.78rem;
+	}
+
+	.job-progress-track {
+		height: 6px;
+		background: var(--border);
+		border-radius: 999px;
+		overflow: hidden;
+		width: 100%;
+	}
+
+	.job-progress-fill {
+		height: 100%;
+		background: var(--accent);
+		border-radius: 999px;
+		transition: width 0.3s ease;
+	}
+
+	.job-progress-fill.is-pending {
+		background: var(--muted);
+	}
+
+	.job-card-meta {
+		font-size: 0.78rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+	}
+
+	.chip-running {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.chip-pending {
+		border-color: var(--warning);
+		color: var(--warning);
+	}
+
+	.chip-failed {
+		border-color: var(--danger);
+		color: var(--danger);
+	}
+
+	.job-error {
+		margin-top: 0.2rem;
+		font-size: 0.8rem;
+		color: var(--danger);
+		overflow-wrap: anywhere;
 	}
 
 	:global(.spin) {
