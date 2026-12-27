@@ -308,8 +308,9 @@
 	}
 
 	.round-button.active {
-		background: var(--success-bg);
-		border-color: var(--success-bg);
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-contrast);
 	}
 
 	.favorite-button.active {
