@@ -70,11 +70,23 @@
 
 <MusicTabs current="genres" />
 
-<form class="search" role="search" onsubmit={submitSearch}>
-	<label class="visually-hidden" for="genre-search">Search genres</label>
-	<input id="genre-search" type="search" bind:value={search} placeholder="Search genres…" />
-	<button type="submit">Search</button>
-</form>
+<search>
+	<form class="search" onsubmit={submitSearch}>
+		<label class="visually-hidden" for="genre-search">Search genres</label>
+		<input
+			id="genre-search"
+			name="q"
+			type="search"
+			bind:value={search}
+			placeholder="Search genres…"
+			autocorrect="off"
+			autocapitalize="none"
+			spellcheck="false"
+			enterkeyhint="search"
+		/>
+		<button type="submit">Search</button>
+	</form>
+</search>
 
 {#if data.query}
 	<p class="muted">

@@ -92,29 +92,35 @@
 
 <h1>Search</h1>
 
-<form
-	class="search"
-	role="search"
-	onsubmit={(event) => {
-		event.preventDefault();
-	}}
->
-	<label class="visually-hidden" for="search-input">Search the library</label>
-	<input
-		id="search-input"
-		bind:value={query}
-		type="search"
-		placeholder="Search movies, shows, music, books…"
-		autocomplete="off"
-	/>
+<search>
+	<form
+		class="search"
+		onsubmit={(event) => {
+			event.preventDefault();
+		}}
+	>
+		<label class="visually-hidden" for="search-input">Search the library</label>
+		<input
+			id="search-input"
+			name="q"
+			bind:value={query}
+			type="search"
+			placeholder="Search movies, shows, music, books…"
+			autocomplete="off"
+			autocorrect="off"
+			autocapitalize="none"
+			spellcheck="false"
+			enterkeyhint="search"
+		/>
 
-	<label class="visually-hidden" for="search-type">Filter by type</label>
-	<select id="search-type" bind:value={type}>
-		{#each TYPES as option (option.value)}
-			<option value={option.value}>{option.label}</option>
-		{/each}
-	</select>
-</form>
+		<label class="visually-hidden" for="search-type">Filter by type</label>
+		<select id="search-type" name="type" bind:value={type}>
+			{#each TYPES as option (option.value)}
+				<option value={option.value}>{option.label}</option>
+			{/each}
+		</select>
+	</form>
+</search>
 
 {#if !data.q.trim()}
 	<p class="muted">Type to search your libraries.</p>

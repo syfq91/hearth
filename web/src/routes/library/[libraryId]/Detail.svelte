@@ -225,9 +225,14 @@
 		<span>Genre</span>
 		<input
 			type="search"
+			name="genre"
 			list="genre-options"
 			bind:value={genre}
 			placeholder="Any"
+			autocorrect="off"
+			autocapitalize="none"
+			spellcheck="false"
+			enterkeyhint="search"
 			aria-describedby="genre-hint"
 		/>
 		<datalist id="genre-options">
