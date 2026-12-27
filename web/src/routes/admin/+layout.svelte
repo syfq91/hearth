@@ -22,8 +22,6 @@
 	}
 </script>
 
-<h1>Admin</h1>
-
 <nav class="tabs" aria-label="Admin sections">
 	<a href="/admin" aria-current={isActive('/admin') ? 'page' : undefined}>
 		<LayoutDashboard size={15} /> <span>Overview</span>
