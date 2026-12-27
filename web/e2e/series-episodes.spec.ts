@@ -169,8 +169,9 @@ test('up-next appears near the end, Dismiss hides it and closes player at end', 
 	await expect(dialog).toHaveCount(0);
 
 	// After dismissing the up-next card, ending the episode closes the player.
+	// Direct page.goto(firstHref) clears the in-memory return target, so it falls back to '/'.
 	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
-	await expect(page).toHaveURL(`/series/${seriesId}`, { timeout: 15_000 });
+	await expect(page).toHaveURL('/', { timeout: 15_000 });
 });
 
 test('up-next Play now replaces the episode route', async ({ page, request }) => {
