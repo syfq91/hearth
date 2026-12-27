@@ -253,7 +253,7 @@ The `reasons` values are stable `TranscodeReason` identifiers, not prose. `Trans
 
 ### 3.3 Transcode Session Lifecycle and HLS Delivery
 When `mode` is `transcode_hls` or `remux_hls`:
-1. **Master Playlist**: `GET /api/v1/hls/{session_id}/master.m3u8` delays responding until ffmpeg emits the first segment, eliminating player race conditions.
+1. **Master Playlist**: `GET /api/v1/hls/{session_id}/master.m3u8` delays responding until ffmpeg emits the first segment, eliminating player race conditions. HEVC stream-copy (`remux_hls`) sessions pass `-tag:v hvc1` so the fMP4 `init.mp4` sample entry matches the `hvc1.*` `CODECS` attribute required by Apple HLS/MediaSource.
 2. **Media Playlist**: `GET /api/v1/hls/{session_id}/media.m3u8` rewrites segment URLs to preserve media access tokens across child requests. Video transcodes open with a shorter first segment (`HEARTH_TRANSCODE_FIRST_SEGMENT_DURATION_SECONDS`, default 2s) so playback can start before a full segment is encoded; `#EXT-X-TARGETDURATION` reports the longest segment, and every later segment keeps the configured duration.
 3. **Segments**: Media chunks (`seg_0.m4s`, ...) use atomic writes and are cached for one hour. `init.mp4` is rewritten in place whenever a seek restarts ffmpeg, so it is served with `Cache-Control: no-store` and its playlist URL carries a generation counter (`init.mp4?v=N&token=...`); clients must not reuse an init box across seeks.
 4. **Seeking & quality changes**: Clients should call `POST /api/v1/hls/{session_id}/seek` with `{"position_seconds": N}` immediately after a seek so ffmpeg restarts at the target offset (`-ss`, keyframe aligned) before the browser requests segments that do not exist yet. Without it, a segment request can wait and then return a JSON 503, which native HLS demuxers report as `DEMUXER_ERROR_COULD_NOT_PARSE`. Positions past the item duration are clamped; seeking into an already-produced segment reuses cached files without a restart. Quality changes instead initiate a new playback-info request with a different `quality` value and a new session, preserving the current position as `start_time_offset_seconds`. Multiple renditions are not produced in one ffmpeg process (ADR 071), so each quality switch rebuffers briefly.
@@ -423,8 +423,8 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/seasons/{id}` | GET | User | Season detail |
 | | `/api/v1/seasons/{id}/episodes` | GET | User | Episodes of a season |
 | | `/api/v1/episodes/{id}` | GET | User | Episode detail |
-| | `/api/v1/series/{id}/next-up` | GET | User | Next unwatched episode of a series |
-| | `/api/v1/shows/next-up` | GET | User | Next-up shelf across series |
+| | `/api/v1/series/{id}/next-up` | GET | User | Next unwatched visible episode of a series (still anchored on missing/unavailable watched episodes) |
+| | `/api/v1/shows/next-up` | GET | User | Next-up shelf across active series (still anchored on missing/unavailable watched episodes) |
 | | `/api/v1/seasons/{id}/watched` | POST | User | Mark a whole season watched/unwatched |
 | | `/api/v1/series/{id}/watched` | POST | User | Mark a whole series watched/unwatched |
 | **Home** | `/api/v1/home` | GET | User | Composite shelves: continue watching/reading, next up, recent libraries/albums |
@@ -665,6 +665,7 @@ curl "$BASE/api/v1/home/favorites?limit=20"         -H "Authorization: Bearer $T
 
 The composite `GET /api/v1/home` returns all shelves in a single response (`continue_watching`, `continue_reading`, `next_up`, `recent_libraries`, `recent_albums`) to eliminate client request waterfalls.
 Items already present in `continue_watching` are omitted from `next_up` in the composite response.
+`next_up` keeps anchoring on watched episodes that have been marked missing/unavailable so the next visible episode continues to surface (hard-deleted rows are still removed with their watch state).
 Individual shelves return `{"items": [...], "has_more": bool}`. `continue-watching`
 and `continue-reading` are per user and ordered by most recent activity.
 `recently-added` groups multiple new episodes of one series into a single series
