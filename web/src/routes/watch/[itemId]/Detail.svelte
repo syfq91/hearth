@@ -12,6 +12,7 @@
 	const UP_NEXT_LEAD_SECONDS = 30;
 
 	let ended = $state(false);
+	let videoEnded = $state(false);
 	let next = $state<NextEpisode | null>(null);
 	let dismissed = $state(false);
 	let lookupStarted = $state(false);
@@ -25,6 +26,7 @@
 	$effect(() => {
 		data.item.id;
 		ended = false;
+		videoEnded = false;
 		next = null;
 		dismissed = false;
 		lookupStarted = false;
@@ -76,8 +78,13 @@
 	}
 
 	async function handleEnded(): Promise<void> {
+		videoEnded = true;
 		const itemId = data.item.id;
 		if (data.item.type !== 'episode') {
+			leavePlayer();
+			return;
+		}
+		if (dismissed) {
 			leavePlayer();
 			return;
 		}
@@ -95,8 +102,6 @@
 			return;
 		}
 		returnFocus = document.activeElement as HTMLElement | null;
-		// Dismiss hides the early card only; the end still offers the prompt.
-		dismissed = false;
 		ended = true;
 		if (autoPlayMode === 'yes') playNext();
 	}
@@ -104,6 +109,10 @@
 	function dismiss(): void {
 		dismissed = true;
 		ended = false;
+		if (videoEnded) {
+			leavePlayer();
+			return;
+		}
 		returnFocus?.focus({ preventScroll: true });
 	}
 

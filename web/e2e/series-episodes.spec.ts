@@ -131,7 +131,7 @@ async function reportLongDuration(page: Page): Promise<void> {
 	});
 }
 
-test('up-next appears near the end, Dismiss hides the early card, end still prompts', async ({
+test('up-next appears near the end, Dismiss hides it and closes player at end', async ({
 	page,
 	request
 }) => {
@@ -168,10 +168,9 @@ test('up-next appears near the end, Dismiss hides the early card, end still prom
 	});
 	await expect(dialog).toHaveCount(0);
 
-	// The end-of-video fallback still offers the prompt after an early dismiss.
+	// After dismissing the up-next card, ending the episode closes the player.
 	await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('ended')));
-	await expect(dialog).toBeVisible({ timeout: 15_000 });
-	await expect(dialog).toContainText('The Departure');
+	await expect(page).toHaveURL(`/series/${seriesId}`, { timeout: 15_000 });
 });
 
 test('up-next Play now replaces the episode route', async ({ page, request }) => {
