@@ -5,6 +5,8 @@
 	import type {
 		EditableImage,
 		EditableMetadataResponse,
+		ItemPage,
+		LibraryFolderPage,
 		MetadataTreeItem,
 		MetadataTreeResponse,
 		MetadataUpdateRequest
@@ -14,9 +16,16 @@
 		ChevronDown,
 		ChevronRight,
 		ExternalLink,
+		Folder,
 		Search,
 		Upload
 	} from '@lucide/svelte';
+
+	type TreeRow = MetadataTreeItem & {
+		is_folder?: boolean;
+		folder_path?: string;
+		item_count?: number;
+	};
 
 	let { data }: PageProps = $props();
 
@@ -26,14 +35,18 @@
 	let searchQuery = $state('');
 	let matchFilter = $state<'' | 'matched' | 'unmatched' | 'pending'>('');
 
-	let topItems = $state<MetadataTreeItem[]>([]);
+	const selectedLibrary = $derived(
+		data.libraries.find((lib) => lib.id === selectedLibraryId) ?? null
+	);
+
+	let topItems = $state<TreeRow[]>([]);
 	let totalTop = $state(0);
 	let hasMoreTop = $state(false);
 	let loadingList = $state(false);
 	let listError = $state<string | null>(null);
 
 	let expanded = $state<Record<string, boolean>>({});
-	let childrenByParent = $state<Record<string, MetadataTreeItem[]>>({});
+	let childrenByParent = $state<Record<string, TreeRow[]>>({});
 	let loadingChildren = $state<Record<string, boolean>>({});
 
 	let selectedId = $state<string | null>(null);
@@ -330,10 +343,79 @@
 		};
 	});
 
+	async function fetchBookFolderContents(libraryId: string, folderPath: string): Promise<TreeRow[]> {
+		const folderPage = await api.get<LibraryFolderPage>(`/libraries/${libraryId}/folders`, {
+			query: { path: folderPath || undefined },
+			cache: false
+		});
+
+		const folderRows: TreeRow[] = folderPage.folders.map((folder) => ({
+			id: `folder:${libraryId}:${folder.path}`,
+			library_id: libraryId,
+			type: 'folder',
+			title: folder.name,
+			match_state: 'matched',
+			has_children: true,
+			is_folder: true,
+			folder_path: folder.path,
+			item_count: folder.item_count
+		}));
+
+		const bookRows: TreeRow[] = [];
+		let offset = 0;
+		const limit = 200;
+		while (true) {
+			const page = await api.get<ItemPage>(`/libraries/${libraryId}/items`, {
+				query: {
+					sort: 'title',
+					order: 'asc',
+					limit,
+					offset,
+					folder: folderPath || undefined
+				},
+				cache: false
+			});
+			for (const item of page.items) {
+				bookRows.push({
+					id: item.id,
+					library_id: item.library_id ?? libraryId,
+					type: item.type,
+					title: item.title,
+					year: item.year ?? null,
+					match_state: item.match_state,
+					has_children: false,
+					primary_image_id: item.poster?.id ?? null
+				});
+			}
+			if (!page.has_more || page.items.length === 0) break;
+			offset += page.items.length;
+		}
+
+		return [...folderRows, ...bookRows];
+	}
+
 	async function loadTopItems(append = false): Promise<void> {
 		loadingList = true;
 		listError = null;
 		try {
+			const useBookFolders =
+				!append &&
+				selectedLibrary?.type === 'book' &&
+				searchQuery.trim() === '' &&
+				matchFilter === '';
+
+			if (!append) {
+				childrenByParent = {};
+			}
+
+			if (useBookFolders && selectedLibrary) {
+				const rows = await fetchBookFolderContents(selectedLibrary.id, '');
+				topItems = rows;
+				totalTop = rows.length;
+				hasMoreTop = false;
+				return;
+			}
+
 			const res = await api.get<MetadataTreeResponse>('/admin/metadata/items', {
 				query: {
 					library_id: selectedLibraryId || undefined,
@@ -354,17 +436,22 @@
 		}
 	}
 
-	async function toggleExpand(item: MetadataTreeItem): Promise<void> {
+	async function toggleExpand(item: TreeRow): Promise<void> {
 		const next = !expanded[item.id];
 		expanded = { ...expanded, [item.id]: next };
 		if (next && !childrenByParent[item.id]) {
 			loadingChildren = { ...loadingChildren, [item.id]: true };
 			try {
-				const res = await api.get<MetadataTreeResponse>('/admin/metadata/items', {
-					query: { parent_id: item.id, limit: 200 },
-					cache: false
-				});
-				childrenByParent = { ...childrenByParent, [item.id]: res.items };
+				if (item.is_folder && item.folder_path != null) {
+					const rows = await fetchBookFolderContents(item.library_id, item.folder_path);
+					childrenByParent = { ...childrenByParent, [item.id]: rows };
+				} else {
+					const res = await api.get<MetadataTreeResponse>('/admin/metadata/items', {
+						query: { parent_id: item.id, limit: 200 },
+						cache: false
+					});
+					childrenByParent = { ...childrenByParent, [item.id]: res.items };
+				}
 			} catch (e) {
 				listError = e instanceof Error ? e.message : String(e);
 			} finally {
@@ -405,7 +492,7 @@
 	}
 
 	function updateTreeLabel(updated: EditableMetadataResponse): void {
-		const patch = (list: MetadataTreeItem[]) =>
+		const patch = (list: TreeRow[]) =>
 			list.map((row) =>
 				row.id === updated.id
 					? {
@@ -417,7 +504,7 @@
 					: row
 			);
 		topItems = patch(topItems);
-		const nextChildren: Record<string, MetadataTreeItem[]> = {};
+		const nextChildren: Record<string, TreeRow[]> = {};
 		for (const [k, v] of Object.entries(childrenByParent)) {
 			nextChildren[k] = patch(v);
 		}
@@ -590,7 +677,7 @@
 				<p class="err" role="alert">{listError}</p>
 			{/if}
 
-			{#snippet treeNodes(items: MetadataTreeItem[], depth: number)}
+			{#snippet treeNodes(items: TreeRow[], depth: number)}
 				<ul class="tree" style:--depth={depth}>
 					{#each items as item (item.id)}
 						<li>
@@ -615,15 +702,21 @@
 								<button
 									type="button"
 									class="node-btn"
-									onclick={() => void selectItem(item.id)}
+									onclick={() =>
+										item.is_folder ? void toggleExpand(item) : void selectItem(item.id)}
 								>
+									{#if item.is_folder}
+										<Folder size={14} class="folder-icon" />
+									{/if}
 									<span class="node-title">
 										{itemPrefix(item)}{item.title}
 									</span>
-									{#if item.year}
+									{#if item.is_folder && item.item_count != null}
+										<span class="node-year">{item.item_count}</span>
+									{:else if item.year}
 										<span class="node-year">{item.year}</span>
 									{/if}
-									{#if item.match_state !== 'matched'}
+									{#if !item.is_folder && item.match_state !== 'matched'}
 										<span class="state-dot {item.match_state}" title={item.match_state}>
 											{item.match_state}
 										</span>
@@ -1036,6 +1129,20 @@
 		margin-bottom: 0.75rem;
 	}
 
+	.filters input,
+	.filters select,
+	.meta-form input,
+	.meta-form textarea,
+	.upload-row select {
+		background: var(--surface-2);
+		color: var(--text);
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
+		padding: 0.4rem 0.6rem;
+		font: inherit;
+		font-size: 0.88rem;
+	}
+
 	.search-wrap {
 		position: relative;
 		display: flex;
@@ -1052,20 +1159,6 @@
 	.search-wrap input {
 		width: 100%;
 		padding-left: 1.85rem;
-	}
-
-	.filters input,
-	.filters select,
-	.meta-form input,
-	.meta-form textarea,
-	.upload-row select {
-		background: var(--surface-2);
-		color: var(--text);
-		border: 1px solid var(--border-control);
-		border-radius: var(--radius);
-		padding: 0.4rem 0.6rem;
-		font: inherit;
-		font-size: 0.88rem;
 	}
 
 	.filter-btn,
@@ -1150,6 +1243,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.node-btn :global(.folder-icon) {
+		flex-shrink: 0;
+		color: var(--muted);
 	}
 
 	.node-year {

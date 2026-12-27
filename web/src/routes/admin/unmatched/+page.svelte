@@ -254,7 +254,6 @@
 <style>
 	.intro {
 		color: var(--muted);
-		max-width: 60ch;
 		margin-bottom: 1.25rem;
 	}
 

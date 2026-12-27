@@ -126,7 +126,6 @@
 <style>
 	.intro {
 		color: var(--muted);
-		max-width: 70ch;
 		margin: 0 0 1.25rem;
 	}
 
