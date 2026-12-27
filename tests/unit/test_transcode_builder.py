@@ -787,3 +787,34 @@ def test_builder_vaapi_hybrid_sw_decode_hw_encode(tmp_path: Path) -> None:
     vf = cmd[cmd.index("-vf") + 1]
     assert "format=nv12,hwupload,scale_vaapi=w=1280:h=720:format=nv12" in vf
     assert "-c:v" in cmd and cmd[cmd.index("-c:v") + 1] == "h264_vaapi"
+
+
+def test_builder_remux_hevc_adds_hvc1_tag(tmp_path: Path) -> None:
+    plan = TranscodePlan(
+        mode="remux_hls",
+        video_action="copy",
+        video_codec="copy",
+        audio_action="copy",
+        audio_codec="copy",
+        audio_channels=2,
+        subtitle_action="none",
+        hwaccel="none",
+    )
+    for codec in ("hevc", "HEVC", "h265", "hev1", "hvc1"):
+        cmd = build_ffmpeg_hls_command(
+            plan,
+            Path("/media/movie.mkv"),
+            tmp_path,
+            source_video_codec=codec,
+        )
+        assert "-tag:v" in cmd
+        assert cmd[cmd.index("-tag:v") + 1] == "hvc1"
+
+    for non_hevc in ("h264", "av1", None):
+        cmd = build_ffmpeg_hls_command(
+            plan,
+            Path("/media/movie.mkv"),
+            tmp_path,
+            source_video_codec=non_hevc,
+        )
+        assert "-tag:v" not in cmd

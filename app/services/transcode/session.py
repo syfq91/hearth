@@ -539,6 +539,7 @@ class TranscodeSession:
             audio_bitrate_kbps=audio_bitrate_kbps,
             fonts_dir=fonts_dir,
             subtitle_sidecar_path=burn_in_subtitle_path,
+            source_video_codec=self.source_video.codec_name if self.source_video else None,
         )
 
         logger.info(

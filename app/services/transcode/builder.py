@@ -11,6 +11,8 @@ from pathlib import Path
 
 from app.services.transcode.decision import TranscodePlan
 
+_HEVC_SOURCE_CODECS = frozenset({"hevc", "h265", "hev1", "hvc1"})
+
 
 def _resolve_subtitle_source_path(input_path: Path, output_dir: Path) -> str:
     """Resolve a safe path for FFmpeg's subtitles filter.
@@ -83,6 +85,7 @@ def build_ffmpeg_hls_command(
     fps: float = 24.0,
     fonts_dir: Path | None = None,
     subtitle_sidecar_path: Path | None = None,
+    source_video_codec: str | None = None,
 ) -> list[str]:
     """Produce argument list for ffmpeg executing HLS fMP4 delivery.
 
@@ -164,6 +167,10 @@ def build_ffmpeg_hls_command(
     # Video pipeline
     if plan.video_action == "copy":
         cmd.extend(["-c:v", "copy"])
+        # Apple HLS/MediaSource requires hvc1 sample entries for HEVC fMP4;
+        # matching codecs.py which advertises hvc1.* in master.m3u8.
+        if source_video_codec and source_video_codec.strip().lower() in _HEVC_SOURCE_CODECS:
+            cmd.extend(["-tag:v", "hvc1"])
     elif plan.hwaccel == "vaapi":
         if bitmap_burn_in:
             if plan.hwaccel_decode:
