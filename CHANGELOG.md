@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 ### Added
 - Live ongoing job progress on **Admin → Overview** (`/admin`): subscribes to `event: job` on `/api/v1/events`, displays running and pending jobs with progress bars, target library names, an active count badge, timestamps/attempt counts, and inline cancellation controls. Completed, failed, and cancelled jobs remain in a compact **Recent** list with inline error details.
 - `genre` query filter on `GET /api/v1/tracks` and `genres` field on `TrackSummary` and `TrackDetail`. Both match/return the case-insensitive, deduplicated union of genres attached directly to a track and those inherited from its album.
