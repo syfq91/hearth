@@ -19,7 +19,7 @@ from app.core.deps import (
     ViewerDep,
     user_can_access_library,
 )
-from app.core.errors import NotFoundError
+from app.core.errors import ForbiddenError, NotFoundError
 from app.db.models import Episode, LibraryPath, MediaFile, MediaItem, Track
 from app.db.session import SessionDep
 from app.services.libraries import path_is_within_roots
@@ -33,6 +33,18 @@ from app.services.streaming import (
 )
 
 router = APIRouter(tags=["stream"])
+
+_AUDIO_TRANSCODE_READ_TIMEOUT_SECONDS = 30.0
+_audio_transcode_semaphores: dict[int, asyncio.Semaphore] = {}
+
+
+def _get_audio_transcode_semaphore(limit: int) -> asyncio.Semaphore:
+    bounded = max(1, limit)
+    sem = _audio_transcode_semaphores.get(bounded)
+    if sem is None:
+        sem = asyncio.Semaphore(bounded)
+        _audio_transcode_semaphores[bounded] = sem
+    return sem
 
 
 @router.get(
@@ -357,8 +369,14 @@ async def _stream_transcoded_audio(
     start_seconds: float = 0,
 ) -> Response:
     media_file = await session.get(MediaFile, file_id)
-    if media_file is None:
+    if media_file is None or media_file.missing_since is not None:
         raise NotFoundError("Media file not found", code="file_not_found")
+
+    if not viewer.user.allow_transcode:
+        raise ForbiddenError(
+            "Transcoding is disabled for this account",
+            code="transcode_disabled",
+        )
 
     if viewer.item_id and viewer.item_id != media_file.item_id:
         is_episode_file = await session.scalar(
@@ -432,35 +450,48 @@ async def _stream_transcoded_audio(
     # Release database connection before streaming transcoded pipe output.
     await session.close()
 
+    semaphore = _get_audio_transcode_semaphore(settings.transcode_max_sw_sessions)
     return StreamingResponse(
-        _stream_ffmpeg_pipe(cmd),
+        _stream_ffmpeg_pipe(cmd, semaphore),
         media_type=mime,
         headers={"Cache-Control": "no-cache"},
     )
 
 
-async def _stream_ffmpeg_pipe(cmd: list[str]) -> AsyncIterator[bytes]:
-    proc = await asyncio.create_subprocess_exec(
-        *cmd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
-    assert proc.stdout is not None
-    try:
-        while True:
-            chunk = await proc.stdout.read(64 * 1024)
-            if not chunk:
-                break
-            yield chunk
-        await proc.wait()
-    finally:
-        if proc.returncode is None:
-            try:
-                proc.terminate()
-                await asyncio.wait_for(proc.wait(), timeout=1.0)
-            except Exception:  # noqa: BLE001 - terminate timeout escalates to kill during stream cleanup
-                proc.kill()
-                await proc.wait()
+async def _stream_ffmpeg_pipe(
+    cmd: list[str],
+    semaphore: asyncio.Semaphore | None = None,
+) -> AsyncIterator[bytes]:
+    if semaphore is None:
+        semaphore = _get_audio_transcode_semaphore(4)
+    async with semaphore:
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        assert proc.stdout is not None
+        try:
+            while True:
+                try:
+                    chunk = await asyncio.wait_for(
+                        proc.stdout.read(64 * 1024),
+                        timeout=_AUDIO_TRANSCODE_READ_TIMEOUT_SECONDS,
+                    )
+                except TimeoutError:
+                    break
+                if not chunk:
+                    break
+                yield chunk
+            await proc.wait()
+        finally:
+            if proc.returncode is None:
+                try:
+                    proc.terminate()
+                    await asyncio.wait_for(proc.wait(), timeout=1.0)
+                except Exception:  # noqa: BLE001 - terminate timeout escalates to kill during stream cleanup
+                    proc.kill()
+                    await proc.wait()
 
 
 def _matches_etag(header: str | None, etag: str) -> bool:
