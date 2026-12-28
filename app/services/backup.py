@@ -19,11 +19,21 @@ from app.db.migrate import run_migrations
 logger = logging.getLogger("hearth.backup")
 
 
+_MAX_BACKUP_MEMBER_BYTES = 512 * 1024 * 1024  # 512 MiB extracted DB cap
+_ALLOWED_ARCHIVE_MEMBERS = {"hearth.db", "metadata.json"}
+
+
 class BackupError(AppError):
     """Raised when backup or restore fails."""
 
-    status_code = 400
-    code = "backup_error"
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "backup_error",
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message, status_code=400, code=code, details=details)
 
 
 def create_backup(settings: Settings, destination_path: Path | None = None) -> Path:
@@ -105,11 +115,23 @@ def restore_backup(
         tmp_dir_path = Path(tmpdir)
         try:
             with tarfile.open(archive_path, "r:gz") as tar:
-                # Path traversal guard
+                members_by_name: dict[str, tarfile.TarInfo] = {}
+                total_extracted = 0
                 for member in tar.getmembers():
                     if member.name.startswith("/") or ".." in member.name:
                         raise BackupError("Archive contains unsafe file paths")
-                tar.extractall(path=tmp_dir_path, filter="data")
+                    if member.name in _ALLOWED_ARCHIVE_MEMBERS and member.isfile():
+                        total_extracted += member.size
+                        if total_extracted > _MAX_BACKUP_MEMBER_BYTES:
+                            raise BackupError("Backup archive exceeds maximum extracted size")
+                        members_by_name[member.name] = member
+                for required_name in _ALLOWED_ARCHIVE_MEMBERS:
+                    if required_name in members_by_name:
+                        tar.extract(
+                            members_by_name[required_name],
+                            path=tmp_dir_path,
+                            filter="data",
+                        )
         except tarfile.TarError as exc:
             raise BackupError(f"Invalid tar.gz archive: {exc}") from exc
 
