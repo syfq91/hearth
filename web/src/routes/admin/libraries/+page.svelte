@@ -1010,7 +1010,7 @@
 	}
 
 	.ok {
-		color: var(--accent);
+		color: var(--success);
 		font-size: 0.9rem;
 		margin-top: 0.75rem;
 	}
