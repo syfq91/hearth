@@ -32,6 +32,8 @@ class ManifestError(Exception):
 
 _ID_PATTERN = re.compile(r"^[a-zA-Z0-9_.-]{3,64}$")
 _SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9_.]+)?$")
+_MODULE_PATTERN = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$")
+_CLASS_PATTERN = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 
 
 class PluginManifest(BaseModel):
@@ -80,9 +82,17 @@ class PluginManifest(BaseModel):
                 f"Entrypoint {v!r} must be in 'module:ClassName' format (e.g. 'plugin:MyPlugin')"
             )
         module_part, class_part = v.split(":", 1)
-        if not module_part.strip() or not class_part.strip():
+        module_part = module_part.strip()
+        class_part = class_part.strip()
+        if not module_part or not class_part:
             raise ValueError(f"Entrypoint {v!r} must contain both a module name and a class name")
-        return v
+        if not _MODULE_PATTERN.match(module_part):
+            raise ValueError(
+                f"Entrypoint module {module_part!r} must be a valid dotted Python module name"
+            )
+        if not _CLASS_PATTERN.match(class_part):
+            raise ValueError(f"Entrypoint class {class_part!r} must be a valid Python identifier")
+        return f"{module_part}:{class_part}"
 
 
 def parse_manifest_data(data: dict[str, Any], source_path: Path | None = None) -> PluginManifest:

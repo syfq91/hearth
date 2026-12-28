@@ -204,11 +204,12 @@ class PluginManager:
             plugin_dir=plugin_dir,
         )
 
-        # 3. Resolve entrypoint
+        # 3. Resolve entrypoint within plugin_dir
         module_name, class_name = manifest.entrypoint.split(":", 1)
-        candidate_file = plugin_dir / f"{module_name}.py"
+        module_rel = Path(*module_name.split("."))
+        candidate_file = plugin_dir / module_rel.with_suffix(".py")
         if not candidate_file.is_file():
-            candidate_file = plugin_dir / module_name / "__init__.py"
+            candidate_file = plugin_dir / module_rel / "__init__.py"
 
         if not candidate_file.is_file():
             plugin = _FailedPlugin(
@@ -217,6 +218,22 @@ class PluginManager:
                 error=f"Entrypoint file {candidate_file.name} not found in {plugin_dir}",
             )
             return plugin
+
+        try:
+            resolved_dir = plugin_dir.resolve()
+            resolved_candidate = candidate_file.resolve()
+            if not resolved_candidate.is_relative_to(resolved_dir):
+                return _FailedPlugin(
+                    context,
+                    manifest,
+                    error=f"Entrypoint {manifest.entrypoint!r} escapes plugin directory",
+                )
+        except OSError as exc:
+            return _FailedPlugin(
+                context,
+                manifest,
+                error=f"Could not resolve entrypoint path: {exc}",
+            )
 
         # 4. Import module dynamically
         spec_name = f"hearth_plugin_{manifest.id.replace('.', '_')}_{module_name}"

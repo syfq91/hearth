@@ -81,6 +81,56 @@ def test_manifest_invalid_entrypoint() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "entrypoint",
+    ["../evil:Cls", "a/b:Cls", r"a\b:Cls", "..mod:Cls", "mod:Bad Class"],
+)
+def test_manifest_rejects_path_traversal_entrypoint(entrypoint: str) -> None:
+    with pytest.raises(ManifestError, match="Entrypoint"):
+        parse_manifest_data(
+            {
+                "id": "valid.id",
+                "name": "T",
+                "version": "1.0.0",
+                "entrypoint": entrypoint,
+            }
+        )
+
+
+async def test_plugin_manager_rejects_symlink_escape(
+    tmp_path: Path,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    builtin_dir = tmp_path / "builtin"
+    builtin_dir.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("raise RuntimeError('should not execute')\n", encoding="utf-8")
+
+    p_dir = builtin_dir / "escape_plugin"
+    p_dir.mkdir()
+    (p_dir / "plugin.json").write_text(
+        json.dumps(
+            {
+                "id": "org.hearth.escape",
+                "name": "Escape",
+                "version": "1.0.0",
+                "entrypoint": "sample:EscapePlugin",
+            }
+        ),
+        encoding="utf-8",
+    )
+    (p_dir / "sample.py").symlink_to(outside)
+
+    settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
+    manager = PluginManager(settings, db_sessionmaker)
+    await manager.discover_and_load()
+
+    plugin = manager.get_plugin("org.hearth.escape")
+    assert plugin is not None
+    assert plugin.status == PluginStatus.FAILED
+    assert "escapes plugin directory" in (plugin.error_message or "")
+
+
 def test_load_manifest_file(tmp_path: Path) -> None:
     manifest_file = tmp_path / "plugin.json"
     manifest_file.write_text(
