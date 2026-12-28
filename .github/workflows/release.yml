@@ -40,7 +40,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest
 
       - name: Build and push multi-architecture image (amd64, arm64)
         uses: docker/build-push-action@v6
@@ -59,6 +59,6 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Hearth ${{ github.ref_name }}
-          body_path: CHANGELOG.md
+          generate_release_notes: true
           draft: false
           prerelease: false
