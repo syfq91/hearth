@@ -377,7 +377,7 @@
 	}
 
 	.more:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -419,7 +419,7 @@
 	}
 
 	.track-menu button:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 1px;
 	}
 

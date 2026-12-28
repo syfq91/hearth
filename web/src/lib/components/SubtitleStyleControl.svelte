@@ -340,7 +340,7 @@
 	}
 
 	.opt-btn:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 1px;
 	}
 

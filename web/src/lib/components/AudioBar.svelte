@@ -713,7 +713,7 @@
 	}
 
 	.seek:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -745,7 +745,7 @@
 	}
 
 	.left:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -886,7 +886,7 @@
 	}
 
 	.control-btn:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -946,7 +946,7 @@
 	}
 
 	.volume-slider:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 3px solid var(--focus-ring);
 		outline-offset: 3px;
 	}
 
