@@ -11,6 +11,7 @@ from app.core.deps import PluginManagerDep, RequireAdmin
 from app.core.errors import NotFoundError
 from app.core.plugins.base import BasePlugin, PluginStatus
 from app.core.plugins.storage import (
+    get_secret_config_keys,
     load_plugin_state,
     mask_plugin_config,
 )
@@ -208,9 +209,16 @@ async def update_plugin_config(
             if k not in existing or not existing[k]:
                 existing[k] = v
 
+    secret_keys = get_secret_config_keys(body.config, plugin.manifest.config_schema) | (
+        get_secret_config_keys(existing, plugin.manifest.config_schema)
+    )
     clean_config: dict[str, Any] = {}
     for key, value in body.config.items():
-        if isinstance(value, str) and (value.startswith("…") or value == "****"):
+        if (
+            key in secret_keys
+            and isinstance(value, str)
+            and (value.startswith("…") or value == "****")
+        ):
             # Retain existing secret value
             if key in existing:
                 clean_config[key] = existing[key]

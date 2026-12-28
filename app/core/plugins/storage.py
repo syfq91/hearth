@@ -31,9 +31,26 @@ def mask_secret(value: str | None) -> str | None:
     """Return a display hint that reveals at most the last four characters."""
     if not value:
         return None
-    if len(value) <= 4:
+    if len(value) <= 8:
         return "****"
     return f"…{value[-4:]}"
+
+
+def get_secret_config_keys(
+    config: dict[str, Any],
+    schema: dict[str, Any] | None = None,
+) -> set[str]:
+    """Return keys considered secret by the plugin schema or naming heuristics."""
+    properties = schema.get("properties", {}) if schema and isinstance(schema, dict) else {}
+    secret_keys = {
+        prop_name
+        for prop_name, prop_def in properties.items()
+        if isinstance(prop_def, dict) and prop_def.get("secret") is True
+    }
+    for k in config:
+        if any(hint in k.lower() for hint in ("key", "token", "secret", "password")):
+            secret_keys.add(k)
+    return secret_keys
 
 
 def mask_plugin_config(
@@ -42,21 +59,11 @@ def mask_plugin_config(
 ) -> dict[str, Any]:
     """Return a copy of config where secret fields are masked."""
     masked: dict[str, Any] = {}
-    properties = schema.get("properties", {}) if schema and isinstance(schema, dict) else {}
-
-    secret_keys = set()
-    for prop_name, prop_def in properties.items():
-        if isinstance(prop_def, dict) and prop_def.get("secret") is True:
-            secret_keys.add(prop_name)
-
-    # Fallback to key name heuristics if schema did not explicitly flag
+    secret_keys = get_secret_config_keys(config, schema)
     for k, v in config.items():
-        is_secret = k in secret_keys or any(
-            hint in k.lower() for hint in ("key", "token", "secret", "password")
-        )
-        if is_secret and isinstance(v, str):
+        if k in secret_keys and isinstance(v, str):
             masked[k] = mask_secret(v)
-        elif is_secret and v is not None:
+        elif k in secret_keys and v is not None:
             masked[k] = "****"
         else:
             masked[k] = v
