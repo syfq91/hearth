@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from app.core.config import Settings
-from app.services.metadata.base import BookMetadata, ProviderRateLimited
+from app.services.metadata.base import BookMetadata, ProviderError, ProviderRateLimited
 from app.services.metadata.local import (
     find_local_book_cover,
     find_local_book_opf,
@@ -191,7 +191,10 @@ async def test_googlebooks_request_error_redacts_api_key(
         config={"api_key": "super-secret-gb-key"},
     )
 
-    with caplog.at_level("WARNING", logger="hearth.plugins.googlebooks"), pytest.raises(Exception):
+    with (
+        caplog.at_level("WARNING", logger="hearth.plugins.googlebooks"),
+        pytest.raises(ProviderError),
+    ):
         await provider.fetch_book_details("EELNEQAAQBAJ")
 
     assert "super-secret-gb-key" not in caplog.text
