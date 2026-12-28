@@ -31,8 +31,8 @@ services:
       - hearth-data:/data
       - ${MEDIA_DIR:-/srv/media}:/media:ro
     tmpfs:
-      - /transcode:size=4g,mode=1777
-      - /tmp:size=64m
+      - /transcode:size=4g,uid=1000,gid=1000,mode=0700,noexec,nosuid,nodev
+      - /tmp:size=64m,noexec,nosuid,nodev
     # Hardware acceleration devices:
     # - For CPU-only / hosts without a GPU, comment out the `devices` and `group_add` sections below.
     devices:

@@ -138,8 +138,8 @@ jobs:
             --read-only \
             --tmpfs /config:size=64m,mode=1777 \
             --tmpfs /data:size=64m,mode=1777 \
-            --tmpfs /transcode:size=1g,mode=1777 \
-            --tmpfs /tmp:size=64m \
+            --tmpfs /transcode:size=1g,uid=1000,gid=1000,mode=0700,noexec,nosuid,nodev \
+            --tmpfs /tmp:size=64m,noexec,nosuid,nodev \
             -p 8000:8000 \
             hearth:ci
 
