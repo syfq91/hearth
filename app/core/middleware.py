@@ -8,7 +8,7 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.errors import PayloadTooLargeError
+from app.core.errors import PayloadTooLargeError, ValidationError
 from app.core.logging import reset_request_id, set_request_id
 from app.core.metrics import record_http_request
 
@@ -45,9 +45,49 @@ class RequestSizeLimitMiddleware:
                     await response(scope, receive, send)
                     return
             except ValueError:
-                pass
+                err = ValidationError(
+                    "Invalid Content-Length header",
+                    code="invalid_content_length",
+                    details={"max_bytes": self.max_bytes},
+                )
+                from fastapi.responses import JSONResponse
 
-        await self.app(scope, receive, send)
+                response = JSONResponse(status_code=err.status_code, content=err.to_dict())
+                await response(scope, receive, send)
+                return
+
+        bytes_seen = 0
+        response_started = False
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        async def receive_wrapper() -> Message:
+            nonlocal bytes_seen
+            message = await receive()
+            if message["type"] == "http.request":
+                body = message.get("body", b"")
+                bytes_seen += len(body)
+                if bytes_seen > self.max_bytes:
+                    raise PayloadTooLargeError(
+                        f"Request body exceeds maximum allowed size of {self.max_bytes} bytes",
+                        details={"max_bytes": self.max_bytes},
+                    )
+            return message
+
+        try:
+            await self.app(scope, receive_wrapper, send_wrapper)
+        except PayloadTooLargeError as exc:
+            if not response_started:
+                from fastapi.responses import JSONResponse
+
+                response = JSONResponse(status_code=exc.status_code, content=exc.to_dict())
+                await response(scope, receive, send)
+                return
+            raise
 
 
 class RequestIDMiddleware:

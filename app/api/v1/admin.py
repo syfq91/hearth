@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 
 from app.api.v1.jobs import JobResponse, cancel_job
 from app.core.deps import RequireAdmin, SettingsDep
-from app.core.errors import ForbiddenError, NotFoundError, ValidationError
+from app.core.errors import ForbiddenError, NotFoundError, PayloadTooLargeError, ValidationError
 from app.core.logging import get_recent_logs
 from app.db.base import utcnow
 from app.db.models import AuditLog, Job, Library, MediaFile, MediaItem, User
@@ -1047,9 +1047,16 @@ async def restore_database_backup(
     with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as tmp_file:
         tmp_path = Path(tmp_file.name)
         try:
+            total_bytes = 0
             async for chunk in request.stream():
-                tmp_file.write(chunk)
-            tmp_file.flush()
+                total_bytes += len(chunk)
+                if total_bytes > settings.max_request_body_bytes:
+                    raise PayloadTooLargeError(
+                        f"Backup archive exceeds maximum allowed size of {settings.max_request_body_bytes} bytes",
+                        details={"max_bytes": settings.max_request_body_bytes},
+                    )
+                await asyncio.to_thread(tmp_file.write, chunk)
+            await asyncio.to_thread(tmp_file.flush)
             metadata = await asyncio.to_thread(
                 restore_backup,
                 tmp_path,
