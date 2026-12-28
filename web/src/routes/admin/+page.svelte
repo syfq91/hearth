@@ -581,7 +581,7 @@
 
 	.settings-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 		gap: 0.75rem;
 		align-items: end;
 	}
@@ -590,6 +590,13 @@
 		display: grid;
 		gap: 0.3rem;
 		font-size: 0.9rem;
+		min-width: 0;
+	}
+
+	.settings-grid label input:not([type='checkbox']),
+	.settings-grid label select {
+		width: 100%;
+		min-width: 0;
 	}
 
 	.settings-grid label.check {
@@ -600,6 +607,7 @@
 	}
 
 	.settings-grid button {
+		grid-column: 1 / -1;
 		justify-self: start;
 	}
 
@@ -669,7 +677,7 @@
 	}
 
 	.ok-banner {
-		border-left-color: var(--accent);
+		border-left-color: var(--success);
 		color: var(--text);
 	}
 
