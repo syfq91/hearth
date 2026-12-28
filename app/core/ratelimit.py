@@ -20,6 +20,7 @@ class SlidingWindowLimiter:
         limit: int,
         window_seconds: float,
         clock: Callable[[], float] = time.monotonic,
+        max_keys: int = 10_000,
     ) -> None:
         if limit < 1:
             raise ValueError("limit must be at least 1")
@@ -28,9 +29,23 @@ class SlidingWindowLimiter:
         self.limit = limit
         self.window_seconds = window_seconds
         self._clock = clock
+        self._max_keys = max(1, max_keys)
         self._events: dict[str, deque[float]] = {}
 
+    def _sweep_expired(self, now: float) -> None:
+        cutoff = now - self.window_seconds
+        expired_keys = [
+            key for key, events in self._events.items() if not events or events[-1] <= cutoff
+        ]
+        for key in expired_keys:
+            self._events.pop(key, None)
+
     def _prune(self, key: str, now: float) -> deque[float]:
+        if len(self._events) >= self._max_keys:
+            self._sweep_expired(now)
+            while len(self._events) >= self._max_keys and key not in self._events:
+                oldest_key = next(iter(self._events))
+                self._events.pop(oldest_key, None)
         events = self._events.get(key)
         if events is None:
             events = deque()
