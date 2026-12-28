@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator
 from email.utils import formatdate
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import Response, StreamingResponse
@@ -304,8 +305,19 @@ async def stream_media_file(
         "X-Content-Type-Options": "nosniff",
     }
     if download_filename:
-        safe_name = download_filename.replace('"', '\\"')
-        headers["Content-Disposition"] = f'attachment; filename="{safe_name}"'
+        ascii_name = (
+            "".join(
+                ch for ch in download_filename if 32 <= ord(ch) < 127 and ch not in {'"', "\\"}
+            ).strip()
+            or "download"
+        )
+        utf8_name = quote(
+            "".join(ch for ch in download_filename if ord(ch) >= 32 and ord(ch) != 127),
+            safe="",
+        )
+        headers["Content-Disposition"] = (
+            f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{utf8_name}"
+        )
     media_type = content_type_for(path)
 
     if _matches_etag(request_headers.get("if-none-match"), etag):
