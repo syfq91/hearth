@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
+	import Pagination from '../../../lib/components/Pagination.svelte';
 	import type { MissingFilePage, MissingFileResponse } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
 
@@ -52,10 +53,8 @@
 		}
 	}
 
-	let start = $derived(total === 0 ? 0 : offset + 1);
-	let end = $derived(Math.min(offset + limit, total));
-	let hasPrev = $derived(offset > 0);
-	let hasNext = $derived(offset + limit < total);
+	let currentPage = $derived(limit > 0 ? Math.floor(offset / limit) + 1 : 1);
+	let totalPages = $derived(Math.max(1, limit > 0 ? Math.ceil(total / limit) : 1));
 </script>
 
 <svelte:head>
@@ -101,27 +100,15 @@
 	</div>
 {/if}
 
-<div class="pagination">
-	<button
-		type="button"
-		class="ghost"
-		onclick={() => fetchPage(Math.max(0, offset - limit))}
-		disabled={!hasPrev || loading}
-	>
-		Prev
-	</button>
-	<span class="muted">
-		{total === 0 ? 'Showing 0 of 0' : `Showing ${start}–${end} of ${total}`}
-	</span>
-	<button
-		type="button"
-		class="ghost"
-		onclick={() => fetchPage(offset + limit)}
-		disabled={!hasNext || loading}
-	>
-		Next
-	</button>
-</div>
+<Pagination
+	page={currentPage}
+	{totalPages}
+	{total}
+	onPage={(p) => void fetchPage((p - 1) * limit)}
+	disabled={loading}
+	itemLabel="file"
+	label="Missing files pagination"
+/>
 
 <style>
 	.intro {
@@ -178,33 +165,6 @@
 		font-size: 0.78rem;
 		color: var(--muted);
 		overflow-wrap: anywhere;
-	}
-
-	.pagination {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin-top: 1rem;
-		font-size: 0.85rem;
-	}
-
-	.ghost {
-		background: var(--surface-2);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		padding: 0.35rem 0.85rem;
-		color: var(--text);
-		cursor: pointer;
-	}
-
-	.ghost:hover:not(:disabled) {
-		background: var(--surface);
-		border-color: var(--accent);
-	}
-
-	button:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
 	}
 
 	.muted {
