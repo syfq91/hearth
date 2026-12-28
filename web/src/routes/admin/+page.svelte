@@ -265,6 +265,11 @@
 	<title>Admin · Hearth</title>
 </svelte:head>
 
+<header class="page-head">
+	<h1>Overview</h1>
+	<p class="page-subtitle">System status, general settings, active playback sessions, and background jobs.</p>
+</header>
+
 {#if data.error}
 	<p class="banner" role="alert">Some admin data failed to load: {data.error}</p>
 {/if}
@@ -519,6 +524,21 @@
 </section>
 
 <style>
+	.page-head {
+		margin-bottom: 1.25rem;
+	}
+
+	.page-head h1 {
+		font-size: 1.5rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.page-subtitle {
+		color: var(--muted);
+		font-size: 0.9rem;
+		margin: 0;
+	}
+
 	.card {
 		background: var(--surface);
 		border: 1px solid var(--border);

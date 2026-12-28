@@ -133,6 +133,11 @@
 	<title>Users · Admin · Hearth</title>
 </svelte:head>
 
+<header class="page-head">
+	<h1>Users</h1>
+	<p class="page-subtitle">Create accounts, manage roles, library access, and playback limits.</p>
+</header>
+
 <section class="card" aria-labelledby="create-heading">
 	<h2 id="create-heading">Add a user</h2>
 	<form class="create-form" onsubmit={createUser}>
@@ -344,6 +349,21 @@
 </section>
 
 <style>
+	.page-head {
+		margin-bottom: 1.25rem;
+	}
+
+	.page-head h1 {
+		font-size: 1.5rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.page-subtitle {
+		color: var(--muted);
+		font-size: 0.9rem;
+		margin: 0;
+	}
+
 	.card {
 		background: var(--surface);
 		border: 1px solid var(--border);

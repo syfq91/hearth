@@ -115,12 +115,15 @@
 	<title>Unmatched · Admin · Hearth</title>
 </svelte:head>
 
-<p class="intro">
-	Items the matcher could not identify. Search metadata providers, or paste a link to the exact item
-	(a TMDB movie/series/season/episode, Google Books volume, or Open Library work) to fetch its
-	metadata directly. Review a candidate before applying it, or trigger a rematch with the automatic
-	matcher.
-</p>
+<header class="page-head">
+	<h1>Unmatched</h1>
+	<p class="intro">
+		Items the matcher could not identify. Search metadata providers, or paste a link to the exact
+		item (a TMDB movie/series/season/episode, Google Books volume, or Open Library work) to fetch
+		its metadata directly. Review a candidate before applying it, or trigger a rematch with the
+		automatic matcher.
+	</p>
+</header>
 
 {#if message}
 	<p class="ok" role="status">{message}</p>
@@ -253,6 +256,15 @@
 {/if}
 
 <style>
+	.page-head {
+		margin-bottom: 1.25rem;
+	}
+
+	.page-head h1 {
+		font-size: 1.5rem;
+		margin: 0 0 0.25rem;
+	}
+
 	.intro {
 		color: var(--muted);
 		margin-bottom: 1.25rem;

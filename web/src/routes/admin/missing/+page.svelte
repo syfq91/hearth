@@ -61,7 +61,7 @@
 	<title>Missing media · Admin · Hearth</title>
 </svelte:head>
 
-<h2>Missing media</h2>
+<h1>Missing media</h1>
 <p class="intro">
 	Files that were removed from disk and soft-deleted by the scanner. They stay in the catalog until
 	the grace period passes and a later scan removes them.
@@ -116,8 +116,8 @@
 		margin: 0 0 1.25rem;
 	}
 
-	h2 {
-		font-size: 1.3rem;
+	h1 {
+		font-size: 1.5rem;
 		margin: 0 0 0.25rem;
 	}
 

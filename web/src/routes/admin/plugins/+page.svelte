@@ -104,7 +104,7 @@
 
 <section class="admin-header">
 	<div class="header-text">
-		<h2>Plugins</h2>
+		<h1>Plugins</h1>
 		<p class="muted">
 			Manage metadata providers, external notification services, and client adapters.
 		</p>
@@ -245,9 +245,9 @@
 		margin-bottom: 1.25rem;
 	}
 
-	.header-text h2 {
+	.header-text h1 {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: 1.5rem;
 	}
 
 	.header-text p {

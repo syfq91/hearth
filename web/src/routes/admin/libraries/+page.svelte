@@ -271,6 +271,11 @@
 	<title>Libraries · Admin · Hearth</title>
 </svelte:head>
 
+<header class="page-head">
+	<h1>Libraries</h1>
+	<p class="page-subtitle">Manage media library folders, scans, and automatic watcher settings.</p>
+</header>
+
 <section class="card" aria-labelledby="create-heading">
 	<h2 id="create-heading">Add a library</h2>
 	<form class="stack" onsubmit={createLibrary}>
@@ -694,6 +699,21 @@
 </section>
 
 <style>
+	.page-head {
+		margin-bottom: 1.25rem;
+	}
+
+	.page-head h1 {
+		font-size: 1.5rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.page-subtitle {
+		color: var(--muted);
+		font-size: 0.9rem;
+		margin: 0;
+	}
+
 	.card {
 		background: var(--surface);
 		border: 1px solid var(--border);
