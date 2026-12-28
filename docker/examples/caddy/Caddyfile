@@ -21,6 +21,7 @@ hearth.example.com {
     }
 
     request_body {
+        # Match HEARTH_MAX_REQUEST_BODY_BYTES (default 52428800 / 50 MiB) or raise the app setting.
         max_size 500MB
     }
 }
