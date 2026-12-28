@@ -338,15 +338,17 @@
 						<Heart size={18} />
 					</a>
 				{/if}
-				<a
-					href="/search"
-					class="icon-btn"
-					aria-current={isActive('/search') ? 'page' : undefined}
-					aria-label="Search"
-					title="Search"
-				>
-					<Search size={18} />
-				</a>
+				{#if session.status === 'authenticated'}
+					<a
+						href="/search"
+						class="icon-btn"
+						aria-current={isActive('/search') ? 'page' : undefined}
+						aria-label="Search"
+						title="Search"
+					>
+						<Search size={18} />
+					</a>
+				{/if}
 				{#if session.status === 'authenticated' && session.user}
 					<div class="user-menu-wrapper" bind:this={userMenuRef}>
 						<button
@@ -713,7 +715,7 @@
 	}
 
 	.dropdown-item.danger:hover {
-		background: rgba(229, 115, 115, 0.12);
+		background: color-mix(in srgb, var(--danger) 12%, transparent);
 	}
 
 	.dropdown-divider {
