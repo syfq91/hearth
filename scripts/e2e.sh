@@ -5,10 +5,9 @@
 #   SKIP_BUILD=1 scripts/e2e.sh    reuse the existing hearth:e2e image
 #   scripts/e2e.sh video           run only the named spec(s)
 #
-# Hearth is two processes on one database (docker/compose.yaml): `hearth api`
-# serves HTTP, `hearth worker` runs scans and every other background job. The
-# API enqueues; only the worker completes, so a single-container run would
-# leave every scan pending forever.
+# By default docker/compose.yaml runs all-in-one (HEARTH_EMBED_WORKER=true).
+# This script runs separate `hearth api` and `hearth worker` containers against
+# a shared /config volume to exercise the two-process deployment mode.
 #
 # Both containers share a host directory for /config (SQLite + migrations).
 # web/e2e/fixtures/media is mounted read-only at /media, which is where the
@@ -109,6 +108,7 @@ else
 	log "running first-run acceptance spec"
 	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test first-run
 	log "running remaining specs"
-	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test auth books music favorites video reader-controls comic-reader header-layout series home-overlay simkl-settings user-history
+	mapfile -t remaining_specs < <(find e2e -maxdepth 1 -name '*.spec.ts' ! -name 'first-run.spec.ts' | sort)
+	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test "${remaining_specs[@]}"
 fi
 log "all specs passed"
