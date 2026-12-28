@@ -47,6 +47,7 @@ from app.db.session import SessionDep
 from app.services.audit import record_audit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+_setup_lock = asyncio.Lock()
 
 
 class Credentials(BaseModel):
@@ -174,40 +175,41 @@ async def setup(
     keys: KeysDep,
 ) -> TokenPair:
     """Create the first administrator. Only allowed while no accounts exist."""
-    user_count = await session.scalar(select(func.count()).select_from(User))
-    if user_count:
-        raise ConflictError(
-            "Initial setup has already been completed",
-            code="setup_complete",
+    async with _setup_lock:
+        user_count = await session.scalar(select(func.count()).select_from(User))
+        if user_count:
+            raise ConflictError(
+                "Initial setup has already been completed",
+                code="setup_complete",
+            )
+
+        username = validate_username(payload.username)
+        validate_password(payload.password, settings)
+
+        user = User(
+            username=username,
+            password_hash=await hash_password_async(payload.password),
+            role="admin",
         )
-
-    username = validate_username(payload.username)
-    validate_password(payload.password, settings)
-
-    user = User(
-        username=username,
-        password_hash=await hash_password_async(payload.password),
-        role="admin",
-    )
-    session.add(user)
-    await session.flush()
-    record_audit(
-        session,
-        actor_id=user.id,
-        action="auth.setup",
-        target_type="user",
-        target_id=user.id,
-        details={"username": username},
-    )
-    pair, _row = _issue_pair(
-        session,
-        user,
-        settings=settings,
-        keys=keys,
-        user_agent=request.headers.get("user-agent"),
-    )
-    await session.commit()
-    return pair
+        session.add(user)
+        await session.flush()
+        record_audit(
+            session,
+            actor_id=user.id,
+            action="auth.setup",
+            target_type="user",
+            target_id=user.id,
+            details={"username": username},
+        )
+        pair, _row = _issue_pair(
+            session,
+            user,
+            settings=settings,
+            keys=keys,
+            user_agent=request.headers.get("user-agent"),
+        )
+        await session.commit()
+        return pair
 
 
 @router.post("/login")
