@@ -13,7 +13,7 @@ from app.db.models import Library, LibraryPath, MediaFile, MediaItem, User, User
 from app.services.media.probe import ProbeError, ProbeResult
 from app.services.scanner.scanner import LibraryScanner
 
-pytestmark = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is available in CI")
+pytestmark = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="requires ffmpeg")
 
 
 class FakeProbe:
