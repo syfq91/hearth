@@ -132,7 +132,7 @@
 	}
 
 	.info h1 {
-		font-size: 1.7rem;
+		font-size: 1.8rem;
 		margin: 0 0 0.25rem;
 	}
 
