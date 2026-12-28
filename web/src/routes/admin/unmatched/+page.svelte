@@ -404,11 +404,17 @@
 	}
 
 	.apply {
-		background: var(--accent);
-		color: var(--accent-contrast);
-		border: 0;
+		background: var(--surface-2);
+		color: var(--text);
+		border: 1px solid var(--border-control);
 		font-weight: 600;
 		white-space: nowrap;
+	}
+
+	.apply:hover:not(:disabled) {
+		background: var(--surface);
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	button:disabled {
@@ -421,7 +427,7 @@
 	}
 
 	.ok {
-		color: var(--accent);
+		color: var(--success);
 		font-size: 0.9rem;
 	}
 
