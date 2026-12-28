@@ -303,7 +303,9 @@ async def test_book_file_download_and_range_requests(
     # 1. Full download with Content-Disposition
     resp = await api_client.get(f"/api/v1/books/{book_id}/file/epub", headers=headers)
     assert resp.status_code == 200
-    assert resp.headers["Content-Disposition"] == 'attachment; filename="Neuromancer.epub"'
+    assert resp.headers["Content-Disposition"] == (
+        "attachment; filename=\"Neuromancer.epub\"; filename*=UTF-8''Neuromancer.epub"
+    )
     assert resp.headers["Accept-Ranges"] == "bytes"
     assert resp.content == content
 

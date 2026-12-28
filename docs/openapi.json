@@ -13139,6 +13139,7 @@
             "name": "page_number",
             "required": true,
             "schema": {
+              "minimum": 1,
               "title": "Page Number",
               "type": "integer"
             }

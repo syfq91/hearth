@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
+from fastapi import Path as FastAPIPath
 from fastapi.responses import Response
 from PIL import Image as PILImage
 from pydantic import BaseModel, Field
@@ -601,7 +602,7 @@ async def download_book_file(
 )
 async def get_comic_page(
     book_id: str,
-    page_number: int,
+    page_number: Annotated[int, FastAPIPath(ge=1)],
     viewer: ViewerDep,
     settings: SettingsDep,
     session: SessionDep,
@@ -635,23 +636,35 @@ async def get_comic_page(
             select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
         )
     )
-    if not path_is_within_roots(file_path, roots) or not await asyncio.to_thread(file_path.is_file):
+    if not await asyncio.to_thread(
+        path_is_within_roots, file_path, roots
+    ) or not await asyncio.to_thread(file_path.is_file):
         raise NotFoundError("Comic file missing on disk", code="file_not_found")
 
-    # Cache file path
+    # Cache file path; snap resized widths to 64px buckets to limit cache growth.
     cache_dir = settings.comics_dir / book_id
     await asyncio.to_thread(cache_dir.mkdir, parents=True, exist_ok=True)
+    snapped_width = max(64, min(4000, round(width / 64) * 64)) if width is not None else None
     cache_file = (
-        cache_dir / f"p{page_number}_w{width}.jpg"
-        if width is not None
+        cache_dir / f"p{page_number}_w{snapped_width}.jpg"
+        if snapped_width is not None
         else cache_dir / f"p{page_number}.bin"
     )
+    mime_sidecar = cache_file.with_suffix(".mime") if snapped_width is None else None
 
     if await asyncio.to_thread(cache_file.is_file):
         cached_data = await asyncio.to_thread(cache_file.read_bytes)
+        if snapped_width is not None:
+            cached_mime = "image/jpeg"
+        elif mime_sidecar is not None and await asyncio.to_thread(mime_sidecar.is_file):
+            cached_mime = (
+                await asyncio.to_thread(mime_sidecar.read_text, "utf-8")
+            ).strip() or "image/jpeg"
+        else:
+            cached_mime = "image/jpeg"
         return Response(
             content=cached_data,
-            media_type="image/jpeg" if width is not None else "application/octet-stream",
+            media_type=cached_mime,
             headers={"Cache-Control": "private, max-age=86400", "X-Cache": "HIT"},
         )
 
@@ -666,10 +679,12 @@ async def get_comic_page(
         )
         raise NotFoundError("Failed to extract page", code="page_extraction_error") from None
 
-    if width is not None:
-        data, mime = await asyncio.to_thread(_resize_image_page, data, width)
+    if snapped_width is not None:
+        data, mime = await asyncio.to_thread(_resize_image_page, data, snapped_width)
 
     await asyncio.to_thread(cache_file.write_bytes, data)
+    if mime_sidecar is not None:
+        await asyncio.to_thread(mime_sidecar.write_text, mime, "utf-8")
     return Response(
         content=data,
         media_type=mime,
