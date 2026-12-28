@@ -23,5 +23,12 @@ docker
 config
 transcode
 media
+.dev-data
+.stitch
+.playwright-cli
+.commandcode
+.impeccable
+dist
+login.yml
+watch.yml
 *.log
-ongoing.txt
