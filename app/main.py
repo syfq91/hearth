@@ -1,7 +1,6 @@
 """FastAPI application factory and ASGI entrypoint."""
 
 import asyncio
-import contextlib
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -63,16 +62,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async with sessionmaker() as session:
             await apply_scanner_settings(resolved, session)
         get_session_manager(resolved).startup_sweep()
-        with contextlib.suppress(Exception):
+        try:
             await probe_transcode_capabilities(resolved)
+        except Exception:
+            logger.exception("Failed to probe transcode capabilities at startup")
 
         from app.core.plugins.base import ApiAdapterPlugin
         from app.core.plugins.manager import PluginManager
 
         plugin_manager = PluginManager(resolved, sessionmaker)
         app.state.plugin_manager = plugin_manager
-        with contextlib.suppress(Exception):
+        try:
             await plugin_manager.discover_and_load()
+        except Exception:
+            logger.exception("Failed to discover and load plugins at startup")
 
         for plugin in plugin_manager.list_plugins():
             if isinstance(plugin, ApiAdapterPlugin):
