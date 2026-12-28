@@ -351,9 +351,9 @@
 	}
 
 	.scroll-btn:hover:not(:disabled) {
-		background: var(--accent);
-		color: var(--accent-contrast);
-		border-color: var(--accent);
+		background: var(--surface-2);
+		color: var(--text);
+		border-color: var(--border-control);
 	}
 
 	.scroll-btn:disabled {

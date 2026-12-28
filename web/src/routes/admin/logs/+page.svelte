@@ -616,7 +616,7 @@
 
 	.ghost:hover:not(:disabled) {
 		background: var(--surface);
-		border-color: var(--accent);
+		border-color: var(--border-control);
 	}
 
 	.ghost:disabled {
