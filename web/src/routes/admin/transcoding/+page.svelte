@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
+	import Banner from '../../../lib/components/Banner.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -83,7 +84,7 @@
 </header>
 
 {#if data.error}
-	<p class="err" role="alert">Some transcoding data failed to load: {data.error}</p>
+	<Banner variant="error">Some transcoding data failed to load: {data.error}</Banner>
 {/if}
 
 {#if data.capabilities}

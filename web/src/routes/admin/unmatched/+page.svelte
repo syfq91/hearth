@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
+	import Banner from '../../../lib/components/Banner.svelte';
 	import { safeExternalUrl } from '../../../lib/url';
 	import { invalidateAll } from '$app/navigation';
 	import type { SearchResultResponse, UnmatchedItemResponse } from '../../../lib/api/types';
@@ -126,10 +127,10 @@
 </header>
 
 {#if message}
-	<p class="ok" role="status">{message}</p>
+	<Banner variant="success">{message}</Banner>
 {/if}
 {#if error}
-	<p class="err" role="alert">{error}</p>
+	<Banner variant="error">{error}</Banner>
 {/if}
 
 {#if unmatched.length === 0}

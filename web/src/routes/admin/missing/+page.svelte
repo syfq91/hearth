@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
 	import Pagination from '../../../lib/components/Pagination.svelte';
+	import Banner from '../../../lib/components/Banner.svelte';
 	import type { MissingFilePage, MissingFileResponse } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
 
@@ -68,7 +69,7 @@
 </p>
 
 {#if error}
-	<p class="err" role="alert">{error}</p>
+	<Banner variant="error">{error}</Banner>
 {/if}
 
 {#if files.length === 0}

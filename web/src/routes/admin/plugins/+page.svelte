@@ -4,6 +4,7 @@
 	import type { PluginSummary, PluginConfigResponse } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
 	import PluginConfigModal from '../../../lib/components/PluginConfigModal.svelte';
+	import Banner from '../../../lib/components/Banner.svelte';
 	import { RefreshCw, Settings, AlertCircle, CheckCircle2, Power, Layers } from '@lucide/svelte';
 
 	let { data }: PageProps = $props();
@@ -122,14 +123,14 @@
 </section>
 
 {#if message}
-	<p class="banner ok" role="status">
+	<Banner variant="success">
 		<CheckCircle2 size={16} /> <span>{message}</span>
-	</p>
+	</Banner>
 {/if}
 {#if error}
-	<p class="banner err" role="alert">
+	<Banner variant="error">
 		<AlertCircle size={16} /> <span>{error}</span>
-	</p>
+	</Banner>
 {/if}
 
 {#if plugins.length === 0}
@@ -274,28 +275,6 @@
 		to {
 			transform: rotate(360deg);
 		}
-	}
-
-	.banner {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.65rem 1rem;
-		border-radius: var(--radius);
-		font-size: 0.9rem;
-		margin-bottom: 1.25rem;
-	}
-
-	.banner.ok {
-		background: color-mix(in srgb, var(--success) 15%, transparent);
-		border: 1px solid var(--success-bg);
-		color: var(--success);
-	}
-
-	.banner.err {
-		background: color-mix(in srgb, var(--danger) 15%, transparent);
-		border: 1px solid var(--danger);
-		color: var(--danger);
 	}
 
 	.card {

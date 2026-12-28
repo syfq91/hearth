@@ -8,6 +8,7 @@
 		type ServerEvent
 	} from '../../lib/api/client';
 	import type { ActiveSessionResponse, JobResponse } from '../../lib/api/types';
+	import Banner from '../../lib/components/Banner.svelte';
 	import {
 		formatJobType,
 		getJobProgressPct,
@@ -271,14 +272,14 @@
 </header>
 
 {#if data.error}
-	<p class="banner" role="alert">Some admin data failed to load: {data.error}</p>
+	<Banner variant="error">Some admin data failed to load: {data.error}</Banner>
 {/if}
 
 {#if actionMessage}
-	<p class="banner ok-banner" role="status">{actionMessage}</p>
+	<Banner variant="success">{actionMessage}</Banner>
 {/if}
 {#if actionError}
-	<p class="banner" role="alert">{actionError}</p>
+	<Banner variant="error">{actionError}</Banner>
 {/if}
 
 {#if data.system}
