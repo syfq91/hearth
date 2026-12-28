@@ -3,6 +3,7 @@
 	import { api } from '../api/client';
 	import { session } from '../auth.svelte';
 	import type { SearchResultResponse } from '../api/types';
+	import { safeExternalUrl } from '../url';
 	import { Search, X } from '@lucide/svelte';
 
 	interface Props {
@@ -194,10 +195,10 @@
 							<li class="candidate">
 								<div class="candidate-info">
 									<div class="candidate-title">
-										{#if candidate.source_url}
+										{#if safeExternalUrl(candidate.source_url)}
 											<a
 												class="title-link"
-												href={candidate.source_url}
+												href={safeExternalUrl(candidate.source_url)}
 												target="_blank"
 												rel="noopener noreferrer"
 												title={`Open ${candidate.title} on ${candidate.provider}`}
@@ -210,10 +211,10 @@
 										{#if candidate.year}
 											<span class="muted">({candidate.year})</span>
 										{/if}
-										{#if candidate.source_url}
+										{#if safeExternalUrl(candidate.source_url)}
 											<a
 												class="source-link"
-												href={candidate.source_url}
+												href={safeExternalUrl(candidate.source_url)}
 												target="_blank"
 												rel="noopener noreferrer"
 											>

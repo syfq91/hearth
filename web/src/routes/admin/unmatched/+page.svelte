@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { api } from '../../../lib/api/client';
+	import { safeExternalUrl } from '../../../lib/url';
 	import { invalidateAll } from '$app/navigation';
 	import type { SearchResultResponse, UnmatchedItemResponse } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
@@ -205,10 +206,10 @@
 								<li class="candidate">
 									<div class="candidate-info">
 										<div class="candidate-title">
-											{#if candidate.source_url}
+											{#if safeExternalUrl(candidate.source_url)}
 												<a
 													class="title-link"
-													href={candidate.source_url}
+													href={safeExternalUrl(candidate.source_url)}
 													target="_blank"
 													rel="noopener noreferrer"
 													title={`Open ${candidate.title} on ${candidate.provider}`}
@@ -219,10 +220,10 @@
 												<strong>{candidate.title}</strong>
 											{/if}
 											{#if candidate.year}<span class="muted">({candidate.year})</span>{/if}
-											{#if candidate.source_url}
+											{#if safeExternalUrl(candidate.source_url)}
 												<a
 													class="source-link"
-													href={candidate.source_url}
+													href={safeExternalUrl(candidate.source_url)}
 													target="_blank"
 													rel="noopener noreferrer"
 													title={`Open source page on ${candidate.provider}`}

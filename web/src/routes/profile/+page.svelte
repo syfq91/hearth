@@ -3,6 +3,7 @@
 	import { api, ApiError } from '../../lib/api/client';
 	import { reloadUser, session } from '../../lib/auth.svelte';
 	import { COMMON_LANGUAGES } from '../../lib/languages';
+	import { safeExternalUrl } from '../../lib/url';
 	import { loadReplayGain, playerUi, setReplayGain } from '../../lib/player/ui.svelte';
 
 	let user = $derived(session.user);
@@ -191,7 +192,7 @@
 
 	onMount(() => {
 		void loadSimklStatus();
-		return () => stopSimklTimers();
+		return () => resetSimklLogin();
 	});
 
 	function stopSimklTimers(): void {
@@ -618,14 +619,18 @@
 			{#if simklPin}
 				<p class="hint">
 					Open
-					<a href={simklPin.verification_uri} target="_blank" rel="noopener">simkl.com/pin</a>
+					{#if safeExternalUrl(simklPin.verification_uri)}
+						<a href={safeExternalUrl(simklPin.verification_uri)} target="_blank" rel="noopener">simkl.com/pin</a>
+					{:else}
+						<span>simkl.com/pin</span>
+					{/if}
 					and enter this PIN:
 				</p>
 				<p class="pin" aria-label="Simkl PIN">{simklPin.user_code}</p>
-				{#if simklPin.verification_uri_complete}
+				{#if safeExternalUrl(simklPin.verification_uri_complete)}
 					<p class="hint">
 						<a
-							href={simklPin.verification_uri_complete}
+							href={safeExternalUrl(simklPin.verification_uri_complete)}
 							target="_blank"
 							rel="noopener">Or open the login with the PIN filled in</a
 						>

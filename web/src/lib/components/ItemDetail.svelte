@@ -7,6 +7,7 @@
 	import { formatEndsAt, formatReleaseDate, formatRuntime } from '../runtime';
 	import { buildMediaInfo, type MediaTrack } from '../media-info';
 	import { matchesLanguage, resolveAutoSubtitle } from '../languages';
+	import { safeExternalUrl } from '../url';
 	import {
 		readStoredSubtitleChoice,
 		SUBTITLE_OFF,
@@ -250,7 +251,9 @@
 		{#if externalUrls.length > 0}
 			<div class="external-links" aria-label="External links">
 				{#each externalUrls as link (`${link.name}:${link.url}`)}
-					<a href={link.url} target="_blank" rel="noopener">{link.name}</a>
+					{#if safeExternalUrl(link.url)}
+						<a href={safeExternalUrl(link.url)} target="_blank" rel="noopener">{link.name}</a>
+					{/if}
 				{/each}
 			</div>
 		{/if}
