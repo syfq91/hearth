@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Shared `Banner` and `Button` Svelte components (`web/src/lib/components/`) for consistent status feedback and interactive control styling.
+- `--radius-full` and `--font-mono` design tokens in `web/src/app.css`.
+- `safeExternalUrl` helper (`web/src/lib/url.ts`) restricting untrusted external `href` bindings to `http:`/`https:` schemes.
+
+### Changed
+- Unified `1.5rem` `<h1>` page headings and muted subtitles across all `/admin/*` tabs, standardized detail page `<h1>` sizes to `1.8rem`, and adopted `<Banner>` across admin pages and `Pagination` on **Admin → Missing**.
+- Widened library card grids (`minmax(175px, 1fr)` on desktop, `150px` on mobile) and eager-loaded album artists on catalog card queries so Music library cards display album artist subtitles consistently with Home.
+- Restored uniform `3px solid var(--focus-ring)` focus rings, neutral-ramp button hovers, `--success` inline status text, and single primary ember actions on **Admin → Libraries** and **Admin → Unmatched**.
+- Updated `scripts/verify.sh` to match CI's `pip-audit` ignore flag with temp-file cleanup, `scripts/e2e.sh` to discover Playwright specs dynamically, `docker/Dockerfile` to stop shipping developer `tools/`, `.dockerignore` to exclude local artifacts, and `.github/workflows/release.yml` to publish `latest` on releases with generated release notes.
+
+### Fixed
+- Fixed overlapping **Save settings** button in **Admin → Overview** → General & Metadata.
+- Hid the top-right search icon on unauthenticated `/setup` and `/login` screens.
+- Fixed redundant **Books** heading under the breadcrumb on book library pages when no folders are displayed.
+- Fixed `BackupError` losing its `backup_error` error code and restricted tar extraction to `hearth.db` and `metadata.json` with a 512 MiB extracted size cap.
+- Validated comic `page_number >= 1`, preserved image MIME type on unresized cache hits, and snapped resize widths to 64px buckets.
+- Hardened plugin lifecycle: dispose old instances and drop removed plugins on reload, validate config before persisting, transition status properly on cleared required fields or recovery, fail closed on invalid version constraints, and report accurate `is_builtin` flags on enable/disable/reload.
+- Removed unnecessary bearer `Authorization` header and added render-race cancellation and cleanup in `PdfReader.svelte`; added rejection handling for dynamic reader module and media-token loads.
+- Cleared pending Simkl login attempt on Profile page unmount so in-flight polls cannot reschedule timers.
+- Logged startup transcode capability probe and plugin discovery failures instead of suppressing them silently.
+- Bounded in-memory login rate limiter key growth with expired-key sweeping.
+
+### Security
+- Rejected path traversal and symlink escapes in plugin `entrypoint` manifests and dynamic module loading.
+- Redacted Google Books API keys from warning logs (logging exception type name only) and URL-encoded volume IDs.
+- Restricted plugin secret mask preservation to fields flagged as secret (schema or naming heuristic) and hid more characters on short secrets.
+- Enforced `allow_transcode`, missing-file checks, concurrency limits, and read timeouts on on-the-fly audio transcoding.
+- Enforced `RequestSizeLimitMiddleware` on chunked request streams, returned `ValidationError` for malformed `Content-Length`, and capped/offloaded streaming writes in `/api/v1/admin/restore`.
+- Sanitized `Content-Disposition` download filenames against CR/LF/control characters with RFC 5987 `filename*` encoding.
+- Serialized `POST /api/v1/auth/setup` with a lock to prevent concurrent first-run admin creation.
+- Validated external URL schemes before rendering provider/Simkl `href` links in the web UI.
+- Tightened `/transcode` and `/tmp` `tmpfs` mount flags in `docker/compose.yaml` and CI.
+
+### Performance
+- Dynamically imported `HlsAdapter` in `playback-controller.svelte.ts` so `hls.js` is only fetched when HLS playback starts (`/watch/[itemId]` route chunk reduced from 664.97 kB to 79.56 kB).
+- Offloaded synchronous `path_is_within_roots` and admin filesystem directory traversal calls to `asyncio.to_thread`.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

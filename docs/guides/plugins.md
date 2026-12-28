@@ -12,6 +12,7 @@ Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Serv
 - **Fault Isolation**: If a plugin fails during initialization or runtime calls, its status becomes `failed` without crashing Hearth or interrupting other plugins or background scan jobs.
 - **Contract-Driven Manifests**: Every plugin declares its identity, version compatibility, entrypoint, capabilities, and configuration options through a declarative `plugin.json` manifest.
 - **Dynamic Registry**: Capabilities such as metadata matching query the server's `MetadataRegistry` dynamically by media type and library-specific priority ordering.
+- **Trust Model (Admin-Trusted Code Only)**: Plugins run in-process without a sandbox and receive full access to Hearth's runtime `settings` and database `sessionmaker`. Only install custom plugins from sources you trust. Manifest `entrypoint` values must be valid dotted Python module identifiers (`module:ClassName`) and must resolve within the plugin's own directory.
 
 ### 1.2 Directory Layout
 
