@@ -176,6 +176,29 @@ async def test_googlebooks_missing_volume_still_returns_none(settings: Settings)
     await provider.close()
 
 
+@pytest.mark.asyncio
+async def test_googlebooks_request_error_redacts_api_key(
+    settings: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError(f"boom {request.url}", request=request)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = make_metadata_plugin(
+        GoogleBooksPlugin,
+        settings=settings,
+        client=client,
+        config={"api_key": "super-secret-gb-key"},
+    )
+
+    with caplog.at_level("WARNING", logger="hearth.plugins.googlebooks"), pytest.raises(Exception):
+        await provider.fetch_book_details("EELNEQAAQBAJ")
+
+    assert "super-secret-gb-key" not in caplog.text
+    assert "ConnectError" in caplog.text
+    await provider.close()
+
+
 def test_local_book_opf_and_cover(tmp_path: Path) -> None:
     book_dir = tmp_path / "Dune"
     book_dir.mkdir()

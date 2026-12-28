@@ -123,7 +123,7 @@ class GoogleBooksPlugin(MetadataPlugin[GoogleBooksConfig]):
                 await self._limiter.wait()
                 response = await client.get(url, params=params)
         except Exception as exc:  # noqa: BLE001 - sanitize transport errors into ProviderError (type name only)
-            logger.warning("Google Books request failed: %s", exc)
+            logger.warning("Google Books request failed: %s", type(exc).__name__)
             raise ProviderError(f"Google Books request failed ({type(exc).__name__})") from None
 
         if response.status_code == 429:
@@ -143,7 +143,7 @@ class GoogleBooksPlugin(MetadataPlugin[GoogleBooksConfig]):
         try:
             payload = response.json()
         except Exception as exc:  # noqa: BLE001 - sanitize parse errors into ProviderError
-            logger.warning("Google Books returned invalid JSON: %s", exc)
+            logger.warning("Google Books returned invalid JSON: %s", type(exc).__name__)
             raise ProviderError("Google Books returned invalid JSON") from None
 
         if not isinstance(payload, dict):
@@ -240,7 +240,9 @@ class GoogleBooksPlugin(MetadataPlugin[GoogleBooksConfig]):
             params["key"] = api_key
 
         data = await self._get_json(
-            f"details:{book_id}", f"{self.base_url}/volumes/{book_id}", params
+            f"details:{book_id}",
+            f"{self.base_url}/volumes/{quote(str(book_id), safe='')}",
+            params,
         )
         if data is None:
             return None
