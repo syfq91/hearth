@@ -171,6 +171,7 @@
 	let EpubReader: typeof EpubReaderType | null = $state(null);
 	let PdfReader: typeof PdfReaderType | null = $state(null);
 	let ComicReader: typeof ComicReaderType | null = $state(null);
+	let readerLoadError = $state<string | null>(null);
 
 	$effect(() => {
 		const target = format;
@@ -178,19 +179,32 @@
 		EpubReader = null;
 		PdfReader = null;
 		ComicReader = null;
+		readerLoadError = null;
+
+		const handleError = (err: unknown) => {
+			if (!cancelled) {
+				readerLoadError = err instanceof Error ? err.message : 'Failed to load reader module.';
+			}
+		};
 
 		if (target === 'epub') {
-			void import('../../../../lib/components/EpubReader.svelte').then((m) => {
-				if (!cancelled) EpubReader = m.default;
-			});
+			void import('../../../../lib/components/EpubReader.svelte')
+				.then((m) => {
+					if (!cancelled) EpubReader = m.default;
+				})
+				.catch(handleError);
 		} else if (target === 'pdf') {
-			void import('../../../../lib/components/PdfReader.svelte').then((m) => {
-				if (!cancelled) PdfReader = m.default;
-			});
+			void import('../../../../lib/components/PdfReader.svelte')
+				.then((m) => {
+					if (!cancelled) PdfReader = m.default;
+				})
+				.catch(handleError);
 		} else if (target === 'cbz' || target === 'cbr') {
-			void import('../../../../lib/components/ComicReader.svelte').then((m) => {
-				if (!cancelled) ComicReader = m.default;
-			});
+			void import('../../../../lib/components/ComicReader.svelte')
+				.then((m) => {
+					if (!cancelled) ComicReader = m.default;
+				})
+				.catch(handleError);
 		}
 
 		return () => {
@@ -203,9 +217,16 @@
 	$effect(() => {
 		if (!format || isComic) return;
 		let cancelled = false;
-		void withMediaToken(`/api/v1/books/${bookId}/file/${format}`).then((resolved) => {
-			if (!cancelled) fileUrl = resolved;
-		});
+		void withMediaToken(`/api/v1/books/${bookId}/file/${format}`)
+			.then((resolved) => {
+				if (!cancelled) fileUrl = resolved;
+			})
+			.catch((err: unknown) => {
+				if (!cancelled) {
+					readerLoadError =
+						err instanceof Error ? err.message : 'Failed to authorize book file.';
+				}
+			});
 		return () => {
 			cancelled = true;
 		};
@@ -564,6 +585,8 @@
 				initialLocator={progress?.locator ?? null}
 				onPageChange={handlePdfPage}
 			/>
+		{:else if readerLoadError}
+			<p class="muted" role="alert">Could not open book: {readerLoadError}</p>
 		{:else}
 			<p class="muted">Preparing reader…</p>
 		{/if}
