@@ -306,8 +306,8 @@
 {:else if items.length === 0 && !error && !(isBook && folders.length > 0)}
 	<p class="muted">No items match these filters.</p>
 {:else if items.length > 0}
-	<section class="books" aria-label="Books">
-		{#if isBook}
+	<section class="books" aria-label={isBook ? 'Books' : 'Items'}>
+		{#if isBook && folders.length > 0}
 			<h2 class="section-title">Books</h2>
 		{/if}
 		<ul class="grid" class:music-grid={isMusic}>
@@ -360,7 +360,7 @@
 
 	.filter-toggle:hover {
 		background: var(--surface-2);
-		border-color: var(--accent);
+		border-color: var(--border-control);
 	}
 
 	.filter-toggle.active {
@@ -490,7 +490,7 @@
 		position: absolute;
 		top: 0.5rem;
 		right: 0.5rem;
-		background: rgba(22, 27, 34, 0.85);
+		background: var(--overlay-bg);
 		backdrop-filter: blur(4px);
 		border: 1px solid var(--border);
 		color: var(--accent);
