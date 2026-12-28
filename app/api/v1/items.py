@@ -30,6 +30,7 @@ from app.core.plugins.base import ExternalUrlPlugin
 from app.core.plugins.manifest import PluginCapability
 from app.db.models import (
     Album,
+    Artist,
     Episode,
     Genre,
     ItemPerson,
@@ -819,7 +820,6 @@ _CARD_UNUSED = (
     lazyload(MediaItem.series),
     lazyload(MediaItem.season),
     lazyload(MediaItem.artist),
-    lazyload(MediaItem.album),
     lazyload(MediaItem.files),
 )
 
@@ -832,6 +832,7 @@ def card_load_options() -> tuple[Any, ...]:
     """
     nested_item = (
         *_CARD_UNUSED,
+        lazyload(MediaItem.album),
         lazyload(MediaItem.book),
         lazyload(MediaItem.track),
         lazyload(MediaItem.episode),
@@ -846,11 +847,16 @@ def card_load_options() -> tuple[Any, ...]:
         lazyload(Album.tracks),
         selectinload(Album.item).options(*nested_item, selectinload(MediaItem.genres)),
     )
+    album_card = (
+        lazyload(Album.tracks),
+        selectinload(Album.artist).selectinload(Artist.item).options(*nested_item),
+    )
     return (
         *_CARD_UNUSED,
         selectinload(MediaItem.images),
         selectinload(MediaItem.genres),
         selectinload(MediaItem.book),
+        selectinload(MediaItem.album).options(*album_card),
         selectinload(MediaItem.track).options(
             lazyload(Track.file),
             lazyload(Track.artist),

@@ -523,7 +523,7 @@
 
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
 		gap: 1.25rem 1rem;
 		list-style: none;
 		padding: 0;
@@ -531,7 +531,14 @@
 	}
 
 	.grid.music-grid {
-		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+	}
+
+	@media (max-width: 640px) {
+		.grid,
+		.grid.music-grid {
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		}
 	}
 
 	.muted {
