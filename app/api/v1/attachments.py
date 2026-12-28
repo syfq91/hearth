@@ -1,5 +1,6 @@
 """Serve extracted media attachments (e.g. fonts) on demand with disk caching."""
 
+import asyncio
 from pathlib import Path
 
 from fastapi import APIRouter
@@ -94,7 +95,7 @@ async def get_attachment(
         )
     )
     video_path = Path(media_file.path)
-    if not path_is_within_roots(video_path, roots):
+    if not await asyncio.to_thread(path_is_within_roots, video_path, roots):
         raise NotFoundError("Media file not found", code="file_not_found")
 
     # Locate attachment metadata in stored streams

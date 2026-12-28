@@ -1052,7 +1052,8 @@ async def restore_database_backup(
                 total_bytes += len(chunk)
                 if total_bytes > settings.max_request_body_bytes:
                     raise PayloadTooLargeError(
-                        f"Backup archive exceeds maximum allowed size of {settings.max_request_body_bytes} bytes",
+                        "Backup archive exceeds maximum allowed size of "
+                        f"{settings.max_request_body_bytes} bytes",
                         details={"max_bytes": settings.max_request_body_bytes},
                     )
                 await asyncio.to_thread(tmp_file.write, chunk)
@@ -1106,31 +1107,28 @@ class FilesystemBrowseResponse(BaseModel):
     entries: list[FilesystemEntry] = Field(default_factory=list)
 
 
-@router.get("/filesystem", response_model=FilesystemBrowseResponse)
-async def browse_filesystem(
-    _actor: RequireAdmin,
-    settings: SettingsDep,
-    path: str | None = None,
-) -> FilesystemBrowseResponse:
-    """Browse server directories within the configured media mount for library folder selection."""
-    media_root = settings.media_dir.resolve()
-    if not media_root.exists():
-        return FilesystemBrowseResponse(current_path=str(media_root), parent_path=None, entries=[])
+def _scan_filesystem_dir(media_root: Path, raw_path: str | None) -> FilesystemBrowseResponse:
+    resolved_root = media_root.resolve()
+    if not resolved_root.exists():
+        return FilesystemBrowseResponse(
+            current_path=str(resolved_root), parent_path=None, entries=[]
+        )
 
-    if path is None or not path.strip():
-        target = media_root
+    if raw_path is None or not raw_path.strip():
+        target = resolved_root
     else:
-        candidate = Path(path.strip())
-        if not candidate.is_absolute():
-            target = (media_root / candidate).resolve()
-        else:
-            target = await asyncio.to_thread(candidate.resolve)
+        candidate = Path(raw_path.strip())
+        target = (
+            (resolved_root / candidate).resolve()
+            if not candidate.is_absolute()
+            else candidate.resolve()
+        )
 
-    if not target.is_relative_to(media_root):
+    if not target.is_relative_to(resolved_root):
         raise ValidationError(
-            f"Path is outside the media directory {media_root}: {path}",
+            f"Path is outside the media directory {resolved_root}: {raw_path}",
             code="path_outside_media",
-            details={"path": path},
+            details={"path": raw_path},
         )
 
     if not target.exists():
@@ -1138,15 +1136,15 @@ async def browse_filesystem(
 
     if not target.is_dir():
         raise ValidationError(
-            f"Path is not a directory: {path}",
+            f"Path is not a directory: {raw_path}",
             code="not_a_directory",
-            details={"path": path},
+            details={"path": raw_path},
         )
 
     parent_path: str | None = None
-    if target != media_root:
+    if target != resolved_root:
         parent = target.parent.resolve()
-        if parent.is_relative_to(media_root):
+        if parent.is_relative_to(resolved_root):
             parent_path = str(parent)
 
     entries: list[FilesystemEntry] = []
@@ -1158,7 +1156,7 @@ async def browse_filesystem(
                 if not item.is_dir():
                     continue
                 resolved_item = item.resolve()
-                if not resolved_item.is_relative_to(media_root):
+                if not resolved_item.is_relative_to(resolved_root):
                     continue
                 has_children = False
                 try:
@@ -1191,3 +1189,13 @@ async def browse_filesystem(
         parent_path=parent_path,
         entries=entries,
     )
+
+
+@router.get("/filesystem", response_model=FilesystemBrowseResponse)
+async def browse_filesystem(
+    _actor: RequireAdmin,
+    settings: SettingsDep,
+    path: str | None = None,
+) -> FilesystemBrowseResponse:
+    """Browse server directories within the configured media mount for library folder selection."""
+    return await asyncio.to_thread(_scan_filesystem_dir, settings.media_dir, path)

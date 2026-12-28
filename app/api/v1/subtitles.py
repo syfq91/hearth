@@ -221,7 +221,7 @@ async def _load_sidecar(
     # invalidate previously handed-out ids.
     discovered = await asyncio.to_thread(discover_subtitles, video)
     sidecar = next((path for path in discovered if path.name == ref.name), None)
-    if sidecar is None or not path_is_within_roots(sidecar, roots):
+    if sidecar is None or not await asyncio.to_thread(path_is_within_roots, sidecar, roots):
         raise NotFoundError(_NOT_FOUND, code="subtitle_not_found")
 
     try:
