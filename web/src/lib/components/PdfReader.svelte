@@ -9,7 +9,6 @@
 	 * (docs/development/reader-integration.md §3).
 	 */
 	import { onMount } from 'svelte';
-	import { getAccessToken } from '../api/client';
 	import { pageWindow } from '../reader/page-window';
 
 	interface Props {
@@ -55,6 +54,15 @@
 	let pdfDocument: PdfDocument | null = null;
 	let rendered = new Map<number, { canvas: HTMLCanvasElement; page: PdfPage }>();
 	let disposed = false;
+	let renderGeneration = 0;
+
+	function clearRendered(): void {
+		for (const entry of rendered.values()) {
+			entry.canvas.remove();
+			entry.page.cleanup();
+		}
+		rendered.clear();
+	}
 
 	function reportPage(page: number): void {
 		if (total > 0) onPageChange?.(page, total);
@@ -69,6 +77,7 @@
 
 	async function renderWindow(center: number): Promise<void> {
 		if (!container || !pdfDocument || disposed) return;
+		const generation = ++renderGeneration;
 		const { first, last } = pageWindow(center, total, WINDOW_BEFORE, WINDOW_AFTER);
 
 		for (const [pageNumber, entry] of rendered) {
@@ -80,11 +89,12 @@
 		}
 
 		for (let n = first; n <= last; n += 1) {
-			if (disposed || rendered.has(n)) continue;
+			if (disposed || generation !== renderGeneration || rendered.has(n)) continue;
 			const page = await pdfDocument.getPage(n);
-			if (disposed) {
+			if (disposed || generation !== renderGeneration || rendered.has(n)) {
 				page.cleanup();
-				return;
+				if (disposed || generation !== renderGeneration) return;
+				continue;
 			}
 			const viewport = page.getViewport({ scale: 1 });
 			const canvas = document.createElement('canvas');
@@ -104,15 +114,16 @@
 				canvas,
 				transform: dpr === 1 ? [] : [dpr, 0, 0, dpr, 0, 0]
 			}).promise;
-			if (disposed) {
+			if (disposed || generation !== renderGeneration || rendered.has(n)) {
 				page.cleanup();
-				return;
+				if (disposed || generation !== renderGeneration) return;
+				continue;
 			}
 			container.append(canvas);
 			rendered.set(n, { canvas, page });
 		}
 
-		if (container) container.scrollTop = 0;
+		if (container && generation === renderGeneration) container.scrollTop = 0;
 	}
 
 	$effect(() => {
@@ -129,11 +140,8 @@
 					import.meta.url
 				).toString();
 
-				const accessToken = getAccessToken();
-				const task = pdfjs.getDocument({
-					url: fileUrl,
-					httpHeaders: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
-				});
+				// fileUrl already carries a scoped media token; do not attach bearer auth.
+				const task = pdfjs.getDocument({ url: fileUrl });
 				const doc = (await task.promise) as unknown as PdfDocument;
 				if (disposed) {
 					await doc.destroy();
@@ -152,8 +160,9 @@
 
 		return () => {
 			disposed = true;
+			renderGeneration += 1;
 			ready = false;
-			rendered.clear();
+			clearRendered();
 			const doc = pdfDocument;
 			pdfDocument = null;
 			if (doc) void doc.destroy();
