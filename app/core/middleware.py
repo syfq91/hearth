@@ -45,14 +45,16 @@ class RequestSizeLimitMiddleware:
                     await response(scope, receive, send)
                     return
             except ValueError:
-                err = ValidationError(
+                invalid_err = ValidationError(
                     "Invalid Content-Length header",
                     code="invalid_content_length",
                     details={"max_bytes": self.max_bytes},
                 )
                 from fastapi.responses import JSONResponse
 
-                response = JSONResponse(status_code=err.status_code, content=err.to_dict())
+                response = JSONResponse(
+                    status_code=invalid_err.status_code, content=invalid_err.to_dict()
+                )
                 await response(scope, receive, send)
                 return
 
