@@ -12,7 +12,6 @@ import { sendStopBeacon } from '../video-resilience.ts';
 import { attachmentFontUrls } from '../video-subtitles.ts';
 import { DirectPlayAdapter } from './direct-adapter.ts';
 import { isCodecFailure } from './fallback.ts';
-import { HlsAdapter } from './hls-adapter.ts';
 import type { HlsStreamStats } from './hls-engine.ts';
 import type { MediaAdapter, MediaAdapterCallbacks } from './media-adapter.ts';
 import { contentDuration, contentTime, mediaDuration } from './seekbar.ts';
@@ -390,6 +389,8 @@ export class PlaybackController {
 
 		const isHls = response.mode !== 'direct_play' || source.includes('.m3u8');
 		if (isHls) {
+			const { HlsAdapter } = await import('./hls-adapter.ts');
+			if (this.destroyed || generation !== this.startGeneration || !this.videoEl) return;
 			this.adapter = new HlsAdapter({
 				url: source,
 				sessionId: this.sessionId,
