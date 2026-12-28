@@ -19,9 +19,12 @@ printf '%s\n' '[verify] mypy'
 uv run mypy app plugins
 printf '%s\n' '[verify] pip-audit (production dependencies)'
 AUDIT_REQUIREMENTS="$(mktemp)"
+trap 'rm -f "$AUDIT_REQUIREMENTS"' EXIT
 uv export --frozen --no-dev --no-emit-project --format requirements-txt -o "$AUDIT_REQUIREMENTS"
-uv run pip-audit -r "$AUDIT_REQUIREMENTS"
+# CVE-2026-137940: no fix version yet; affects PIL.ImageMath DIV_I/MOD_I only (unused here).
+uv run pip-audit -r "$AUDIT_REQUIREMENTS" --ignore-vuln CVE-2026-137940
 rm -f "$AUDIT_REQUIREMENTS"
+trap - EXIT
 printf '%s\n' '[verify] OpenAPI schema'
 uv run python scripts/export_openapi.py --check
 printf '%s\n' '[verify] TypeScript client'
