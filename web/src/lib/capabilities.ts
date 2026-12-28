@@ -109,7 +109,7 @@ export function detectBrowserCapabilities(): ClientCapabilities {
 	}
 
 	const win = typeof window !== 'undefined' ? (window as unknown as Record<string, unknown>) : null;
-	const doc = typeof document !== 'undefined' ? (document as unknown as Document) : null;
+	const doc = typeof document !== 'undefined' ? document : null;
 
 	const msObj = win?.MediaSource as { isTypeSupported?: (mime: string) => boolean } | undefined;
 	const hasMediaSource = typeof msObj === 'function' || (typeof msObj === 'object' && msObj !== null);
