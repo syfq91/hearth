@@ -778,9 +778,9 @@
 	}
 
 	.browse-btn-highlight {
-		background: var(--accent);
-		color: var(--accent-contrast);
-		border: 0;
+		background: var(--surface-2);
+		color: var(--text);
+		border: 1px solid var(--border-control);
 		border-radius: var(--radius);
 		padding: 0.45rem 1rem;
 		font-weight: 600;
@@ -789,7 +789,7 @@
 	}
 
 	.browse-btn-highlight:hover {
-		opacity: 0.9;
+		background: var(--surface);
 	}
 
 	.selected-paths-list {
