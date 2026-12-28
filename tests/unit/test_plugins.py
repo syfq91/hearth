@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -466,3 +467,86 @@ class CrashPlugin(BasePlugin[Dummy]):
     healthy = manager.get_plugin("org.hearth.healthy_plugin")
     assert healthy is not None
     assert healthy.status == PluginStatus.ACTIVE
+
+
+async def test_plugin_manager_reload_disposes_and_drops_removed(
+    tmp_path: Path,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    user_dir = tmp_path / "user"
+    user_dir.mkdir()
+    p_dir = _create_sample_plugin(user_dir, "org.hearth.removable")
+
+    settings = Settings(
+        plugins_dir=user_dir, builtin_plugins_dir=tmp_path / "none", data_dir=tmp_path / "data"
+    )
+    manager = PluginManager(settings, db_sessionmaker)
+    await manager.discover_and_load()
+    first = manager.get_plugin("org.hearth.removable")
+    assert first is not None
+    assert first.status == PluginStatus.ACTIVE
+
+    # Reload while still present disposes previous instance
+    await manager.discover_and_load()
+    assert getattr(first, "disposed", False) is True
+
+    # Removing plugin directory drops it on reload
+    shutil.rmtree(p_dir)
+    reloaded = await manager.discover_and_load()
+    assert reloaded == []
+    assert manager.get_plugin("org.hearth.removable") is None
+
+
+async def test_plugin_manager_configure_validates_and_transitions(
+    tmp_path: Path,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    builtin_dir = tmp_path / "builtin"
+    builtin_dir.mkdir()
+    schema = {
+        "type": "object",
+        "properties": {"api_key": {"type": "string"}, "limit": {"type": "integer"}},
+        "required": ["api_key"],
+    }
+    _create_sample_plugin(
+        builtin_dir,
+        "org.hearth.strict_cfg",
+        entrypoint="strict_cfg:StrictPlugin",
+        config_schema=schema,
+        code="""
+from app.core.plugins.base import BasePlugin
+from pydantic import BaseModel
+
+class StrictConfig(BaseModel):
+    api_key: str = ""
+    limit: int = 5
+
+class StrictPlugin(BasePlugin[StrictConfig]):
+    async def initialize(self) -> None:
+        pass
+
+    def apply_configuration(self, config: dict) -> None:
+        self.config = StrictConfig.model_validate(config)
+""",
+    )
+    settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
+    manager = PluginManager(settings, db_sessionmaker)
+    await manager.discover_and_load()
+
+    plugin = manager.get_plugin("org.hearth.strict_cfg")
+    assert plugin is not None
+    assert plugin.status == PluginStatus.CONFIG_REQUIRED
+
+    # Invalid config must fail without persisting bad value
+    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": "k", "limit": "not-an-int"})
+    assert plugin.status == PluginStatus.FAILED
+    saved = await load_plugin_state(db_sessionmaker, "org.hearth.strict_cfg")
+    assert saved.config == {}
+
+    # Valid config recovers from FAILED to ACTIVE
+    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": "good", "limit": 10})
+    assert plugin.status == PluginStatus.ACTIVE
+
+    # Clearing required field transitions to CONFIG_REQUIRED
+    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": ""})
+    assert plugin.status == PluginStatus.CONFIG_REQUIRED

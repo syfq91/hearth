@@ -35,7 +35,7 @@ def _is_compatible(min_version: str, current_version: str = HEARTH_VERSION) -> b
         cur_parts = [int(p) for p in current_version.split("-")[0].split(".")[:3]]
         return cur_parts >= min_parts
     except (ValueError, IndexError):
-        return True
+        return False
 
 
 class PluginManager:
@@ -104,6 +104,13 @@ class PluginManager:
                     "Error reading plugin search directory",
                     extra={"directory": str(search_root), "error": str(exc)},
                 )
+
+        # Dispose previously active plugins and clear registries before rescanning
+        # so reloads do not leak client pools or retain removed plugins.
+        if self._plugins:
+            await self.dispose_all()
+            self._plugins.clear()
+            self._plugin_paths.clear()
 
         # 2. Load stored plugin states from database
         persisted_states = await load_all_plugins_state(self.sessionmaker)
@@ -320,18 +327,56 @@ class PluginManager:
         if plugin is None:
             raise KeyError(f"Plugin {plugin_id!r} not found")
 
-        persisted = await save_plugin_state(self.sessionmaker, plugin_id, config=config)
+        persisted_before = await load_all_plugins_state(self.sessionmaker)
+        existing_state = persisted_before.get(plugin_id)
+        existing_config = (
+            dict(existing_state.config)
+            if existing_state is not None and isinstance(existing_state.config, dict)
+            else {}
+        )
+        candidate_config = dict(existing_config)
+        candidate_config.update(config)
 
-        # Apply configuration to instance
+        # Validate configuration before persisting it to the database.
         try:
-            plugin.apply_configuration(persisted.config or {})
-            if plugin.status == PluginStatus.CONFIG_REQUIRED:
-                plugin.status = PluginStatus.ACTIVE
-                plugin.error_message = None
-                await plugin.initialize()
+            plugin.apply_configuration(candidate_config)
         except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
             plugin.status = PluginStatus.FAILED
             plugin.error_message = f"Configuration error: {exc}"
+            return plugin
+
+        persisted = await save_plugin_state(self.sessionmaker, plugin_id, config=config)
+
+        if plugin.status == PluginStatus.DISABLED:
+            return plugin
+
+        schema = plugin.manifest.config_schema
+        missing_required = False
+        if schema and isinstance(schema, dict):
+            required_fields = schema.get("required", [])
+            active_config: dict[str, Any] = {}
+            if plugin.config is not None and hasattr(plugin.config, "model_dump"):
+                active_config = plugin.config.model_dump()
+            else:
+                active_config = persisted.config or {}
+            missing_required = any(
+                not active_config.get(field) or str(active_config.get(field, "")).strip() == ""
+                for field in required_fields
+            )
+
+        if missing_required:
+            plugin.status = PluginStatus.CONFIG_REQUIRED
+            plugin.error_message = None
+            return plugin
+
+        if plugin.status in (PluginStatus.CONFIG_REQUIRED, PluginStatus.FAILED):
+            plugin.status = PluginStatus.ACTIVE
+            plugin.error_message = None
+            try:
+                await plugin.initialize()
+            except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
+                plugin.status = PluginStatus.FAILED
+                plugin.error_message = f"Initialization failed: {exc}"
 
         return plugin
 

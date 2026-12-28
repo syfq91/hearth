@@ -77,6 +77,16 @@ class UpdatePluginConfigRequest(BaseModel):
     config: dict[str, Any]
 
 
+def _is_builtin_plugin(plugin_manager: PluginManagerDep, plugin_id: str) -> bool:
+    plugin_path = plugin_manager._plugin_paths.get(plugin_id)
+    if plugin_path and plugin_manager.settings.user_plugins_dir:
+        try:
+            return not plugin_path.is_relative_to(plugin_manager.settings.user_plugins_dir)
+        except (ValueError, OSError):
+            return True
+    return True
+
+
 def _build_summary(plugin: BasePlugin[Any], is_builtin: bool = True) -> PluginSummary:
     has_schema = bool(plugin.manifest.config_schema)
     is_configured = plugin.status != PluginStatus.CONFIG_REQUIRED
@@ -102,18 +112,10 @@ async def list_plugins(
     plugin_manager: PluginManagerDep,
 ) -> list[PluginSummary]:
     """List all installed and discovered plugins with their operational status."""
-    summaries: list[PluginSummary] = []
-    for plugin in plugin_manager.list_plugins():
-        plugin_path = plugin_manager._plugin_paths.get(plugin.manifest.id)
-        is_builtin = True
-        if plugin_path and plugin_manager.settings.user_plugins_dir:
-            try:
-                is_builtin = not plugin_path.is_relative_to(
-                    plugin_manager.settings.user_plugins_dir
-                )
-            except (ValueError, OSError):
-                is_builtin = True
-        summaries.append(_build_summary(plugin, is_builtin=is_builtin))
+    summaries: list[PluginSummary] = [
+        _build_summary(plugin, is_builtin=_is_builtin_plugin(plugin_manager, plugin.manifest.id))
+        for plugin in plugin_manager.list_plugins()
+    ]
 
     return sorted(summaries, key=lambda p: (p.category, p.name))
 
@@ -129,13 +131,7 @@ async def get_plugin(
     if plugin is None:
         raise NotFoundError(f"Plugin {plugin_id!r} not found", code="plugin_not_found")
 
-    plugin_path = plugin_manager._plugin_paths.get(plugin_id)
-    is_builtin = True
-    if plugin_path and plugin_manager.settings.user_plugins_dir:
-        try:
-            is_builtin = not plugin_path.is_relative_to(plugin_manager.settings.user_plugins_dir)
-        except (ValueError, OSError):
-            is_builtin = True
+    is_builtin = _is_builtin_plugin(plugin_manager, plugin_id)
 
     # Retrieve current persisted configuration and mask secrets
     persisted = await load_plugin_state(plugin_manager.sessionmaker, plugin_id)
@@ -264,7 +260,7 @@ async def enable_plugin(
     )
     await session.commit()
 
-    return _build_summary(plugin)
+    return _build_summary(plugin, is_builtin=_is_builtin_plugin(plugin_manager, plugin_id))
 
 
 @router.post("/{plugin_id}/disable", response_model=PluginSummary)
@@ -289,7 +285,7 @@ async def disable_plugin(
     )
     await session.commit()
 
-    return _build_summary(plugin)
+    return _build_summary(plugin, is_builtin=_is_builtin_plugin(plugin_manager, plugin_id))
 
 
 @router.post("/reload", response_model=list[PluginSummary])
@@ -311,4 +307,7 @@ async def reload_plugins(
     )
     await session.commit()
 
-    return [_build_summary(p) for p in plugins]
+    return [
+        _build_summary(p, is_builtin=_is_builtin_plugin(plugin_manager, p.manifest.id))
+        for p in plugins
+    ]
