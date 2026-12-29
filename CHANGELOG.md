@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `scripts/verify.sh` to match CI's `pip-audit` ignore flag with temp-file cleanup, `scripts/e2e.sh` to discover Playwright specs dynamically, `docker/Dockerfile` to stop shipping developer `tools/`, `.dockerignore` to exclude local artifacts, and `.github/workflows/release.yml` to publish `latest` on releases with generated release notes.
 
 ### Fixed
+- Restored visible `:focus-visible` outlines on the video element and seekbar in `VideoPlayer`, added `aria-label="Library path"` to manual path inputs in **Admin → Libraries**, surfaced inline errors when poster favorite/watched toggles fail (with 44px coarse-pointer buttons), added actionable copy and a **Try again** button on the error page, and updated Home with a shelf-shaped loading skeleton, `role="alert"` error banner with **Retry**, linked album titles, `scroll-snap-align` / `content-visibility: auto` on reading and album shelves, and `requestAnimationFrame`-coalesced scroll listeners.
 - Fixed overlapping **Save settings** button in **Admin → Overview** → General & Metadata.
 - Hid the top-right search icon on unauthenticated `/setup` and `/login` screens.
 - Fixed redundant **Books** heading under the breadcrumb on book library pages when no folders are displayed.
