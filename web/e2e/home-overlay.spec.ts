@@ -63,7 +63,7 @@ test('album poster overlay queues playback and toggles favourite', async ({ page
 		.filter({ has: page.getByRole('button', { name: `Play ${ALBUM_TITLE}` }) })
 		.first();
 	await expect(card).toBeVisible();
-	await expect(card.locator('a[href^="/music/album/"]')).toBeVisible();
+	await expect(card.locator('a[href^="/music/album/"]').first()).toBeVisible();
 	await expect(
 		card.getByRole('button', { name: new RegExp(`Mark ${ALBUM_TITLE} as (played|unwatched)`) })
 	).toHaveCount(0);
