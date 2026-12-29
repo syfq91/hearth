@@ -1573,7 +1573,11 @@
 		height: 100%;
 		background-color: #000;
 		border-radius: 0;
-		outline: none;
+	}
+
+	video:focus-visible {
+		outline: 3px solid var(--focus-ring);
+		outline-offset: -3px;
 	}
 
 	video::cue {
@@ -1683,8 +1687,13 @@
 		display: flex;
 		align-items: center;
 		cursor: pointer;
-		outline: none;
 		touch-action: none;
+	}
+
+	.seekbar-container:focus-visible {
+		outline: 3px solid var(--focus-ring);
+		outline-offset: 2px;
+		border-radius: var(--radius-xs);
 	}
 
 	.seekbar-track {

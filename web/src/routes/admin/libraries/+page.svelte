@@ -368,6 +368,7 @@
 					<input
 						type="text"
 						bind:value={manualPathText}
+						aria-label="Library path"
 						placeholder="/media/movies"
 						onkeydown={(e) => {
 							if (e.key === 'Enter') {
@@ -561,6 +562,7 @@
 										<input
 											type="text"
 											bind:value={editManualPathText}
+											aria-label="Library path"
 											placeholder="/media/movies"
 											onkeydown={(e) => {
 												if (e.key === 'Enter') {

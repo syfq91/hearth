@@ -5,6 +5,7 @@
 	import BookCover from '../lib/components/BookCover.svelte';
 	import { playAlbum, queueAlbum } from '../lib/music-play';
 	import { Check, ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { invalidateAll } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import type { BookShelf, LibrarySummary } from '../lib/api/types';
 
@@ -77,13 +78,22 @@
 	$effect(() => {
 		if (readingRowEl) {
 			const el = readingRowEl;
+			let frame = 0;
+			const schedule = () => {
+				if (frame) return;
+				frame = requestAnimationFrame(() => {
+					frame = 0;
+					updateReadingScroll();
+				});
+			};
 			updateReadingScroll();
-			el.addEventListener('scroll', updateReadingScroll, { passive: true });
-			const ro = new ResizeObserver(updateReadingScroll);
+			el.addEventListener('scroll', schedule, { passive: true });
+			const ro = new ResizeObserver(schedule);
 			ro.observe(el);
 			return () => {
-				el.removeEventListener('scroll', updateReadingScroll);
+				el.removeEventListener('scroll', schedule);
 				ro.disconnect();
+				if (frame) cancelAnimationFrame(frame);
 			};
 		}
 	});
@@ -91,13 +101,22 @@
 	$effect(() => {
 		if (albumRowEl) {
 			const el = albumRowEl;
+			let frame = 0;
+			const schedule = () => {
+				if (frame) return;
+				frame = requestAnimationFrame(() => {
+					frame = 0;
+					updateAlbumScroll();
+				});
+			};
 			updateAlbumScroll();
-			el.addEventListener('scroll', updateAlbumScroll, { passive: true });
-			const ro = new ResizeObserver(updateAlbumScroll);
+			el.addEventListener('scroll', schedule, { passive: true });
+			const ro = new ResizeObserver(schedule);
 			ro.observe(el);
 			return () => {
-				el.removeEventListener('scroll', updateAlbumScroll);
+				el.removeEventListener('scroll', schedule);
 				ro.disconnect();
+				if (frame) cancelAnimationFrame(frame);
 			};
 		}
 	});
@@ -110,10 +129,24 @@
 <h1 class="visually-hidden">Home</h1>
 
 {#await data.home}
-	<p class="muted" role="status">Loading…</p>
+	<div class="skeleton-shelf" aria-busy="true">
+		<span class="visually-hidden" role="status">Loading…</span>
+		<div class="skeleton-heading" aria-hidden="true"></div>
+		<ul class="row" aria-hidden="true">
+			{#each [0, 1, 2, 3, 4] as idx (idx)}
+				<li>
+					<div class="skeleton-poster"></div>
+					<div class="skeleton-line"></div>
+				</li>
+			{/each}
+		</ul>
+	</div>
 {:then home}
 	{#if home.error}
-		<p class="banner" role="status">Some shelves failed to load: {home.error}</p>
+		<div class="banner" role="alert">
+			<span>Some shelves failed to load: {home.error}</span>
+			<button type="button" class="retry-btn" onclick={() => void invalidateAll()}>Retry</button>
+		</div>
 	{/if}
 
 	{#if home.continueWatching.items.length > 0}
@@ -254,7 +287,9 @@
 									onPlayNext={() => void queueAlbum(album.id, album.poster?.url, 'next')}
 								/>
 							</div>
-							<h3 class="title">{album.title}</h3>
+							<h3 class="title">
+								<a class="text-link" href={`/music/album/${album.id}`}>{album.title}</a>
+							</h3>
 							{#if album.artist_name}
 								<p class="subtitle">{album.artist_name}</p>
 							{/if}
@@ -287,12 +322,58 @@
 
 <style>
 	.banner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text);
+	}
+
+	.retry-btn {
+		padding: 0.3rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-control);
+		background: var(--surface-2);
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.85rem;
+	}
+
+	.retry-btn:hover {
+		border-color: var(--accent);
+	}
+
+	.skeleton-shelf {
+		margin-bottom: 2rem;
+	}
+
+	.skeleton-heading {
+		width: 10rem;
+		height: 1.25rem;
+		border-radius: var(--radius-xs);
+		background: var(--surface-2);
+		margin-bottom: 0.75rem;
+	}
+
+	.skeleton-poster {
+		width: 100%;
+		aspect-ratio: 2 / 3;
+		border-radius: var(--radius);
+		background: var(--surface-2);
+	}
+
+	.skeleton-line {
+		width: 75%;
+		height: 0.9rem;
+		margin-top: 0.4rem;
+		border-radius: var(--radius-xs);
+		background: var(--surface-2);
 	}
 
 	.shelf {
@@ -371,6 +452,12 @@
 		margin: 0;
 		list-style: none;
 		scroll-snap-type: x proximity;
+	}
+
+	.row li {
+		scroll-snap-align: start;
+		content-visibility: auto;
+		contain-intrinsic-size: 200px 300px;
 	}
 
 	.album,

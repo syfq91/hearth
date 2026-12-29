@@ -47,6 +47,7 @@
 	let favoritePending = $state(false);
 	let watchedPending = $state(false);
 	let menuOpen = $state(false);
+	let actionError = $state<string | null>(null);
 
 	const favoriteState = $derived(favoriteOverride ?? favorite);
 	const watchedState = $derived(watchedOverride ?? watched);
@@ -81,10 +82,12 @@
 		const next = !previous;
 		favoriteOverride = next;
 		favoritePending = true;
+		actionError = null;
 		try {
 			await api.post(`/items/${itemId}/favorite`, { body: { favorite: next } });
 		} catch {
 			favoriteOverride = previous;
+			actionError = 'Could not update favourite. Try again.';
 		} finally {
 			favoritePending = false;
 		}
@@ -97,6 +100,7 @@
 		watchedOverride = next;
 		onWatchedChange?.(next);
 		watchedPending = true;
+		actionError = null;
 		try {
 			if (bookProgress) {
 				await api.put(`/books/${itemId}/progress`, {
@@ -113,13 +117,17 @@
 		} catch {
 			watchedOverride = previous;
 			onWatchedChange?.(previous);
+			actionError = 'Could not update watched state. Try again.';
 		} finally {
 			watchedPending = false;
 		}
 	}
 </script>
 
-<div class="overlay">
+<div class="overlay" class:has-error={Boolean(actionError)}>
+	{#if actionError}
+		<p class="action-error" role="alert">{actionError}</p>
+	{/if}
 	{#if showPlay}
 		{#if onPlay}
 			<button
@@ -217,8 +225,27 @@
 	/* The poster wrapper is the hover target; the overlay itself never catches
 	   pointer events so the poster link underneath stays clickable. */
 	:global(.poster-wrap:hover) .overlay,
-	:global(.poster-wrap:focus-within) .overlay {
+	:global(.poster-wrap:focus-within) .overlay,
+	.overlay.has-error {
 		opacity: 1;
+	}
+
+	.action-error {
+		position: absolute;
+		top: 0.4rem;
+		left: 0.4rem;
+		right: 0.4rem;
+		margin: 0;
+		padding: 0.25rem 0.5rem;
+		border-radius: var(--radius-sm);
+		background: var(--overlay-menu-bg);
+		border: 1px solid var(--danger);
+		color: var(--text);
+		font-size: 0.75rem;
+		line-height: 1.3;
+		text-align: center;
+		pointer-events: none;
+		z-index: 4;
 	}
 
 	.overlay::before {
@@ -256,8 +283,11 @@
 
 	.play-button:hover {
 		background: rgba(0, 0, 0, 0.8);
-		transform: scale(1.08);
 		text-decoration: none;
+	}
+
+	.play-button:active {
+		transform: scale(0.96);
 	}
 
 	.play-button.corner {
@@ -299,7 +329,18 @@
 
 	.round-button:hover:not(:disabled) {
 		background: rgba(0, 0, 0, 0.85);
-		transform: scale(1.1);
+		border-color: var(--on-media);
+	}
+
+	.round-button:active:not(:disabled) {
+		transform: scale(0.94);
+	}
+
+	@media (pointer: coarse) {
+		.round-button {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
 	}
 
 	.round-button:disabled {

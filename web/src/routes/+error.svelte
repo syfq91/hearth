@@ -84,8 +84,12 @@
 
 <div class="error-container">
 	<h1>{page.status}</h1>
-	<p class="message">{page.error?.message || 'An unexpected error occurred'}</p>
+	<p class="message">
+		{page.error?.message ||
+			'Could not load this page. Try reloading, or return to Home or your library.'}
+	</p>
 	<div class="actions">
+		<button type="button" class="retry-btn" onclick={() => location.reload()}>Try again</button>
 		<a href="/" class="home-link">Go to Home</a>
 		<a href={backTarget.href} class="library-link">{backTarget.label}</a>
 	</div>
@@ -121,6 +125,7 @@
 		margin-top: 1rem;
 	}
 
+	.retry-btn,
 	.home-link,
 	.library-link {
 		padding: 0.5rem 1.25rem;
@@ -129,10 +134,19 @@
 		border-radius: var(--radius);
 		color: var(--text);
 		text-decoration: none;
+		cursor: pointer;
 	}
 
+	.retry-btn {
+		background: var(--accent);
+		color: var(--accent-contrast);
+		border-color: var(--accent);
+		font-weight: 600;
+	}
+
+	.retry-btn:hover,
 	.home-link:hover,
 	.library-link:hover {
-		background: var(--surface);
+		filter: brightness(1.08);
 	}
 </style>
