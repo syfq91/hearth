@@ -123,8 +123,8 @@
 	});
 
 	function episodeCode(ep: EpisodeEntry): string {
-		if (seasonCount > 1) return `S${ep.seasonNumber}E${ep.episode_number}`;
-		return `E${ep.episode_number}`;
+		if (seasonCount > 1) return `Season ${ep.seasonNumber} Episode ${ep.episode_number}`;
+		return `Episode ${ep.episode_number}`;
 	}
 
 	function progressPercent(ep: EpisodeEntry): number {

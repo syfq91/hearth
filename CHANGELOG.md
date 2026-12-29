@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Reading direction support from `ComicInfo.xml` `<Manga>` tags (embedded in CBZ archives and sidecar XML files): stored on books (`reading_direction`, `"ltr"` or `"rtl"` via migration `0017_book_reading_direction`), returned on `GET /api/v1/books/{id}`, and used to initialize the comic reader direction.
-- Scrollable **All episodes** row on the episode detail page (`/episodes/[itemId]`), showing episode stills, watched checkmarks, progress bars, `S{n}E{n}`/`E{n}` labels, arrow scroll buttons, and auto-scrolling to highlight the current episode.
+- Scrollable **All episodes** row on the episode detail page (`/episodes/[itemId]`), showing episode stills, watched checkmarks, progress bars, `Season {n} Episode {n}`/`Episode {n}` labels, arrow scroll buttons, and auto-scrolling to highlight the current episode.
 - Shared `Banner` and `Button` Svelte components (`web/src/lib/components/`) for consistent status feedback and interactive control styling.
 - `--radius-full` and `--font-mono` design tokens in `web/src/app.css`.
 - `safeExternalUrl` helper (`web/src/lib/url.ts`) restricting untrusted external `href` bindings to `http:`/`https:` schemes.
