@@ -795,6 +795,7 @@ def parse_local_comic_info(xml_path: Path, cover_path: Path | None = None) -> Bo
         series_index=info.series_index,
         published_date=info.published_date,
         page_count=info.page_count,
+        reading_direction=info.reading_direction,
         overview=info.overview,
         images=images,
     )

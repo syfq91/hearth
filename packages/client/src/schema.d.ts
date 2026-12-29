@@ -3333,6 +3333,8 @@ export interface components {
             published_date?: string | null;
             /** Publisher */
             publisher?: string | null;
+            /** Reading Direction */
+            reading_direction?: string | null;
             series?: components["schemas"]["SeriesBrief"] | null;
             /** Sort Title */
             sort_title?: string | null;

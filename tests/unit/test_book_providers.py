@@ -308,7 +308,10 @@ def test_local_book_opf_without_book_path_keeps_metadata_precedence(tmp_path: Pa
     assert found.name == "metadata.opf"
 
 
-def _write_comic_info(path: Path, title: str, number: str, writer: str) -> None:
+def _write_comic_info(
+    path: Path, title: str, number: str, writer: str, manga: str | None = None
+) -> None:
+    manga_tag = f"<Manga>{manga}</Manga>" if manga is not None else ""
     path.write_text(
         '<?xml version="1.0"?>'
         "<ComicInfo>"
@@ -318,14 +321,15 @@ def _write_comic_info(path: Path, title: str, number: str, writer: str) -> None:
         f"<Writer>{writer}</Writer>"
         "<Year>1986</Year>"
         "<PageCount>2</PageCount>"
+        f"{manga_tag}"
         "</ComicInfo>",
         encoding="utf-8",
     )
 
 
 def test_local_comic_info_matches_comic_stem(tmp_path: Path) -> None:
-    _write_comic_info(tmp_path / "Watchmen #1.xml", "Chapter One", "1", "Alan Moore")
-    _write_comic_info(tmp_path / "Watchmen #2.xml", "Chapter Two", "2", "Dave Gibbons")
+    _write_comic_info(tmp_path / "Watchmen #1.xml", "Chapter One", "1", "Alan Moore", manga="No")
+    _write_comic_info(tmp_path / "Watchmen #2.xml", "Chapter Two", "2", "Dave Gibbons", manga="Yes")
 
     first = find_local_comic_info(tmp_path / "Watchmen #1.cbz")
     second = find_local_comic_info(tmp_path / "Watchmen #2.cbz")
@@ -343,9 +347,11 @@ def test_local_comic_info_matches_comic_stem(tmp_path: Path) -> None:
     assert first_meta.author_name == "Alan Moore"
     assert first_meta.published_date == "1986"
     assert first_meta.page_count == 2
+    assert first_meta.reading_direction == "ltr"
     assert second_meta.title == "Chapter Two"
     assert second_meta.series_index == 2.0
     assert second_meta.author_name == "Dave Gibbons"
+    assert second_meta.reading_direction == "rtl"
 
 
 def test_local_comic_info_is_case_insensitive_and_comic_only(tmp_path: Path) -> None:

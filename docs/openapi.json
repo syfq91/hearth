@@ -1266,6 +1266,17 @@
             ],
             "title": "Publisher"
           },
+          "reading_direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading Direction"
+          },
           "series": {
             "anyOf": [
               {

@@ -10,6 +10,7 @@ from PIL import Image as PILImage
 
 from app.services.media.books import (
     extract_comic_page,
+    parse_comic_info,
     read_book_metadata,
     read_cbz_metadata,
     read_epub_metadata,
@@ -97,7 +98,9 @@ def _create_minimal_cbz(
     number: str = "1",
     writer: str = "Alan Moore",
     page_count: int = 3,
+    manga: str | None = None,
 ) -> None:
+    manga_tag = f"\n  <Manga>{manga}</Manga>" if manga is not None else ""
     comic_info = f"""<?xml version="1.0"?>
 <ComicInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -107,7 +110,7 @@ def _create_minimal_cbz(
   <Writer>{writer}</Writer>
   <Summary>Who watches the watchmen?</Summary>
   <Year>1986</Year>
-  <PageCount>{page_count}</PageCount>
+  <PageCount>{page_count}</PageCount>{manga_tag}
 </ComicInfo>"""
 
     with zipfile.ZipFile(path, "w") as zf:
@@ -164,6 +167,7 @@ def test_read_cbz_metadata_and_pages(tmp_path: Path) -> None:
     assert meta.series_index == 1.0
     assert meta.author == "Alan Moore"
     assert meta.page_count == 3
+    assert meta.reading_direction is None
     assert meta.overview == "Who watches the watchmen?"
     assert meta.cover_data is not None
 
@@ -180,6 +184,29 @@ def test_read_cbz_metadata_and_pages(tmp_path: Path) -> None:
 
     with pytest.raises(IndexError):
         extract_comic_page(cbz_file, 4)
+
+
+@pytest.mark.parametrize(
+    ("manga_value", "expected"),
+    [
+        ("Yes", "rtl"),
+        ("YesAndRightToLeft", "rtl"),
+        ("yesandrighttoleft", "rtl"),
+        ("No", "ltr"),
+        ("no", "ltr"),
+        ("Unknown", None),
+        ("", None),
+    ],
+)
+def test_parse_comic_info_reading_direction(manga_value: str, expected: str | None) -> None:
+    xml = f"<ComicInfo><Title>Test</Title><Manga>{manga_value}</Manga></ComicInfo>".encode()
+    assert parse_comic_info(xml).reading_direction == expected
+
+
+def test_read_cbz_metadata_reading_direction(tmp_path: Path) -> None:
+    cbz_file = tmp_path / "manga_01.cbz"
+    _create_minimal_cbz(cbz_file, page_count=1, manga="YesAndRightToLeft")
+    assert read_cbz_metadata(cbz_file).reading_direction == "rtl"
 
 
 def test_read_pdf_metadata(tmp_path: Path) -> None:

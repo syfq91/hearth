@@ -95,7 +95,9 @@ book, which lets multiple books share one folder; `metadata.opf` remains the
 fallback for books without a matching sidecar. For comics, a ComicInfo sidecar
 named after the archive (for example `Watchmen #1.xml` alongside
 `Watchmen #1.cbz`) overrides embedded ComicInfo for that file and takes
-precedence over OPF sidecars. Artwork downloads are restricted to an allowlist
+precedence over OPF sidecars. ComicInfo `<Manga>` tags (`Yes` /
+`YesAndRightToLeft` → `rtl`, `No` → `ltr`) set the book's reading direction and
+initialize the comic reader accordingly. Artwork downloads are restricted to an allowlist
 (`HEARTH_IMAGE_ALLOWED_HOSTS`, default `image.tmdb.org`, `coverartarchive.org`,
 `archive.org`, `covers.openlibrary.org`, `books.google.com`) and capped by
 size; see `app/core/config.py` for the image and provider timeouts.

@@ -34,6 +34,7 @@ class BookTagData:
     language: str | None = None
     overview: str | None = None
     page_count: int | None = None
+    reading_direction: str | None = None
     cover_data: bytes | None = None
     cover_mime: str | None = None
 
@@ -240,6 +241,12 @@ def parse_comic_info(xml_data: bytes) -> BookTagData:
             elif tag == "pagecount":
                 with contextlib.suppress(ValueError):
                     info.page_count = int(text)
+            elif tag == "manga":
+                manga = text.lower()
+                if manga in ("yes", "yesandrighttoleft"):
+                    info.reading_direction = "rtl"
+                elif manga == "no":
+                    info.reading_direction = "ltr"
     except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.debug("Failed parsing ComicInfo.xml: %s", exc)
     return info
@@ -266,6 +273,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
             overview: str | None = None
             published_date: str | None = None
             page_count: int | None = len(images) if images else None
+            reading_direction: str | None = None
 
             comic_info_name = next(
                 (n for n in namelist if os.path.basename(n).lower() == "comicinfo.xml"), None
@@ -282,6 +290,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                     published_date = info.published_date or published_date
                     if info.page_count is not None:
                         page_count = info.page_count
+                    reading_direction = info.reading_direction or reading_direction
                 except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
                     logger.debug("Failed reading ComicInfo.xml in %s: %s", path, exc)
 
@@ -304,6 +313,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                 overview=overview,
                 published_date=published_date,
                 page_count=page_count,
+                reading_direction=reading_direction,
                 cover_data=cover_data,
                 cover_mime=cover_mime,
             )

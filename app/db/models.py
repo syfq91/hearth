@@ -770,6 +770,7 @@ class Book(Base):
     published_date: Mapped[str | None] = mapped_column(String(32), default=None)
     page_count: Mapped[int | None] = mapped_column(Integer, default=None)
     language: Mapped[str | None] = mapped_column(String(16), default=None)
+    reading_direction: Mapped[str | None] = mapped_column(String(8), default=None)
 
     item: Mapped["MediaItem"] = relationship(back_populates="book", lazy="joined")
     author: Mapped["Author | None"] = relationship(back_populates="books", lazy="joined")

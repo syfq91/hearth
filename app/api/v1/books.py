@@ -153,6 +153,7 @@ class BookDetail(BaseModel):
     published_date: str | None = None
     page_count: int | None = None
     language: str | None = None
+    reading_direction: str | None = None
     author: AuthorBrief | None = None
     series: SeriesBrief | None = None
     formats: list[str] = []
@@ -513,6 +514,7 @@ async def get_book_detail(
         published_date=book.published_date if book else None,
         page_count=book.page_count if book else None,
         language=book.language if book else None,
+        reading_direction=book.reading_direction if book else None,
         author=author_brief,
         series=series_brief,
         formats=formats,

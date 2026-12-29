@@ -462,7 +462,7 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/images/{id}` | GET | Viewer | Cached artwork variant generator |
 | **Books** | `/api/v1/books` | GET | User | List books with offset pagination (`total`, `limit`, `offset`) |
 | | `/api/v1/books/search` | GET | User | Search books by title/author |
-| | `/api/v1/books/{id}` | GET | User | Book detail with available formats |
+| | `/api/v1/books/{id}` | GET | User | Book detail with available formats and optional `reading_direction` (`ltr`/`rtl` from ComicInfo `<Manga>`) |
 | | `/api/v1/books/{id}/file/{format}` | GET | Viewer | Stream/download the full book file in a format (Range support; media token accepted) |
 | | `/api/v1/books/{id}/pages/{n}` | GET | Viewer | Extract and resize comic page image (media token accepted) |
 | | `/api/v1/books/{id}/progress` | GET, PUT | User | Multi-client reading progress sync (GET returns 404 `progress_not_found` when unset) |

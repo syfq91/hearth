@@ -101,6 +101,11 @@
 	let readerSettings = $state<ReaderSettings>(loadReaderSettings());
 	let comicSettings = $state<ComicSettings>(loadComicSettings());
 
+	$effect(() => {
+		void data.book.id;
+		comicSettings = loadComicSettings(data.book.reading_direction);
+	});
+
 	const chrome = createAutoHideChrome({
 		persist: () => tocOpen || settingsOpen || comicSettingsOpen,
 		onChange: (visible) => {

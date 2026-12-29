@@ -14,18 +14,24 @@ export const DEFAULT_COMIC_SETTINGS: ComicSettings = {
 
 const STORAGE_KEY = 'hearth:cbz-reader-settings';
 
-export function loadComicSettings(): ComicSettings {
-	if (typeof localStorage === 'undefined') return { ...DEFAULT_COMIC_SETTINGS };
+export function loadComicSettings(defaultDirection?: string | null): ComicSettings {
+	const bookDirection =
+		defaultDirection === 'rtl' || defaultDirection === 'ltr' ? defaultDirection : null;
+	const fallback: ComicSettings = {
+		...DEFAULT_COMIC_SETTINGS,
+		...(bookDirection ? { direction: bookDirection } : {})
+	};
+	if (typeof localStorage === 'undefined') return fallback;
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
-		if (!raw) return { ...DEFAULT_COMIC_SETTINGS };
+		if (!raw) return fallback;
 		const parsed = JSON.parse(raw) as Partial<ComicSettings>;
 		return {
-			direction: parsed.direction === 'rtl' ? 'rtl' : 'ltr',
+			direction: bookDirection ?? (parsed.direction === 'rtl' ? 'rtl' : 'ltr'),
 			pageMode: parsed.pageMode === 'double' ? 'double' : 'single'
 		};
 	} catch {
-		return { ...DEFAULT_COMIC_SETTINGS };
+		return fallback;
 	}
 }
 

@@ -1459,6 +1459,7 @@ class LibraryScanner:
                             published_date=tag_data.published_date,
                             page_count=tag_data.page_count,
                             language=tag_data.language,
+                            reading_direction=tag_data.reading_direction,
                         )
                         session.add(book_obj)
 

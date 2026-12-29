@@ -31,3 +31,17 @@ test('invalid comic settings fall back to defaults', () => {
 	store.set('hearth:cbz-reader-settings', JSON.stringify({ direction: 'vertical', pageMode: 'wide' }));
 	assert.deepEqual(loadComicSettings(), DEFAULT_COMIC_SETTINGS);
 });
+
+test('book reading direction overrides stored direction while keeping page mode', () => {
+	store.clear();
+	saveComicSettings({ direction: 'ltr', pageMode: 'double' });
+	assert.deepEqual(loadComicSettings('rtl'), { direction: 'rtl', pageMode: 'double' });
+	assert.deepEqual(loadComicSettings('ltr'), { direction: 'ltr', pageMode: 'double' });
+	assert.deepEqual(loadComicSettings(null), { direction: 'ltr', pageMode: 'double' });
+});
+
+test('book reading direction is used when nothing is stored', () => {
+	store.clear();
+	assert.deepEqual(loadComicSettings('rtl'), { direction: 'rtl', pageMode: 'single' });
+	assert.deepEqual(loadComicSettings('unknown'), DEFAULT_COMIC_SETTINGS);
+});

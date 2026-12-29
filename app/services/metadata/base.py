@@ -207,6 +207,7 @@ class BookMetadata:
     published_date: str | None = None
     page_count: int | None = None
     language: str | None = None
+    reading_direction: str | None = None
     overview: str | None = None
     genres: tuple[str, ...] = ()
     images: tuple[ProviderImage, ...] = ()

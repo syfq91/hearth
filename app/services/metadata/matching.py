@@ -1837,6 +1837,8 @@ class MetadataMatcher:
                     book.published_date = details.published_date
                 if details.page_count and not book.page_count:
                     book.page_count = details.page_count
+                if details.reading_direction and not book.reading_direction:
+                    book.reading_direction = details.reading_direction
                 if details.author_name and not book.author_id:
                     existing_author = await session.scalar(
                         select(Author).where(func.lower(Author.name) == details.author_name.lower())
