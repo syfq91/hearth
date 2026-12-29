@@ -55,7 +55,7 @@ async def test_migrations_apply_and_are_idempotent(settings: Settings) -> None:
     finally:
         await engine.dispose()
 
-    assert version == "0016_drop_user_item_rating"
+    assert version == "0017_book_reading_direction"
     assert settings.db_path.exists()
 
 
