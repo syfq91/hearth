@@ -119,6 +119,8 @@
 <style>
 	.shelf {
 		margin-bottom: 2rem;
+		content-visibility: auto;
+		contain-intrinsic-size: auto 340px;
 	}
 
 	.shelf-header {
