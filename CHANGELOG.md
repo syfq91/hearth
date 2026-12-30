@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Album cover art `poster` field on `TrackSummary`, `TrackDetail`, and `GenreSummary` across music and playlist endpoints (eager-loaded from the parent album with no N+1 queries; windowed representative album poster for `GET /api/v1/genres`).
+- URL search-parameter syncing for library browse filters, sort, order, folder, and page number via `replaceState` so browser refresh and back navigation preserve view state without re-running route loads.
 - Reading direction support from `ComicInfo.xml` `<Manga>` tags (embedded in CBZ archives and sidecar XML files): stored on books (`reading_direction`, `"ltr"` or `"rtl"` via migration `0017_book_reading_direction`), returned on `GET /api/v1/books/{id}`, and used to initialize the comic reader direction.
 - Scrollable **All episodes** row on the episode detail page (`/episodes/[itemId]`), showing episode stills, watched checkmarks, progress bars, `Season {n} Episode {n}`/`Episode {n}` labels, arrow scroll buttons, and auto-scrolling to highlight the current episode.
 - Shared `Banner` and `Button` Svelte components (`web/src/lib/components/`) for consistent status feedback and interactive control styling.
@@ -47,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tightened `/transcode` and `/tmp` `tmpfs` mount flags in `docker/compose.yaml` and CI.
 
 ### Performance
+- Web UI browsing improvements: unmount BlurHash `<canvas>` placeholders after poster load and remove CSS `filter: blur(12px)`, pre-mint unscoped media tokens for synchronous poster URL resolution, abort stale search and library item requests with `AbortController`, cap the API `GET` cache at 200 entries with LRU eviction and expired-entry pruning, switch the BlurHash pixel cache to true LRU, and add `content-visibility: auto` on off-screen home shelves.
 - Dynamically imported `HlsAdapter` in `playback-controller.svelte.ts` so `hls.js` is only fetched when HLS playback starts (`/watch/[itemId]` route chunk reduced from 664.97 kB to 79.56 kB).
 - Offloaded synchronous `path_is_within_roots` and admin filesystem directory traversal calls to `asyncio.to_thread`.
 
