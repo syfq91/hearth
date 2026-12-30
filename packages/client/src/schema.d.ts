@@ -4009,6 +4009,7 @@ export interface components {
             album_count: number;
             /** Name */
             name: string;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /**
              * Track Count
              * @default 0
@@ -5701,6 +5702,7 @@ export interface components {
             id: string;
             /** Musicbrainz Track Id */
             musicbrainz_track_id?: string | null;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /** Replaygain Album Gain */
             replaygain_album_gain?: number | null;
             /** Replaygain Album Peak */
@@ -5772,6 +5774,7 @@ export interface components {
             genres: string[];
             /** Id */
             id: string;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /** Replaygain Album Gain */
             replaygain_album_gain?: number | null;
             /** Replaygain Album Peak */

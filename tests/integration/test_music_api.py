@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 import httpx
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
@@ -20,7 +21,10 @@ from app.db.models import (
     MediaFile,
     MediaItem,
     Track,
+    User,
+    UserItemState,
 )
+from app.db.models import Image as ImageModel
 from app.services.media.titles import sort_title
 
 ADMIN = {"username": "admin", "password": "correct horse"}
@@ -766,3 +770,116 @@ async def test_playlist_user_isolation(
     # User 2 cannot delete it
     res = await api_client.delete(f"/api/v1/playlists/{p1_id}", headers=_bearer(user2))
     assert res.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_track_and_genre_posters(
+    api_client: httpx.AsyncClient,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    admin = await _setup(api_client)
+    _, ids = await _seed_music_data(db_settings, db_sessionmaker)
+
+    img_id = f"img_{uuid.uuid4().hex[:8]}"
+    async with db_sessionmaker() as session:
+        admin_id = await session.scalar(select(User.id).where(User.username == ADMIN["username"]))
+        assert admin_id is not None
+        session.add(
+            ImageModel(
+                id=img_id,
+                item_id=ids["alb1_id"],
+                kind="poster",
+                provider="local",
+                local_path=str(db_settings.image_cache_dir / f"{img_id}.jpg"),
+                width=500,
+                height=500,
+                blurhash="L6PZfSi_.AyE_3t7t7R**0o#DgR4",
+                is_primary=True,
+            )
+        )
+        session.add(
+            UserItemState(
+                user_id=admin_id,
+                item_id=ids["tr1_id"],
+                play_count=3,
+                last_played_at=NOW,
+            )
+        )
+        await session.commit()
+
+    expected_url = f"/api/v1/images/{img_id}"
+
+    # GET /api/v1/tracks
+    res = await api_client.get("/api/v1/tracks", headers=_bearer(admin))
+    assert res.status_code == 200
+    tracks_by_id = {t["id"]: t for t in res.json()["items"]}
+    assert tracks_by_id[ids["tr1_id"]]["poster"]["id"] == img_id
+    assert tracks_by_id[ids["tr1_id"]]["poster"]["url"] == expected_url
+    assert tracks_by_id[ids["tr1_id"]]["poster"]["width"] == 500
+    assert tracks_by_id[ids["tr1_id"]]["poster"]["height"] == 500
+    assert tracks_by_id[ids["tr1_id"]]["poster"]["is_primary"] is True
+    assert tracks_by_id[ids["tr3_id"]]["poster"] is None
+
+    # GET /api/v1/tracks/{id}
+    tr1_detail = (
+        await api_client.get(f"/api/v1/tracks/{ids['tr1_id']}", headers=_bearer(admin))
+    ).json()
+    assert tr1_detail["poster"]["url"] == expected_url
+    tr3_detail = (
+        await api_client.get(f"/api/v1/tracks/{ids['tr3_id']}", headers=_bearer(admin))
+    ).json()
+    assert tr3_detail["poster"] is None
+
+    # GET /api/v1/albums/{id}
+    alb1_detail = (
+        await api_client.get(f"/api/v1/albums/{ids['alb1_id']}", headers=_bearer(admin))
+    ).json()
+    for disc in alb1_detail["discs"]:
+        for track in disc["tracks"]:
+            assert track["poster"]["url"] == expected_url
+
+    # GET /api/v1/artists/{id}
+    art1_detail = (
+        await api_client.get(f"/api/v1/artists/{ids['art1_id']}", headers=_bearer(admin))
+    ).json()
+    assert art1_detail["top_tracks"][0]["poster"]["url"] == expected_url
+
+    # GET /api/v1/music/most-played
+    most_played = (await api_client.get("/api/v1/music/most-played", headers=_bearer(admin))).json()
+    mp_by_id = {t["id"]: t for t in most_played["tracks"]}
+    assert mp_by_id[ids["tr1_id"]]["poster"]["url"] == expected_url
+
+    # GET /api/v1/music/search
+    searched = (
+        await api_client.get("/api/v1/music/search", params={"q": "Airbag"}, headers=_bearer(admin))
+    ).json()
+    assert searched["tracks"][0]["poster"]["url"] == expected_url
+
+    # GET /api/v1/music/random
+    randomized = (await api_client.get("/api/v1/music/random", headers=_bearer(admin))).json()
+    rand_by_id = {t["id"]: t for t in randomized["tracks"]}
+    assert rand_by_id[ids["tr1_id"]]["poster"]["url"] == expected_url
+    assert rand_by_id[ids["tr3_id"]]["poster"] is None
+
+    # GET /api/v1/genres
+    genres = (await api_client.get("/api/v1/genres", headers=_bearer(admin))).json()
+    genres_by_name = {g["name"]: g for g in genres["items"]}
+    assert genres_by_name["Rock"]["poster"]["url"] == expected_url
+    assert genres_by_name["Electronic"]["poster"] is None
+
+    # GET /api/v1/playlists/{id}
+    created = await api_client.post(
+        "/api/v1/playlists", json={"name": "Poster Check"}, headers=_bearer(admin)
+    )
+    assert created.status_code == 201
+    p_id = created.json()["id"]
+    added = await api_client.post(
+        f"/api/v1/playlists/{p_id}/items",
+        json={"item_ids": [ids["tr1_id"], ids["tr3_id"]]},
+        headers=_bearer(admin),
+    )
+    assert added.status_code == 200
+    playlist = (await api_client.get(f"/api/v1/playlists/{p_id}", headers=_bearer(admin))).json()
+    assert playlist["items"][0]["track"]["poster"]["url"] == expected_url
+    assert playlist["items"][1]["track"]["poster"] is None

@@ -3390,6 +3390,16 @@
             "title": "Name",
             "type": "string"
           },
+          "poster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "track_count": {
             "default": 0,
             "title": "Track Count",
@@ -8244,6 +8254,16 @@
             ],
             "title": "Musicbrainz Track Id"
           },
+          "poster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "replaygain_album_gain": {
             "anyOf": [
               {
@@ -8498,6 +8518,16 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "poster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "replaygain_album_gain": {
             "anyOf": [

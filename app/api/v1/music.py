@@ -15,6 +15,7 @@ from sqlalchemy.orm import joinedload, lazyload, selectinload
 from app.api.v1.items import (
     ImageResponse,
     WatchStateResponse,
+    _image_response,
     _primary_image,
     watch_state_response,
     watch_states,
@@ -35,6 +36,9 @@ from app.db.models import (
     MediaItem,
     Track,
     UserItemState,
+)
+from app.db.models import (
+    Image as ImageModel,
 )
 from app.db.session import SessionDep
 from app.services.libraries import path_is_within_roots
@@ -87,6 +91,7 @@ class TrackSummary(BaseModel):
     sample_rate: int | None = None
     channels: int | None = None
     genres: list[str] = []
+    poster: ImageResponse | None = None
     replaygain_track_gain: float | None = None
     replaygain_track_peak: float | None = None
     replaygain_album_gain: float | None = None
@@ -164,6 +169,7 @@ class TrackDetail(BaseModel):
     channels: int | None = None
     container: str | None = None
     genres: list[str] = []
+    poster: ImageResponse | None = None
     replaygain_track_gain: float | None = None
     replaygain_track_peak: float | None = None
     replaygain_album_gain: float | None = None
@@ -210,6 +216,7 @@ class GenreSummary(BaseModel):
     name: str
     album_count: int = 0
     track_count: int = 0
+    poster: ImageResponse | None = None
 
 
 class GenreListResponse(BaseModel):
@@ -257,10 +264,24 @@ def _track_genres(track_item: MediaItem) -> list[str]:
     return sorted(names)
 
 
+def _track_load_options() -> tuple[Any, ...]:
+    """Eager-load track album, artist, genres, and album poster to avoid N+1."""
+    return (
+        selectinload(MediaItem.genres),
+        selectinload(MediaItem.track).options(
+            joinedload(Track.album)
+            .joinedload(Album.item)
+            .options(selectinload(MediaItem.images), selectinload(MediaItem.genres)),
+            joinedload(Track.artist).joinedload(Artist.item),
+        ),
+    )
+
+
 def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackSummary:
     tr = track_item.track
+    album_item = tr.album.item if tr and tr.album and tr.album.item else None
     album_id = tr.album_id if tr else None
-    album_title = tr.album.item.title if tr and tr.album and tr.album.item else None
+    album_title = album_item.title if album_item else None
     artist_id = tr.artist_id if tr else None
     artist_name = tr.artist.item.title if tr and tr.artist and tr.artist.item else None
     return TrackSummary(
@@ -277,6 +298,7 @@ def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackS
         sample_rate=tr.sample_rate if tr else None,
         channels=tr.channels if tr else None,
         genres=_track_genres(track_item),
+        poster=_primary_image(album_item, "poster") if album_item else None,
         replaygain_track_gain=tr.replaygain_track_gain if tr else None,
         replaygain_track_peak=tr.replaygain_track_peak if tr else None,
         replaygain_album_gain=tr.replaygain_album_gain if tr else None,
@@ -442,6 +464,7 @@ async def get_artist_detail(
             (UserItemState.item_id == MediaItem.id) & (UserItemState.user_id == user.id),
         )
         .where(Track.artist_id == artist_id)
+        .options(*_track_load_options())
         .order_by(
             func.coalesce(UserItemState.play_count, 0).desc(),
             Track.disc_number.asc(),
@@ -502,11 +525,51 @@ async def list_genres(
     rows = (
         await session.execute(base.order_by(Genre.name.asc()).offset(offset).limit(limit))
     ).all()
+
+    genre_posters: dict[str, ImageResponse] = {}
+    if rows:
+        genre_names = [name for name, _, _ in rows]
+        ranked_subq = (
+            select(
+                Genre.name.label("genre_name"),
+                ImageModel.id.label("image_id"),
+                func.row_number()
+                .over(
+                    partition_by=Genre.name,
+                    order_by=(
+                        ImageModel.is_primary.desc(),
+                        MediaItem.added_at.desc(),
+                        MediaItem.id.desc(),
+                    ),
+                )
+                .label("rn"),
+            )
+            .join(ItemGenre, ItemGenre.genre_id == Genre.id)
+            .join(MediaItem, MediaItem.id == ItemGenre.item_id)
+            .join(ImageModel, ImageModel.item_id == MediaItem.id)
+            .where(
+                Genre.name.in_(genre_names),
+                MediaItem.type == "album",
+                ImageModel.kind == "poster",
+                is_visible(),
+            )
+        )
+        ranked_subq = restrict_to_accessible_libraries(ranked_subq, user)
+        ranked = ranked_subq.subquery()
+        rep_q = (
+            select(ranked.c.genre_name, ImageModel)
+            .join(ImageModel, ImageModel.id == ranked.c.image_id)
+            .where(ranked.c.rn == 1)
+        )
+        for g_name, img in (await session.execute(rep_q)).all():
+            genre_posters[g_name] = _image_response(img)
+
     items = [
         GenreSummary(
             name=name,
             album_count=int(album_count or 0),
             track_count=int(track_count or 0),
+            poster=genre_posters.get(name),
         )
         for name, album_count, track_count in rows
     ]
@@ -635,6 +698,7 @@ async def get_album_detail(
         .where(is_visible())
         .join(Track, Track.item_id == MediaItem.id)
         .where(Track.album_id == album_id)
+        .options(*_track_load_options())
         .order_by(Track.disc_number.asc(), Track.track_number.asc(), MediaItem.title.asc())
     )
     track_items = list(await session.scalars(tr_q))
@@ -732,10 +796,7 @@ async def list_tracks(
             base = base.where(MediaItem.title.ilike(f"%{clean_q}%"))
 
     total = await session.scalar(select(func.count()).select_from(base.subquery())) or 0
-    base = base.options(
-        joinedload(MediaItem.track).joinedload(Track.album).joinedload(Album.item),
-        joinedload(MediaItem.track).joinedload(Track.artist).joinedload(Artist.item),
-    )
+    base = base.options(*_track_load_options())
     track_items = list(
         await session.scalars(
             base.order_by(Track.album_id, Track.disc_number, Track.track_number, MediaItem.id)
@@ -756,7 +817,13 @@ async def get_track_detail(
     session: SessionDep,
 ) -> TrackDetail:
     """Return track details including audio technical properties and ReplayGain."""
-    item = await _visible_item(session, track_id)
+    item = (
+        await session.execute(
+            select(MediaItem)
+            .where(MediaItem.id == track_id, is_visible())
+            .options(*_track_load_options())
+        )
+    ).scalar_one_or_none()
     if (
         item is None
         or item.type != "track"
@@ -768,7 +835,8 @@ async def get_track_detail(
     if tr is None:
         raise NotFoundError("Track not found", code="track_not_found")
 
-    album_title = tr.album.item.title if tr.album and tr.album.item else None
+    album_item = tr.album.item if tr.album and tr.album.item else None
+    album_title = album_item.title if album_item else None
     artist_name = tr.artist.item.title if tr.artist and tr.artist.item else None
 
     # Fetch file container
@@ -795,6 +863,7 @@ async def get_track_detail(
         channels=tr.channels,
         container=container,
         genres=_track_genres(item),
+        poster=_primary_image(album_item, "poster") if album_item else None,
         replaygain_track_gain=tr.replaygain_track_gain,
         replaygain_track_peak=tr.replaygain_track_peak,
         replaygain_album_gain=tr.replaygain_album_gain,
@@ -897,6 +966,7 @@ async def random_music(
         .where(is_visible())
         .join(Track, Track.item_id == MediaItem.id)
         .where(MediaItem.type == "track")
+        .options(*_track_load_options())
     )
     tr_q = restrict_to_accessible_libraries(tr_q, user).order_by(func.random()).limit(tracks_limit)
     tr_items = list(await session.scalars(tr_q))
@@ -980,6 +1050,7 @@ async def most_played_music(
             (UserItemState.item_id == MediaItem.id) & (UserItemState.user_id == user.id),
         )
         .where(MediaItem.type == "track", UserItemState.play_count > 0)
+        .options(*_track_load_options())
         .order_by(UserItemState.play_count.desc(), UserItemState.last_played_at.desc())
         .limit(limit)
     )
@@ -1095,6 +1166,7 @@ async def search_music(
         .where(is_visible())
         .join(Track, Track.item_id == MediaItem.id)
         .where(MediaItem.type == "track", MediaItem.title.ilike(pattern))
+        .options(*_track_load_options())
     )
     tr_q = restrict_to_accessible_libraries(tr_q, user).limit(limit)
     tr_items = list(await session.scalars(tr_q))
