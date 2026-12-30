@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
+	import { page as pageState } from '$app/state';
 	import { Folder, SlidersHorizontal } from '@lucide/svelte';
+	import { untrack } from 'svelte';
 	import { api } from '../../../lib/api/client';
 	import MediaCard from '../../../lib/components/MediaCard.svelte';
 	import MusicTabs from '../../../lib/components/MusicTabs.svelte';
@@ -14,7 +17,13 @@
 	// folder at a time, starting at the library root.
 	const isBook = $derived(data.library.type === 'book');
 	const isMusic = $derived(data.library.type === 'music');
-	let folder = $state('');
+	const initialParams = untrack(() => pageState.url.searchParams);
+	const initialSort = initialParams.get('sort');
+	const initialOrder = initialParams.get('order');
+	const initialWatched = initialParams.get('watched');
+	const initialPage = Number.parseInt(initialParams.get('page') ?? '1', 10);
+
+	let folder = $state(initialParams.get('folder') ?? '');
 	let folders = $state<LibraryFolderPage['folders']>([]);
 	let foldersLoading = $state(false);
 	let folderSegments = $derived(folder ? folder.split('/') : []);
@@ -28,13 +37,24 @@
 		{ value: 'rating', label: 'Rating' }
 	];
 
-	let sort = $state<SortKey>('title');
-	let order = $state<'asc' | 'desc'>('asc');
-	let genre = $state('');
-	let year = $state('');
-	let watched = $state<'' | 'true' | 'false'>('');
-	let debouncedGenre = $state('');
-	let debouncedYear = $state('');
+	let sort = $state<SortKey>(
+		initialSort === 'title' ||
+			initialSort === 'added' ||
+			initialSort === 'year' ||
+			initialSort === 'rating'
+			? initialSort
+			: 'title'
+	);
+	let order = $state<'asc' | 'desc'>(
+		initialOrder === 'asc' || initialOrder === 'desc' ? initialOrder : 'asc'
+	);
+	let genre = $state(initialParams.get('genre') ?? '');
+	let year = $state(initialParams.get('year') ?? '');
+	let watched = $state<'' | 'true' | 'false'>(
+		initialWatched === 'true' || initialWatched === 'false' ? initialWatched : ''
+	);
+	let debouncedGenre = $state(initialParams.get('genre') ?? '');
+	let debouncedYear = $state(initialParams.get('year') ?? '');
 	let showFilters = $state(false);
 	let hasActiveFilters = $derived(
 		Boolean(genre || year || watched || sort !== 'title' || order !== 'asc')
@@ -55,7 +75,7 @@
 
 	let items = $state<ItemPage['items']>([]);
 	let total = $state(0);
-	let page = $state(1);
+	let page = $state(Number.isFinite(initialPage) && initialPage > 0 ? initialPage : 1);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
@@ -65,10 +85,31 @@
 	let filterKey = $derived(
 		`${sort}|${order}|${debouncedGenre}|${debouncedYear}|${watched}|${folder}`
 	);
+	let lastFilterKey = untrack(() => filterKey);
 
 	$effect(() => {
-		filterKey;
+		const nextKey = filterKey;
+		if (nextKey === lastFilterKey) return;
+		lastFilterKey = nextKey;
 		page = 1;
+	});
+
+	// Keep active filters and page number in the URL without re-running route loads.
+	$effect(() => {
+		const params = new URLSearchParams();
+		if (sort !== 'title') params.set('sort', sort);
+		if (order !== 'asc') params.set('order', order);
+		if (debouncedGenre) params.set('genre', debouncedGenre);
+		if (debouncedYear) params.set('year', debouncedYear);
+		if (watched) params.set('watched', watched);
+		if (isBook && folder) params.set('folder', folder);
+		if (page > 1) params.set('page', String(page));
+		const query = params.toString();
+		const target = `${pageState.url.pathname}${query ? `?${query}` : ''}`;
+		const current = `${pageState.url.pathname}${pageState.url.search}`;
+		if (target !== current) {
+			replaceState(target, pageState.state);
+		}
 	});
 
 	let pageRequestId = 0;
