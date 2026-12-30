@@ -25,7 +25,12 @@ function decodeBlurhashPixels(
 	if (!hash) return null;
 	const key = `${hash}:${width}x${height}`;
 	const cached = pixelCache.get(key);
-	if (cached) return cached;
+	if (cached) {
+		// Refresh insertion order for true LRU eviction.
+		pixelCache.delete(key);
+		pixelCache.set(key, cached);
+		return cached;
+	}
 
 	try {
 		const pixels = decodeBlurHash(hash, width, height);
