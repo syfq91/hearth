@@ -453,3 +453,171 @@ async def test_refresh_book_recovers_epub_embedded_cover_when_online_match_has_n
         assert images[0].provider == "embedded"
         assert images[0].is_primary is True
         assert Path(images[0].local_path).is_file()
+
+
+async def test_refresh_book_overwrites_fields_from_updated_opf_sidecar(
+    tmp_path: Path,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """Forced metadata refresh overwrites existing book fields from an updated OPF sidecar."""
+    media_root = tmp_path / "media"
+    book_dir = media_root / "Dune"
+    book_dir.mkdir(parents=True)
+    _create_epub(book_dir / "Dune.epub", title="Dune")
+    opf_path = book_dir / "Dune.opf"
+    opf_path.write_text(
+        """<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>Dune (Original)</dc:title>
+    <dc:creator>Old Author</dc:creator>
+    <dc:description>Old description</dc:description>
+    <dc:publisher>Old Press</dc:publisher>
+    <dc:date>1965</dc:date>
+    <dc:language>en</dc:language>
+  </metadata>
+</package>""",
+        encoding="utf-8",
+    )
+
+    lib_id = "lib-opf-refresh"
+    async with db_sessionmaker() as session:
+        lib = Library(id=lib_id, name="Books", type="book")
+        lib.paths.append(LibraryPath(id="lp-opf-refresh", library_id=lib_id, path=str(media_root)))
+        session.add(lib)
+        await session.commit()
+
+    img_pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=img_pipeline)
+    scanner = LibraryScanner(db_settings, db_sessionmaker, matcher=matcher)
+    await scanner.scan_library(lib_id)
+
+    async with db_sessionmaker() as session:
+        item = await session.scalar(select(MediaItem).where(MediaItem.library_id == lib_id))
+        assert item is not None
+        item_id = item.id
+        assert item.title == "Dune (Original)"
+        assert item.overview == "Old description"
+        assert item.year == 1965
+        assert item.book is not None
+        assert item.book.publisher == "Old Press"
+        assert item.book.author is not None and item.book.author.name == "Old Author"
+
+    # Update the sidecar (omit dc:language to verify blank/missing fields keep old DB value).
+    opf_path.write_text(
+        """<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>Dune (Revised)</dc:title>
+    <dc:creator>Frank Herbert</dc:creator>
+    <dc:description>Updated description</dc:description>
+    <dc:publisher>Chilton Books</dc:publisher>
+    <dc:date>1966</dc:date>
+  </metadata>
+</package>""",
+        encoding="utf-8",
+    )
+
+    result = await matcher.match_item(item_id, force=True)
+    assert result.state == "matched"
+    assert result.provider == "local"
+
+    async with db_sessionmaker() as session:
+        item = await session.get(MediaItem, item_id)
+        assert item is not None
+        assert item.title == "Dune (Revised)"
+        assert item.overview == "Updated description"
+        assert item.year == 1966
+        assert item.book is not None
+        assert item.book.publisher == "Chilton Books"
+        assert item.book.language == "en"
+        assert item.book.author is not None and item.book.author.name == "Frank Herbert"
+
+
+async def test_refresh_comic_overwrites_fields_from_updated_comicinfo_sidecar(
+    tmp_path: Path,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """Forced metadata refresh overwrites existing comic fields from updated ComicInfo XML."""
+    media_root = tmp_path / "media"
+    media_root.mkdir(exist_ok=True)
+    _create_cbz(
+        media_root / "Watchmen #1.cbz",
+        title="Embedded One",
+        series="Embedded Series",
+        number="1",
+        writer="Embedded Writer",
+    )
+    sidecar = media_root / "Watchmen #1.xml"
+    sidecar.write_text(
+        '<?xml version="1.0"?>'
+        "<ComicInfo>"
+        "<Title>Old Chapter</Title>"
+        "<Writer>Old Writer</Writer>"
+        "<Summary>Old summary</Summary>"
+        "<Publisher>Old Pub</Publisher>"
+        "<Year>1985</Year>"
+        "<PageCount>10</PageCount>"
+        "<CommunityRating>3.0</CommunityRating>"
+        "</ComicInfo>",
+        encoding="utf-8",
+    )
+
+    lib_id = "lib-comic-refresh"
+    async with db_sessionmaker() as session:
+        lib = Library(id=lib_id, name="Comics", type="book")
+        lib.paths.append(
+            LibraryPath(id="lp-comic-refresh", library_id=lib_id, path=str(media_root))
+        )
+        session.add(lib)
+        await session.commit()
+
+    img_pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=img_pipeline)
+    scanner = LibraryScanner(db_settings, db_sessionmaker, matcher=matcher)
+    await scanner.scan_library(lib_id)
+
+    async with db_sessionmaker() as session:
+        item = await session.scalar(select(MediaItem).where(MediaItem.library_id == lib_id))
+        assert item is not None
+        item_id = item.id
+        assert item.title == "Old Chapter"
+        assert item.overview == "Old summary"
+        assert item.year == 1985
+        assert item.rating == 6.0
+        assert item.book is not None
+        assert item.book.publisher == "Old Pub"
+        assert item.book.page_count == 10
+        assert item.book.author is not None and item.book.author.name == "Old Writer"
+
+    sidecar.write_text(
+        '<?xml version="1.0"?>'
+        "<ComicInfo>"
+        "<Title>At Midnight, All the Agents...</Title>"
+        "<Writer>Alan Moore</Writer>"
+        "<Summary>Updated summary</Summary>"
+        "<Publisher>DC Comics</Publisher>"
+        "<Year>1986</Year>"
+        "<PageCount>32</PageCount>"
+        "<CommunityRating>4.5</CommunityRating>"
+        "</ComicInfo>",
+        encoding="utf-8",
+    )
+
+    result = await matcher.match_item(item_id, force=True)
+    assert result.state == "matched"
+    assert result.provider == "local"
+
+    async with db_sessionmaker() as session:
+        item = await session.get(MediaItem, item_id)
+        assert item is not None
+        assert item.title == "At Midnight, All the Agents..."
+        assert item.overview == "Updated summary"
+        assert item.year == 1986
+        assert item.rating == 9.0
+        assert item.book is not None
+        assert item.book.publisher == "DC Comics"
+        assert item.book.page_count == 32
+        assert item.book.author is not None and item.book.author.name == "Alan Moore"

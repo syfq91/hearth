@@ -102,7 +102,10 @@ initialize the comic reader accordingly. Hearth also reads ComicInfo v2.1
 `CommunityRating` (scaled `0–5` → `0–10`), `AgeRating` (mapped for parental
 controls), `Volume`, `Count`, and `Pages` (`FrontCover` cover selection,
 `Deleted` page filtering, `DoublePage` spread hints, and `Bookmark` jump
-markers). Artwork downloads are restricted to an allowlist
+markers). Running **Refresh metadata** overwrites existing book and comic
+fields whenever the refreshed sidecar or provider supplies a non-empty value
+(matching movie and series behavior; omitted or blank fields keep their
+existing values). Artwork downloads are restricted to an allowlist
 (`HEARTH_IMAGE_ALLOWED_HOSTS`, default `image.tmdb.org`, `coverartarchive.org`,
 `archive.org`, `covers.openlibrary.org`, `books.google.com`) and capped by
 size; see `app/core/config.py` for the image and provider timeouts.

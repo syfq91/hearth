@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `safeExternalUrl` helper (`web/src/lib/url.ts`) restricting untrusted external `href` bindings to `http:`/`https:` schemes.
 
 ### Changed
+- Book and comic metadata refreshes now overwrite existing fields (`title`, `overview`, `rating`, `content_rating`, `year`, `isbn`, `publisher`, `published_date`, `language`, `page_count`, `reading_direction`, `volume`, `issue_count`, `comic_pages`, and `author`) whenever the refreshed sidecar or provider supplies a non-empty value, matching movie and series behavior (omitted or blank fields keep their existing values).
 - Unified `1.5rem` `<h1>` page headings and muted subtitles across all `/admin/*` tabs, standardized detail page `<h1>` sizes to `1.8rem`, and adopted `<Banner>` across admin pages and `Pagination` on **Admin → Missing**.
 - Widened library card grids (`minmax(175px, 1fr)` on desktop, `150px` on mobile) and eager-loaded album artists on catalog card queries so Music library cards display album artist subtitles consistently with Home.
 - Restored uniform `3px solid var(--focus-ring)` focus rings, neutral-ramp button hovers, `--success` inline status text, and single primary ember actions on **Admin → Libraries** and **Admin → Unmatched**.

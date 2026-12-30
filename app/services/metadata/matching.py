@@ -1818,16 +1818,18 @@ class MetadataMatcher:
             if item is None:
                 return MatchResult(item_id=snapshot.id, state="pending", error="Item deleted")
 
+            item.title = details.title or item.title
+            item.sort_title = sort_title(item.title)
             item.match_state = "matched"
             item.matched_at = now
             item.match_error = None
-            if details.overview and not item.overview:
+            if details.overview:
                 item.overview = details.overview
-            if details.rating is not None and item.rating is None:
+            if details.rating is not None:
                 item.rating = details.rating
-            if details.content_rating and not item.content_rating:
+            if details.content_rating:
                 item.content_rating = details.content_rating
-            if details.published_date and len(details.published_date) >= 4 and not item.year:
+            if details.published_date and len(details.published_date) >= 4:
                 with contextlib.suppress(ValueError):
                     item.year = int(details.published_date[:4])
             if details.genres:
@@ -1835,25 +1837,25 @@ class MetadataMatcher:
 
             book = await session.get(Book, snapshot.id)
             if book is not None:
-                if details.isbn and not book.isbn:
+                if details.isbn:
                     book.isbn = details.isbn
-                if details.publisher and not book.publisher:
+                if details.publisher:
                     book.publisher = details.publisher
-                if details.published_date and not book.published_date:
+                if details.published_date:
                     book.published_date = details.published_date
-                if details.language and not book.language:
+                if details.language:
                     book.language = details.language
-                if details.page_count and not book.page_count:
+                if details.page_count:
                     book.page_count = details.page_count
-                if details.reading_direction and not book.reading_direction:
+                if details.reading_direction:
                     book.reading_direction = details.reading_direction
-                if details.volume is not None and book.volume is None:
+                if details.volume is not None:
                     book.volume = details.volume
-                if details.issue_count is not None and book.issue_count is None:
+                if details.issue_count is not None:
                     book.issue_count = details.issue_count
-                if details.comic_pages and not book.comic_pages:
+                if details.comic_pages:
                     book.comic_pages = list(details.comic_pages)
-                if details.author_name and not book.author_id:
+                if details.author_name:
                     existing_author = await session.scalar(
                         select(Author).where(func.lower(Author.name) == details.author_name.lower())
                     )
