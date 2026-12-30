@@ -199,8 +199,6 @@
 
 	.row li {
 		scroll-snap-align: start;
-		content-visibility: auto;
-		contain-intrinsic-size: 200px 300px;
 	}
 
 	.empty {
