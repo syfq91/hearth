@@ -17,6 +17,7 @@ const REFRESH_KEY = 'hearth.refresh';
 
 // Short-lived GET cache with single-flight deduplication (§7.17.5).
 const GET_CACHE_TTL_MS = 30_000;
+const MAX_GET_CACHE_ENTRIES = 200;
 interface CacheEntry {
 	value: unknown;
 	etag?: string;
@@ -24,6 +25,23 @@ interface CacheEntry {
 }
 const getCache = new Map<string, CacheEntry>();
 const inFlight = new Map<string, Promise<unknown>>();
+
+function setCacheEntry(key: string, entry: CacheEntry): void {
+	if (getCache.has(key)) {
+		getCache.delete(key);
+	} else if (getCache.size >= MAX_GET_CACHE_ENTRIES) {
+		const now = Date.now();
+		for (const [k, v] of getCache) {
+			if (v.expiresAt <= now) getCache.delete(k);
+		}
+		while (getCache.size >= MAX_GET_CACHE_ENTRIES) {
+			const oldest = getCache.keys().next().value;
+			if (oldest === undefined) break;
+			getCache.delete(oldest);
+		}
+	}
+	getCache.set(key, entry);
+}
 
 /** Drop cached API responses (called when the authenticated user changes). */
 export function clearApiCache(): void {
@@ -245,7 +263,12 @@ function request<T>(method: string, path: string, opts: RequestOptions = {}): Pr
 
 	if (cacheable) {
 		const cached = getCache.get(url);
-		if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.value as T);
+		if (cached && cached.expiresAt > Date.now()) {
+			// Refresh insertion order for LRU eviction.
+			getCache.delete(url);
+			getCache.set(url, cached);
+			return Promise.resolve(cached.value as T);
+		}
 		const pending = inFlight.get(url);
 		if (pending) return pending as Promise<T>;
 	}
@@ -279,7 +302,7 @@ function request<T>(method: string, path: string, opts: RequestOptions = {}): Pr
 
 		const value = (await response.json()) as T;
 		if (cacheable) {
-			getCache.set(url, {
+			setCacheEntry(url, {
 				value,
 				etag: response.headers.get('etag') ?? undefined,
 				expiresAt: Date.now() + GET_CACHE_TTL_MS

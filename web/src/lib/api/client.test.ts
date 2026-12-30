@@ -216,3 +216,20 @@ test('a failed cached GET rejects for the caller without an unhandled rejection'
 		return true;
 	});
 });
+
+test('GET cache caps size and evicts oldest entries', async (t) => {
+	const calls = setup(t, (call) => jsonResponse({ url: call.url }));
+
+	for (let i = 0; i < 201; i++) {
+		await api.get(`/items/${i}`);
+	}
+	assert.equal(calls.length, 201);
+
+	// Oldest entry (/items/0) should be evicted; requesting it refetches.
+	await api.get('/items/0');
+	assert.equal(calls.length, 202);
+
+	// Most recent entry (/items/200) should still be cached.
+	await api.get('/items/200');
+	assert.equal(calls.length, 202);
+});
