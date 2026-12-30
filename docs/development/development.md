@@ -143,6 +143,14 @@ or `packages/client/src/schema.d.ts` whole. Use
 
 ## Verification
 
+Before **every commit** that touches Python code, always run:
+
+```bash
+uv run ruff format --check && uv run ruff check && uv run mypy app
+```
+
+When adding an Alembic migration, also run `uv run pytest tests/unit/test_db.py` (and update its expected head revision).
+
 Run the full local gate with one command:
 
 ```bash

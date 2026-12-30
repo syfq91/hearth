@@ -181,9 +181,12 @@ Local setup, command list, and generated-artifact workflow:
 - Keep commits focused. A route/schema change and its regenerated
   `docs/openapi.json` + `packages/client/src/schema.d.ts` belong in the same
   commit (`chore(openapi): regenerate ...` is acceptable when isolated).
-- Before a PR: run `./scripts/verify.sh`, confirm generated artifacts are
-  current, and describe the user-visible change plus the tests run. CI must be
-  green.
+- Before **every commit** (not just before a PR): run
+  `uv run ruff format --check && uv run ruff check && uv run mypy app` for any
+  Python change (plus `uv run pytest tests/unit/test_db.py` when adding a
+  migration), or run `./scripts/verify.sh` for the full gate. Confirm generated
+  artifacts are current, and describe the user-visible change plus the tests
+  run. CI must be green.
 
 ## Before you finish
 
@@ -201,6 +204,9 @@ A change is not complete while a CI check it affects is red.
 
 ## Common pitfalls
 
+- **Unformatted Python or stale migration head test:** skipping
+  `uv run ruff format --check` before committing or forgetting to update
+  `tests/unit/test_db.py` after adding an Alembic revision fails CI.
 - **Scans never finish:** you started the API without a worker or `--embed-worker`.
 - **Stale UI:** you edited Svelte sources but did not run `npm run build`; the
   API serves the old `web/dist`.
