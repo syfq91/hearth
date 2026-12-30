@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { api } from '../../lib/api/client';
 	import MediaCard from '../../lib/components/MediaCard.svelte';
 	import type { SearchResponse } from '../../lib/api/types';
 	import { goto } from '$app/navigation';
@@ -49,27 +50,37 @@
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
-	// The loader returns a promise so navigation is not held up by the request.
+	// Fetch in the page so each new query aborts any in-flight search request.
 	$effect(() => {
-		const request = data.results;
-		let cancelled = false;
+		const q = data.q.trim();
+		const t = data.type;
 		results = null;
 		error = null;
-		loading = request !== null;
-		if (!request) return;
-		void request
+		if (!q) {
+			loading = false;
+			return;
+		}
+		const controller = new AbortController();
+		loading = true;
+		void api
+			.get<SearchResponse>('/search', {
+				query: { q, type: t, limit_per_type: 20 },
+				signal: controller.signal
+			})
 			.then((value) => {
-				if (cancelled) return;
+				if (controller.signal.aborted) return;
 				results = value;
 				loading = false;
 			})
 			.catch((e) => {
-				if (cancelled) return;
+				if (controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) {
+					return;
+				}
 				error = e instanceof Error ? e.message : String(e);
 				loading = false;
 			});
 		return () => {
-			cancelled = true;
+			controller.abort();
 		};
 	});
 

@@ -72,9 +72,13 @@
 	});
 
 	let pageRequestId = 0;
+	let pageAbort: AbortController | null = null;
 
 	$effect(() => {
 		void loadPage();
+		return () => {
+			pageAbort?.abort();
+		};
 	});
 
 	$effect(() => {
@@ -83,8 +87,11 @@
 
 	async function loadPage(): Promise<void> {
 		// Read every input before the await so Svelte tracks them: any filter or
-		// page change reloads the list.
+		// page change reloads the list and aborts the previous request.
 		const requestId = ++pageRequestId;
+		pageAbort?.abort();
+		const controller = new AbortController();
+		pageAbort = controller;
 		const currentPage = page;
 		const currentSort = sort;
 		const currentOrder = order;
@@ -107,7 +114,8 @@
 					year: currentYear ? Number(currentYear) : undefined,
 					watched: currentWatched === '' ? undefined : currentWatched === 'true',
 					folder: isBookLibrary && currentFolder ? currentFolder : undefined
-				}
+				},
+				signal: controller.signal
 			});
 			if (requestId !== pageRequestId) return;
 			items = result.items;
@@ -116,7 +124,13 @@
 			const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
 			if (currentPage > lastPage && page === currentPage) page = lastPage;
 		} catch (e) {
-			if (requestId !== pageRequestId) return;
+			if (
+				requestId !== pageRequestId ||
+				controller.signal.aborted ||
+				(e instanceof DOMException && e.name === 'AbortError')
+			) {
+				return;
+			}
 			error = e instanceof Error ? e.message : String(e);
 			items = [];
 			total = 0;
