@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { withMediaToken } from '../media-token.svelte';
+	import { withMediaToken, withMediaTokenSync } from '../media-token.svelte';
 	import { blurhash } from '../blurhash';
 	import type { S } from '../api/types';
 
@@ -40,6 +40,11 @@
 		loaded = false;
 		if (!image) {
 			src = null;
+			return;
+		}
+		const syncSrc = withMediaTokenSync(image.url, { width });
+		if (syncSrc) {
+			src = syncSrc;
 			return;
 		}
 		let cancelled = false;

@@ -1,5 +1,6 @@
 import { bootstrap, session } from '../lib/auth.svelte';
 import { api } from '../lib/api/client';
+import { ensureMediaToken } from '../lib/media-token.svelte';
 import type { LibrarySummary } from '../lib/api/types';
 import { redirect } from '@sveltejs/kit';
 import type { LayoutLoad } from './$types';
@@ -46,6 +47,10 @@ export const load: LayoutLoad = async ({ url }) => {
 		session.user?.role !== 'admin'
 	) {
 		throw redirect(307, '/');
+	}
+
+	if (session.status === 'authenticated' && !isPublic) {
+		void ensureMediaToken().catch(() => {});
 	}
 
 	const nav: Promise<NavData> =

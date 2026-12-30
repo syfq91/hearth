@@ -35,17 +35,39 @@ async function getMediaToken(): Promise<string> {
 	return inflight;
 }
 
+/** Pre-mint the unscoped media token so posters can render URLs synchronously. */
+export async function ensureMediaToken(): Promise<string> {
+	return getMediaToken();
+}
+
+function buildMediaUrl(
+	url: string,
+	mediaToken: string,
+	extra?: Record<string, string | number | undefined>
+): string {
+	const target = new URL(url, window.location.origin);
+	for (const [key, value] of Object.entries(extra ?? {})) {
+		if (value !== undefined) target.searchParams.set(key, String(value));
+	}
+	target.searchParams.set('token', mediaToken);
+	return target.pathname + target.search;
+}
+
+/** Synchronously append `token=` when a valid cached token is available. */
+export function withMediaTokenSync(
+	url: string,
+	extra?: Record<string, string | number | undefined>
+): string | null {
+	if (!token || Date.now() >= expiresAtMs - SAFETY_MARGIN_MS) return null;
+	return buildMediaUrl(url, token, extra);
+}
+
 /** Append `token=` (and any extra query params) to an absolute API URL. */
 export async function withMediaToken(
 	url: string,
 	extra?: Record<string, string | number | undefined>
 ): Promise<string> {
-	const target = new URL(url, window.location.origin);
-	for (const [key, value] of Object.entries(extra ?? {})) {
-		if (value !== undefined) target.searchParams.set(key, String(value));
-	}
-	target.searchParams.set('token', await getMediaToken());
-	return target.pathname + target.search;
+	return buildMediaUrl(url, await getMediaToken(), extra);
 }
 
 /** Drop the cached token (called on logout: tokens are user-scoped). */
