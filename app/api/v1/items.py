@@ -31,6 +31,7 @@ from app.core.plugins.manifest import PluginCapability
 from app.db.models import (
     Album,
     Artist,
+    Book,
     Episode,
     Genre,
     ItemPerson,
@@ -448,7 +449,7 @@ async def get_item(
             .selectinload(Episode.series)
             .selectinload(Series.item)
             .selectinload(MediaItem.images),
-            selectinload(MediaItem.book),
+            selectinload(MediaItem.book).selectinload(Book.series),
             selectinload(MediaItem.files),
             selectinload(MediaItem.images),
             selectinload(MediaItem.genres),
@@ -855,7 +856,7 @@ def card_load_options() -> tuple[Any, ...]:
         *_CARD_UNUSED,
         selectinload(MediaItem.images),
         selectinload(MediaItem.genres),
-        selectinload(MediaItem.book),
+        selectinload(MediaItem.book).selectinload(Book.series),
         selectinload(MediaItem.album).options(*album_card),
         selectinload(MediaItem.track).options(
             lazyload(Track.file),
@@ -898,9 +899,14 @@ def item_summary(
                     series_poster = _primary_image(series_item, "poster")
     elif item.type == "book":
         book = getattr(item, "book", None)
-        if book is not None and book.series_index is not None:
-            idx = book.series_index
-            volume = f"Vol. {int(idx)}" if idx == int(idx) else f"Vol. {idx}"
+        if book is not None:
+            if book.series_id is not None:
+                series_id = book.series_id
+                if _is_loaded(book, "series") and book.series is not None:
+                    series_title = book.series.name
+            if book.series_index is not None:
+                idx = book.series_index
+                volume = f"Vol. {int(idx)}" if idx == int(idx) else f"Vol. {idx}"
     elif item.type in ("album", "music"):
         alb = getattr(item, "album", None) if _is_loaded(item, "album") else None
         if alb is not None:

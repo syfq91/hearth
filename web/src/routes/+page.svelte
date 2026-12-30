@@ -4,10 +4,11 @@
 	import PosterOverlay from '../lib/components/PosterOverlay.svelte';
 	import BookCover from '../lib/components/BookCover.svelte';
 	import { playAlbum, queueAlbum } from '../lib/music-play';
+	import { bookCardSubtitle, bookCardTitle } from '../lib/book-card';
 	import { Check, ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { PageProps } from './$types';
-	import type { BookShelf, LibrarySummary } from '../lib/api/types';
+	import type { LibrarySummary } from '../lib/api/types';
 
 	let { data }: PageProps = $props();
 
@@ -60,19 +61,6 @@
 			left: direction === 'left' ? -distance : distance,
 			behavior: 'smooth'
 		});
-	}
-
-	function getBookVolume(book: BookShelf['items'][number]): string | null {
-		if (book.series?.index != null) {
-			const idx = book.series.index;
-			return `Vol. ${idx}`;
-		}
-		const match = book.title.match(/\b(?:vol(?:ume)?\.?|v)\s*(\d+(?:\.\d+)?)\b/i);
-		if (match) {
-			const num = match[1].replace(/^0+/, '') || match[1];
-			return `Vol. ${num}`;
-		}
-		return null;
 	}
 
 	$effect(() => {
@@ -184,11 +172,20 @@
 			</div>
 			<ul class="row" bind:this={readingRowEl}>
 				{#each home.continueReading.items as book (book.id)}
-					{@const volume = getBookVolume(book)}
+					{@const title = bookCardTitle({
+						title: book.title,
+						seriesName: book.series?.name
+					})}
+					{@const subtitle = bookCardSubtitle({
+						title: book.title,
+						seriesIndex: book.series?.index,
+						authorName: book.author?.name,
+						year: book.year
+					})}
 					<li>
 						<article class="book">
 							<div class="poster-wrap">
-								<a class="cover-link" href={`/books/${book.id}`} aria-label={book.title}>
+								<a class="cover-link" href={`/books/${book.id}`} aria-label={title}>
 									<BookCover coverImageId={book.cover_image_id} alt="" />
 									{#if book.progress?.completed}
 										<div class="badge checkmark-badge" aria-label="Completed">
@@ -209,7 +206,7 @@
 								</a>
 								<PosterOverlay
 									itemId={book.id}
-									title={book.title}
+									title={title}
 									playHref={`/books/${book.id}/read`}
 									favorite={book.watch_state?.favorite ?? false}
 									watched={book.watch_state?.watched ?? book.progress?.completed ?? false}
@@ -221,12 +218,10 @@
 								/>
 							</div>
 							<h3 class="title">
-								<a class="text-link" href={`/books/${book.id}`}>{book.title}</a>
+								<a class="text-link" href={`/books/${book.id}`}>{title}</a>
 							</h3>
-							{#if volume}
-								<p class="subtitle">{volume}</p>
-							{:else if book.author}
-								<p class="subtitle">{book.author.name}</p>
+							{#if subtitle}
+								<p class="subtitle">{subtitle}</p>
 							{/if}
 						</article>
 					</li>

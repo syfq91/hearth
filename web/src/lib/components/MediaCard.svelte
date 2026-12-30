@@ -2,6 +2,7 @@
 	import Poster from './Poster.svelte';
 	import PosterOverlay from './PosterOverlay.svelte';
 	import { playAlbum, queueAlbum } from '../music-play';
+	import { bookCardSubtitle, bookCardTitle } from '../book-card';
 	import type { S } from '../api/types';
 	import { Check } from '@lucide/svelte';
 
@@ -125,16 +126,15 @@
 		return detailTarget;
 	});
 
+	const isBook = $derived(!isEpisode && 'type' in item && item.type === 'book');
+
 	const posterTarget = $derived(overlay ? detailTarget : posterHref);
 
-	function extractVolume(title: string): string | null {
-		const match = title.match(/\b(?:vol(?:ume)?\.?|v)\s*(\d+(?:\.\d+)?)\b/i);
-		if (match) {
-			const num = match[1].replace(/^0+/, '') || match[1];
-			return `Vol. ${num}`;
-		}
-		return null;
-	}
+	const cardTitle = $derived.by(() => {
+		if (!isBook) return item.title;
+		const card = item as S['ItemSummary'];
+		return bookCardTitle({ title: card.title, seriesName: card.series_title });
+	});
 
 	const subtitle = $derived.by(() => {
 		if (episodeCount != null && episodeCount > 1) {
@@ -144,12 +144,11 @@
 		const card = item as S['ItemSummary'];
 
 		if (card.type === 'book') {
-			// First row for the book title.
-			// Second row for the volume if available, year if volume not available, empty if all not available.
-			const vol = ('volume' in card && card.volume ? String(card.volume) : null) || extractVolume(card.title ?? '');
-			if (vol) return vol;
-			if (card.year) return String(card.year);
-			return null;
+			return bookCardSubtitle({
+				title: card.title,
+				volume: card.volume,
+				year: card.year
+			});
 		}
 
 		if (card.type === 'album' || card.type === 'music' || card.type === 'track') {
@@ -210,7 +209,7 @@
 		<a
 			class="link"
 			href={withLib(posterTarget)}
-			aria-label={!overlay && isEpisode ? (seriesTitle ? `Play ${seriesTitle}` : `Play ${item.title}`) : item.title}
+			aria-label={!overlay && isEpisode ? (seriesTitle ? `Play ${seriesTitle}` : `Play ${item.title}`) : cardTitle}
 		>
 			<Poster image={poster} alt="" {aspect} {priority} />
 			{#if watched}
@@ -231,7 +230,7 @@
 		{#if overlay}
 			<PosterOverlay
 				itemId={item.id}
-				title={item.title}
+				title={cardTitle}
 				playHref={withLib(playTarget)}
 				favorite={item.watch_state?.favorite ?? false}
 				{watched}
@@ -270,7 +269,7 @@
 		{/if}
 	{:else}
 		<svelte:element this={`h${level}`} class="title">
-			<a class="text-link" href={withLib(detailHref(item as S['ItemSummary']))}>{item.title}</a>
+			<a class="text-link" href={withLib(detailHref(item as S['ItemSummary']))}>{cardTitle}</a>
 		</svelte:element>
 		{#if subtitle}
 			<p class="subtitle">{subtitle}</p>

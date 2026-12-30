@@ -466,6 +466,8 @@ Import runs in the worker as a `plugin.task` job. The first run, a reset, or a c
 | | `/api/v1/books/{id}/file/{format}` | GET | Viewer | Stream/download the full book file in a format (Range support; media token accepted) |
 | | `/api/v1/books/{id}/pages/{n}` | GET | Viewer | Extract and resize 1-indexed visible comic page image (skips ComicInfo `Type="Deleted"` pages; media token accepted) |
 | | `/api/v1/books/{id}/progress` | GET, PUT | User | Multi-client reading progress sync (GET returns 404 `progress_not_found` when unset) |
+
+> **Note:** On catalog `ItemSummary` responses (used by library grids and shelves), `type == "book"` items also populate `series_id`, `series_title`, and formatted `volume` (`"Vol. N"`) when linked to a book series.
 | | `/api/v1/authors` | GET | User | List book authors |
 | | `/api/v1/authors/{id}` | GET | User | Author detail with their books |
 | | `/api/v1/book-series` | GET | User | List book series (alias: `/api/v1/series`) |

@@ -3,6 +3,7 @@
 	import type { BookListResponse } from '../../lib/api/types';
 	import BookCover from '../../lib/components/BookCover.svelte';
 	import Pagination from '../../lib/components/Pagination.svelte';
+	import { bookCardSubtitle, bookCardTitle } from '../../lib/book-card';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -64,9 +65,6 @@
 		}
 	}
 
-	function authorName(book: Book): string {
-		return book.author?.name ?? '';
-	}
 </script>
 
 <svelte:head>
@@ -84,16 +82,26 @@
 {:else}
 	<ul class="grid">
 		{#each items as book, index (book.id)}
+			{@const title = bookCardTitle({
+				title: book.title,
+				seriesName: book.series?.name
+			})}
+			{@const subtitle = bookCardSubtitle({
+				title: book.title,
+				seriesIndex: book.series?.index,
+				authorName: book.author?.name,
+				year: book.year
+			})}
 			<li>
 				<article class="book">
-					<a href={`/books/${book.id}`} aria-label={book.title}>
+					<a href={`/books/${book.id}`} aria-label={title}>
 						<BookCover coverImageId={book.cover_image_id} alt="" priority={index === 0} />
 					</a>
 					<h2 class="title">
-						<a href={`/books/${book.id}`}>{book.title}</a>
+						<a href={`/books/${book.id}`}>{title}</a>
 					</h2>
-					{#if authorName(book)}
-						<p class="author">{authorName(book)}</p>
+					{#if subtitle}
+						<p class="author">{subtitle}</p>
 					{/if}
 					{#if book.progress}
 						<div
