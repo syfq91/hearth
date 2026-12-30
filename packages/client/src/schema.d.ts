@@ -3299,6 +3299,13 @@ export interface components {
         /** BookDetail */
         BookDetail: {
             author?: components["schemas"]["AuthorBrief"] | null;
+            /**
+             * Comic Bookmarks
+             * @default []
+             */
+            comic_bookmarks: components["schemas"]["ComicBookmarkResponse"][];
+            /** Content Rating */
+            content_rating?: string | null;
             /** Cover Image Id */
             cover_image_id?: string | null;
             /**
@@ -3306,6 +3313,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Double Pages
+             * @default []
+             */
+            double_pages: number[];
             /**
              * Files
              * @default []
@@ -3316,10 +3328,17 @@ export interface components {
              * @default []
              */
             formats: string[];
+            /**
+             * Genres
+             * @default []
+             */
+            genres: string[];
             /** Id */
             id: string;
             /** Isbn */
             isbn?: string | null;
+            /** Issue Count */
+            issue_count?: number | null;
             /** Language */
             language?: string | null;
             /** Library Id */
@@ -3333,6 +3352,8 @@ export interface components {
             published_date?: string | null;
             /** Publisher */
             publisher?: string | null;
+            /** Rating */
+            rating?: number | null;
             /** Reading Direction */
             reading_direction?: string | null;
             series?: components["schemas"]["SeriesBrief"] | null;
@@ -3340,6 +3361,8 @@ export interface components {
             sort_title?: string | null;
             /** Title */
             title: string;
+            /** Volume */
+            volume?: number | null;
             /** Year */
             year?: number | null;
         };
@@ -3619,6 +3642,13 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ComicBookmarkResponse */
+        ComicBookmarkResponse: {
+            /** Label */
+            label: string;
+            /** Page */
+            page: number;
         };
         /**
          * ComponentHealth

@@ -1150,6 +1150,25 @@
               }
             ]
           },
+          "comic_bookmarks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ComicBookmarkResponse"
+            },
+            "title": "Comic Bookmarks",
+            "type": "array"
+          },
+          "content_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Rating"
+          },
           "cover_image_id": {
             "anyOf": [
               {
@@ -1165,6 +1184,14 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "double_pages": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Double Pages",
+            "type": "array"
           },
           "files": {
             "default": [],
@@ -1182,6 +1209,14 @@
             "title": "Formats",
             "type": "array"
           },
+          "genres": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Genres",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1196,6 +1231,17 @@
               }
             ],
             "title": "Isbn"
+          },
+          "issue_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Count"
           },
           "language": {
             "anyOf": [
@@ -1266,6 +1312,17 @@
             ],
             "title": "Publisher"
           },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
           "reading_direction": {
             "anyOf": [
               {
@@ -1301,6 +1358,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
           },
           "year": {
             "anyOf": [
@@ -2121,6 +2189,24 @@
           "updated_at"
         ],
         "title": "CollectionSummary",
+        "type": "object"
+      },
+      "ComicBookmarkResponse": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "label"
+        ],
+        "title": "ComicBookmarkResponse",
         "type": "object"
       },
       "ComponentHealth": {

@@ -1823,9 +1823,15 @@ class MetadataMatcher:
             item.match_error = None
             if details.overview and not item.overview:
                 item.overview = details.overview
+            if details.rating is not None and item.rating is None:
+                item.rating = details.rating
+            if details.content_rating and not item.content_rating:
+                item.content_rating = details.content_rating
             if details.published_date and len(details.published_date) >= 4 and not item.year:
                 with contextlib.suppress(ValueError):
                     item.year = int(details.published_date[:4])
+            if details.genres:
+                await self._apply_genres(session, snapshot.id, details.genres)
 
             book = await session.get(Book, snapshot.id)
             if book is not None:
@@ -1835,10 +1841,18 @@ class MetadataMatcher:
                     book.publisher = details.publisher
                 if details.published_date and not book.published_date:
                     book.published_date = details.published_date
+                if details.language and not book.language:
+                    book.language = details.language
                 if details.page_count and not book.page_count:
                     book.page_count = details.page_count
                 if details.reading_direction and not book.reading_direction:
                     book.reading_direction = details.reading_direction
+                if details.volume is not None and book.volume is None:
+                    book.volume = details.volume
+                if details.issue_count is not None and book.issue_count is None:
+                    book.issue_count = details.issue_count
+                if details.comic_pages and not book.comic_pages:
+                    book.comic_pages = list(details.comic_pages)
                 if details.author_name and not book.author_id:
                     existing_author = await session.scalar(
                         select(Author).where(func.lower(Author.name) == details.author_name.lower())

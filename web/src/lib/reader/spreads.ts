@@ -22,17 +22,37 @@ export interface Spread {
 }
 
 type Dimensions = Record<number, PageDimensions>;
+type DoublePages = readonly number[] | ReadonlySet<number>;
+
+function isDoublePage(
+	page: number,
+	dimensions: Dimensions,
+	doublePages?: ReadonlySet<number>
+): boolean {
+	return Boolean(doublePages?.has(page) || isWidePage(dimensions[page]));
+}
+
+function toSet(doublePages?: DoublePages): ReadonlySet<number> | undefined {
+	if (!doublePages) return undefined;
+	return doublePages instanceof Set ? doublePages : new Set(doublePages);
+}
 
 /** Next view's start and whether the current view holds a second page. */
-function layoutAt(page: number, pageCount: number, dimensions: Dimensions) {
+function layoutAt(
+	page: number,
+	pageCount: number,
+	dimensions: Dimensions,
+	doublePages?: ReadonlySet<number>
+) {
 	const first = Math.max(1, Math.min(page, Math.max(pageCount, 1)));
 	if (first === 1) {
 		return { first, hasSecond: false, next: pageCount >= 2 ? 2 : 1 };
 	}
-	if (isWidePage(dimensions[first])) {
+	if (isDoublePage(first, dimensions, doublePages)) {
 		return { first, hasSecond: false, next: first + 1 <= pageCount ? first + 1 : first };
 	}
-	const hasSecond = first + 1 <= pageCount && !isWidePage(dimensions[first + 1]);
+	const hasSecond =
+		first + 1 <= pageCount && !isDoublePage(first + 1, dimensions, doublePages);
 	const next = hasSecond
 		? first + 2 <= pageCount
 			? first + 2
@@ -44,11 +64,16 @@ function layoutAt(page: number, pageCount: number, dimensions: Dimensions) {
 }
 
 /** First page of the view immediately before the one starting at `page`. */
-function previousStart(page: number, pageCount: number, dimensions: Dimensions): number {
+function previousStart(
+	page: number,
+	pageCount: number,
+	dimensions: Dimensions,
+	doublePages?: ReadonlySet<number>
+): number {
 	let candidate = 1;
 	let previous = 1;
 	while (candidate < page) {
-		const next = layoutAt(candidate, pageCount, dimensions).next;
+		const next = layoutAt(candidate, pageCount, dimensions, doublePages).next;
 		if (next > page || next === candidate) break;
 		previous = candidate;
 		candidate = next;
@@ -57,12 +82,18 @@ function previousStart(page: number, pageCount: number, dimensions: Dimensions):
 }
 
 /** The cover stands alone; the rest of the book pairs up as (2,3), (4,5)… */
-export function spreadAt(page: number, pageCount: number, dimensions: Dimensions = {}): Spread {
-	const { first, hasSecond, next } = layoutAt(page, pageCount, dimensions);
+export function spreadAt(
+	page: number,
+	pageCount: number,
+	dimensions: Dimensions = {},
+	doublePages?: DoublePages
+): Spread {
+	const doubles = toSet(doublePages);
+	const { first, hasSecond, next } = layoutAt(page, pageCount, dimensions, doubles);
 	return {
 		pages: hasSecond ? [first, first + 1] : [first],
 		next,
-		prev: previousStart(first, pageCount, dimensions)
+		prev: previousStart(first, pageCount, dimensions, doubles)
 	};
 }
 
@@ -77,10 +108,16 @@ export function singleSpread(page: number, pageCount: number): Spread {
 }
 
 /** First page of the view containing `page`, used when switching modes. */
-export function spreadStartFor(page: number, pageCount: number, dimensions: Dimensions = {}): number {
+export function spreadStartFor(
+	page: number,
+	pageCount: number,
+	dimensions: Dimensions = {},
+	doublePages?: DoublePages
+): number {
+	const doubles = toSet(doublePages);
 	let candidate = 1;
 	while (candidate < page) {
-		const { next } = layoutAt(candidate, pageCount, dimensions);
+		const { next } = layoutAt(candidate, pageCount, dimensions, doubles);
 		if (next > page || next === candidate) break;
 		candidate = next;
 	}

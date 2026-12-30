@@ -209,6 +209,99 @@ def test_read_cbz_metadata_reading_direction(tmp_path: Path) -> None:
     assert read_cbz_metadata(cbz_file).reading_direction == "rtl"
 
 
+def test_parse_comic_info_v21_tier1_and_tier2() -> None:
+    from app.services.media.books import deleted_page_indices, resolve_comic_page_annotations
+
+    xml = b"""<?xml version="1.0"?>
+<ComicInfo>
+    <Title>Issue One</Title>
+    <Series>Saga</Series>
+    <Number>1</Number>
+    <Count>12</Count>
+    <Volume>2</Volume>
+    <Year>2024</Year>
+    <Month>3</Month>
+    <Day>15</Day>
+    <Publisher>Image Comics</Publisher>
+    <LanguageISO>en</LanguageISO>
+    <GTIN>9781607066019</GTIN>
+    <Genre>Sci-Fi, Fantasy, Sci-Fi</Genre>
+    <CommunityRating>4.5</CommunityRating>
+    <AgeRating>Mature 17+</AgeRating>
+    <Pages>
+        <Page Image="0" Type="Story" />
+        <Page Image="1" Type="FrontCover" Bookmark="Cover" />
+        <Page Image="2" Type="Deleted" />
+        <Page Image="3" Type="Story" DoublePage="true" Bookmark="Chapter 1" />
+    </Pages>
+</ComicInfo>"""
+
+    info = parse_comic_info(xml)
+    assert info.volume == 2
+    assert info.issue_count == 12
+    assert info.published_date == "2024-03-15"
+    assert info.publisher == "Image Comics"
+    assert info.language == "en"
+    assert info.isbn == "9781607066019"
+    assert info.genres == ("Sci-Fi", "Fantasy")
+    assert info.rating == 9.0
+    assert info.content_rating == "Mature 17+"
+    assert len(info.comic_pages) == 4
+
+    stored = [p.to_dict() for p in info.comic_pages]
+    assert deleted_page_indices(stored) == {2}
+    double_pages, bookmarks = resolve_comic_page_annotations(stored)
+    # Image 0 -> p1, Image 1 -> p2, Image 2 deleted, Image 3 -> p3
+    assert double_pages == [3]
+    assert bookmarks == [(2, "Cover"), (3, "Chapter 1")]
+
+
+def test_read_cbz_metadata_front_cover_and_deleted_pages(tmp_path: Path) -> None:
+    import zipfile
+
+    from app.services.media.books import deleted_page_indices
+
+    cbz_file = tmp_path / "pages.cbz"
+    comic_info = """<ComicInfo>
+    <Title>Special</Title>
+    <Pages>
+        <Page Image="0" Type="Story" />
+        <Page Image="1" Type="Deleted" />
+        <Page Image="2" Type="FrontCover" />
+    </Pages>
+</ComicInfo>"""
+    with zipfile.ZipFile(cbz_file, "w") as zf:
+        zf.writestr("page_1.jpg", b"STORY")
+        zf.writestr("page_2.jpg", b"DELETED")
+        zf.writestr("page_3.jpg", b"COVER")
+        zf.writestr("ComicInfo.xml", comic_info)
+
+    meta = read_cbz_metadata(cbz_file)
+    assert meta.cover_data == b"COVER"
+    assert meta.page_count == 2
+
+    deleted = deleted_page_indices([p.to_dict() for p in meta.comic_pages])
+    p1, _ = extract_comic_page(cbz_file, 1, deleted_indices=deleted)
+    p2, _ = extract_comic_page(cbz_file, 2, deleted_indices=deleted)
+    assert p1 == b"STORY"
+    assert p2 == b"COVER"
+    with pytest.raises(IndexError):
+        extract_comic_page(cbz_file, 3, deleted_indices=deleted)
+
+
+def test_comic_age_rating_levels() -> None:
+    from app.services.ratings import is_rating_permitted, rating_level
+
+    assert rating_level("Everyone") == 1
+    assert rating_level("Everyone 10+") == 2
+    assert rating_level("Teen") == 3
+    assert rating_level("Mature 17+") == 4
+    assert rating_level("Adults Only 18+") == 5
+    assert is_rating_permitted("Everyone", "PG") is True
+    assert is_rating_permitted("Mature 17+", "PG-13") is False
+    assert is_rating_permitted("Teen", "PG-13") is True
+
+
 def test_read_pdf_metadata(tmp_path: Path) -> None:
     pdf_file = tmp_path / "art_of_war.pdf"
     _create_minimal_pdf(pdf_file, pages=2)

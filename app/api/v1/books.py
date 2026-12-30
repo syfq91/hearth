@@ -42,7 +42,11 @@ from app.db.models import (
 from app.db.session import SessionDep
 from app.services.libraries import path_is_within_roots
 from app.services.media.availability import is_visible
-from app.services.media.books import extract_comic_page
+from app.services.media.books import (
+    deleted_page_indices,
+    extract_comic_page,
+    resolve_comic_page_annotations,
+)
 from app.services.ratings import is_rating_permitted
 
 logger = logging.getLogger(__name__)
@@ -141,6 +145,11 @@ class BookListResponse(BaseModel):
     offset: int
 
 
+class ComicBookmarkResponse(BaseModel):
+    page: int
+    label: str
+
+
 class BookDetail(BaseModel):
     id: str
     library_id: str
@@ -148,12 +157,19 @@ class BookDetail(BaseModel):
     sort_title: str | None = None
     year: int | None = None
     overview: str | None = None
+    rating: float | None = None
+    content_rating: str | None = None
+    genres: list[str] = []
     isbn: str | None = None
     publisher: str | None = None
     published_date: str | None = None
     page_count: int | None = None
     language: str | None = None
     reading_direction: str | None = None
+    volume: int | None = None
+    issue_count: int | None = None
+    double_pages: list[int] = []
+    comic_bookmarks: list[ComicBookmarkResponse] = []
     author: AuthorBrief | None = None
     series: SeriesBrief | None = None
     formats: list[str] = []
@@ -502,6 +518,14 @@ async def get_book_detail(
         else None
     )
 
+    double_pages, raw_bookmarks = resolve_comic_page_annotations(
+        book.comic_pages if book else None
+    )
+    comic_bookmarks = [
+        ComicBookmarkResponse(page=page_num, label=label)
+        for page_num, label in raw_bookmarks
+    ]
+
     return BookDetail(
         id=item.id,
         library_id=item.library_id,
@@ -509,12 +533,19 @@ async def get_book_detail(
         sort_title=item.sort_title,
         year=item.year,
         overview=item.overview,
+        rating=item.rating,
+        content_rating=item.content_rating,
+        genres=[g.name for g in item.genres],
         isbn=book.isbn if book else None,
         publisher=book.publisher if book else None,
         published_date=book.published_date if book else None,
         page_count=book.page_count if book else None,
         language=book.language if book else None,
         reading_direction=book.reading_direction if book else None,
+        volume=book.volume if book else None,
+        issue_count=book.issue_count if book else None,
+        double_pages=double_pages,
+        comic_bookmarks=comic_bookmarks,
         author=author_brief,
         series=series_brief,
         formats=formats,
@@ -617,7 +648,7 @@ async def get_comic_page(
     q = (
         select(MediaItem)
         .where(is_visible())
-        .options(selectinload(MediaItem.files))
+        .options(selectinload(MediaItem.files), selectinload(MediaItem.book))
         .where(MediaItem.id == book_id, MediaItem.type == "book")
     )
     q = restrict_to_accessible_libraries(q, viewer.user)
@@ -670,8 +701,14 @@ async def get_comic_page(
             headers={"Cache-Control": "private, max-age=86400", "X-Cache": "HIT"},
         )
 
+    deleted_indices = deleted_page_indices(item.book.comic_pages if item.book else None)
     try:
-        data, mime = await asyncio.to_thread(extract_comic_page, file_path, page_number)
+        data, mime = await asyncio.to_thread(
+            extract_comic_page,
+            file_path,
+            page_number,
+            deleted_indices=deleted_indices or None,
+        )
     except IndexError:
         raise NotFoundError(f"Page {page_number} not found", code="page_not_found") from None
     except Exception as exc:  # noqa: BLE001 - extraction failure is logged, then reported as page_extraction_error

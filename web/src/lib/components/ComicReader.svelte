@@ -41,6 +41,10 @@
 		chromeVisible?: boolean;
 		/** Reading direction and single/double page mode. */
 		settings?: ComicSettings;
+		/** 1-indexed pages explicitly declared as double-page spreads in ComicInfo.xml. */
+		doublePages?: number[];
+		/** Bindable jump function for external controls (e.g. bookmark menu). */
+		goToPage?: (target: number) => void;
 	}
 
 	let {
@@ -52,7 +56,9 @@
 		onToggleHeader,
 		onPageTurned,
 		chromeVisible = true,
-		settings = DEFAULT_COMIC_SETTINGS
+		settings = DEFAULT_COMIC_SETTINGS,
+		doublePages = [],
+		goToPage = $bindable()
 	}: Props = $props();
 
 	// Seeded once from the server locator; clamped into the valid range.
@@ -71,11 +77,11 @@
 	const direction = $derived(settings.direction);
 	const pageMode = $derived(settings.pageMode);
 	const currentStart = $derived(
-		pageMode === 'double' ? spreadStartFor(page, pageCount, dimensions) : page
+		pageMode === 'double' ? spreadStartFor(page, pageCount, dimensions, doublePages) : page
 	);
 	const view = $derived(
 		pageMode === 'double'
-			? spreadAt(currentStart, pageCount, dimensions)
+			? spreadAt(currentStart, pageCount, dimensions, doublePages)
 			: singleSpread(page, pageCount)
 	);
 	const firstPage = $derived(view.pages[0]);
@@ -187,6 +193,23 @@
 
 	$effect(() => {
 		onPageChange?.(firstPage);
+	});
+
+	/** Move directly to a 1-indexed page (used by bookmark menu). */
+	function jumpToPage(target: number): void {
+		const next = Math.min(Math.max(Math.round(target), 1), Math.max(pageCount, 1));
+		const changed = next !== currentStart;
+		if (changed) {
+			page = next;
+			onPageTurned?.();
+		}
+	}
+
+	$effect(() => {
+		goToPage = jumpToPage;
+		return () => {
+			goToPage = undefined;
+		};
 	});
 
 	/** Move by whole views (one page, or one two-page spread). */

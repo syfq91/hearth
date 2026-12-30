@@ -35,14 +35,24 @@
 		{/if}
 		{#if data.book.series}
 			<p class="series">
-				{data.book.series.name}{data.book.series.index != null ? ` · Part ${data.book.series.index}` : ''}
+				{data.book.series.name}{data.book.volume != null ? ` · Vol. ${data.book.volume}` : ''}{data.book.series.index != null
+					? ` · Part ${data.book.series.index}${data.book.issue_count != null ? ` of ${data.book.issue_count}` : ''}`
+					: ''}
 			</p>
 		{/if}
 		<p class="meta">
-			{[data.book.year, data.book.page_count ? `${data.book.page_count} pages` : null]
+			{[
+				data.book.year,
+				data.book.publisher,
+				data.book.content_rating,
+				data.book.page_count ? `${data.book.page_count} pages` : null
+			]
 				.filter(Boolean)
 				.join(' · ')}
 		</p>
+		{#if data.book.genres && data.book.genres.length > 0}
+			<p class="meta">{data.book.genres.join(', ')}</p>
+		{/if}
 
 		{#if progress}
 			<div class="progress-block">

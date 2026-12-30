@@ -21,6 +21,94 @@ _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 
 @dataclass
+class ComicPageInfo:
+    """Page metadata entry from ComicInfo.xml ``<Pages><Page .../></Pages>``."""
+
+    image: int
+    page_type: str = "Story"
+    double_page: bool = False
+    bookmark: str | None = None
+
+    @property
+    def is_front_cover(self) -> bool:
+        return "frontcover" in self.page_type.lower().split()
+
+    @property
+    def is_deleted(self) -> bool:
+        return "deleted" in self.page_type.lower().split()
+
+    def to_dict(self) -> dict[str, object]:
+        data: dict[str, object] = {"image": self.image}
+        if self.page_type and self.page_type != "Story":
+            data["type"] = self.page_type
+        if self.double_page:
+            data["double_page"] = True
+        if self.bookmark:
+            data["bookmark"] = self.bookmark
+        return data
+
+
+def deleted_page_indices(comic_pages: list[dict[str, object]] | None) -> set[int]:
+    """Return 0-indexed archive image indices marked ``Type="Deleted"``."""
+    if not comic_pages:
+        return set()
+    deleted: set[int] = set()
+    for entry in comic_pages:
+        img = entry.get("image")
+        page_type = entry.get("type")
+        if (
+            isinstance(img, int)
+            and img >= 0
+            and isinstance(page_type, str)
+            and "deleted" in page_type.lower().split()
+        ):
+            deleted.add(img)
+    return deleted
+
+
+def resolve_comic_page_annotations(
+    comic_pages: list[dict[str, object]] | None,
+) -> tuple[list[int], list[tuple[int, str]]]:
+    """Convert stored 0-indexed ``comic_pages`` into 1-indexed visible reader metadata.
+
+    Returns ``(double_pages, bookmarks)`` where ``double_pages`` are 1-indexed
+    visible page numbers and ``bookmarks`` are ``(page_number, label)`` pairs.
+    """
+    if not comic_pages:
+        return [], []
+    deleted = deleted_page_indices(comic_pages)
+    valid_entries: list[tuple[int, dict[str, object]]] = []
+    for entry in comic_pages:
+        img = entry.get("image")
+        if isinstance(img, int) and img >= 0:
+            valid_entries.append((img, entry))
+    if not valid_entries:
+        return [], []
+
+    max_idx = max(img for img, _ in valid_entries)
+    visible_pos: dict[int, int] = {}
+    pos = 0
+    for idx in range(max_idx + 1):
+        if idx in deleted:
+            continue
+        pos += 1
+        visible_pos[idx] = pos
+
+    double_pages: list[int] = []
+    bookmarks: list[tuple[int, str]] = []
+    for img, entry in sorted(valid_entries, key=lambda pair: pair[0]):
+        if img not in visible_pos:
+            continue
+        page_num = visible_pos[img]
+        if entry.get("double_page") is True:
+            double_pages.append(page_num)
+        bookmark = entry.get("bookmark")
+        if isinstance(bookmark, str) and bookmark.strip():
+            bookmarks.append((page_num, bookmark.strip()))
+    return double_pages, bookmarks
+
+
+@dataclass
 class BookTagData:
     """Metadata extracted from a book file."""
 
@@ -35,6 +123,12 @@ class BookTagData:
     overview: str | None = None
     page_count: int | None = None
     reading_direction: str | None = None
+    volume: int | None = None
+    issue_count: int | None = None
+    rating: float | None = None
+    content_rating: str | None = None
+    genres: tuple[str, ...] = ()
+    comic_pages: tuple[ComicPageInfo, ...] = ()
     cover_data: bytes | None = None
     cover_mime: str | None = None
 
@@ -218,10 +312,44 @@ def read_epub_metadata(path: Path) -> BookTagData:
 def parse_comic_info(xml_data: bytes) -> BookTagData:
     """Parse ComicInfo XML fields (used by both embedded and sidecar metadata)."""
     info = BookTagData(title="")
+    year: int | None = None
+    month: int | None = None
+    day: int | None = None
+    pages: list[ComicPageInfo] = []
     try:
         root = ET.fromstring(xml_data)
         for elem in root:
             tag = _strip_ns(elem.tag).lower()
+            if tag == "pages":
+                for page_elem in elem:
+                    if _strip_ns(page_elem.tag).lower() != "page":
+                        continue
+                    image_attr = page_elem.attrib.get("Image")
+                    if image_attr is None:
+                        continue
+                    try:
+                        image_idx = int(image_attr)
+                    except ValueError:
+                        continue
+                    if image_idx < 0:
+                        continue
+                    page_type = (page_elem.attrib.get("Type") or "Story").strip() or "Story"
+                    double_page = page_elem.attrib.get("DoublePage", "").strip().lower() in (
+                        "true",
+                        "1",
+                        "yes",
+                    )
+                    bookmark_raw = (page_elem.attrib.get("Bookmark") or "").strip()
+                    pages.append(
+                        ComicPageInfo(
+                            image=image_idx,
+                            page_type=page_type,
+                            double_page=double_page,
+                            bookmark=bookmark_raw or None,
+                        )
+                    )
+                continue
+
             text = (elem.text or "").strip()
             if not text:
                 continue
@@ -232,21 +360,76 @@ def parse_comic_info(xml_data: bytes) -> BookTagData:
             elif tag == "number":
                 with contextlib.suppress(ValueError):
                     info.series_index = float(text)
+            elif tag == "volume":
+                with contextlib.suppress(ValueError):
+                    val = int(text)
+                    if val >= 0:
+                        info.volume = val
+            elif tag == "count":
+                with contextlib.suppress(ValueError):
+                    val = int(text)
+                    if val >= 0:
+                        info.issue_count = val
             elif tag in ("writer", "author") and not info.author:
                 info.author = text
             elif tag in ("summary", "overview") and not info.overview:
                 info.overview = text
-            elif tag == "year" and not info.published_date:
-                info.published_date = text
+            elif tag == "publisher" and not info.publisher:
+                info.publisher = text
+            elif tag == "languageiso" and not info.language:
+                info.language = text
+            elif tag == "gtin" and not info.isbn:
+                info.isbn = text
+            elif tag == "genre" and not info.genres:
+                parts = [p.strip() for p in text.split(",") if p.strip()]
+                if parts:
+                    info.genres = tuple(dict.fromkeys(parts))
+            elif tag == "communityrating" and info.rating is None:
+                with contextlib.suppress(ValueError):
+                    val_f = float(text)
+                    if 0.0 <= val_f <= 5.0:
+                        # Scale ComicInfo 0..5 rating to Hearth's 0..10 scale.
+                        info.rating = round(val_f * 2.0, 1)
+            elif tag == "agerating" and not info.content_rating:
+                if text.lower() != "unknown":
+                    info.content_rating = text
+            elif tag == "year":
+                with contextlib.suppress(ValueError):
+                    val = int(text)
+                    if val > 0:
+                        year = val
+            elif tag == "month":
+                with contextlib.suppress(ValueError):
+                    val = int(text)
+                    if 1 <= val <= 12:
+                        month = val
+            elif tag == "day":
+                with contextlib.suppress(ValueError):
+                    val = int(text)
+                    if 1 <= val <= 31:
+                        day = val
             elif tag == "pagecount":
                 with contextlib.suppress(ValueError):
-                    info.page_count = int(text)
+                    val = int(text)
+                    if val > 0:
+                        info.page_count = val
             elif tag == "manga":
                 manga = text.lower()
                 if manga in ("yes", "yesandrighttoleft"):
                     info.reading_direction = "rtl"
                 elif manga == "no":
                     info.reading_direction = "ltr"
+
+        if year is not None and not info.published_date:
+            if month is not None and day is not None:
+                info.published_date = f"{year:04d}-{month:02d}-{day:02d}"
+            elif month is not None:
+                info.published_date = f"{year:04d}-{month:02d}"
+            else:
+                info.published_date = f"{year:04d}"
+        if pages:
+            pages.sort(key=lambda p: p.image)
+            info.comic_pages = tuple(pages)
     except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
         logger.debug("Failed parsing ComicInfo.xml: %s", exc)
     return info
@@ -270,10 +453,19 @@ def read_cbz_metadata(path: Path) -> BookTagData:
             series: str | None = None
             series_index: float | None = None
             author: str | None = None
+            isbn: str | None = None
+            publisher: str | None = None
+            language: str | None = None
             overview: str | None = None
             published_date: str | None = None
             page_count: int | None = len(images) if images else None
             reading_direction: str | None = None
+            volume: int | None = None
+            issue_count: int | None = None
+            rating: float | None = None
+            content_rating: str | None = None
+            genres: tuple[str, ...] = ()
+            comic_pages: tuple[ComicPageInfo, ...] = ()
 
             comic_info_name = next(
                 (n for n in namelist if os.path.basename(n).lower() == "comicinfo.xml"), None
@@ -286,21 +478,57 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                     if info.series_index is not None:
                         series_index = info.series_index
                     author = info.author or author
+                    isbn = info.isbn or isbn
+                    publisher = info.publisher or publisher
+                    language = info.language or language
                     overview = info.overview or overview
                     published_date = info.published_date or published_date
                     if info.page_count is not None:
                         page_count = info.page_count
                     reading_direction = info.reading_direction or reading_direction
+                    if info.volume is not None:
+                        volume = info.volume
+                    if info.issue_count is not None:
+                        issue_count = info.issue_count
+                    if info.rating is not None:
+                        rating = info.rating
+                    content_rating = info.content_rating or content_rating
+                    genres = info.genres or genres
+                    comic_pages = info.comic_pages or comic_pages
                 except Exception as exc:  # noqa: BLE001 - best-effort metadata parse: a corrupt container must not fail the scan
                     logger.debug("Failed reading ComicInfo.xml in %s: %s", path, exc)
+
+            deleted_indices = {p.image for p in comic_pages if p.is_deleted}
+            visible_images = (
+                [img for idx, img in enumerate(images) if idx not in deleted_indices]
+                if deleted_indices
+                else images
+            )
+            if deleted_indices:
+                page_count = len(visible_images) if visible_images else 0
 
             cover_data: bytes | None = None
             cover_mime: str | None = None
             if images:
-                cover_entry = images[0]
-                cover_data = zf.read(cover_entry)
-                ext = os.path.splitext(cover_entry)[1].lower()
-                cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
+                cover_entry: str | None = None
+                front_cover = next(
+                    (
+                        p
+                        for p in comic_pages
+                        if p.is_front_cover
+                        and not p.is_deleted
+                        and 0 <= p.image < len(images)
+                    ),
+                    None,
+                )
+                if front_cover is not None:
+                    cover_entry = images[front_cover.image]
+                elif visible_images:
+                    cover_entry = visible_images[0]
+                if cover_entry is not None:
+                    cover_data = zf.read(cover_entry)
+                    ext = os.path.splitext(cover_entry)[1].lower()
+                    cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
 
             fallback_title = (
                 f"{series} #{series_index}" if series and series_index is not None else path.stem
@@ -310,10 +538,19 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                 author=author,
                 series=series,
                 series_index=series_index,
-                overview=overview,
+                isbn=isbn,
+                publisher=publisher,
                 published_date=published_date,
+                language=language,
+                overview=overview,
                 page_count=page_count,
                 reading_direction=reading_direction,
+                volume=volume,
+                issue_count=issue_count,
+                rating=rating,
+                content_rating=content_rating,
+                genres=genres,
+                comic_pages=comic_pages,
                 cover_data=cover_data,
                 cover_mime=cover_mime,
             )
@@ -322,8 +559,13 @@ def read_cbz_metadata(path: Path) -> BookTagData:
         return BookTagData(title=path.stem)
 
 
-def extract_comic_page(path: Path, page_number: int) -> tuple[bytes, str]:
-    """Extract the nth (1-indexed) image page from a CBZ or CBR archive."""
+def extract_comic_page(
+    path: Path,
+    page_number: int,
+    *,
+    deleted_indices: set[int] | None = None,
+) -> tuple[bytes, str]:
+    """Extract the nth (1-indexed) visible image page from a CBZ, CBR, or PDF archive."""
     if page_number < 1:
         raise IndexError(f"Page number must be >= 1, got {page_number}")
 
@@ -338,6 +580,8 @@ def extract_comic_page(path: Path, page_number: int) -> tuple[bytes, str]:
                 and os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
             ]
             images.sort(key=natural_sort_key)
+            if deleted_indices:
+                images = [img for idx, img in enumerate(images) if idx not in deleted_indices]
             if page_number > len(images):
                 raise IndexError(f"Page {page_number} out of bounds (1-{len(images)})")
             target = images[page_number - 1]

@@ -50,3 +50,11 @@ test('a wide page at the end of a pair does not skip it', () => {
 	};
 	assert.deepEqual(spreadAt(4, 6, dimensions), { pages: [4], next: 5, prev: 2 });
 });
+
+test('declared double pages stand alone without measured dimensions', () => {
+	assert.deepEqual(spreadAt(2, 6, {}, [3]).pages, [2]);
+	assert.deepEqual(spreadAt(3, 6, {}, [3]), { pages: [3], next: 4, prev: 2 });
+	assert.deepEqual(spreadAt(4, 6, {}, [3]).pages, [4, 5]);
+	assert.equal(spreadStartFor(3, 6, {}, [3]), 3);
+	assert.equal(spreadStartFor(4, 6, {}, [3]), 4);
+});

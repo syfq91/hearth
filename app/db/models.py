@@ -771,6 +771,9 @@ class Book(Base):
     page_count: Mapped[int | None] = mapped_column(Integer, default=None)
     language: Mapped[str | None] = mapped_column(String(16), default=None)
     reading_direction: Mapped[str | None] = mapped_column(String(8), default=None)
+    volume: Mapped[int | None] = mapped_column(Integer, default=None)
+    issue_count: Mapped[int | None] = mapped_column(Integer, default=None)
+    comic_pages: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
 
     item: Mapped["MediaItem"] = relationship(back_populates="book", lazy="joined")
     author: Mapped["Author | None"] = relationship(back_populates="books", lazy="joined")

@@ -97,7 +97,12 @@ named after the archive (for example `Watchmen #1.xml` alongside
 `Watchmen #1.cbz`) overrides embedded ComicInfo for that file and takes
 precedence over OPF sidecars. ComicInfo `<Manga>` tags (`Yes` /
 `YesAndRightToLeft` → `rtl`, `No` → `ltr`) set the book's reading direction and
-initialize the comic reader accordingly. Artwork downloads are restricted to an allowlist
+initialize the comic reader accordingly. Hearth also reads ComicInfo v2.1
+`Publisher`, `LanguageISO`, `GTIN` (as ISBN), `Year`/`Month`/`Day`, `Genre`,
+`CommunityRating` (scaled `0–5` → `0–10`), `AgeRating` (mapped for parental
+controls), `Volume`, `Count`, and `Pages` (`FrontCover` cover selection,
+`Deleted` page filtering, `DoublePage` spread hints, and `Bookmark` jump
+markers). Artwork downloads are restricted to an allowlist
 (`HEARTH_IMAGE_ALLOWED_HOSTS`, default `image.tmdb.org`, `coverartarchive.org`,
 `archive.org`, `covers.openlibrary.org`, `books.google.com`) and capped by
 size; see `app/core/config.py` for the image and provider timeouts.

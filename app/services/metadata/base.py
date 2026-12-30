@@ -208,8 +208,13 @@ class BookMetadata:
     page_count: int | None = None
     language: str | None = None
     reading_direction: str | None = None
+    volume: int | None = None
+    issue_count: int | None = None
+    rating: float | None = None
+    content_rating: str | None = None
     overview: str | None = None
     genres: tuple[str, ...] = ()
+    comic_pages: tuple[dict[str, object], ...] = ()
     images: tuple[ProviderImage, ...] = ()
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
 

@@ -1374,6 +1374,11 @@ class LibraryScanner:
                     ]
 
                     # 2. Apply local metadata and sidecar cover overrides (Local always wins)
+                    comic_pages_data: list[dict[str, object]] | None = (
+                        [p.to_dict() for p in tag_data.comic_pages]
+                        if tag_data.comic_pages
+                        else None
+                    )
                     if local_meta:
                         if local_meta.title:
                             tag_data.title = local_meta.title
@@ -1391,6 +1396,24 @@ class LibraryScanner:
                             tag_data.publisher = local_meta.publisher
                         if local_meta.published_date:
                             tag_data.published_date = local_meta.published_date
+                        if local_meta.language:
+                            tag_data.language = local_meta.language
+                        if local_meta.page_count is not None:
+                            tag_data.page_count = local_meta.page_count
+                        if local_meta.reading_direction:
+                            tag_data.reading_direction = local_meta.reading_direction
+                        if local_meta.volume is not None:
+                            tag_data.volume = local_meta.volume
+                        if local_meta.issue_count is not None:
+                            tag_data.issue_count = local_meta.issue_count
+                        if local_meta.rating is not None:
+                            tag_data.rating = local_meta.rating
+                        if local_meta.content_rating:
+                            tag_data.content_rating = local_meta.content_rating
+                        if local_meta.genres:
+                            tag_data.genres = local_meta.genres
+                        if local_meta.comic_pages:
+                            comic_pages_data = list(local_meta.comic_pages)
 
                     # 3. Resolve or create Author
                     author_id: str | None = None
@@ -1442,6 +1465,8 @@ class LibraryScanner:
                             sort_title=sort_title(tag_data.title),
                             year=year,
                             overview=tag_data.overview,
+                            rating=tag_data.rating,
+                            content_rating=tag_data.content_rating,
                             added_at=now,
                             match_state="matched"
                             if (tag_data.author or local_sidecar)
@@ -1460,8 +1485,14 @@ class LibraryScanner:
                             page_count=tag_data.page_count,
                             language=tag_data.language,
                             reading_direction=tag_data.reading_direction,
+                            volume=tag_data.volume,
+                            issue_count=tag_data.issue_count,
+                            comic_pages=comic_pages_data,
                         )
                         session.add(book_obj)
+
+                        if tag_data.genres:
+                            await replace_item_genres(session, book_item_id, tag_data.genres)
 
                         book_index[(author_id, norm_title)] = book_item_id
                         dir_book_index[(folder_key, norm_title)] = book_item_id

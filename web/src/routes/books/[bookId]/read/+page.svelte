@@ -97,7 +97,10 @@
 	let tocOpen = $state(false);
 	let settingsOpen = $state(false);
 	let comicSettingsOpen = $state(false);
+	let comicBookmarksOpen = $state(false);
 	let epubGoToChapter = $state<((href: string) => void) | undefined>(undefined);
+	let comicGoToPage = $state<((page: number) => void) | undefined>(undefined);
+	const comicBookmarks = $derived(data.book.comic_bookmarks ?? []);
 	let readerSettings = $state<ReaderSettings>(loadReaderSettings());
 	let comicSettings = $state<ComicSettings>(loadComicSettings());
 
@@ -107,7 +110,7 @@
 	});
 
 	const chrome = createAutoHideChrome({
-		persist: () => tocOpen || settingsOpen || comicSettingsOpen,
+		persist: () => tocOpen || settingsOpen || comicSettingsOpen || comicBookmarksOpen,
 		onChange: (visible) => {
 			chromeVisible = visible;
 		}
@@ -136,6 +139,7 @@
 		tocOpen = false;
 		settingsOpen = false;
 		comicSettingsOpen = false;
+		comicBookmarksOpen = false;
 	}
 
 	function hideChrome(): void {
@@ -150,6 +154,11 @@
 
 	function selectChapter(item: TocItem): void {
 		epubGoToChapter?.(item.href);
+		hideChrome();
+	}
+
+	function selectComicBookmark(targetPage: number): void {
+		comicGoToPage?.(targetPage);
 		hideChrome();
 	}
 
@@ -283,7 +292,7 @@
 		};
 		const onKeydown = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape') return;
-			if (tocOpen || settingsOpen || comicSettingsOpen) {
+			if (tocOpen || settingsOpen || comicSettingsOpen || comicBookmarksOpen) {
 				closeHeaderMenus();
 			} else if (!document.fullscreenElement) {
 				void leaveReader(`/books/${data.book.id}`);
@@ -475,12 +484,51 @@
 			{/if}
 
 			{#if isComic}
+				{#if comicBookmarks.length > 0}
+					<div class="popover-anchor">
+						<button
+							type="button"
+							class="fs-button"
+							onclick={() => {
+								comicBookmarksOpen = !comicBookmarksOpen;
+								comicSettingsOpen = false;
+								settingsOpen = false;
+								tocOpen = false;
+							}}
+							aria-label="Bookmarks"
+							aria-expanded={comicBookmarksOpen}
+							title="Bookmarks"
+						>
+							<List size={18} />
+						</button>
+						{#if comicBookmarksOpen}
+							<div class="popover toc-popover" role="menu" aria-label="Bookmarks">
+								<div class="popover-heading">Bookmarks</div>
+								<div class="popover-scroll">
+									{#each comicBookmarks as bookmark (`${bookmark.page}:${bookmark.label}`)}
+										<button
+											type="button"
+											role="menuitem"
+											class="popover-item comic-bookmark-item"
+											onclick={() => selectComicBookmark(bookmark.page)}
+										>
+											<span class="bookmark-label">{bookmark.label}</span>
+											<span class="bookmark-page">p. {bookmark.page}</span>
+										</button>
+									{/each}
+								</div>
+							</div>
+						{/if}
+					</div>
+				{/if}
+
 				<div class="popover-anchor">
 					<button
 						type="button"
 						class="fs-button"
 						onclick={() => {
 							comicSettingsOpen = !comicSettingsOpen;
+							comicBookmarksOpen = false;
 							settingsOpen = false;
 							tocOpen = false;
 						}}
@@ -583,6 +631,8 @@
 				onPageTurned={hideChrome}
 				chromeVisible={chromeVisible}
 				settings={comicSettings}
+				doublePages={data.book.double_pages ?? []}
+				bind:goToPage={comicGoToPage}
 			/>
 		{:else if isPdf && fileUrl && PdfReader}
 			<PdfReader
@@ -843,5 +893,25 @@
 		color: var(--muted);
 		padding: 2rem;
 		text-align: center;
+	}
+
+	.comic-bookmark-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.bookmark-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.bookmark-page {
+		flex-shrink: 0;
+		font-size: 0.78rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

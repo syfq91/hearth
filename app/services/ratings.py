@@ -18,19 +18,27 @@ RATING_LEVELS: dict[str, int] = {
     "tv-y": 1,
     "tvg": 1,
     "tv-g": 1,
+    "early childhood": 1,
+    "everyone": 1,
+    "kids to adults": 1,
     # Tier 2: Mild guidance / older children
     "pg": 2,
     "tvy7": 2,
     "tv-y7": 2,
     "tvpg": 2,
     "tv-pg": 2,
+    "everyone 10+": 2,
     # Tier 3: Teens
     "pg13": 3,
     "pg-13": 3,
     "tv14": 3,
     "tv-14": 3,
+    "teen": 3,
     # Tier 4: Restricted / Older teens & adults
     "r": 4,
+    "m": 4,
+    "ma15+": 4,
+    "mature 17+": 4,
     # Tier 5: Adults only
     "nc17": 5,
     "nc-17": 5,
@@ -41,6 +49,9 @@ RATING_LEVELS: dict[str, int] = {
     "nr": 5,
     "not rated": 5,
     "x": 5,
+    "r18+": 5,
+    "x18+": 5,
+    "adults only 18+": 5,
 }
 
 
