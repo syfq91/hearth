@@ -515,9 +515,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                     (
                         p
                         for p in comic_pages
-                        if p.is_front_cover
-                        and not p.is_deleted
-                        and 0 <= p.image < len(images)
+                        if p.is_front_cover and not p.is_deleted and 0 <= p.image < len(images)
                     ),
                     None,
                 )

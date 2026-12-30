@@ -518,12 +518,9 @@ async def get_book_detail(
         else None
     )
 
-    double_pages, raw_bookmarks = resolve_comic_page_annotations(
-        book.comic_pages if book else None
-    )
+    double_pages, raw_bookmarks = resolve_comic_page_annotations(book.comic_pages if book else None)
     comic_bookmarks = [
-        ComicBookmarkResponse(page=page_num, label=label)
-        for page_num, label in raw_bookmarks
+        ComicBookmarkResponse(page=page_num, label=label) for page_num, label in raw_bookmarks
     ]
 
     return BookDetail(
