@@ -59,18 +59,20 @@
 </script>
 
 <div class="poster" style:aspect-ratio={aspect}>
-	{#if image?.blurhash}
-		<canvas
-			use:blurhash={{
-				hash: image.blurhash,
-				width: dimensions.width,
-				height: dimensions.height
-			}}
-			class="placeholder-canvas"
-			aria-hidden="true"
-		></canvas>
-	{:else}
-		<div class="placeholder" aria-hidden="true"></div>
+	{#if !loaded}
+		{#if image?.blurhash}
+			<canvas
+				use:blurhash={{
+					hash: image.blurhash,
+					width: dimensions.width,
+					height: dimensions.height
+				}}
+				class="placeholder-canvas"
+				aria-hidden="true"
+			></canvas>
+		{:else}
+			<div class="placeholder" aria-hidden="true"></div>
+		{/if}
 	{/if}
 
 	{#if src}
@@ -106,8 +108,7 @@
 	}
 
 	.placeholder-canvas {
-		filter: blur(12px);
-		transform: scale(1.15);
+		image-rendering: auto;
 	}
 
 	.placeholder {
