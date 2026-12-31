@@ -1,7 +1,6 @@
 """Filesystem walking with Senjya's ignore rules."""
 
 import glob
-import os
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -87,11 +86,13 @@ class ScannedFile:
 
 
 def _normalize_root(root: str | Path) -> str:
-    return os.path.abspath(os.path.normpath(os.fspath(root)))
+    return str(Path(root).resolve(strict=False))
 
 
 def _inside(path: str, parent: str) -> bool:
-    return path == parent or path.startswith(parent + os.sep)
+    candidate = Path(path)
+    parent_path = Path(parent)
+    return candidate == parent_path or parent_path in candidate.parents
 
 
 def scope_dirs(roots: Sequence[str], targets: Sequence[str] | None) -> list[str]:
@@ -110,12 +111,14 @@ def scope_dirs(roots: Sequence[str], targets: Sequence[str] | None) -> list[str]
         if root is None:
             continue
 
-        candidate = target if os.path.isdir(target) else os.path.dirname(target)
-        while not os.path.isdir(candidate) and candidate != root:
-            candidate = os.path.dirname(candidate)
-        if not os.path.isdir(candidate):
+        target_path = Path(target)
+        root_path = Path(root)
+        candidate = target_path if target_path.is_dir() else target_path.parent
+        while not candidate.is_dir() and candidate != root_path:
+            candidate = candidate.parent
+        if not candidate.is_dir():
             continue
-        scopes.append(candidate)
+        scopes.append(str(candidate))
 
     collapsed: list[str] = []
     for scope in sorted(set(scopes)):
@@ -135,6 +138,16 @@ def walk_movie_files(
     directory containing ``.nomedia`` is skipped entirely. Results are sorted
     for deterministic scan statistics and tests.
     """
+    return _walk_media_files(roots, start_dirs, VIDEO_EXTENSIONS, skip_samples=True)
+
+
+def _walk_media_files(
+    roots: Sequence[str],
+    start_dirs: Sequence[str] | None,
+    extensions: frozenset[str],
+    *,
+    skip_samples: bool,
+) -> list[ScannedFile]:
     search_dirs = (
         scope_dirs(roots, start_dirs)
         if start_dirs is not None
@@ -143,15 +156,16 @@ def walk_movie_files(
     files: list[ScannedFile] = []
 
     for start in search_dirs:
-        if not os.path.isdir(start):
+        start_path = Path(start)
+        if not start_path.is_dir():
             continue
-        for dirpath, dirnames, filenames in os.walk(start, topdown=True, followlinks=False):
+        for dirpath, dirnames, filenames in start_path.walk(top_down=True, follow_symlinks=False):
             dirnames[:] = [
                 name
                 for name in dirnames
                 if name.casefold() not in IGNORED_DIRECTORIES
                 and not name.startswith(".")
-                and not os.path.islink(os.path.join(dirpath, name))
+                and not (dirpath / name).is_symlink()
             ]
             if ".nomedia" in filenames:
                 dirnames.clear()
@@ -160,19 +174,20 @@ def walk_movie_files(
             for filename in filenames:
                 if filename.startswith("."):
                     continue
-                extension = os.path.splitext(filename)[1].casefold()
-                if extension not in VIDEO_EXTENSIONS:
+                path = dirpath / filename
+                if path.suffix.casefold() not in extensions:
                     continue
-                if _SAMPLE.search(os.path.splitext(filename)[0]):
+                if skip_samples and _SAMPLE.search(path.stem):
                     continue
-                path = os.path.join(dirpath, filename)
                 try:
-                    stat = os.stat(path, follow_symlinks=False)
+                    stat = path.lstat()
                 except OSError:
                     continue
-                if not os.path.isfile(path) or os.path.islink(path):
+                if not path.is_file() or path.is_symlink():
                     continue
-                files.append(ScannedFile(path=path, size_bytes=stat.st_size, mtime=stat.st_mtime))
+                files.append(
+                    ScannedFile(path=str(path), size_bytes=stat.st_size, mtime=stat.st_mtime)
+                )
 
     files.sort(key=lambda item: item.path)
     return files
@@ -228,47 +243,7 @@ def walk_music_files(
     start_dirs: Sequence[str] | None = None,
 ) -> list[ScannedFile]:
     """Walk music roots and return supported, non-ignored audio files."""
-    search_dirs = (
-        scope_dirs(roots, start_dirs)
-        if start_dirs is not None
-        else [_normalize_root(root) for root in roots]
-    )
-    files: list[ScannedFile] = []
-
-    for start in search_dirs:
-        if not os.path.isdir(start):
-            continue
-        for dirpath, dirnames, filenames in os.walk(start, topdown=True, followlinks=False):
-            dirnames[:] = [
-                name
-                for name in dirnames
-                if name.casefold() not in IGNORED_DIRECTORIES
-                and not name.startswith(".")
-                and not os.path.islink(os.path.join(dirpath, name))
-            ]
-            if ".nomedia" in filenames:
-                dirnames.clear()
-                continue
-
-            for filename in filenames:
-                if filename.startswith("."):
-                    continue
-                extension = os.path.splitext(filename)[1].casefold()
-                if extension not in AUDIO_EXTENSIONS:
-                    continue
-                if _SAMPLE.search(os.path.splitext(filename)[0]):
-                    continue
-                path = os.path.join(dirpath, filename)
-                try:
-                    stat = os.stat(path, follow_symlinks=False)
-                except OSError:
-                    continue
-                if not os.path.isfile(path) or os.path.islink(path):
-                    continue
-                files.append(ScannedFile(path=path, size_bytes=stat.st_size, mtime=stat.st_mtime))
-
-    files.sort(key=lambda item: item.path)
-    return files
+    return _walk_media_files(roots, start_dirs, AUDIO_EXTENSIONS, skip_samples=True)
 
 
 def find_album_artwork(album_dir: Path | str) -> str | None:
@@ -342,42 +317,4 @@ def walk_book_files(
     start_dirs: Sequence[str] | None = None,
 ) -> list[ScannedFile]:
     """Walk book roots and return supported, non-ignored book and comic files."""
-    search_dirs = (
-        scope_dirs(roots, start_dirs)
-        if start_dirs is not None
-        else [_normalize_root(root) for root in roots]
-    )
-    files: list[ScannedFile] = []
-
-    for start in search_dirs:
-        if not os.path.isdir(start):
-            continue
-        for dirpath, dirnames, filenames in os.walk(start, topdown=True, followlinks=False):
-            dirnames[:] = [
-                name
-                for name in dirnames
-                if name.casefold() not in IGNORED_DIRECTORIES
-                and not name.startswith(".")
-                and not os.path.islink(os.path.join(dirpath, name))
-            ]
-            if ".nomedia" in filenames:
-                dirnames.clear()
-                continue
-
-            for filename in filenames:
-                if filename.startswith("."):
-                    continue
-                extension = os.path.splitext(filename)[1].casefold()
-                if extension not in BOOK_EXTENSIONS:
-                    continue
-                path = os.path.join(dirpath, filename)
-                try:
-                    stat = os.stat(path, follow_symlinks=False)
-                except OSError:
-                    continue
-                if not os.path.isfile(path) or os.path.islink(path):
-                    continue
-                files.append(ScannedFile(path=path, size_bytes=stat.st_size, mtime=stat.st_mtime))
-
-    files.sort(key=lambda item: item.path)
-    return files
+    return _walk_media_files(roots, start_dirs, BOOK_EXTENSIONS, skip_samples=False)

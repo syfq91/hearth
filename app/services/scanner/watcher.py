@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-import os
 import threading
 from collections import defaultdict
 from collections.abc import AsyncIterator, Callable, Iterable
@@ -72,8 +71,8 @@ class LibraryWatcher:
     def _normalize_roots(pairs: list[tuple[str, str]]) -> dict[str, str]:
         roots: dict[str, str] = {}
         for raw_path, library_id in pairs:
-            path = os.path.normpath(os.path.abspath(raw_path))
-            if not os.path.isdir(path):
+            path = str(Path(raw_path).resolve(strict=False))
+            if not Path(path).is_dir():
                 continue
             existing = roots.get(path)
             if existing is not None and existing != library_id:
@@ -85,8 +84,10 @@ class LibraryWatcher:
     @staticmethod
     def _library_for(path: str, roots: dict[str, str]) -> str | None:
         best: tuple[str, str] | None = None
+        candidate = Path(path)
         for root, library_id in roots.items():
-            if (path == root or path.startswith(root + os.sep)) and (
+            root_path = Path(root)
+            if (candidate == root_path or root_path in candidate.parents) and (
                 best is None or len(root) > len(best[0])
             ):
                 best = (root, library_id)
@@ -98,14 +99,14 @@ class LibraryWatcher:
     ) -> dict[str, set[str]]:
         grouped: dict[str, set[str]] = defaultdict(set)
         for _change, raw_path in changes:
-            path = os.path.normpath(os.path.abspath(str(raw_path)))
-            if Path(path).suffix.casefold() not in WATCH_EXTENSIONS:
+            path = Path(str(raw_path)).resolve(strict=False)
+            if path.suffix.casefold() not in WATCH_EXTENSIONS:
                 continue
-            library_id = LibraryWatcher._library_for(path, roots)
+            library_id = LibraryWatcher._library_for(str(path), roots)
             if library_id is None:
                 continue
-            target = path if os.path.isdir(path) else os.path.dirname(path)
-            grouped[library_id].add(target or path)
+            target = path if path.is_dir() else path.parent
+            grouped[library_id].add(str(target))
         return grouped
 
     async def handle_changes(self, changes: Iterable[tuple[Change, str]]) -> list[str]:

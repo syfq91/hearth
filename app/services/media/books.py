@@ -6,12 +6,11 @@ import contextlib
 import io
 import logging
 import mimetypes
-import os
 import re
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pypdf
 
@@ -174,7 +173,9 @@ def read_epub_metadata(path: Path) -> BookTagData:
                 else:
                     return BookTagData(title=path.stem)
 
-            opf_dir = os.path.dirname(opf_path)
+            opf_dir = PurePosixPath(opf_path).parent.as_posix()
+            if opf_dir == ".":
+                opf_dir = ""
             opf_data = zf.read(opf_path)
             opf_root = ET.fromstring(opf_data)
 
@@ -280,12 +281,12 @@ def read_epub_metadata(path: Path) -> BookTagData:
 
                 try:
                     cover_data = zf.read(normalized)
-                    ext = os.path.splitext(normalized)[1].lower()
+                    ext = PurePosixPath(normalized).suffix.lower()
                     cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
                 except KeyError:
                     try:
                         cover_data = zf.read(cover_href)
-                        ext = os.path.splitext(cover_href)[1].lower()
+                        ext = PurePosixPath(cover_href).suffix.lower()
                         cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
                     except KeyError:
                         cover_data = None
@@ -444,8 +445,8 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                 n
                 for n in namelist
                 if not n.startswith("__MACOSX/")
-                and not os.path.basename(n).startswith(".")
-                and os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                and not PurePosixPath(n).name.startswith(".")
+                and PurePosixPath(n).suffix.lower() in _IMAGE_EXTENSIONS
             ]
             images.sort(key=natural_sort_key)
 
@@ -468,7 +469,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
             comic_pages: tuple[ComicPageInfo, ...] = ()
 
             comic_info_name = next(
-                (n for n in namelist if os.path.basename(n).lower() == "comicinfo.xml"), None
+                (n for n in namelist if PurePosixPath(n).name.lower() == "comicinfo.xml"), None
             )
             if comic_info_name:
                 try:
@@ -525,7 +526,7 @@ def read_cbz_metadata(path: Path) -> BookTagData:
                     cover_entry = visible_images[0]
                 if cover_entry is not None:
                     cover_data = zf.read(cover_entry)
-                    ext = os.path.splitext(cover_entry)[1].lower()
+                    ext = PurePosixPath(cover_entry).suffix.lower()
                     cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
 
             fallback_title = (
@@ -574,8 +575,8 @@ def extract_comic_page(
                 n
                 for n in zf.namelist()
                 if not n.startswith("__MACOSX/")
-                and not os.path.basename(n).startswith(".")
-                and os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                and not PurePosixPath(n).name.startswith(".")
+                and PurePosixPath(n).suffix.lower() in _IMAGE_EXTENSIONS
             ]
             images.sort(key=natural_sort_key)
             if deleted_indices:
@@ -584,7 +585,7 @@ def extract_comic_page(
                 raise IndexError(f"Page {page_number} out of bounds (1-{len(images)})")
             target = images[page_number - 1]
             data = zf.read(target)
-            ext = os.path.splitext(target)[1].lower()
+            ext = PurePosixPath(target).suffix.lower()
             mime = mimetypes.types_map.get(ext, "image/jpeg")
             return data, mime
 
@@ -596,15 +597,15 @@ def extract_comic_page(
                 images = [
                     n
                     for n in rf.namelist()
-                    if not os.path.basename(n).startswith(".")
-                    and os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                    if not PurePosixPath(n).name.startswith(".")
+                    and PurePosixPath(n).suffix.lower() in _IMAGE_EXTENSIONS
                 ]
                 images.sort(key=natural_sort_key)
                 if page_number > len(images):
                     raise IndexError(f"Page {page_number} out of bounds (1-{len(images)})")
                 target = images[page_number - 1]
                 data = rf.read(target)
-                ext = os.path.splitext(target)[1].lower()
+                ext = PurePosixPath(target).suffix.lower()
                 mime = mimetypes.types_map.get(ext, "image/jpeg")
                 return data, mime
         except Exception as exc:
@@ -694,8 +695,8 @@ def read_cbr_metadata(path: Path) -> BookTagData:
                 images = [
                     n
                     for n in namelist
-                    if not os.path.basename(n).startswith(".")
-                    and os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                    if not PurePosixPath(n).name.startswith(".")
+                    and PurePosixPath(n).suffix.lower() in _IMAGE_EXTENSIONS
                 ]
                 images.sort(key=natural_sort_key)
                 page_count = len(images) if images else None
@@ -704,7 +705,7 @@ def read_cbr_metadata(path: Path) -> BookTagData:
                 if images:
                     cover_entry = images[0]
                     cover_data = rf.read(cover_entry)
-                    ext = os.path.splitext(cover_entry)[1].lower()
+                    ext = PurePosixPath(cover_entry).suffix.lower()
                     cover_mime = mimetypes.types_map.get(ext, "image/jpeg")
 
                 return BookTagData(
@@ -745,9 +746,9 @@ def detect_book_format(path: Path) -> str:
                 if "meta-inf/container.xml" in lower_names:
                     return "epub"
                 if "comicinfo.xml" in lower_names or any(
-                    os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                    PurePosixPath(n).suffix.lower() in _IMAGE_EXTENSIONS
                     for n in names
-                    if not os.path.basename(n).startswith(".")
+                    if not PurePosixPath(n).name.startswith(".")
                 ):
                     return "cbz"
         except (zipfile.BadZipFile, OSError):
@@ -761,12 +762,11 @@ def read_book_metadata(path: Path) -> BookTagData:
     fmt = detect_book_format(path)
     if fmt == "epub":
         return read_epub_metadata(path)
-    elif fmt == "cbz":
+    if fmt == "cbz":
         return read_cbz_metadata(path)
-    elif fmt == "cbr":
+    if fmt == "cbr":
         return read_cbr_metadata(path)
-    elif fmt == "pdf":
+    if fmt == "pdf":
         return read_pdf_metadata(path)
-    else:
-        # MOBI, AZW3 or other download-only formats
-        return BookTagData(title=path.stem)
+    # MOBI, AZW3 or other download-only formats
+    return BookTagData(title=path.stem)

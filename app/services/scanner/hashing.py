@@ -1,7 +1,6 @@
 """Stable partial hashing for rename detection."""
 
 import hashlib
-import os
 from pathlib import Path
 
 CHUNK_SIZE = 64 * 1024
@@ -15,7 +14,7 @@ def partial_hash(path: Path | str, *, chunk_size: int = CHUNK_SIZE) -> str:
     files with identical edges but different lengths cannot collide.
     """
     target = Path(path)
-    size = os.stat(target).st_size
+    size = target.stat().st_size
     digest = hashlib.sha256()
     digest.update(str(size).encode("ascii"))
 
