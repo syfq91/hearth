@@ -3,6 +3,8 @@
 	import type { PluginSummary, PluginConfigResponse } from '../api/types';
 	import { X, Eye, EyeOff, Check, AlertCircle } from '@lucide/svelte';
 
+	type FormValue = string | number | boolean | null;
+
 	interface Props {
 		plugin: PluginSummary | null;
 		open: boolean;
@@ -18,8 +20,8 @@
 	let error = $state<string | null>(null);
 	let successMsg = $state<string | null>(null);
 
-	let currentConfig = $state<Record<string, any>>({});
-	let formValues = $state<Record<string, any>>({});
+	let currentConfig = $state<Record<string, unknown>>({});
+	let formValues = $state<Record<string, FormValue>>({});
 	let newSecrets = $state<Record<string, string>>({});
 	let clearedSecrets = $state<Record<string, boolean>>({});
 	let showSecrets = $state<Record<string, boolean>>({});
@@ -41,6 +43,13 @@
 	} | null>(null);
 
 	let loadRequestId = 0;
+
+	function toFormValue(value: unknown): FormValue | undefined {
+		if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+			return value;
+		}
+		return value === null ? null : undefined;
+	}
 
 	$effect(() => {
 		if (open && plugin) {
@@ -68,14 +77,17 @@
 			schema = (res.schema as typeof schema) || null;
 
 			const props = schema?.properties || {};
-			const initial: Record<string, unknown> = {};
+			const initial: Record<string, FormValue> = {};
 			for (const [key, prop] of Object.entries(props)) {
 				if (prop.secret) {
 					newSecrets[key] = '';
 					clearedSecrets[key] = false;
 					showSecrets[key] = false;
 				} else {
-					initial[key] = currentConfig[key] ?? prop.default ?? (prop.type === 'boolean' ? false : '');
+					initial[key] =
+						toFormValue(currentConfig[key]) ??
+						toFormValue(prop.default) ??
+						(prop.type === 'boolean' ? false : '');
 				}
 			}
 			formValues = initial;
@@ -178,7 +190,10 @@
 							<div class="field-group">
 								{#if prop.type === 'boolean'}
 									<label class="check-label">
-										<input type="checkbox" bind:checked={formValues[key]} />
+										<input
+											type="checkbox"
+											bind:checked={() => formValues[key] === true, (checked) => (formValues[key] = checked)}
+										/>
 										<span class="field-title">
 											{prop.title ?? key}
 											{#if schema.required?.includes(key)}
