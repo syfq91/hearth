@@ -638,7 +638,7 @@
 		<section class="card" aria-labelledby="simkl-heading">
 			<h2 id="simkl-heading">
 				Simkl
-				<span class="status-pill" class:on={simklLinked}>
+				<span class={["status-pill", { "on": simklLinked }]} >
 					{simklPin ? 'Linking…' : simklLinked ? 'Connected' : 'Not connected'}
 				</span>
 			</h2>

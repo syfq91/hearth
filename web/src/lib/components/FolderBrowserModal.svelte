@@ -136,7 +136,7 @@
 			{:else}
 				<ul class="folder-list">
 					{#each entries as entry (entry.path)}
-						<li class="folder-row" class:selected={selectedPath === entry.path}>
+						<li class={["folder-row", { "selected": selectedPath === entry.path }]} >
 							<button
 								type="button"
 								class="folder-select-btn"

@@ -226,8 +226,8 @@
 	</nav>
 	<button
 		type="button"
-		class="filter-toggle"
-		class:active={showFilters || hasActiveFilters}
+		class={["filter-toggle", { "active": showFilters || hasActiveFilters }]}
+
 		aria-expanded={showFilters}
 		aria-controls="library-filters"
 		onclick={() => (showFilters = !showFilters)}
@@ -365,7 +365,7 @@
 		{#if isBook && folders.length > 0}
 			<h2 class="section-title">Books</h2>
 		{/if}
-		<ul class="grid" class:music-grid={isMusic}>
+		<ul class={["grid", { "music-grid": isMusic }]} >
 			{#each items as item (item.id)}
 				<li>
 					<MediaCard item={item} overlay={isMusic} aspect={isMusic ? '1 / 1' : undefined} />

@@ -176,9 +176,9 @@
 		{:else}
 			<ol class="row" bind:this={rowEl}>
 				{#each episodes as episode (episode.id)}
-					{@const isCurrent = episode.id === currentEpisodeId}
-					{@const watched = episode.watch_state?.watched ?? false}
-					{@const pct = progressPercent(episode)}
+					{const isCurrent = $derived(episode.id === currentEpisodeId)}
+					{const watched = $derived(episode.watch_state?.watched ?? false)}
+					{const pct = $derived(progressPercent(episode))}
 					<li class="card">
 						<a
 							class={['card-link', { current: isCurrent }]}

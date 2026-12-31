@@ -225,7 +225,7 @@
 							<span class="chip warn">No library access</span>
 						{:else}
 							{#each user.library_ids as libId}
-								{@const lib = libraries.find((l) => l.id === libId)}
+								{const lib = $derived(libraries.find((l) => l.id === libId))}
 								<span class="chip">{lib ? lib.name : libId}</span>
 							{/each}
 						{/if}

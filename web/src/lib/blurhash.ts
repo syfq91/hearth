@@ -4,7 +4,7 @@
  * Renders a compact decoded BlurHash onto an HTMLCanvasElement with an
  * in-memory cache to eliminate redundant decodes during scrolling or re-renders.
  */
-import type { ActionReturn } from 'svelte/action';
+import type { Attachment } from 'svelte/attachments';
 import { decodeBlurHash } from 'fast-blurhash';
 
 export interface BlurhashParams {
@@ -46,16 +46,16 @@ function decodeBlurhashPixels(
 }
 
 /**
- * Svelte action to draw BlurHash pixels onto an HTMLCanvasElement.
+ * Svelte attachment factory to draw BlurHash pixels onto an HTMLCanvasElement.
+ *
+ * The attachment re-runs whenever reactive values read in the call expression
+ * change, so no manual update hook is required.
  */
-export function blurhash(
-	canvas: HTMLCanvasElement,
-	params: BlurhashParams
-): ActionReturn<BlurhashParams> {
-	function draw(p: BlurhashParams) {
-		if (!p.hash) return;
-		const width = p.width ?? 32;
-		const height = p.height ?? 32;
+export function blurhash(params: BlurhashParams): Attachment<HTMLCanvasElement> {
+	return (canvas) => {
+		if (!params.hash) return;
+		const width = params.width ?? 32;
+		const height = params.height ?? 32;
 
 		if (canvas.width !== width) canvas.width = width;
 		if (canvas.height !== height) canvas.height = height;
@@ -63,26 +63,11 @@ export function blurhash(
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 
-		const pixels = decodeBlurhashPixels(p.hash, width, height);
+		const pixels = decodeBlurhashPixels(params.hash, width, height);
 		if (!pixels) return;
 
 		const imageData = ctx.createImageData(width, height);
 		imageData.data.set(pixels);
 		ctx.putImageData(imageData, 0, 0);
-	}
-
-	draw(params);
-
-	return {
-		update(newParams: BlurhashParams) {
-			if (
-				newParams.hash !== params.hash ||
-				newParams.width !== params.width ||
-				newParams.height !== params.height
-			) {
-				params = newParams;
-				draw(params);
-			}
-		}
 	};
 }

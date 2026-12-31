@@ -687,21 +687,6 @@
 		cursor: default;
 	}
 
-	.banner {
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-left: 3px solid var(--danger);
-		border-radius: var(--radius);
-		padding: 0.6rem 1rem;
-		color: var(--text-muted);
-		margin-bottom: 1rem;
-	}
-
-	.ok-banner {
-		border-left-color: var(--success);
-		color: var(--text);
-	}
-
 	.card-header-row {
 		display: flex;
 		align-items: center;

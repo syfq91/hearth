@@ -380,12 +380,10 @@
 
 {#if player.track}
 	<div
-		class="bar"
-		class:overlay={readerOverlay}
-		class:chrome-hidden={readerOverlay &&
+		class={["bar", { "overlay": readerOverlay, "chrome-hidden": readerOverlay &&
 			!playerUi.readerChromeVisible &&
-			!playerUi.lyricsOpen}
-		class:lyrics-open={playerUi.lyricsOpen}
+			!playerUi.lyricsOpen, "lyrics-open": playerUi.lyricsOpen }]}
+
 		role="region"
 		aria-label="Now playing"
 		style={readerOverlay
@@ -442,8 +440,8 @@
 					{#if playerUi.lyrics}
 						<button
 							type="button"
-							class="ghost mobile-lyrics"
-							class:active={playerUi.lyricsOpen}
+							class={["ghost mobile-lyrics", { "active": playerUi.lyricsOpen }]}
+
 							onclick={() => {
 								if (playerUi.lyricsOpen) closeLyrics();
 								else openLyrics();
@@ -506,8 +504,8 @@
 					{#if playerUi.lyrics}
 						<button
 							type="button"
-							class="control-btn"
-							class:active={playerUi.lyricsOpen}
+							class={["control-btn", { "active": playerUi.lyricsOpen }]}
+
 							onclick={() => {
 								if (playerUi.lyricsOpen) closeLyrics();
 								else openLyrics();
@@ -521,8 +519,8 @@
 					{/if}
 					<button
 						type="button"
-						class="control-btn"
-						class:active={player.repeat !== 'off'}
+						class={["control-btn", { "active": player.repeat !== 'off' }]}
+
 						onclick={() => cycleRepeat()}
 						aria-label={`Repeat: ${player.repeat}`}
 						title={`Repeat: ${player.repeat}`}
@@ -535,8 +533,8 @@
 					</button>
 					<button
 						type="button"
-						class="control-btn"
-						class:active={player.shuffle}
+						class={["control-btn", { "active": player.shuffle }]}
+
 						onclick={() => toggleShuffle()}
 						aria-label={player.shuffle ? 'Shuffle on' : 'Shuffle off'}
 						aria-pressed={player.shuffle}
@@ -546,8 +544,8 @@
 					</button>
 					<button
 						type="button"
-						class="control-btn"
-						class:active={player.favorite}
+						class={["control-btn", { "active": player.favorite }]}
+
 						onclick={() => void toggleFavorite()}
 						aria-label={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
 						aria-pressed={player.favorite}
@@ -612,12 +610,10 @@
 	{#if player.error}
 		<p
 			bind:this={errorBanner}
-			class="error"
-			class:overlay={readerOverlay}
-			class:chrome-hidden={readerOverlay &&
+			class={["error", { "overlay": readerOverlay, "chrome-hidden": readerOverlay &&
 				!playerUi.readerChromeVisible &&
-				!playerUi.lyricsOpen}
-			class:lyrics-open={playerUi.lyricsOpen}
+				!playerUi.lyricsOpen, "lyrics-open": playerUi.lyricsOpen }]}
+
 			role="alert"
 			style={readerOverlay ? `bottom: ${playerUi.readerStatusBarOffset}px` : undefined}
 		>

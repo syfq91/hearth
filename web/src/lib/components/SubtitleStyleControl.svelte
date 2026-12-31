@@ -69,8 +69,8 @@
 					type="button"
 					role="radio"
 					aria-checked={style.fontSize === option.value}
-					class="opt-btn"
-					class:selected={style.fontSize === option.value}
+					class={["opt-btn", { "selected": style.fontSize === option.value }]}
+
 					onclick={() => update('fontSize', option.value)}
 				>
 					{option.label}
@@ -87,8 +87,8 @@
 					type="button"
 					role="radio"
 					aria-checked={style.color === option.value}
-					class="opt-btn"
-					class:selected={style.color === option.value}
+					class={["opt-btn", { "selected": style.color === option.value }]}
+
 					onclick={() => update('color', option.value)}
 				>
 					<span class="swatch" style:background={option.css}></span>
@@ -106,8 +106,8 @@
 					type="button"
 					role="radio"
 					aria-checked={style.bgOpacity === option.value}
-					class="opt-btn"
-					class:selected={style.bgOpacity === option.value}
+					class={["opt-btn", { "selected": style.bgOpacity === option.value }]}
+
 					onclick={() => update('bgOpacity', option.value)}
 				>
 					{option.label}
@@ -124,8 +124,8 @@
 					type="button"
 					role="radio"
 					aria-checked={style.edge === option.value}
-					class="opt-btn"
-					class:selected={style.edge === option.value}
+					class={["opt-btn", { "selected": style.edge === option.value }]}
+
 					onclick={() => update('edge', option.value)}
 				>
 					{option.label}
@@ -142,8 +142,8 @@
 					type="button"
 					role="radio"
 					aria-checked={style.fontFamily === option.value}
-					class="opt-btn"
-					class:selected={style.fontFamily === option.value}
+					class={["opt-btn", { "selected": style.fontFamily === option.value }]}
+
 					onclick={() => update('fontFamily', option.value)}
 				>
 					{option.label}
@@ -162,8 +162,8 @@
 		<div class="position-row">
 			<button
 				type="button"
-				class="opt-btn"
-				class:selected={style.bottomOffset === null}
+				class={["opt-btn", { "selected": style.bottomOffset === null }]}
+
 				onclick={() => update('bottomOffset', null)}
 			>
 				Auto

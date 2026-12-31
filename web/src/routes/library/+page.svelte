@@ -66,7 +66,7 @@
 {:else}
 	<ul class="grid">
 		{#each libraries as library (library.id)}
-			{@const Icon = getIcon(library.type)}
+			{const Icon = $derived(getIcon(library.type))}
 			<li>
 				<a class="library" href={`/library/${library.id}`}>
 					<div class="icon-wrap" aria-hidden="true">

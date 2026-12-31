@@ -127,7 +127,7 @@
 
 	<ol class="songs">
 		{#each items as track (track.id)}
-			<li class="song" class:current={player.track?.id === track.id}>
+			<li class={["song", { "current": player.track?.id === track.id }]} >
 				<span class="number">{track.track_number ?? ''}</span>
 				<button type="button" class="name" onclick={() => play(track)}>{track.title}</button>
 				<span class="artist">

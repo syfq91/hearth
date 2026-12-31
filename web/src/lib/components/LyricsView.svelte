@@ -105,8 +105,8 @@
 						{#if line.text}
 							<button
 								type="button"
-								class="lyric-line"
-								class:active={index === activeLine}
+								class={["lyric-line", { "active": index === activeLine }]}
+
 								data-lyric-index={index}
 								aria-current={index === activeLine || undefined}
 								onclick={() => {

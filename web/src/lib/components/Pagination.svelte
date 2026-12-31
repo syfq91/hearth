@@ -66,8 +66,8 @@
 				{:else}
 					<button
 						type="button"
-						class="page-btn"
-						class:current={entry === page}
+						class={["page-btn", { "current": entry === page }]}
+
 						aria-current={entry === page ? 'page' : undefined}
 						onclick={() => onPage(entry)}
 						{disabled}

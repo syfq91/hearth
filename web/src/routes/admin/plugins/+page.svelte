@@ -141,7 +141,7 @@
 {:else}
 	<div class="plugins-grid">
 		{#each plugins as plugin (plugin.id)}
-			<article class="plugin-card card" class:is-disabled={plugin.status === 'disabled'}>
+			<article class={["plugin-card card", { "is-disabled": plugin.status === 'disabled' }]} >
 				<div class="card-head">
 					<div class="title-wrap">
 						<h3>{plugin.name}</h3>

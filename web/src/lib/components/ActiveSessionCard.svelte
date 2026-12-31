@@ -76,7 +76,7 @@
 						<div class="client-name">{session.client_name}</div>
 					</div>
 				</div>
-				<span class="state-badge" class:paused={session.state === 'paused'}>
+				<span class={["state-badge", { "paused": session.state === 'paused' }]} >
 					{#if session.state === 'paused'}
 						<Pause size={12} aria-hidden="true" />
 						Paused

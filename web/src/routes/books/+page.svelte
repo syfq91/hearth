@@ -82,16 +82,16 @@
 {:else}
 	<ul class="grid">
 		{#each items as book, index (book.id)}
-			{@const title = bookCardTitle({
+			{const title = $derived(bookCardTitle({
 				title: book.title,
 				seriesName: book.series?.name
-			})}
-			{@const subtitle = bookCardSubtitle({
+			}))}
+			{const subtitle = $derived(bookCardSubtitle({
 				title: book.title,
 				seriesIndex: book.series?.index,
 				authorName: book.author?.name,
 				year: book.year
-			})}
+			}))}
 			<li>
 				<article class="book">
 					<a href={`/books/${book.id}`} aria-label={title}>

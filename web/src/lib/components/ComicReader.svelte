@@ -314,7 +314,7 @@
 		{#if error}
 			<p class="banner" role="alert">Could not load page: {error}</p>
 		{:else if cache[firstPage]}
-			<div class="pages" class:double={pageMode === 'double'} class:rtl={direction === 'rtl'}>
+			<div class={["pages", { "double": pageMode === 'double', "rtl": direction === 'rtl' }]}  >
 				{#each view.pages as number (number)}
 					<img
 						class="page"

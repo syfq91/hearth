@@ -67,7 +67,7 @@
 		<h2>Top tracks</h2>
 		<ol class="tracks">
 			{#each data.artist.top_tracks as track, index (track.id)}
-				<li class="track" class:current={player.track?.id === track.id}>
+				<li class={["track", { "current": player.track?.id === track.id }]} >
 					<span class="number">{index + 1}</span>
 					<button type="button" class="name" onclick={() => playTracks(index)}>
 						{track.title}

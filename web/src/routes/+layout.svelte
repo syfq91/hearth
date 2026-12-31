@@ -258,21 +258,21 @@
 	<title>Senjya</title>
 </svelte:head>
 
-<div class="app" class:fullscreen-app={isFullscreenMedia}>
+<div class={["app", { "fullscreen-app": isFullscreenMedia }]} >
 	{#if !isFullscreenMedia}
 		<a class="skip-link" href="#main">Skip to content</a>
-		<header class="topbar" class:compact={header.compact} bind:this={topbarRef}>
+		<header class={["topbar", { "compact": header.compact }]}  bind:this={topbarRef}>
 			<a class="brand" href="/" aria-label="Senjya">
 				<Logo variant="horizontal" size={28} />
 			</a>
 			<nav aria-label="Primary" bind:this={navRef}>
 				{#if header.combined}
 					{#each groupedLibraries as group (group.type)}
-						{@const Icon = group.icon}
-						{@const active = isGroupActive(group)}
-						{@const open = openLibDropdown === group.type}
+						{const Icon = $derived(group.icon)}
+						{const active = $derived(isGroupActive(group))}
+						{const open = $derived(openLibDropdown === group.type)}
 						{#if group.libraries.length === 1}
-							{@const lib = group.libraries[0]}
+							{const lib = $derived(group.libraries[0])}
 							<a
 								href={`/library/${lib.id}`}
 								aria-current={isActive(`/library/${lib.id}`) ? 'page' : undefined}
@@ -284,8 +284,8 @@
 							<div class="lib-dropdown-wrapper">
 								<button
 									type="button"
-									class="nav-dropdown-btn"
-									class:active
+									class={["nav-dropdown-btn", { "active": active }]}
+
 									aria-expanded={open}
 									aria-haspopup="menu"
 									onclick={(e) => {
@@ -319,7 +319,7 @@
 					{/each}
 				{:else}
 					{#each userLibraries as lib (lib.id)}
-						{@const Icon = getLibraryIcon(lib.type)}
+						{const Icon = $derived(getLibraryIcon(lib.type))}
 						<a
 							href={`/library/${lib.id}`}
 							aria-current={isActive(`/library/${lib.id}`) ? 'page' : undefined}
@@ -424,7 +424,7 @@
 			</div>
 		</header>
 	{/if}
-	<main id="main" tabindex="-1" class:fullscreen-main={isFullscreenMedia}>
+	<main class={{ "fullscreen-main": isFullscreenMedia }} id="main" tabindex="-1" >
 		{@render children()}
 	</main>
 	{#if !isVideoPlayer}

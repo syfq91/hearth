@@ -9,8 +9,8 @@
 </script>
 
 <span
-	class="logo"
-	class:stacked={variant === 'stacked'}
+	class={["logo", { "stacked": variant === 'stacked' }]}
+
 	style:--size="{size}px"
 	role="img"
 	aria-label="Senjya"

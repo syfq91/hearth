@@ -190,8 +190,8 @@
 										<p class="field-desc">{prop.description}</p>
 									{/if}
 								{:else if prop.secret}
-									{@const fieldId = `plugin-cfg-${key}`}
-									{@const descId = `plugin-cfg-desc-${key}`}
+									{const fieldId = $derived(`plugin-cfg-${key}`)}
+									{const descId = $derived(`plugin-cfg-desc-${key}`)}
 									<div class="field-head">
 										<label class="field-title" for={fieldId}>
 											{prop.title ?? key}

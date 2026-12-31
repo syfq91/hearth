@@ -74,11 +74,11 @@
 	{#if !loaded}
 		{#if image?.blurhash}
 			<canvas
-				use:blurhash={{
+				{@attach blurhash({
 					hash: image.blurhash,
 					width: dimensions.width,
 					height: dimensions.height
-				}}
+				})}
 				class="placeholder-canvas"
 				aria-hidden="true"
 			></canvas>
@@ -89,14 +89,13 @@
 
 	{#if src}
 		<img
-			{src}
+			class={{ "loaded": loaded }} {src}
 			{alt}
 			loading={priority ? 'eager' : 'lazy'}
 			fetchpriority={priority ? 'high' : 'auto'}
 			decoding="async"
-			class:loaded
 			onload={() => (loaded = true)}
-			use:initImg
+			{@attach initImg}
 		/>
 	{/if}
 </div>

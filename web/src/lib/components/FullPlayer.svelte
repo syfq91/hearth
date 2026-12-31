@@ -198,8 +198,8 @@
 							{/if}
 							<button
 								type="button"
-								class="icon-btn fav-btn title-fav"
-								class:active={player.favorite}
+								class={["icon-btn fav-btn title-fav", { "active": player.favorite }]}
+
 								onclick={() => void toggleFavorite()}
 								aria-label={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
 								aria-pressed={player.favorite}
@@ -233,8 +233,8 @@
 						<div class="transport">
 							<button
 								type="button"
-								class="icon-btn"
-								class:active={player.repeat !== 'off'}
+								class={["icon-btn", { "active": player.repeat !== 'off' }]}
+
 								onclick={() => cycleRepeat()}
 								aria-label={`Repeat: ${player.repeat}`}
 								title={`Repeat: ${player.repeat}`}
@@ -281,8 +281,8 @@
 							</button>
 							<button
 								type="button"
-								class="icon-btn"
-								class:active={player.shuffle}
+								class={["icon-btn", { "active": player.shuffle }]}
+
 								onclick={() => toggleShuffle()}
 								aria-label={player.shuffle ? 'Shuffle on' : 'Shuffle off'}
 								aria-pressed={player.shuffle}
@@ -306,8 +306,8 @@
 							{/if}
 							<button
 								type="button"
-								class="icon-btn fav-btn controls-fav"
-								class:active={player.favorite}
+								class={["icon-btn fav-btn controls-fav", { "active": player.favorite }]}
+
 								onclick={() => void toggleFavorite()}
 								aria-label={player.favorite ? 'Remove from favourites' : 'Add to favourites'}
 								aria-pressed={player.favorite}
@@ -358,7 +358,7 @@
 					<h2>Queue <span class="count">{player.queue.length}</span></h2>
 					<ul>
 						{#each player.queue as track, index (`${track.id}:${index}`)}
-							<li class:current={index === player.index}>
+							<li class={{ "current": index === player.index }} >
 								<span class="grip"><GripVertical size={16} aria-hidden="true" /></span>
 								<button
 									type="button"
@@ -383,8 +383,8 @@
 								</button>
 								<button
 									type="button"
-									class="icon-btn row-btn"
-									class:active={track.favorite}
+									class={["icon-btn row-btn", { "active": track.favorite }]}
+
 									onclick={() => void toggleFavorite(track)}
 									aria-label={track.favorite
 										? `Remove ${track.title} from favourites`

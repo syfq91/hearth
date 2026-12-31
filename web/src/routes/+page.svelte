@@ -172,16 +172,16 @@
 			</div>
 			<ul class="row" bind:this={readingRowEl}>
 				{#each home.continueReading.items as book (book.id)}
-					{@const title = bookCardTitle({
+					{const title = $derived(bookCardTitle({
 						title: book.title,
 						seriesName: book.series?.name
-					})}
-					{@const subtitle = bookCardSubtitle({
+					}))}
+					{const subtitle = $derived(bookCardSubtitle({
 						title: book.title,
 						seriesIndex: book.series?.index,
 						authorName: book.author?.name,
 						year: book.year
-					})}
+					}))}
 					<li>
 						<article class="book">
 							<div class="poster-wrap">

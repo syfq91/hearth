@@ -691,7 +691,7 @@
 				<ul class="tree" style:--depth={depth}>
 					{#each items as item (item.id)}
 						<li>
-							<div class="node" class:active={selectedId === item.id}>
+							<div class={["node", { "active": selectedId === item.id }]} >
 								{#if item.has_children}
 									<button
 										type="button"
@@ -780,7 +780,7 @@
 					<p>Select an item from the library browser to edit its metadata.</p>
 				</div>
 			{:else}
-				{@const viewHref = detailHref(snapshot)}
+				{const viewHref = $derived(detailHref(snapshot))}
 				<div class="editor-header">
 					<div class="editor-title-row">
 						<h2>{snapshot.title}</h2>
@@ -829,7 +829,7 @@
 								<option value="still">Still</option>
 								<option value="thumbnail">Thumbnail</option>
 							</select>
-							<label class="upload-btn" class:disabled={uploading}>
+							<label class={["upload-btn", { "disabled": uploading }]} >
 								<Upload size={14} />
 								<span>{uploading ? 'Uploading…' : 'Upload image'}</span>
 								<input

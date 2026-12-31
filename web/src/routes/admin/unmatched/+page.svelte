@@ -438,14 +438,4 @@
 	.muted {
 		color: var(--text-muted);
 	}
-
-	.ok {
-		color: var(--success);
-		font-size: 0.9rem;
-	}
-
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-	}
 </style>

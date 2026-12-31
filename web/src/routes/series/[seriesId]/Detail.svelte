@@ -173,15 +173,15 @@
 			{:else}
 				<ol class="episode-list">
 					{#each episodes as episode (episode.id)}
-						{@const watched = watchedOverrides[episode.id] ?? episode.watch_state?.watched ?? false}
+						{const watched = $derived(watchedOverrides[episode.id] ?? episode.watch_state?.watched ?? false)}
 						<li class="episode">
 							<div class="still poster-wrap">
 								<a class="still-link" href={`/episodes/${episode.id}`} aria-label={`Details for ${episode.title}`}>
 									<Poster image={episode.still} alt="" aspect="16 / 9" width={320} />
 									{#if episode.watch_state?.position_ms && !watched}
-										{@const pos = episode.watch_state.position_ms}
-										{@const dur = (episode.runtime_seconds ?? 0) * 1000}
-										{@const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0}
+										{const pos = $derived(episode.watch_state.position_ms)}
+										{const dur = $derived((episode.runtime_seconds ?? 0) * 1000)}
+										{const pct = $derived(dur > 0 ? Math.min(100, (pos / dur) * 100) : 0)}
 										{#if pct > 0}
 											<div class="progress" role="presentation">
 												<span style:width="{pct}%"></span>

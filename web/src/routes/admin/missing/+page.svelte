@@ -171,9 +171,4 @@
 	.muted {
 		color: var(--text-muted);
 	}
-
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-	}
 </style>

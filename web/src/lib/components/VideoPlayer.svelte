@@ -768,7 +768,7 @@
 		<div class="buffering-spinner" role="status" aria-label="Buffering"></div>
 	{/if}
 
-	<div class="video-container" class:has-jassub={subtitleManager?.isAss}>
+	<div class={["video-container", { "has-jassub": subtitleManager?.isAss }]} >
 		<!-- svelte-ignore a11y_media_has_caption -->
 		<video
 			bind:this={videoEl}
@@ -863,8 +863,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={audioTrackIndex === null}
-							class="menu-item"
-							class:selected={audioTrackIndex === null}
+							class={["menu-item", { "selected": audioTrackIndex === null }]}
+
 							onclick={() => selectAudioTrack('')}
 						>
 							Default audio
@@ -874,8 +874,8 @@
 								type="button"
 								role="menuitemradio"
 								aria-checked={audioTrackIndex === track.index}
-								class="menu-item"
-								class:selected={audioTrackIndex === track.index}
+								class={["menu-item", { "selected": audioTrackIndex === track.index }]}
+
 								onclick={() => selectAudioTrack(String(track.index))}
 							>
 								{track.title ?? track.language ?? 'Audio'} ({track.codec_name ?? '?'})
@@ -903,8 +903,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={subtitleChoice === ''}
-							class="menu-item"
-							class:selected={subtitleChoice === ''}
+							class={["menu-item", { "selected": subtitleChoice === '' }]}
+
 							onclick={() => selectSubtitle('')}
 						>
 							Subtitles off
@@ -914,8 +914,8 @@
 								type="button"
 								role="menuitemradio"
 								aria-checked={subtitleChoice === `ext:${track.id}`}
-								class="menu-item"
-								class:selected={subtitleChoice === `ext:${track.id}`}
+								class={["menu-item", { "selected": subtitleChoice === `ext:${track.id}` }]}
+
 								onclick={() => selectSubtitle(`ext:${track.id}`)}
 							>
 								{track.name || track.language || 'Subtitles'} ({track.format})
@@ -926,8 +926,8 @@
 								type="button"
 								role="menuitemradio"
 								aria-checked={subtitleChoice === `emb:${stream.index}`}
-								class="menu-item"
-								class:selected={subtitleChoice === `emb:${stream.index}`}
+								class={["menu-item", { "selected": subtitleChoice === `emb:${stream.index}` }]}
+
 								onclick={() => selectSubtitle(`emb:${stream.index}`)}
 							>
 								{stream.title ?? stream.language ?? 'Subtitle'} (embedded)
@@ -941,8 +941,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={quality === option.value}
-							class="menu-item"
-							class:selected={quality === option.value}
+							class={["menu-item", { "selected": quality === option.value }]}
+
 							onclick={() => selectQuality(option.value)}
 						>
 							<span>{option.label}</span>
@@ -956,8 +956,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={playbackRate === rate}
-							class="menu-item"
-							class:selected={playbackRate === rate}
+							class={["menu-item", { "selected": playbackRate === rate }]}
+
 							onclick={() => selectPlaybackRate(rate)}
 						>
 							{rate}x
@@ -969,8 +969,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={quality === option.value}
-							class="menu-item"
-							class:selected={quality === option.value}
+							class={["menu-item", { "selected": quality === option.value }]}
+
 							onclick={() => selectQuality(option.value)}
 						>
 							<span>{option.label}</span>
@@ -983,8 +983,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={aspectMode === option.value}
-							class="menu-item"
-							class:selected={aspectMode === option.value}
+							class={["menu-item", { "selected": aspectMode === option.value }]}
+
 							onclick={() => selectAspectMode(option.value)}
 						>
 							{option.label}
@@ -1022,8 +1022,8 @@
 							type="button"
 							role="menuitemcheckbox"
 							aria-checked={showModeBadge}
-							class="menu-item"
-							class:selected={showModeBadge}
+							class={["menu-item", { "selected": showModeBadge }]}
+
 							onclick={() => {
 								showModeBadge = !showModeBadge;
 								openMenu = null;
@@ -1036,8 +1036,8 @@
 						type="button"
 						role="menuitemcheckbox"
 						aria-checked={isPip}
-						class="menu-item"
-						class:selected={isPip}
+						class={["menu-item", { "selected": isPip }]}
+
 						onclick={() => {
 							openMenu = null;
 							togglePip();
@@ -1072,8 +1072,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={index === activeChapter}
-							class="menu-item"
-							class:selected={index === activeChapter}
+							class={["menu-item", { "selected": index === activeChapter }]}
+
 							onclick={() => seekChapter(index)}
 						>
 							<span>{marker.title ?? `Chapter ${index + 1}`}</span>
@@ -1087,8 +1087,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={playbackRate === rate}
-							class="menu-item"
-							class:selected={playbackRate === rate}
+							class={["menu-item", { "selected": playbackRate === rate }]}
+
 							onclick={() => selectPlaybackRate(rate)}
 						>
 							{rate}x
@@ -1100,8 +1100,8 @@
 							type="button"
 							role="menuitemradio"
 							aria-checked={aspectMode === option.value}
-							class="menu-item"
-							class:selected={aspectMode === option.value}
+							class={["menu-item", { "selected": aspectMode === option.value }]}
+
 							onclick={() => selectAspectMode(option.value)}
 						>
 							{option.label}
@@ -1115,8 +1115,8 @@
 		<div class="seek-row">
 			<span class="time-current" aria-live="off">{formatTime(displayedTime)}</span>
 			<div
-				class="seekbar-container"
-				class:scrubbing={isScrubbing}
+				class={["seekbar-container", { "scrubbing": isScrubbing }]}
+
 				bind:this={seekbarEl}
 				onclick={handleSeekbarClick}
 				onpointerdown={handleSeekbarPointerDown}
@@ -1290,8 +1290,8 @@
 					{#if chapterMarkers.length > 0}
 						<button
 							type="button"
-							class="icon-btn"
-							class:active={openMenu === 'chapter'}
+							class={["icon-btn", { "active": openMenu === 'chapter' }]}
+
 							onclick={() => toggleMenu('chapter')}
 							title="Chapters"
 							aria-label="Chapters"
@@ -1306,10 +1306,10 @@
 						{#if availableAudio.length > 1 || availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
 							<button
 								type="button"
-								class="icon-btn"
-								class:active={openMenu === 'tracks' ||
+								class={["icon-btn", { "active": openMenu === 'tracks' ||
 									audioTrackIndex !== null ||
-									subtitleChoice !== ''}
+									subtitleChoice !== '' }]}
+
 								onclick={() => toggleMenu('tracks')}
 								title="Audio & Subtitles"
 								aria-label="Audio and subtitles"
@@ -1328,8 +1328,8 @@
 						{#if availableAudio.length > 1}
 							<button
 								type="button"
-								class="icon-btn"
-								class:active={openMenu === 'audio' || audioTrackIndex !== null}
+								class={["icon-btn", { "active": openMenu === 'audio' || audioTrackIndex !== null }]}
+
 								onclick={() => toggleMenu('audio')}
 								title="Audio track"
 								aria-label="Select audio track"
@@ -1344,8 +1344,8 @@
 						{#if availableSubtitles.length > 0 || availableEmbeddedSubtitles.length > 0}
 							<button
 								type="button"
-								class="icon-btn"
-								class:active={openMenu === 'subtitle' || subtitleChoice !== ''}
+								class={["icon-btn", { "active": openMenu === 'subtitle' || subtitleChoice !== '' }]}
+
 								onclick={() => toggleMenu('subtitle')}
 								title="Subtitles"
 								aria-label="Select subtitle track"
@@ -1359,8 +1359,8 @@
 								<!-- Subtitle Sync Button -->
 								<button
 									type="button"
-									class="icon-btn"
-									class:active={showSubSync}
+									class={["icon-btn", { "active": showSubSync }]}
+
 									onclick={() => {
 										openMenu = null;
 										showSubSync = !showSubSync;
@@ -1378,8 +1378,8 @@
 					<!-- Playback speed / settings -->
 					<button
 						type="button"
-						class="icon-btn"
-						class:active={openMenu === 'speed' || playbackRate !== 1}
+						class={["icon-btn", { "active": openMenu === 'speed' || playbackRate !== 1 }]}
+
 						onclick={() => toggleMenu('speed')}
 						title="Playback speed"
 						aria-label="Playback speed"
@@ -1392,8 +1392,8 @@
 					<!-- Quality selector -->
 					<button
 						type="button"
-						class="icon-btn"
-						class:active={openMenu === 'quality' || quality !== 'auto'}
+						class={["icon-btn", { "active": openMenu === 'quality' || quality !== 'auto' }]}
+
 						onclick={() => toggleMenu('quality')}
 						title="Playback quality"
 						aria-label="Playback quality"
@@ -1407,8 +1407,8 @@
 					{#if info}
 						<button
 							type="button"
-							class="icon-btn"
-							class:active={showModeBadge}
+							class={["icon-btn", { "active": showModeBadge }]}
+
 							onclick={() => (showModeBadge = !showModeBadge)}
 							title="Stream Info / Transcode Status"
 							aria-label="Stream information"
@@ -1420,8 +1420,8 @@
 					<!-- Settings groups speed, quality, subtitle sync, PiP and info -->
 					<button
 						type="button"
-						class="icon-btn"
-						class:active={openMenu === 'settings'}
+						class={["icon-btn", { "active": openMenu === 'settings' }]}
+
 						onclick={() => toggleMenu('settings')}
 						title="Player settings"
 						aria-label="Player settings"

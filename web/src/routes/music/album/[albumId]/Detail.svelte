@@ -147,8 +147,8 @@
 			</button>
 			<button
 				type="button"
-				class="ghost icon"
-				class:active={favorite}
+				class={["ghost icon", { "active": favorite }]}
+
 				onclick={() => void toggleFavorite()}
 				disabled={favoritePending}
 				aria-label={favorite ? 'Remove album from favorites' : 'Add album to favorites'}
@@ -169,7 +169,7 @@
 		{/if}
 		<ol class="tracks">
 			{#each disc.tracks as track (track.id)}
-				<li class="track" class:current={player.track?.id === track.id}>
+				<li class={["track", { "current": player.track?.id === track.id }]} >
 					<span class="number">{track.track_number}</span>
 					<button type="button" class="name" onclick={() => play(track)}>
 						{track.title}

@@ -231,8 +231,8 @@
 	<div class="header-actions">
 		<button
 			type="button"
-			class="ghost toggle-btn"
-			class:active={autoRefresh}
+			class={["ghost toggle-btn", { "active": autoRefresh }]}
+
 			onclick={() => (autoRefresh = !autoRefresh)}
 			aria-pressed={autoRefresh}
 			title={autoRefresh ? 'Pause live updates' : 'Resume live updates (every 3s)'}
@@ -294,8 +294,8 @@
 			type="button"
 			role="tab"
 			aria-selected={selectedCategory === cat.id}
-			class="pill"
-			class:active={selectedCategory === cat.id}
+			class={["pill", { "active": selectedCategory === cat.id }]}
+
 			onclick={() => handleCategoryChange(cat.id)}
 		>
 			{#if cat.id === 'error' && errorCount > 0}
@@ -424,15 +424,11 @@
 	{:else}
 		<div class="log-table">
 			{#each logs as entry, index (index)}
-				{@const isExpanded = expandedIndices.has(index)}
-				{@const lvl = entry.level.toUpperCase()}
+				{const isExpanded = $derived(expandedIndices.has(index))}
+				{const lvl = $derived(entry.level.toUpperCase())}
 				<div
-					class="log-row"
-					class:expanded={isExpanded}
-					class:lvl-error={lvl === 'ERROR' || lvl === 'CRITICAL'}
-					class:lvl-warn={lvl === 'WARNING'}
-					class:lvl-info={lvl === 'INFO'}
-					class:lvl-debug={lvl === 'DEBUG'}
+					class={["log-row", { "expanded": isExpanded, "lvl-error": lvl === 'ERROR' || lvl === 'CRITICAL', "lvl-warn": lvl === 'WARNING', "lvl-info": lvl === 'INFO', "lvl-debug": lvl === 'DEBUG' }]}
+
 				>
 					<div class="log-row-header">
 						<button

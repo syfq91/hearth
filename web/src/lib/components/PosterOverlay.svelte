@@ -124,7 +124,7 @@
 	}
 </script>
 
-<div class="overlay" class:has-error={Boolean(actionError)}>
+<div class={["overlay", { "has-error": Boolean(actionError) }]} >
 	{#if actionError}
 		<p class="action-error" role="alert">{actionError}</p>
 	{/if}
