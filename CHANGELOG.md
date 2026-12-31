@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Hearth are documented in this file.
+All notable changes to Senjya are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -9,9 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-01
+
 ### Added
 - Dusk brand system (`senjya-design`) in the web client: dark (default) and light themes with `System / Dark / Light` selector under **Profile → Appearance** (`localStorage`), no-flash bootstrap in `app.html`, self-hosted Outfit (400/500/600) webfonts with SIL OFL 1.1 license, `Logo.svelte` lockups (header, login, setup), updated root-level favicons/PWA/social icons, placeholder/empty-state SVGs (including `avatar.svg` in the user menu, profile account card, and people search results), and dark-scoped dusk tokens on the subtitle appearance preview.
 - Dynamic `og:image` meta tag injection in `SpaStaticFiles` (`app/core/spa.py`) pointing to `{scheme}://{host}/social-preview.png` using validated `X-Forwarded-Proto`/`X-Forwarded-Host` (falling back to request `scheme`/`Host`).
+
+### Fixed
+- Resolved impeccable audit contrast, accessibility, theming, and touch-target issues across `FullPlayer`, `LyricsView`, `Shelf`, `VideoPlayer`, admin logs, and the book reader.
+- Typed ASGI request `headers` in `SpaStaticFiles._header_value` (`app/core/spa.py`) to satisfy strict `mypy` (`no-any-return`).
+- Returned cached transcode capabilities before acquiring `_cache_lock` in `probe_transcode_capabilities` (`app/services/transcode/capabilities.py`) so background `force_refresh` retries do not stall `playback-info` callers for the probe timeout.
+- Replaced full ORM loading (`select(MediaFile, MediaItem)`) in `stream_media_file` (`app/api/v1/stream.py`) with a 7-column projection and combined path validation, `stat`, and regular-file checks into one `asyncio.to_thread` call, eliminating 13 unused `selectin` SQL queries and 2 worker-thread hops per direct-play byte-range request.
+
+## [1.0.0] - 2026-12-31
+
+Renamed project from Hearth to Senjya and reset versioning to `1.0.0`.
+
+### Added
 - Optional `codec` and `container` fields on `TrackSummary` and `codec` on `TrackDetail` so clients can detect unsupported audio codecs before starting playback.
 - Filtering and pagination on `GET /api/v1/home/favorites` (`FavoritesShelf` with optional `library_id`, `offset`, and `cursor`, plus `total` and `next_cursor`), and optional `library_name` on `ItemSummary`.
 - Optional `HEARTH_BUILD` and `HEARTH_COMMIT` settings exposed on `/api/v1/health` (`build`) and `/api/v1/version` (`build`, `commit`).
@@ -37,9 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `scripts/verify.sh` to match CI's `pip-audit` ignore flag with temp-file cleanup, `scripts/e2e.sh` to discover Playwright specs dynamically, `docker/Dockerfile` to stop shipping developer `tools/`, `.dockerignore` to exclude local artifacts, and `.github/workflows/release.yml` to publish `latest` on releases with generated release notes.
 
 ### Fixed
-- Typed ASGI request `headers` in `SpaStaticFiles._header_value` (`app/core/spa.py`) to satisfy strict `mypy` (`no-any-return`).
-- Returned cached transcode capabilities before acquiring `_cache_lock` in `probe_transcode_capabilities` (`app/services/transcode/capabilities.py`) so background `force_refresh` retries do not stall `playback-info` callers for the probe timeout.
-- Replaced full ORM loading (`select(MediaFile, MediaItem)`) in `stream_media_file` (`app/api/v1/stream.py`) with a 7-column projection and combined path validation, `stat`, and regular-file checks into one `asyncio.to_thread` call, eliminating 13 unused `selectin` SQL queries and 2 worker-thread hops per direct-play byte-range request.
 - Scoped `BookSeries` to `library_id` (migration `0019_scope_book_series_by_library`) so series with identical names in separate book libraries (for example Manga and Novels) no longer merge into one series. Existing multi-library series are split per library during migration (keeping the original ID on the library with the most books), empty orphaned series are removed, and scanner/metadata lookups plus `GET /api/v1/book-series/{series_id}` access checks now enforce `library_id`.
 - Emitted `format: "int64"` on all `*_bytes` integer fields (including nullable `anyOf` variants) in the generated OpenAPI schema so typed clients do not truncate sizes past 2 GiB.
 - Detected book container formats (`pdf`, `cbr`, `epub`, `cbz`) from file magic bytes during scan and metadata reading, falling back to the file extension when unrecognized.
@@ -72,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dynamically imported `HlsAdapter` in `playback-controller.svelte.ts` so `hls.js` is only fetched when HLS playback starts (`/watch/[itemId]` route chunk reduced from 664.97 kB to 79.56 kB).
 - Offloaded synchronous `path_is_within_roots` and admin filesystem directory traversal calls to `asyncio.to_thread`.
 
-## [1.1.0] - 2026-12-27
+## [Hearth 1.1.0] - 2026-12-27
 
 ### Added
 - Live ongoing job progress on **Admin → Overview** (`/admin`): subscribes to `event: job` on `/api/v1/events`, displays running and pending jobs with progress bars, target library names, an active count badge, timestamps/attempt counts, and inline cancellation controls. Completed, failed, and cancelled jobs remain in a compact **Recent** list with inline error details.
@@ -285,7 +296,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Libraries scanned before attachment metadata was persisted no longer lose embedded fonts. Playback-info detects the older probe shape, re-probes the file header once, and stores the repaired `attachments` list.
 - MKV files are no longer treated as WebM for direct-play negotiation. ffprobe reports both containers as `matroska,webm`, so clients that only claim WebM support were handed `video/x-matroska` bytes; the playback decision now disambiguates them using the real file extension and remuxes MKV instead.
 
-## [1.0.0] - 2026-11-03
+## [Hearth 1.0.0] - 2026-11-03
 
 First production release of Hearth, a self-hosted personal media server for movies, TV shows, music, and books.
 
