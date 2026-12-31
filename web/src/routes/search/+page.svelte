@@ -165,7 +165,10 @@
 			<h2>People</h2>
 			<ul class="people">
 				{#each results.people as person (person.id)}
-					<li>{person.name}</li>
+					<li class="person-chip">
+						<img src="/placeholders/avatar.svg" alt="" width="28" height="28" aria-hidden="true" />
+						<span>{person.name}</span>
+					</li>
 				{/each}
 			</ul>
 		</section>
@@ -222,11 +225,25 @@
 	.people {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.25rem;
+		gap: 0.6rem 1.25rem;
 		list-style: none;
 		padding: 0;
 		margin: 0;
 		color: var(--text-muted);
+	}
+
+	.person-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.person-chip img {
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: var(--radius-full);
+		object-fit: cover;
+		flex-shrink: 0;
 	}
 
 	.banner {
