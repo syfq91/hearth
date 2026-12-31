@@ -296,6 +296,7 @@
             "$ref": "#/components/schemas/DiskUsage"
           },
           "memory_rss_bytes": {
+            "format": "int64",
             "title": "Memory Rss Bytes",
             "type": "integer"
           },
@@ -1415,6 +1416,7 @@
           "size_bytes": {
             "anyOf": [
               {
+                "format": "int64",
                 "type": "integer"
               },
               {
@@ -1701,9 +1703,42 @@
             "title": "Locator",
             "type": "string"
           },
+          "locator_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator Type"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
           "percentage": {
             "title": "Percentage",
             "type": "number"
+          },
+          "total_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Pages"
           },
           "updated_at": {
             "format": "date-time",
@@ -2380,14 +2415,17 @@
         "additionalProperties": false,
         "properties": {
           "free_bytes": {
+            "format": "int64",
             "title": "Free Bytes",
             "type": "integer"
           },
           "total_bytes": {
+            "format": "int64",
             "title": "Total Bytes",
             "type": "integer"
           },
           "used_bytes": {
+            "format": "int64",
             "title": "Used Bytes",
             "type": "integer"
           }
@@ -3345,6 +3383,44 @@
         "title": "FavoriteRequest",
         "type": "object"
       },
+      "FavoritesShelf": {
+        "description": "Paginated favorites list with optional library filtering.",
+        "properties": {
+          "has_more": {
+            "default": false,
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FavoritesShelf",
+        "type": "object"
+      },
       "FilesystemBrowseResponse": {
         "properties": {
           "current_path": {
@@ -3514,6 +3590,17 @@
       "HealthResponse": {
         "description": "Aggregate runtime health.\n\n``status`` is ``ok`` when the server can serve requests: ffmpeg is usable\nand the database is either ready or not yet initialized. VAAPI is optional\nand never degrades health; it is reported so operators can verify hardware\npassthrough.",
         "properties": {
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build"
+          },
           "database": {
             "$ref": "#/components/schemas/ComponentHealth"
           },
@@ -3777,6 +3864,17 @@
               }
             ],
             "title": "Library Id"
+          },
+          "library_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Name"
           },
           "match_state": {
             "title": "Match State",
@@ -4111,6 +4209,17 @@
               }
             ],
             "title": "Library Id"
+          },
+          "library_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Name"
           },
           "match_state": {
             "title": "Match State",
@@ -4908,6 +5017,7 @@
             "title": "Probe Error"
           },
           "size_bytes": {
+            "format": "int64",
             "title": "Size Bytes",
             "type": "integer"
           },
@@ -6081,6 +6191,7 @@
             "type": "string"
           },
           "size_bytes": {
+            "format": "int64",
             "title": "Size Bytes",
             "type": "integer"
           }
@@ -6885,6 +6996,17 @@
               }
             ],
             "title": "Language"
+          },
+          "language_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Code"
           },
           "level": {
             "anyOf": [
@@ -7745,6 +7867,17 @@
             ],
             "title": "Library Id"
           },
+          "library_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Name"
+          },
           "match_state": {
             "title": "Match State",
             "type": "string"
@@ -8171,6 +8304,17 @@
             ],
             "title": "Language"
           },
+          "language_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Code"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -8289,6 +8433,17 @@
               }
             ],
             "title": "Channels"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
           },
           "container": {
             "anyOf": [
@@ -8576,6 +8731,28 @@
               }
             ],
             "title": "Channels"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
+          },
+          "container": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container"
           },
           "disc_number": {
             "default": 1,
@@ -10321,6 +10498,28 @@
           "api_version": {
             "title": "Api Version",
             "type": "string"
+          },
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
           },
           "name": {
             "title": "Name",
@@ -14812,6 +15011,23 @@
         "parameters": [
           {
             "in": "query",
+            "name": "library_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 36,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Library Id"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -14821,6 +15037,34 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
           }
         ],
         "responses": {
@@ -14828,7 +15072,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeShelf"
+                  "$ref": "#/components/schemas/FavoritesShelf"
                 }
               }
             },
@@ -15975,7 +16219,7 @@
     },
     "/api/v1/libraries/{library_id}/items": {
       "get": {
-        "description": "List a library's items, sorted and filtered.\n\nSupports two pagination modes: keyset pagination via cursor (the\ndefault, used by infinite scroll) and numbered pagination via offset\n(used when a client needs page numbers and a total count). Offset is\nignored when a cursor is supplied.\n\nBook libraries keep their directory structure: the list covers one folder\nat a time, defaulting to the library root. ``folder`` is ignored for other\nlibrary types.",
+        "description": "List a library's items, sorted and filtered.\n\nSupports two pagination modes: keyset pagination via cursor (the\ndefault, used by infinite scroll) and numbered pagination via offset\n(used when a client needs page numbers and a total count). Offset is\nignored when a cursor is supplied.\n\nFor book libraries, passing ``folder`` scopes the result to that single\ndirectory (pass ``folder=`` or ``folder=.`` for root-only books); omitting\n``folder`` returns books across the entire library.",
         "operationId": "list_library_items_api_v1_libraries__library_id__items_get",
         "parameters": [
           {
@@ -16123,7 +16367,7 @@
             }
           },
           {
-            "description": "Book libraries only: a folder path from /folders (default: library root)",
+            "description": "Book libraries only: a folder path from /folders. When omitted, all books in the library are returned.",
             "in": "query",
             "name": "folder",
             "required": false,
@@ -16137,7 +16381,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Book libraries only: a folder path from /folders (default: library root)",
+              "description": "Book libraries only: a folder path from /folders. When omitted, all books in the library are returned.",
               "title": "Folder"
             }
           }

@@ -1819,9 +1819,9 @@ export interface paths {
          *     (used when a client needs page numbers and a total count). Offset is
          *     ignored when a cursor is supplied.
          *
-         *     Book libraries keep their directory structure: the list covers one folder
-         *     at a time, defaulting to the library root. ``folder`` is ignored for other
-         *     library types.
+         *     For book libraries, passing ``folder`` scopes the result to that single
+         *     directory (pass ``folder=`` or ``folder=.`` for root-only books); omitting
+         *     ``folder`` returns books across the entire library.
          */
         get: operations["list_library_items_api_v1_libraries__library_id__items_get"];
         put?: never;
@@ -3020,7 +3020,10 @@ export interface components {
             cpu_count: number;
             data_disk: components["schemas"]["DiskUsage"];
             media_disk: components["schemas"]["DiskUsage"];
-            /** Memory Rss Bytes */
+            /**
+             * Memory Rss Bytes
+             * Format: int64
+             */
             memory_rss_bytes: number;
             /** Os Platform */
             os_platform: string;
@@ -3445,8 +3448,14 @@ export interface components {
             device_name?: string | null;
             /** Locator */
             locator: string;
+            /** Locator Type */
+            locator_type?: string | null;
+            /** Page */
+            page?: number | null;
             /** Percentage */
             percentage: number;
+            /** Total Pages */
+            total_pages?: number | null;
             /**
              * Updated At
              * Format: date-time
@@ -3707,11 +3716,20 @@ export interface components {
         };
         /** DiskUsage */
         DiskUsage: {
-            /** Free Bytes */
+            /**
+             * Free Bytes
+             * Format: int64
+             */
             free_bytes: number;
-            /** Total Bytes */
+            /**
+             * Total Bytes
+             * Format: int64
+             */
             total_bytes: number;
-            /** Used Bytes */
+            /**
+             * Used Bytes
+             * Format: int64
+             */
             used_bytes: number;
         };
         /**
@@ -3981,6 +3999,26 @@ export interface components {
              */
             favorite: boolean;
         };
+        /**
+         * FavoritesShelf
+         * @description Paginated favorites list with optional library filtering.
+         */
+        FavoritesShelf: {
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["ItemSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
         /** FilesystemBrowseResponse */
         FilesystemBrowseResponse: {
             /** Current Path */
@@ -4061,6 +4099,8 @@ export interface components {
          *     passthrough.
          */
         HealthResponse: {
+            /** Build */
+            build?: string | null;
             database: components["schemas"]["ComponentHealth"];
             ffmpeg: components["schemas"]["FFmpegHealth"];
             /**
@@ -4163,6 +4203,8 @@ export interface components {
             images: components["schemas"]["ImageResponse"][];
             /** Library Id */
             library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
             /** Match State */
             match_state: string;
             /** Original Title */
@@ -4267,6 +4309,8 @@ export interface components {
             id: string;
             /** Library Id */
             library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
             /** Match State */
             match_state: string;
             /** Overview */
@@ -4525,7 +4569,10 @@ export interface components {
             missing: boolean;
             /** Probe Error */
             probe_error?: string | null;
-            /** Size Bytes */
+            /**
+             * Size Bytes
+             * Format: int64
+             */
             size_bytes: number;
             /**
              * Streams
@@ -4846,7 +4893,10 @@ export interface components {
             duration_seconds?: number | null;
             /** Id */
             id: string;
-            /** Size Bytes */
+            /**
+             * Size Bytes
+             * Format: int64
+             */
             size_bytes: number;
         };
         /**
@@ -5176,6 +5226,8 @@ export interface components {
             is_hdr: boolean;
             /** Language */
             language?: string | null;
+            /** Language Code */
+            language_code?: string | null;
             /** Level */
             level?: number | null;
             /** Mime Type */
@@ -5496,6 +5548,8 @@ export interface components {
             images: components["schemas"]["ImageResponse"][];
             /** Library Id */
             library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
             /** Match State */
             match_state: string;
             /** Network */
@@ -5679,6 +5733,8 @@ export interface components {
             id: string;
             /** Language */
             language?: string | null;
+            /** Language Code */
+            language_code?: string | null;
             /** Name */
             name: string;
             /** Url */
@@ -5714,6 +5770,8 @@ export interface components {
             bitrate?: number | null;
             /** Channels */
             channels?: number | null;
+            /** Codec */
+            codec?: string | null;
             /** Container */
             container?: string | null;
             /**
@@ -5790,6 +5848,10 @@ export interface components {
             bitrate?: number | null;
             /** Channels */
             channels?: number | null;
+            /** Codec */
+            codec?: string | null;
+            /** Container */
+            container?: string | null;
             /**
              * Disc Number
              * @default 1
@@ -6356,6 +6418,10 @@ export interface components {
         VersionResponse: {
             /** Api Version */
             api_version: string;
+            /** Build */
+            build?: string | null;
+            /** Commit */
+            commit?: string | null;
             /** Name */
             name: string;
             /** Python Version */
@@ -8799,7 +8865,10 @@ export interface operations {
     favorites_api_v1_home_favorites_get: {
         parameters: {
             query?: {
+                library_id?: string | null;
                 limit?: number;
+                offset?: number;
+                cursor?: string | null;
             };
             header?: never;
             path?: never;
@@ -8813,7 +8882,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HomeShelf"];
+                    "application/json": components["schemas"]["FavoritesShelf"];
                 };
             };
             /** @description Validation Error */
@@ -9465,7 +9534,7 @@ export interface operations {
                 genre?: string | null;
                 year?: number | null;
                 watched?: boolean | null;
-                /** @description Book libraries only: a folder path from /folders (default: library root) */
+                /** @description Book libraries only: a folder path from /folders. When omitted, all books in the library are returned. */
                 folder?: string | null;
             };
             header?: never;
