@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app import __version__ as SENJYA_VERSION
@@ -21,11 +22,47 @@ from app.core.plugins.manifest import (
     load_manifest,
 )
 from app.core.plugins.storage import (
+    get_secret_config_keys,
     load_all_plugins_state,
     save_plugin_state,
 )
 
 logger = logging.getLogger("senjya.plugins.manager")
+
+
+def _plugin_config_dict(plugin: BasePlugin[Any]) -> dict[str, Any]:
+    """Return the plugin's applied configuration as a plain dictionary."""
+    config = getattr(plugin, "config", None)
+    if config is not None and hasattr(config, "model_dump"):
+        dumped = config.model_dump()
+        if isinstance(dumped, dict):
+            return dumped
+    return {}
+
+
+def _format_plugin_exception(
+    exc: Exception,
+    *,
+    config: dict[str, Any] | None = None,
+    schema: dict[str, Any] | None = None,
+) -> str:
+    """Build a public-safe error summary without echoing secret config values."""
+    if isinstance(exc, ValidationError):
+        parts: list[str] = []
+        for error in exc.errors(include_url=False):
+            loc = ".".join(str(item) for item in error.get("loc", ()))
+            message = str(error.get("msg", "Invalid value"))
+            parts.append(f"{loc}: {message}" if loc else message)
+        summary = "; ".join(parts) or "Invalid configuration"
+    else:
+        summary = str(exc) or type(exc).__name__
+
+    if config:
+        for key in get_secret_config_keys(config, schema):
+            value = config.get(key)
+            if isinstance(value, str) and len(value) >= 4:
+                summary = summary.replace(value, "****")
+    return summary
 
 
 def _is_compatible(min_version: str, current_version: str = SENJYA_VERSION) -> bool:
@@ -141,12 +178,13 @@ class PluginManager:
             try:
                 plugin.apply_configuration(config)
             except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
+                error = _format_plugin_exception(exc, config=config, schema=manifest.config_schema)
                 logger.error(
                     "Plugin configuration error",
-                    extra={"plugin_id": plugin_id, "error": str(exc)},
+                    extra={"plugin_id": plugin_id, "error": error},
                 )
                 plugin.status = PluginStatus.FAILED
-                plugin.error_message = f"Configuration error: {exc}"
+                plugin.error_message = f"Configuration error: {error}"
                 continue
 
             # Check if required configuration is missing
@@ -169,12 +207,15 @@ class PluginManager:
                 try:
                     await plugin.initialize()
                 except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
+                    error = _format_plugin_exception(
+                        exc, config=config, schema=manifest.config_schema
+                    )
                     logger.error(
                         "Plugin initialization failed",
-                        extra={"plugin_id": plugin_id, "error": str(exc)},
+                        extra={"plugin_id": plugin_id, "error": error},
                     )
                     plugin.status = PluginStatus.FAILED
-                    plugin.error_message = f"Initialization failed: {exc}"
+                    plugin.error_message = f"Initialization failed: {error}"
 
         logger.info(
             "Plugins discovery complete",
@@ -273,11 +314,12 @@ class PluginManager:
 
             return instance
         except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
+            error = _format_plugin_exception(exc)
             logger.error(
                 "Error importing plugin",
-                extra={"plugin_id": manifest.id, "error": str(exc)},
+                extra={"plugin_id": manifest.id, "error": error},
             )
-            return _FailedPlugin(context, manifest, error=f"Import failed: {exc}")
+            return _FailedPlugin(context, manifest, error=f"Import failed: {error}")
 
     async def enable_plugin(self, plugin_id: str) -> BasePlugin[Any]:
         """Enable an inactive or disabled plugin."""
@@ -294,7 +336,12 @@ class PluginManager:
                 await plugin.initialize()
             except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                 plugin.status = PluginStatus.FAILED
-                plugin.error_message = f"Initialization failed: {exc}"
+                error = _format_plugin_exception(
+                    exc,
+                    config=_plugin_config_dict(plugin),
+                    schema=plugin.manifest.config_schema,
+                )
+                plugin.error_message = f"Initialization failed: {error}"
 
         return plugin
 
@@ -342,7 +389,10 @@ class PluginManager:
             plugin.apply_configuration(candidate_config)
         except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
             plugin.status = PluginStatus.FAILED
-            plugin.error_message = f"Configuration error: {exc}"
+            error = _format_plugin_exception(
+                exc, config=candidate_config, schema=plugin.manifest.config_schema
+            )
+            plugin.error_message = f"Configuration error: {error}"
             return plugin
 
         persisted = await save_plugin_state(self.sessionmaker, plugin_id, config=config)
@@ -376,7 +426,12 @@ class PluginManager:
                 await plugin.initialize()
             except Exception as exc:  # noqa: BLE001 - plugin isolation: one plugin must not fail loading or lifecycle for the others
                 plugin.status = PluginStatus.FAILED
-                plugin.error_message = f"Initialization failed: {exc}"
+                error = _format_plugin_exception(
+                    exc,
+                    config=_plugin_config_dict(plugin),
+                    schema=plugin.manifest.config_schema,
+                )
+                plugin.error_message = f"Initialization failed: {error}"
 
         return plugin
 

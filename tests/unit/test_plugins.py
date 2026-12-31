@@ -550,3 +550,56 @@ class StrictPlugin(BasePlugin[StrictConfig]):
     # Clearing required field transitions to CONFIG_REQUIRED
     await manager.configure_plugin("org.senjya.strict_cfg", {"api_key": ""})
     assert plugin.status == PluginStatus.CONFIG_REQUIRED
+
+
+async def test_plugin_errors_do_not_echo_secret_config_values(
+    tmp_path: Path,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    builtin_dir = tmp_path / "builtin"
+    builtin_dir.mkdir()
+    schema = {
+        "type": "object",
+        "properties": {"api_key": {"type": "string", "secret": True}},
+        "required": ["api_key"],
+    }
+    _create_sample_plugin(
+        builtin_dir,
+        "org.senjya.secret_cfg",
+        entrypoint="secret_cfg:SecretPlugin",
+        config_schema=schema,
+        code="""
+from app.core.plugins.base import BasePlugin
+from pydantic import BaseModel, Field
+
+class SecretConfig(BaseModel):
+    api_key: str = Field(default="", min_length=12)
+
+class SecretPlugin(BasePlugin[SecretConfig]):
+    async def initialize(self) -> None:
+        if self.config is not None:
+            raise RuntimeError(f"failed with {self.config.api_key}")
+
+    def apply_configuration(self, config: dict) -> None:
+        self.config = SecretConfig.model_validate(config)
+""",
+    )
+    settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
+    manager = PluginManager(settings, db_sessionmaker)
+    await manager.discover_and_load()
+
+    plugin = manager.get_plugin("org.senjya.secret_cfg")
+    assert plugin is not None
+    assert plugin.status == PluginStatus.CONFIG_REQUIRED
+
+    secret = "tiny-secret"
+    await manager.configure_plugin("org.senjya.secret_cfg", {"api_key": secret})
+    assert plugin.status == PluginStatus.FAILED
+    assert secret not in (plugin.error_message or "")
+    assert "Configuration error" in (plugin.error_message or "")
+
+    valid_secret = "valid-secret-value"
+    await manager.configure_plugin("org.senjya.secret_cfg", {"api_key": valid_secret})
+    assert plugin.status == PluginStatus.FAILED
+    assert valid_secret not in (plugin.error_message or "")
+    assert "Initialization failed" in (plugin.error_message or "")
