@@ -832,7 +832,7 @@ def _is_loaded(instance: object, attr: str) -> bool:
 # MediaItem declares every subtype relation lazy="selectin". Without an
 # override, a page of cards also loads movies, seasons, files and the whole
 # nested series/season/episode graph, none of which item_summary reads.
-_CARD_UNUSED = (
+_CARD_LAZY_RELATIONSHIPS = (
     lazyload(MediaItem.movie),
     lazyload(MediaItem.series),
     lazyload(MediaItem.season),
@@ -848,7 +848,7 @@ def card_load_options() -> tuple[Any, ...]:
     endpoints need their full relationship graph and must not use this.
     """
     nested_item = (
-        *_CARD_UNUSED,
+        *_CARD_LAZY_RELATIONSHIPS,
         lazyload(MediaItem.album),
         lazyload(MediaItem.book),
         lazyload(MediaItem.track),
@@ -869,7 +869,7 @@ def card_load_options() -> tuple[Any, ...]:
         selectinload(Album.artist).selectinload(Artist.item).options(*nested_item),
     )
     return (
-        *_CARD_UNUSED,
+        *_CARD_LAZY_RELATIONSHIPS,
         selectinload(MediaItem.images),
         selectinload(MediaItem.genres),
         selectinload(MediaItem.book).selectinload(Book.series),
