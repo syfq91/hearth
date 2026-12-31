@@ -471,7 +471,13 @@
 
 {#if user}
 	<section class="card" aria-labelledby="account-heading">
-		<h2 id="account-heading">Account</h2>
+		<div class="account-head">
+			<img class="account-avatar" src="/placeholders/avatar.svg" alt="" width="56" height="56" aria-hidden="true" />
+			<div>
+				<h2 id="account-heading">Account</h2>
+				<p class="hint">{user.username} · {user.role}</p>
+			</div>
+		</div>
 		<dl>
 			<div>
 				<dt>Username</dt>
@@ -808,6 +814,24 @@
 {/if}
 
 <style>
+	.account-head {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-bottom: 1rem;
+	}
+
+	.account-head h2 {
+		margin-bottom: 0.15rem;
+	}
+
+	.account-avatar {
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: var(--radius-full);
+		flex-shrink: 0;
+		object-fit: cover;
+	}
 	.card {
 		background: var(--surface);
 		border: 1px solid var(--border);
