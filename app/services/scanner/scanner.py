@@ -37,7 +37,7 @@ from app.db.models import (
     Track,
 )
 from app.services.images.pipeline import ImagePipeline
-from app.services.media.books import BookTagData, read_book_metadata
+from app.services.media.books import BookTagData, detect_book_format, read_book_metadata
 from app.services.media.genres import replace_item_genres
 from app.services.media.probe import ProbeResult, probe_media
 from app.services.media.tags import AudioTags, collect_genres, read_audio_tags
@@ -1365,7 +1365,7 @@ class LibraryScanner:
 
                 for candidate in new_files:
                     p = Path(candidate.path)
-                    container = p.suffix.lstrip(".").lower()
+                    container = await asyncio.to_thread(detect_book_format, p)
                     digest = hashes.get(candidate.path, "")
 
                     # 1. Read tags from book file

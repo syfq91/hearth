@@ -719,16 +719,53 @@ def read_cbr_metadata(path: Path) -> BookTagData:
     return BookTagData(title=path.stem)
 
 
+def detect_book_format(path: Path) -> str:
+    """Detect a book's container format from magic bytes, falling back to extension.
+
+    Inspects PDF (``%PDF``), RAR (``Rar!``), and ZIP signatures (distinguishing
+    EPUB via ``META-INF/container.xml`` from CBZ via image entries or
+    ``ComicInfo.xml``). Returns a lowercase extension string without a dot.
+    """
+    fallback = path.suffix.lstrip(".").lower()
+    try:
+        with path.open("rb") as fh:
+            header = fh.read(8)
+    except OSError:
+        return fallback
+
+    if header.startswith(b"%PDF"):
+        return "pdf"
+    if header.startswith(b"Rar!\x1a\x07"):
+        return "cbr"
+    if header.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
+        try:
+            with zipfile.ZipFile(path, "r") as zf:
+                names = zf.namelist()
+                lower_names = {n.lower() for n in names}
+                if "meta-inf/container.xml" in lower_names:
+                    return "epub"
+                if "comicinfo.xml" in lower_names or any(
+                    os.path.splitext(n)[1].lower() in _IMAGE_EXTENSIONS
+                    for n in names
+                    if not os.path.basename(n).startswith(".")
+                ):
+                    return "cbz"
+        except (zipfile.BadZipFile, OSError):
+            return fallback
+
+    return fallback
+
+
 def read_book_metadata(path: Path) -> BookTagData:
-    """Dispatch book metadata reading based on file format extension."""
-    suffix = path.suffix.lower()
-    if suffix == ".epub":
+    """Dispatch book metadata reading based on magic-byte format detection."""
+    fmt = detect_book_format(path)
+    if fmt == "epub":
         return read_epub_metadata(path)
-    elif suffix == ".cbz":
+    elif fmt == "cbz":
         return read_cbz_metadata(path)
-    elif suffix == ".cbr":
+    elif fmt == "cbr":
         return read_cbr_metadata(path)
-    elif suffix == ".pdf":
+    elif fmt == "pdf":
         return read_pdf_metadata(path)
     else:
         # MOBI, AZW3 or other download-only formats

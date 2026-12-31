@@ -256,6 +256,37 @@ def test_parse_comic_info_v21_tier1_and_tier2() -> None:
     assert bookmarks == [(2, "Cover"), (3, "Chapter 1")]
 
 
+def test_detect_book_format_magic_bytes(tmp_path: Path) -> None:
+    from app.services.media.books import detect_book_format
+
+    # PDF magic bytes override wrong extension
+    fake_pdf = tmp_path / "manual.cbz"
+    fake_pdf.write_bytes(b"%PDF-1.7\n...")
+    assert detect_book_format(fake_pdf) == "pdf"
+
+    # RAR magic bytes override wrong extension
+    fake_cbr = tmp_path / "issue.zip"
+    fake_cbr.write_bytes(b"Rar!\x1a\x07\x01\x00" + b"\x00" * 16)
+    assert detect_book_format(fake_cbr) == "cbr"
+
+    # ZIP with META-INF/container.xml is detected as epub even with .cbz extension
+    fake_epub = tmp_path / "novel.cbz"
+    with zipfile.ZipFile(fake_epub, "w") as zf:
+        zf.writestr("META-INF/container.xml", "<container/>")
+    assert detect_book_format(fake_epub) == "epub"
+
+    # ZIP with image entries is detected as cbz even with .epub extension
+    fake_cbz = tmp_path / "comic.epub"
+    with zipfile.ZipFile(fake_cbz, "w") as zf:
+        zf.writestr("001.jpg", b"\xff\xd8\xff")
+    assert detect_book_format(fake_cbz) == "cbz"
+
+    # Fallback to extension when header is unrecognized
+    mobi = tmp_path / "book.mobi"
+    mobi.write_bytes(b"unknown")
+    assert detect_book_format(mobi) == "mobi"
+
+
 def test_read_cbz_metadata_front_cover_and_deleted_pages(tmp_path: Path) -> None:
     import zipfile
 
