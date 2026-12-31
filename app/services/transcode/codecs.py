@@ -73,7 +73,7 @@ def _parse_hevc_level(level: int | float | str | None) -> int | None:
     try:
         if isinstance(level, str):
             s = level.strip().upper()
-            if s.startswith("L") or s.startswith("H"):
+            if s.startswith(("L", "H")):
                 s = s[1:]
             if "." in s:
                 return round(float(s) * 30)
@@ -222,7 +222,7 @@ def audio_codec_string(
         return "ec-3"
 
     # --- Opus ---
-    if c in ("opus",):
+    if c == "opus":
         return "Opus"
 
     return None
