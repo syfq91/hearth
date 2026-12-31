@@ -1174,7 +1174,7 @@
 
 	.subtitle {
 		margin: 0.2rem 0 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
@@ -1210,9 +1210,9 @@
 	.meta-form input,
 	.meta-form textarea,
 	.upload-row select {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.6rem;
 		font: inherit;
@@ -1242,7 +1242,7 @@
 	.search-wrap :global(.search-icon) {
 		position: absolute;
 		left: 0.55rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		pointer-events: none;
 	}
 
@@ -1255,7 +1255,7 @@
 	.load-more,
 	.revert-btn,
 	.tool-link {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
@@ -1290,7 +1290,7 @@
 	}
 
 	.node.active {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.expand-btn,
@@ -1306,7 +1306,7 @@
 	.expand-btn {
 		background: transparent;
 		border: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0;
 	}
@@ -1337,11 +1337,11 @@
 
 	.node-btn :global(.folder-icon) {
 		flex-shrink: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.node-year {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.78rem;
 	}
 
@@ -1350,7 +1350,7 @@
 		padding: 0 0.35rem;
 		border-radius: 999px;
 		border: 1px solid var(--border);
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.state-dot.unmatched {
@@ -1359,7 +1359,7 @@
 	}
 
 	.tree-muted {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		margin: 0.25rem 0;
 	}
@@ -1399,7 +1399,7 @@
 
 	.chip {
 		font-size: 0.75rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		padding: 0.05rem 0.5rem;
@@ -1418,7 +1418,7 @@
 
 	.files code {
 		font-size: 0.78rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}
 
@@ -1429,7 +1429,7 @@
 		padding: 0.8rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		margin-bottom: 1rem;
 	}
 
@@ -1455,7 +1455,7 @@
 		align-items: center;
 		justify-content: center;
 		font-size: 0.75rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		text-align: center;
 		padding: 0.25rem;
 	}
@@ -1482,7 +1482,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		background: var(--surface);
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.75rem;
 		font-size: 0.85rem;
@@ -1502,7 +1502,7 @@
 	}
 
 	.upload-btn:has(input:focus-visible) {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -1526,7 +1526,7 @@
 	legend {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0 0.35rem;
 	}
 
@@ -1547,7 +1547,7 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		font-size: 0.82rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.grid label.full {
@@ -1566,7 +1566,7 @@
 
 	.save-btn {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.5rem 1.1rem;
@@ -1584,11 +1584,11 @@
 	.empty {
 		padding: 2.5rem 1rem;
 		text-align: center;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.small {

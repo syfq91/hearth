@@ -386,7 +386,7 @@
 	.crumbs {
 		display: flex;
 		gap: 0.5rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
@@ -414,8 +414,8 @@
 	}
 
 	.filter-toggle:hover {
-		background: var(--surface-2);
-		border-color: var(--border-control);
+		background: var(--surface-raised);
+		border-color: var(--border-strong);
 	}
 
 	.filter-toggle.active {
@@ -439,13 +439,13 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.filters select,
 	.filters input {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.35rem 0.5rem;
 		min-width: 8rem;
@@ -457,7 +457,7 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.folder-crumbs {
@@ -465,7 +465,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.4rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin-bottom: 0.75rem;
 	}
@@ -533,12 +533,12 @@
 		width: 100%;
 		aspect-ratio: 2 / 3;
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.folder-badge {
@@ -569,7 +569,7 @@
 	}
 
 	.folder-count {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -597,6 +597,6 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

@@ -101,7 +101,7 @@
 	.page-btn {
 		min-width: 2.25rem;
 		padding: 0.4rem 0.6rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		cursor: pointer;
@@ -114,7 +114,7 @@
 	.page-btn.current {
 		background: var(--accent);
 		border-color: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 	}
 
@@ -124,13 +124,13 @@
 	}
 
 	.page-gap {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0 0.15rem;
 	}
 
 	.page-status {
 		text-align: center;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		margin: 0.5rem 0 0;
 	}

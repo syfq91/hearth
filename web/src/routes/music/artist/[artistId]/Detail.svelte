@@ -123,7 +123,7 @@
 
 	.crumbs {
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
@@ -137,12 +137,12 @@
 	}
 
 	.disambiguation {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 0.4rem;
 	}
 
 	.meta {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0 0 0.75rem;
 	}
@@ -192,7 +192,7 @@
 	}
 
 	.number {
-		color: var(--muted);
+		color: var(--text-muted);
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
@@ -215,7 +215,7 @@
 	}
 
 	.album {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -223,7 +223,7 @@
 	}
 
 	.duration {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
 	}
@@ -247,7 +247,7 @@
 	}
 
 	.album-year {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		margin: 0.15rem 0 0;
 	}

@@ -169,15 +169,15 @@
 
 	.search input {
 		flex: 1;
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.5rem 0.75rem;
 	}
 
 	.search button {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -215,7 +215,7 @@
 	}
 
 	.number {
-		color: var(--muted);
+		color: var(--text-muted);
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
@@ -239,7 +239,7 @@
 
 	.artist,
 	.album {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -247,13 +247,13 @@
 	}
 
 	.duration {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.error {

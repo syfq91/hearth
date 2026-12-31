@@ -155,7 +155,7 @@
 	}
 
 	.author {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		margin: 0;
 		overflow: hidden;
@@ -165,7 +165,7 @@
 
 	.progress {
 		height: 3px;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-radius: 2px;
 		overflow: hidden;
 	}
@@ -182,10 +182,10 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

@@ -109,7 +109,7 @@
 
 	.crumbs {
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
@@ -119,18 +119,18 @@
 	}
 
 	.author {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 0.25rem;
 	}
 
 	.series {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0 0 0.5rem;
 	}
 
 	.meta {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0 0 1rem;
 	}
@@ -142,7 +142,7 @@
 
 	.progress {
 		height: 5px;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-radius: 3px;
 		overflow: hidden;
 	}
@@ -154,7 +154,7 @@
 	}
 
 	.progress-label {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		margin: 0.35rem 0 0;
 	}
@@ -168,7 +168,7 @@
 
 	.read {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border-radius: var(--radius);
 		padding: 0.6rem 1.4rem;
@@ -185,7 +185,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (max-width: 720px) {

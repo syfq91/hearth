@@ -604,7 +604,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.8rem;
@@ -616,7 +616,7 @@
 
 	.ghost:hover:not(:disabled) {
 		background: var(--surface);
-		border-color: var(--border-control);
+		border-color: var(--border-strong);
 	}
 
 	.ghost:disabled {
@@ -654,7 +654,7 @@
 		border-radius: 999px;
 		padding: 0.35rem 0.85rem;
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		transition:
 			color 0.15s ease,
@@ -664,11 +664,11 @@
 
 	.pill:hover {
 		color: var(--text);
-		border-color: var(--muted);
+		border-color: var(--text-muted);
 	}
 
 	.pill.active {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--accent);
 		color: var(--text);
 		font-weight: 600;
@@ -716,14 +716,14 @@
 	.search-box :global(.search-icon) {
 		position: absolute;
 		left: 0.65rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		pointer-events: none;
 	}
 
 	.search-box input {
 		width: 100%;
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.35rem 1.8rem 0.35rem 2rem;
 		color: var(--text);
@@ -739,7 +739,7 @@
 		right: 0.5rem;
 		background: transparent;
 		border: none;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		display: flex;
 		align-items: center;
@@ -765,8 +765,8 @@
 	}
 
 	.select-label select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.3rem 0.55rem;
 		color: var(--text);
@@ -788,7 +788,7 @@
 		background: none;
 		border: none;
 		padding: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		font-size: 0.82rem;
 		text-decoration: underline;
@@ -864,7 +864,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 3rem 1.5rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		gap: 0.75rem;
 		text-align: center;
 	}
@@ -938,7 +938,7 @@
 	.expander {
 		display: inline-flex;
 		align-items: center;
-		color: var(--muted);
+		color: var(--text-muted);
 		width: 14px;
 		flex-shrink: 0;
 	}
@@ -947,7 +947,7 @@
 		display: inline-flex;
 		flex-direction: row;
 		gap: 0.35rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		flex-shrink: 0;
 		font-size: 0.76rem;
 		white-space: nowrap;
@@ -991,8 +991,8 @@
 	}
 
 	.level-chip.debug {
-		background: var(--surface-2);
-		color: var(--muted);
+		background: var(--surface-raised);
+		color: var(--text-muted);
 		border: 1px solid var(--border);
 	}
 
@@ -1002,9 +1002,9 @@
 
 	.source-tag {
 		display: inline-block;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--hairline);
-		color: var(--muted);
+		color: var(--text-muted);
 		border-radius: var(--radius-xs);
 		padding: 0.08rem 0.45rem;
 		font-size: 0.75rem;
@@ -1038,7 +1038,7 @@
 		background: color-mix(in srgb, var(--on-media) 6%, transparent);
 		padding: 0.05rem 0.35rem;
 		border-radius: 3px;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.status-2xx {
@@ -1068,7 +1068,7 @@
 	.icon-btn {
 		background: transparent;
 		border: none;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0.2rem;
 		border-radius: var(--radius-xs);
@@ -1110,7 +1110,7 @@
 	}
 
 	.detail-label {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.75rem;
 	}
 
@@ -1138,7 +1138,7 @@
 	}
 
 	.extra-heading {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
@@ -1183,7 +1183,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (max-width: 720px) {

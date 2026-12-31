@@ -351,7 +351,7 @@
 	.round-button.active {
 		background: var(--accent);
 		border-color: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 	}
 
 	.favorite-button.active {
@@ -402,18 +402,18 @@
 	}
 
 	.queue-menu button:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--accent);
 	}
 
 	.queue-menu button:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 1px;
 	}
 
 	.play-button:focus-visible,
 	.round-button:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 </style>

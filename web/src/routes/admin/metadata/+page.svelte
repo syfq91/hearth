@@ -9,6 +9,6 @@
 
 <style>
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

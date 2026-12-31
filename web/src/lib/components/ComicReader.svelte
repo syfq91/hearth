@@ -495,7 +495,7 @@
 	.percentage,
 	.counter {
 		flex: 1;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -515,7 +515,7 @@
 		min-width: 0;
 		max-width: 50%;
 		overflow: hidden;
-		color: var(--muted);
+		color: var(--text-muted);
 		text-align: center;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -528,7 +528,7 @@
 	}
 
 	.status {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 2rem;
 	}
 

@@ -79,7 +79,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0.5rem 0.9rem;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;

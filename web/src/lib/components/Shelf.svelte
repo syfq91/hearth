@@ -163,7 +163,7 @@
 		height: 1.85rem;
 		padding: 0;
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		color: var(--text);
 		cursor: pointer;
@@ -175,9 +175,9 @@
 	}
 
 	.scroll-btn:hover:not(:disabled) {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border-color: var(--border-control);
+		border-color: var(--border-strong);
 	}
 
 	.scroll-btn:disabled {
@@ -202,6 +202,6 @@
 	}
 
 	.empty {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

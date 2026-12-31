@@ -50,10 +50,10 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

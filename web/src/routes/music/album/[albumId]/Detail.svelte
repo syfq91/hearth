@@ -222,7 +222,7 @@
 
 	.crumbs {
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
@@ -232,19 +232,19 @@
 	}
 
 	.artist {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 0.5rem;
 	}
 
 	.meta {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0 0 1rem;
 	}
 
 	.play {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -269,7 +269,7 @@
 		min-width: 2.5rem;
 		height: 2.55rem;
 		padding: 0.6rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		color: inherit;
@@ -294,7 +294,7 @@
 
 	.disc h2 {
 		font-size: 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
@@ -324,7 +324,7 @@
 	}
 
 	.number {
-		color: var(--muted);
+		color: var(--text-muted);
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
@@ -347,7 +347,7 @@
 	}
 
 	.duration {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
 	}
@@ -366,18 +366,18 @@
 		background: transparent;
 		border: 1px solid transparent;
 		border-radius: var(--radius);
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 	}
 
 	.more:hover,
 	.more[aria-expanded='true'] {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--accent);
 	}
 
 	.more:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -414,12 +414,12 @@
 	}
 
 	.track-menu button:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--accent);
 	}
 
 	.track-menu button:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 1px;
 	}
 

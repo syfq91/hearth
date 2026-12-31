@@ -47,7 +47,7 @@
 
 	.play {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -71,7 +71,7 @@
 		min-width: 2.5rem;
 		height: 2.55rem;
 		padding: 0.6rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		color: inherit;

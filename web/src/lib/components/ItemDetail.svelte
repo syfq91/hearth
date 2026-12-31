@@ -383,7 +383,7 @@
 	}
 
 	.tagline {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-style: italic;
 		margin: 0 0 0.5rem;
 	}
@@ -393,7 +393,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.35rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 1rem;
 	}
 
@@ -429,7 +429,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border-radius: var(--radius);
 		padding: 0.6rem 1.6rem;
@@ -444,7 +444,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.6rem 1.1rem;
@@ -481,7 +481,7 @@
 	}
 
 	.media-row dt {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.media-row dd {
@@ -492,15 +492,15 @@
 
 	.media-row select {
 		width: min(28rem, 100%);
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.6rem;
 		cursor: pointer;
 	}
 
 	.genres {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
@@ -524,7 +524,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (max-width: 720px) {

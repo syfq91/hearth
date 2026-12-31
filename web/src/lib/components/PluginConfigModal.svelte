@@ -376,14 +376,14 @@
 
 	.plugin-desc {
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0.25rem 0 0;
 	}
 
 	.close-btn {
 		background: transparent;
 		border: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0.25rem;
 		border-radius: var(--radius-xs);
@@ -392,7 +392,7 @@
 
 	.close-btn:hover {
 		color: var(--text);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.modal-body {
@@ -407,7 +407,7 @@
 		justify-content: center;
 		gap: 0.5rem;
 		padding: 2.5rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.95rem;
 	}
 
@@ -441,7 +441,7 @@
 
 	.field-desc {
 		font-size: 0.82rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 0.25rem;
 	}
 
@@ -455,8 +455,8 @@
 		padding: 0.1rem 0.5rem;
 		border-radius: 999px;
 		border: 1px solid var(--border);
-		background: var(--surface-2);
-		color: var(--muted);
+		background: var(--surface-raised);
+		color: var(--text-muted);
 	}
 
 	.badge.configured {
@@ -483,8 +483,8 @@
 	input[type='password'],
 	input[type='number'],
 	select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.5rem 0.75rem;
 		color: var(--text);
@@ -519,7 +519,7 @@
 		right: 0.5rem;
 		background: transparent;
 		border: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0.25rem;
 		border-radius: var(--radius-xs);
@@ -569,7 +569,7 @@
 	}
 
 	.ghost-btn {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.45rem 1rem;
@@ -584,7 +584,7 @@
 
 	.primary-btn {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.45rem 1.2rem;

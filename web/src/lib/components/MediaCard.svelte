@@ -308,7 +308,7 @@
 		top: 0.4rem;
 		right: 0.4rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-size: 0.75rem;
 		font-weight: 700;
 		min-width: 1.35rem;
@@ -324,7 +324,7 @@
 
 	.checkmark-badge {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		width: 1.35rem;
 		height: 1.35rem;
 		padding: 0;
@@ -345,7 +345,7 @@
 	}
 
 	.text-link:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 		border-radius: 2px;
 	}
@@ -376,7 +376,7 @@
 
 	.subtitle {
 		font-size: 0.8rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;

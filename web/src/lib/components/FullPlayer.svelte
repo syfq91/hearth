@@ -430,7 +430,7 @@
 
 	.topbar-label {
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.topbar-spacer {
@@ -445,7 +445,7 @@
 		border: 1px solid transparent;
 		border-radius: var(--radius);
 		padding: 0.4rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 	}
 
@@ -460,7 +460,7 @@
 	}
 
 	.icon-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -488,7 +488,7 @@
 		align-items: center;
 		justify-content: center;
 		background: var(--surface);
-		color: var(--muted);
+		color: var(--text-muted);
 		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 	}
 
@@ -546,7 +546,7 @@
 	}
 
 	.sub {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 1.25rem;
 	}
 
@@ -558,7 +558,7 @@
 	}
 
 	.time {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
 		min-width: 3.5rem;
@@ -609,7 +609,7 @@
 
 	.seek:focus-visible,
 	.volume-slider:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 3px;
 	}
 
@@ -636,7 +636,7 @@
 		height: 3rem;
 		border-radius: 50%;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: none;
 		cursor: pointer;
 	}
@@ -646,7 +646,7 @@
 	}
 
 	.play-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 3px;
 	}
 
@@ -661,13 +661,13 @@
 		background: linear-gradient(
 			to right,
 			var(--accent) var(--volume-progress, 0%),
-			var(--surface-2) var(--volume-progress, 0%)
+			var(--surface-raised) var(--volume-progress, 0%)
 		);
 	}
 
 	.queue h2 {
 		font-size: 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 1rem 0 0.5rem;
 	}
 
@@ -695,7 +695,7 @@
 	}
 
 	.grip {
-		color: var(--muted);
+		color: var(--text-muted);
 		flex: 0 0 auto;
 	}
 
@@ -719,7 +719,7 @@
 	}
 
 	.track-main:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -732,8 +732,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--surface-2);
-		color: var(--muted);
+		background: var(--surface-raised);
+		color: var(--text-muted);
 	}
 
 	.thumb img {
@@ -755,7 +755,7 @@
 
 	.track-artist,
 	.track-duration {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		white-space: nowrap;
 	}

@@ -113,7 +113,7 @@
 
 <style>
 	.intro {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 1.25rem;
 	}
 
@@ -144,7 +144,7 @@
 	}
 
 	th {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-weight: 600;
 		white-space: nowrap;
 	}
@@ -156,7 +156,7 @@
 	.chip {
 		display: inline-block;
 		font-size: 0.75rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		padding: 0 0.5rem;
@@ -164,12 +164,12 @@
 
 	code {
 		font-size: 0.78rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.err {

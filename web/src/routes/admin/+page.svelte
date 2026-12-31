@@ -535,7 +535,7 @@
 	}
 
 	.page-subtitle {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0;
 	}
@@ -565,7 +565,7 @@
 	}
 
 	dt {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	dd {
@@ -589,7 +589,7 @@
 
 	.chip {
 		font-size: 0.75rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		padding: 0 0.5rem;
@@ -597,7 +597,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.settings-grid {
@@ -633,8 +633,8 @@
 	}
 
 	input {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.45rem 0.6rem;
 		color: var(--text);
@@ -642,8 +642,8 @@
 	}
 
 	select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.45rem 0.6rem;
 		color: var(--text);
@@ -662,7 +662,7 @@
 
 	button[type='submit'] {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -671,7 +671,7 @@
 	}
 
 	.ghost {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.85rem;
@@ -693,7 +693,7 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 1rem;
 	}
 
@@ -737,7 +737,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 0.5rem;
 	}
 
@@ -750,7 +750,7 @@
 	}
 
 	.job-card {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		padding: 0.75rem 0.9rem;
@@ -807,7 +807,7 @@
 	}
 
 	.job-progress-fill.is-pending {
-		background: var(--muted);
+		background: var(--text-muted);
 	}
 
 	.job-card-meta {

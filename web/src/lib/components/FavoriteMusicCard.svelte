@@ -126,7 +126,7 @@
 	}
 
 	.art:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -149,7 +149,7 @@
 	}
 
 	.text-link:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 		border-radius: 2px;
 	}
@@ -165,7 +165,7 @@
 
 	.subtitle {
 		font-size: 0.8rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;

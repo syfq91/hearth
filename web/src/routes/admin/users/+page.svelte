@@ -359,7 +359,7 @@
 	}
 
 	.page-subtitle {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0;
 	}
@@ -395,13 +395,13 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	input,
 	select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.45rem 0.6rem;
 		color: var(--text);
@@ -420,12 +420,12 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.75rem 1rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.libraries-fieldset legend {
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0 0.35rem;
 	}
 
@@ -442,7 +442,7 @@
 
 	button[type='submit'] {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -497,7 +497,7 @@
 
 	.chip {
 		font-size: 0.75rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		padding: 0.1rem 0.5rem;
@@ -529,7 +529,7 @@
 	}
 
 	.ghost {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.85rem;
@@ -556,6 +556,6 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

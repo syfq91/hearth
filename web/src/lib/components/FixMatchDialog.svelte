@@ -246,7 +246,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
@@ -259,7 +259,7 @@
 
 	.trigger:hover {
 		background: var(--surface);
-		border-color: var(--border-control);
+		border-color: var(--border-strong);
 	}
 
 	.trigger:focus-visible,
@@ -268,7 +268,7 @@
 	.apply:focus-visible,
 	.source-link:focus-visible,
 	.title-link:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -311,18 +311,18 @@
 		background: transparent;
 		border: 1px solid transparent;
 		border-radius: var(--radius);
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0.25rem;
 		cursor: pointer;
 	}
 
 	.icon-btn:hover {
 		color: var(--text);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.intro {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 0 0 0.9rem;
 	}
@@ -336,9 +336,9 @@
 
 	.search-form input,
 	.search-form select {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: inherit;
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.45rem 0.65rem;
 		font: inherit;
@@ -355,9 +355,9 @@
 	}
 
 	.search-btn {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.45rem 0.9rem;
 		font: inherit;
@@ -387,7 +387,7 @@
 		padding: 0.6rem 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.candidate-info {
@@ -418,7 +418,7 @@
 	}
 
 	.provider {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.78rem;
 		margin: 0.15rem 0 0;
 		font-family: ui-monospace, monospace;
@@ -426,7 +426,7 @@
 
 	.apply {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.45rem 0.85rem;
@@ -443,7 +443,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 

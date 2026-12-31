@@ -93,7 +93,7 @@
 
 <style>
 	.back {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		text-decoration: none;
 	}
@@ -103,12 +103,12 @@
 	}
 
 	.hint {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
 	.empty {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 2rem 0;
 	}
 
@@ -129,7 +129,7 @@
 	}
 
 	.group-count {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 	}
 
@@ -143,7 +143,7 @@
 	}
 
 	.activity {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		line-height: 1.35;
 		margin: 0.35rem 0 0;
@@ -151,7 +151,7 @@
 
 	button {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.55rem 1.2rem;

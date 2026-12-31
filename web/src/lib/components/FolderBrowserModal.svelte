@@ -224,7 +224,7 @@
 	.close-btn {
 		background: transparent;
 		border: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 1.1rem;
 		cursor: pointer;
 		padding: 0.2rem 0.4rem;
@@ -233,7 +233,7 @@
 
 	.close-btn:hover {
 		color: var(--text);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.nav-bar {
@@ -241,7 +241,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.6rem 1.25rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-bottom: 1px solid var(--border);
 	}
 
@@ -257,7 +257,7 @@
 	}
 
 	.nav-btn:hover:not(:disabled) {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.nav-btn:disabled {
@@ -297,7 +297,7 @@
 	}
 
 	.separator {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.list-container {
@@ -313,7 +313,7 @@
 		justify-content: center;
 		height: 100%;
 		padding: 2rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		gap: 0.75rem;
 	}
@@ -343,11 +343,11 @@
 	}
 
 	.folder-row:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.folder-row.selected {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--accent);
 	}
 
@@ -385,7 +385,7 @@
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0.2rem 0.5rem;
 		font-size: 0.75rem;
 		cursor: pointer;
@@ -419,7 +419,7 @@
 	.path-code {
 		font-family: ui-monospace, monospace;
 		font-size: 0.8rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		padding: 0.2rem 0.45rem;
 		border-radius: var(--radius-xs);
 		white-space: nowrap;
@@ -435,7 +435,7 @@
 	}
 
 	.ghost-btn {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.45rem 0.95rem;
@@ -450,7 +450,7 @@
 
 	.primary-btn {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.45rem 1.1rem;
@@ -465,7 +465,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (pointer: coarse) {

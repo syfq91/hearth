@@ -752,7 +752,7 @@
 		font-weight: 700;
 		letter-spacing: 0.05em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.popover-scroll {
@@ -778,12 +778,12 @@
 	}
 
 	.popover-item:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.popover-empty {
 		margin: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.settings-popover {
@@ -800,7 +800,7 @@
 
 	.setting-label {
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.segmented {
@@ -818,7 +818,7 @@
 		width: 2rem;
 		height: 1.9rem;
 		padding: 0;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: calc(var(--radius) * 0.6);
 		color: var(--text);
@@ -828,7 +828,7 @@
 	}
 
 	.step:hover:not(:disabled) {
-		border-color: var(--muted);
+		border-color: var(--text-muted);
 	}
 
 	.step:disabled {
@@ -846,10 +846,10 @@
 	.segment {
 		min-width: 2.4rem;
 		padding: 0.3rem 0.5rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: calc(var(--radius) * 0.6);
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		cursor: pointer;
 	}
@@ -890,7 +890,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 2rem;
 		text-align: center;
 	}
@@ -911,7 +911,7 @@
 	.bookmark-page {
 		flex-shrink: 0;
 		font-size: 0.78rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}
 </style>

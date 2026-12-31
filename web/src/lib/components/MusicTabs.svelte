@@ -30,7 +30,7 @@
 	}
 
 	.tabs a {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0.4rem 0.9rem;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;

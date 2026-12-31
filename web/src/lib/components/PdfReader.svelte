@@ -254,12 +254,12 @@
 	}
 
 	.counter {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.status {
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 2rem;
 	}
 

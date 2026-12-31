@@ -267,7 +267,7 @@
 	}
 
 	.intro {
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-bottom: 1.25rem;
 	}
 
@@ -295,7 +295,7 @@
 
 	.chip {
 		font-size: 0.75rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		padding: 0 0.5rem;
@@ -314,7 +314,7 @@
 
 	.files code {
 		font-size: 0.78rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}
 
@@ -328,9 +328,9 @@
 	.search-row select {
 		flex: 1;
 		min-width: 0;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: inherit;
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.35rem 0.6rem;
 	}
@@ -392,12 +392,12 @@
 
 	.source-link:focus-visible,
 	.title-link:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
 	.provider {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.78rem;
 		margin: 0;
 		font-family: ui-monospace, monospace;
@@ -405,7 +405,7 @@
 
 	.ghost,
 	.apply {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.35rem 0.85rem;
@@ -417,9 +417,9 @@
 	}
 
 	.apply {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		font-weight: 600;
 		white-space: nowrap;
 	}
@@ -436,7 +436,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.ok {

@@ -226,7 +226,7 @@
 	.close-btn {
 		background: transparent;
 		border: none;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0.25rem;
 		border-radius: var(--radius-xs);
@@ -238,7 +238,7 @@
 
 	.close-btn:hover {
 		color: var(--on-media);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	@media (pointer: coarse) {
@@ -301,7 +301,7 @@
 	.group-label {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--text-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 	}
@@ -327,7 +327,7 @@
 	}
 
 	.opt-btn:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--accent);
 		color: var(--on-media);
 	}
@@ -340,7 +340,7 @@
 	}
 
 	.opt-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 1px;
 	}
 
@@ -364,7 +364,7 @@
 		background: transparent;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.78rem;
 		padding: 0.35rem 0.65rem;
 		cursor: pointer;
@@ -372,6 +372,6 @@
 
 	.reset-btn:hover {
 		color: var(--on-media);
-		border-color: var(--muted);
+		border-color: var(--text-muted);
 	}
 </style>

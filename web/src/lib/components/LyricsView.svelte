@@ -137,7 +137,7 @@
 		border: 1px solid transparent;
 		border-radius: var(--radius);
 		padding: 0.4rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 	}
 
@@ -147,13 +147,13 @@
 	}
 
 	.icon-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
 	.label {
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--text-muted);
 		flex: 0 0 auto;
 	}
 
@@ -176,7 +176,7 @@
 	.lyric-line {
 		background: transparent;
 		border: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		font: inherit;
 		font-size: clamp(1.05rem, 2.4vw, 1.45rem);
 		line-height: 1.6;
@@ -197,7 +197,7 @@
 	}
 
 	.lyric-line:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -215,7 +215,7 @@
 
 	.empty {
 		text-align: center;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 3rem 0;
 	}
 </style>

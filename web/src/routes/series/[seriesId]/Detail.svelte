@@ -247,7 +247,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.35rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0 0 1rem;
 	}
 
@@ -268,7 +268,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border-radius: var(--radius);
 		padding: 0.6rem 1.6rem;
@@ -280,7 +280,7 @@
 	}
 
 	.genres {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
@@ -299,13 +299,13 @@
 		align-items: center;
 		gap: 0.5rem;
 		margin-bottom: 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
 	.season-picker select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.35rem 0.5rem;
 	}
@@ -356,7 +356,7 @@
 	}
 
 	.episode-meta {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		margin: 0 0 0.5rem;
 	}
@@ -371,7 +371,7 @@
 
 	.episode-overview {
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0;
 		max-width: 70ch;
 	}
@@ -382,11 +382,11 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (max-width: 720px) {

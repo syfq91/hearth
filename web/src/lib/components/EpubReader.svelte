@@ -426,7 +426,7 @@
 	}
 
 	.status {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.banner {
@@ -447,7 +447,7 @@
 	.percentage,
 	.counter {
 		flex: 1;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -467,7 +467,7 @@
 		min-width: 0;
 		max-width: 50%;
 		overflow: hidden;
-		color: var(--muted);
+		color: var(--text-muted);
 		white-space: nowrap;
 		text-overflow: ellipsis;
 		text-align: center;

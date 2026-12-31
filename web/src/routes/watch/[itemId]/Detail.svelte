@@ -185,7 +185,7 @@
 		font-size: 0.75rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.upnext h2 {
@@ -195,7 +195,7 @@
 
 	.label {
 		margin: 0.25rem 0 0;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
@@ -207,7 +207,7 @@
 
 	.play {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -216,7 +216,7 @@
 	}
 
 	.ghost {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.5rem 1.1rem;

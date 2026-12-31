@@ -141,7 +141,7 @@
 
 <style>
 	.session-card {
-		background: var(--surface-2, var(--surface));
+		background: var(--surface-raised, var(--surface));
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		overflow: hidden;
@@ -297,7 +297,7 @@
 
 	.transcode-stats {
 		font-size: 0.75rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.stop-btn {

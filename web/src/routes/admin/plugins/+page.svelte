@@ -332,7 +332,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		font-size: 0.8rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin-top: 0.2rem;
 	}
 
@@ -348,8 +348,8 @@
 		padding: 0.1rem 0.45rem;
 		border-radius: 999px;
 		border: 1px solid var(--border);
-		background: var(--surface-2);
-		color: var(--muted);
+		background: var(--surface-raised);
+		color: var(--text-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 		font-weight: 500;
@@ -371,9 +371,9 @@
 	}
 
 	.status-badge.disabled {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--border);
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.status-badge.config_required {
@@ -417,7 +417,7 @@
 	}
 
 	.caps-label {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.78rem;
 	}
 
@@ -431,12 +431,12 @@
 	}
 
 	.cap-chip {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		padding: 0.1rem 0.4rem;
 		font-size: 0.75rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.card-footer {
@@ -484,9 +484,9 @@
 	}
 
 	.action-btn.disable {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--border);
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.action-btn.disable:hover:not(:disabled) {
@@ -501,7 +501,7 @@
 	}
 
 	.ghost-btn {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.35rem 0.75rem;
@@ -519,7 +519,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	@media (max-width: 720px) {

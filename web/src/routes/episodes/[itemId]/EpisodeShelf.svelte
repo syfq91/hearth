@@ -261,9 +261,9 @@
 	}
 
 	.scroll-btn:hover:not(:disabled) {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border-color: var(--border-control);
+		border-color: var(--border-strong);
 	}
 
 	.scroll-btn:disabled {
@@ -322,7 +322,7 @@
 		top: 0.4rem;
 		right: 0.4rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		width: 1.35rem;
 		height: 1.35rem;
 		border-radius: var(--radius-full);
@@ -351,7 +351,7 @@
 		margin: 0;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -369,6 +369,6 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>
