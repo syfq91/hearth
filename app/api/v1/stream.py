@@ -1,6 +1,7 @@
 """Direct-play streaming with HTTP range support."""
 
 import asyncio
+import stat as stat_mod
 from collections.abc import AsyncIterator
 from email.utils import formatdate
 from pathlib import Path
@@ -234,6 +235,19 @@ async def stream_file_head(
     )
 
 
+def _validate_and_stat_media_file(path: Path, roots: list[str]) -> tuple[int, float] | None:
+    """Validate containment and stat the file in a single worker-thread call."""
+    if not path_is_within_roots(path, roots):
+        return None
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    if not stat_mod.S_ISREG(stat.st_mode):
+        return None
+    return stat.st_size, stat.st_mtime
+
+
 async def stream_media_file(
     file_id: str,
     method: str,
@@ -246,57 +260,67 @@ async def stream_media_file(
 ) -> Response:
     res = (
         await session.execute(
-            select(MediaFile, MediaItem)
+            select(
+                MediaFile.id,
+                MediaFile.item_id,
+                MediaFile.missing_since,
+                MediaFile.path,
+                MediaFile.partial_hash,
+                MediaItem.library_id,
+                MediaItem.content_rating,
+            )
             .outerjoin(MediaItem, MediaItem.id == MediaFile.item_id)
             .where(MediaFile.id == file_id)
         )
     ).first()
     if res is None:
         raise NotFoundError("Media file not found", code="file_not_found")
-    media_file, item = res
-    if media_file.missing_since is not None:
+    (
+        mf_id,
+        mf_item_id,
+        mf_missing_since,
+        mf_path,
+        mf_partial_hash,
+        item_library_id,
+        item_content_rating,
+    ) = res
+    if mf_missing_since is not None:
         raise NotFoundError("Media file not found", code="file_not_found")
-    if viewer.item_id is not None and viewer.item_id != media_file.item_id:
+    if viewer.item_id is not None and viewer.item_id != mf_item_id:
         is_episode_file = await session.scalar(
             select(func.count(Episode.item_id)).where(
                 Episode.item_id == viewer.item_id,
-                Episode.file_id == media_file.id,
+                Episode.file_id == mf_id,
             )
         )
         is_track_file = await session.scalar(
             select(func.count(Track.item_id)).where(
                 Track.item_id == viewer.item_id,
-                Track.file_id == media_file.id,
+                Track.file_id == mf_id,
             )
         )
         if not is_episode_file and not is_track_file:
             raise NotFoundError("Media file not found", code="file_not_found")
 
     if (
-        item is None
-        or not await user_can_access_library(session, viewer.user, item.library_id)
-        or not is_rating_permitted(item.content_rating, viewer.user.max_rating)
+        item_library_id is None
+        or not await user_can_access_library(session, viewer.user, item_library_id)
+        or not is_rating_permitted(item_content_rating, viewer.user.max_rating)
     ):
         raise NotFoundError("Media file not found", code="file_not_found")
 
     roots = list(
         await session.scalars(
-            select(LibraryPath.path).where(LibraryPath.library_id == item.library_id)
+            select(LibraryPath.path).where(LibraryPath.library_id == item_library_id)
         )
     )
-    path = Path(media_file.path)
-    if not await asyncio.to_thread(path_is_within_roots, path, roots):
+    path = Path(mf_path)
+    file_info = await asyncio.to_thread(_validate_and_stat_media_file, path, roots)
+    if file_info is None:
         raise NotFoundError("Media file not found", code="file_not_found")
-    try:
-        stat = await asyncio.to_thread(path.stat)
-    except OSError:
-        raise NotFoundError("Media file not found", code="file_not_found") from None
-    if not await asyncio.to_thread(path.is_file):
-        raise NotFoundError("Media file not found", code="file_not_found")
-
-    size = stat.st_size
-    etag = f'"{media_file.partial_hash or media_file.id}"'
-    last_modified = formatdate(stat.st_mtime, usegmt=True)
+    size, mtime = file_info
+    etag = f'"{mf_partial_hash or mf_id}"'
+    last_modified = formatdate(mtime, usegmt=True)
     headers = {
         "Accept-Ranges": "bytes",
         "ETag": etag,
