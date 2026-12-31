@@ -1,12 +1,16 @@
 """Home shelves: continue watching, continue reading, recently added and favorites."""
 
 import asyncio
+import base64
+import binascii
+import json
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
@@ -28,10 +32,12 @@ from app.core.deps import (
     require_library_access,
     restrict_to_accessible_libraries,
 )
+from app.core.errors import ValidationError
 from app.db.models import (
     Book,
     BookProgress,
     Episode,
+    Library,
     MediaItem,
     UserItemState,
 )
@@ -58,6 +64,13 @@ class HomeShelf(BaseModel):
 
     items: list[ItemSummary]
     has_more: bool = False
+
+
+class FavoritesShelf(HomeShelf):
+    """Paginated favorites list with optional library filtering."""
+
+    next_cursor: str | None = None
+    total: int = 0
 
 
 class BookShelf(BaseModel):
@@ -327,30 +340,106 @@ async def recently_added(
     )
 
 
+def _encode_favorites_cursor(updated_at: datetime, item_id: str) -> str:
+    payload = {"u": updated_at.isoformat(), "id": item_id}
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _decode_favorites_cursor(cursor: str) -> tuple[datetime, str]:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
+        updated_at = datetime.fromisoformat(str(payload["u"]))
+        item_id = payload["id"]
+    except (ValueError, KeyError, TypeError, UnicodeDecodeError, binascii.Error):
+        raise ValidationError("Invalid cursor", code="invalid_cursor") from None
+    if not isinstance(item_id, str) or not item_id:
+        raise ValidationError("Invalid cursor", code="invalid_cursor")
+    return updated_at, item_id
+
+
 @router.get("/home/favorites")
 async def favorites(
     user: RequireUser,
     session: SessionDep,
+    library_id: Annotated[str | None, Query(max_length=36)] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
-) -> HomeShelf:
+    offset: Annotated[int, Query(ge=0)] = 0,
+    cursor: Annotated[str | None, Query(max_length=512)] = None,
+) -> FavoritesShelf:
     """Return the current user's favorites, most recently changed first."""
+    if library_id is not None:
+        await require_library_access(library_id, user, session)
+
+    base_filters = [
+        UserItemState.user_id == user.id,
+        UserItemState.favorite.is_(True),
+        is_visible(),
+    ]
+    if library_id is not None:
+        base_filters.append(MediaItem.library_id == library_id)
+
+    count_query = (
+        select(func.count(MediaItem.id))
+        .join(UserItemState, UserItemState.item_id == MediaItem.id)
+        .where(*base_filters)
+    )
+    if library_id is None:
+        count_query = restrict_to_accessible_libraries(count_query, user)
+    total = int((await session.scalar(count_query)) or 0)
+
     query = (
         select(MediaItem, UserItemState)
         .join(UserItemState, UserItemState.item_id == MediaItem.id)
-        .where(
-            UserItemState.user_id == user.id,
-            UserItemState.favorite.is_(True),
-            is_visible(),
+        .where(*base_filters)
+    )
+    if library_id is None:
+        query = restrict_to_accessible_libraries(query, user)
+
+    if cursor is not None:
+        cursor_updated, cursor_id = _decode_favorites_cursor(cursor)
+        query = query.where(
+            or_(
+                UserItemState.updated_at < cursor_updated,
+                and_(
+                    UserItemState.updated_at == cursor_updated,
+                    MediaItem.id < cursor_id,
+                ),
+            )
         )
-        .order_by(UserItemState.updated_at.desc(), MediaItem.id.desc())
-        .options(*card_load_options())
+    elif offset > 0:
+        query = query.offset(offset)
+
+    query = query.order_by(UserItemState.updated_at.desc(), MediaItem.id.desc()).options(
+        *card_load_options()
     )
-    query = restrict_to_accessible_libraries(query, user)
     rows = (await session.execute(query.limit(limit + 1))).all()
-    return HomeShelf(
-        items=[item_summary(item, state) for item, state in rows[:limit]],
-        has_more=len(rows) > limit,
+    page_rows = rows[:limit]
+    has_more = len(rows) > limit
+
+    lib_ids = {item.library_id for item, _ in page_rows if item.library_id}
+    lib_names: dict[str, str] = {}
+    if lib_ids:
+        lib_rows = (
+            await session.execute(select(Library.id, Library.name).where(Library.id.in_(lib_ids)))
+        ).all()
+        lib_names = {lid: lname for lid, lname in lib_rows}
+
+    next_cursor: str | None = None
+    if has_more and page_rows and offset == 0:
+        last_item, last_state = page_rows[-1]
+        next_cursor = _encode_favorites_cursor(last_state.updated_at, last_item.id)
+
+    return FavoritesShelf(
+        items=[
+            item_summary(item, state, library_name=lib_names.get(item.library_id))
+            for item, state in page_rows
+        ],
+        has_more=has_more,
+        next_cursor=next_cursor,
+        total=total,
     )
 
 
-__all__ = ["BookShelf", "HomeOverview", "HomeShelf", "LibraryShelf", "router"]
+__all__ = ["BookShelf", "FavoritesShelf", "HomeOverview", "HomeShelf", "LibraryShelf", "router"]

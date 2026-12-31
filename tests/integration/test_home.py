@@ -742,3 +742,61 @@ async def test_home_shelves_require_authentication(api_client: httpx.AsyncClient
     for path in ("", "continue-watching", "continue-reading", "recently-added", "favorites"):
         response = await api_client.get(f"/api/v1/home/{path}".rstrip("/"))
         assert response.status_code == 401
+
+
+async def test_favorites_library_filter_name_and_pagination(
+    api_client: httpx.AsyncClient,
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    admin = await _setup(api_client)
+    lib_a = await _library(db_settings, db_sessionmaker, "Movies", library_type="movie")
+    lib_b = await _library(db_settings, db_sessionmaker, "Shows", library_type="tv")
+    alice = await _add_user(api_client, admin, "alice", [lib_a, lib_b])
+    alice_id = await _user_id(db_sessionmaker, "alice")
+
+    m1 = await _item(db_sessionmaker, lib_a, title="Movie 1")
+    m2 = await _item(db_sessionmaker, lib_a, title="Movie 2")
+    s1 = await _item(db_sessionmaker, lib_b, title="Show 1")
+
+    await _state(db_sessionmaker, alice_id, s1, favorite=True, updated_at=NOW - timedelta(hours=2))
+    await _state(db_sessionmaker, alice_id, m1, favorite=True, updated_at=NOW - timedelta(hours=1))
+    await _state(db_sessionmaker, alice_id, m2, favorite=True, updated_at=NOW)
+
+    # First page with cursor pagination
+    page1 = await api_client.get("/api/v1/home/favorites?limit=2", headers=_bearer(alice))
+    assert page1.status_code == 200, page1.text
+    body1 = page1.json()
+    assert body1["total"] == 3
+    assert body1["has_more"] is True
+    assert body1["next_cursor"] is not None
+    assert [it["title"] for it in body1["items"]] == ["Movie 2", "Movie 1"]
+    assert all(
+        it["library_name"] and it["library_name"].startswith("Movies") for it in body1["items"]
+    )
+
+    page2 = await api_client.get(
+        f"/api/v1/home/favorites?limit=2&cursor={body1['next_cursor']}",
+        headers=_bearer(alice),
+    )
+    assert page2.status_code == 200, page2.text
+    body2 = page2.json()
+    assert body2["has_more"] is False
+    assert [it["title"] for it in body2["items"]] == ["Show 1"]
+    assert body2["items"][0]["library_name"].startswith("Shows")
+
+    # Offset pagination
+    offset_page = await api_client.get(
+        "/api/v1/home/favorites?limit=1&offset=1", headers=_bearer(alice)
+    )
+    assert offset_page.status_code == 200
+    assert [it["title"] for it in offset_page.json()["items"]] == ["Movie 1"]
+    assert offset_page.json()["next_cursor"] is None
+
+    # Library filtering
+    filtered = await api_client.get(
+        f"/api/v1/home/favorites?library_id={lib_b}", headers=_bearer(alice)
+    )
+    assert filtered.status_code == 200
+    assert filtered.json()["total"] == 1
+    assert [it["title"] for it in filtered.json()["items"]] == ["Show 1"]
