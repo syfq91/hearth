@@ -1,138 +1,58 @@
----
-name: Senjya
-description: Your media, your server.
-colors:
-  obsidian: "#0e1116"
-  charcoal: "#161b22"
-  slate-highlight: "#1f2630"
-  steel-border: "#2b3441"
-  silver: "#e6edf3"
-  slate-muted: "#9aa7b4"
-  ember: "#ff8a3d"
-  ember-contrast: "#1a1205"
-  sky-focus: "#7cc4ff"
-  amber-rating: "#eab308"
-  amber-warning: "#e6a23c"
-  coral-danger: "#ff6b6b"
-  green-watched: "#15803d"
-typography:
-  display:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "1.8rem"
-    fontWeight: 700
-    lineHeight: 1.25
-  headline:
-    fontSize: "1.1rem"
-    fontWeight: 600
-    lineHeight: 1.25
-  title:
-    fontSize: "0.95rem"
-    fontWeight: 600
-    lineHeight: 1.3
-  body:
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  subtitle:
-    fontSize: "0.85rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.2
-  mono:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 400
-    lineHeight: 1.4
-rounded:
-  xs: "4px"
-  sm: "6px"
-  md: "10px"
-  full: "999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "20px"
-  xl: "32px"
-  gap: "16px"
-components:
-  button-primary:
-    backgroundColor: "{colors.ember}"
-    textColor: "{colors.ember-contrast}"
-    rounded: "{rounded.md}"
-    padding: "0.6rem 1.6rem"
-  button-ghost:
-    backgroundColor: "{colors.slate-highlight}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.md}"
-    padding: "0.6rem 1.1rem"
-  button-ghost-icon:
-    backgroundColor: "{colors.slate-highlight}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.md}"
-    padding: "0.6rem"
-    size: "2.5rem"
-  chip:
-    backgroundColor: "{colors.slate-highlight}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.full}"
-    padding: "0 0.5rem"
-  input:
-    backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.md}"
-    padding: "0.55rem 0.7rem"
-  input-dense:
-    backgroundColor: "{colors.slate-highlight}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.sm}"
-    padding: "0.45rem 0.6rem"
-  nav-link:
-    textColor: "{colors.slate-muted}"
-    rounded: "{rounded.md}"
-    padding: "0.25rem 0.35rem"
-  surface-card:
-    backgroundColor: "{colors.charcoal}"
-    textColor: "{colors.silver}"
-    rounded: "{rounded.md}"
-    padding: "1.5rem"
-  media-card:
-    rounded: "{rounded.md}"
----
+# Senjya design system
 
-# Design System: Senjya
+Senjya comes from *senja*, Malay for dusk. The look is a sunset: indigo sky, a warm sun and a calm horizon. Dark is the default theme because media is mostly watched in the dark.
 
-<!-- impeccable:design-map -->
-Name: Senjya
-Colors: primary: ember #ff8a3d; secondary: sky-focus #7cc4ff; tertiary: amber-rating #eab308; neutral: obsidian #0e1116; on-primary: ember-contrast #1a1205; warning: amber-warning #e6a23c (+7 more in the sidecar)
-Fonts: system-ui (display); ui-monospace (mono)
-Type sizes: display 1.8rem, headline 1.1rem, title 0.95rem, body 1rem, subtitle 0.85rem, label 0.75rem, mono 0.8125rem
-Spacing: xs 4px, sm 8px, md 16px, lg 20px, xl 32px, gap 16px
-Radius: xs 4px, sm 6px, md 10px, full 999px
-North Star: "The Senjya Room"
-Rules:
-- The Poster Is the Light Rule. Surfaces stay inside #0e1116 to #1f2630.
-- The One Ember Rule. Ember marks one primary action per view, plus progress fills and the wordmark.
-- The Border-Not-Shadow Rule. A static container gets a 1px `#2b3441` border.
-Don't:
-- Don't introduce a light theme, white panels, or `color-scheme: light`; the system is dark-only.
-- Don't put two ember-filled buttons in one view, or use ember for body text and large fills.
-- Don't use sky focus blue as a decorative accent, link color, or fill.
-- Don't add shadows to inline content or cards at rest; use the steel border and tonal ramp.
-- Don't fill a destructive action with solid red; coral text on a tinted hover is the established pattern.
-- Don't introduce webfonts or a second display family; the system stack is the brand voice.
-- Don't reintroduce a 10-foot/TV mode or spatial-navigation layer (ADR 078).
-Do:
-- Do keep every surface within #0e1116 to #1f2630 and let artwork supply the color.
-- Do use `var(--radius)` (10px) for cards, buttons, inputs, and posters so a token change moves the whole system.
-- Do give interactive elements the 3px `#7cc4ff` focus ring at 2px offset by default, and keep focus visible inside auto-hiding chrome.
-- Do size in `rem` so the layout scales with the root font size.
-- Do keep card titles and metadata on one ellipsized line; shelf rhythm depends on uniform card heights.
-- Do express hover as `brightness(1.05–1.08)` or a step down the neutral ramp, never as a new hue.
-- Do respect `prefers-reduced-motion` by clamping animations to 0.01ms and limiting transitions to subtle opacity/color cues (120ms).
-Components (9): Primary Button, Ghost Button, Icon Button, Media Card, Input, Dense Input, Chip, Navigation Link, Surface Card
-Map: docs/design/design-system.md
-Full: .impeccable/design-full.md (read a section when you need its detail)
+## Colour tokens
+
+Components use these tokens only, never raw hex values.
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--bg` | `#140F2A` | `#FFF4E6` | Page background |
+| `--surface` | `#1E1740` | `#FFFFFF` | Cards, sidebar, menus |
+| `--surface-raised` | `#2A2155` | `#FFE8CC` | Hover, selected row |
+| `--border` | `#3A2F6B` | `#E8D5BC` | Decorative dividers |
+| `--border-strong` | `#756AAE` | `#93806A` | Input and control outlines |
+| `--text` | `#FFF1E0` | `#2E1F66` | Main text |
+| `--text-muted` | `#BDB3D9` | `#655A86` | Metadata, captions |
+| `--accent` | `#FF8A65` | `#B8353F` | Primary buttons, links, progress |
+| `--on-accent` | `#140F2A` | `#FFFFFF` | Text on accent |
+| `--focus` | `#FFD166` | `#2E1F66` | Focus ring |
+| `--success` | `#6FD6A8` | `#17694A` | Online, done |
+| `--warning` | `#FFD166` | `#805300` | Transcoding, attention |
+| `--danger` | `#FF7A8A` | `#A51D3A` | Errors, delete |
+
+Brand-only colours (logo and artwork): sky `#2E1F66` to `#8A2F6B`, sun `#FFD166` to `#FF5A5F`.
+
+Theme setting: **System / Dark / Light**, default System (stored in `localStorage` under `senjya:theme`). `data-theme` is set on `<html>` before first paint in `web/src/app.html` to avoid a flash; falls back to dark.
+
+## Typography
+
+- Family: `Outfit, system-ui, sans-serif`. Self-hosted Latin `.woff2` files live in `web/static/fonts/` with SIL OFL 1.1 `LICENSE`.
+- Weights: 400 body, 500 labels, 600 headings and wordmark.
+- Scale (rem): 0.75, 0.875, 1, 1.25, 1.5, 2. Line height 1.5 for body, 1.2 for headings.
+
+## Spacing and shape
+
+- Spacing: 4, 8, 12, 16, 24, 32, 48 px.
+- Radius: 8 px controls (`--radius-sm`), 12 px cards (`--radius`), 20 px dialogs (`--radius-lg`), full for pills (`--radius-full`).
+- Touch targets: at least 44 px on coarse pointers.
+
+## Components
+
+- **Primary button:** `--accent` fill, `--on-accent` text. One per view.
+- **Secondary button:** transparent, `--border-strong` outline, `--text`.
+- **Media card:** 2:3 poster (16:9 for episodes), title below, muted metadata, 4 px accent progress bar.
+- **Navigation:** topbar on desktop, responsive compact nav on phones. Active item uses `--surface-raised` plus an accent indicator.
+- **Player:** always dark (`data-theme-scope="dark"`), in both themes. Controls sit on a dark scrim.
+- **Focus:** 2 px `--focus` outline with 2 px offset. Never remove it.
+- **Motion:** 150 to 200 ms ease-out; respect `prefers-reduced-motion`.
+
+## Logo
+
+Implemented in `web/src/lib/components/Logo.svelte` (variants: `mark`, `horizontal`, `stacked`). The mark is identical in both themes.
+
+- **Wordmark:** lowercase `senjya`, Outfit 600, letter spacing -0.01em, colour `--text`.
+- **Horizontal** (headers): mark, then wordmark. Gap 0.24 × mark height; font size 0.72 × mark height.
+- **Stacked** (login, setup): mark above wordmark. Gap 0.15 × mark height; font size 0.36 × mark height.
+- Keep clear space of a quarter of the mark's width. Do not recolour, stretch or add shadows.

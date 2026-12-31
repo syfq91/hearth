@@ -106,6 +106,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 079: Configurable Album Genre Source](#adr-079-configurable-album-genre-source)
 - [ADR 084: Client Token Storage in localStorage](#adr-084-client-token-storage-in-localstorage)
 - [ADR 085: Optional Session-Only Token Storage](#adr-085-optional-session-only-token-storage)
+- [ADR 087: Adopt Dusk Brand System, Self-Hosted Outfit Font, and Light Theme](#adr-087-adopt-dusk-brand-system-self-hosted-outfit-font-and-light-theme)
 
 ## Current constraints
 
@@ -1377,3 +1378,19 @@ Check these before proposing a change in the affected area.
   - Move everything under `/config` and rely on backup exclusions: rejected
     because `senjya backup` archives only the database, and folder-level
     backups still include the large caches.
+
+## ADR 087: Adopt Dusk Brand System, Self-Hosted Outfit Font, and Light Theme
+
+- **Date:** 2026-12-31
+- **Status:** Accepted
+- **Context:** The Senjya brand pack (`senjya-design`) defines a cohesive visual identity inspired by dusk (*senja*): an indigo/warm sunset palette in both dark (default) and light themes, self-hosted Outfit Latin webfonts (SIL OFL 1.1), a custom logo mark and lockups, PWA/favicon assets, and placeholder/empty-state SVGs. This superseded the earlier obsidian/ember dark-only, system-font guidelines in `DESIGN.md`.
+- **Decision:**
+  - Replace the web design tokens in `web/src/app.css` with the `senjya-design` dark (`:root`, `:root[data-theme='dark']`) and light (`:root[data-theme='light']`) tokens, and rename legacy token names repo-wide (`--surface-2` → `--surface-raised`, `--muted` → `--text-muted`, `--border-control` → `--border-strong`, `--accent-contrast` → `--on-accent`, `--focus-ring` → `--focus`).
+  - Keep video playback dark in both themes via `[data-theme-scope='dark']` on `VideoPlayer`.
+  - Store the `System / Dark / Light` preference in `localStorage` (`senjya:theme`) with a blocking inline script in `web/src/app.html` to prevent flash of wrong theme, exposed under Profile → Appearance.
+  - Self-host Outfit 400/500/600 Latin `.woff2` files and their SIL OFL 1.1 `LICENSE` under `web/static/fonts/` so the app remains completely offline-capable.
+  - Move icons to `web/static/` root matching the brand pack `manifest.webmanifest`, add `Logo.svelte` to the header, login, and setup screens, and wire placeholder/state SVGs into posters, book covers, empty libraries, empty search results, and error views.
+- **Alternatives Considered:**
+  - Keep legacy CSS token aliases: rejected to avoid carrying a second naming layer (consistent with ADR 068).
+  - Persist theme preference in the database: deferred; browser-local `localStorage` requires no migration or API change and matches per-device display expectations.
+  - Keep system fonts only: rejected so the wordmark and UI match the brand pack consistently across platforms.
