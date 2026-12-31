@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import io
+import json
 import logging
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -102,6 +104,62 @@ class BookProgressResponse(BaseModel):
     device_name: str | None = None
     completed: bool
     updated_at: datetime
+    # Derived normalized position metadata parsed from ``locator`` so web and
+    # mobile clients can resume without understanding each other's formats.
+    locator_type: str | None = None
+    page: int | None = None
+    total_pages: int | None = None
+
+
+_PAGE_LOCATOR_RE = re.compile(r"^page:(\d+)$")
+
+
+def _book_progress_response(prog: BookProgress) -> BookProgressResponse:
+    locator = prog.locator or ""
+    locator_type: str | None = None
+    page: int | None = None
+    total_pages: int | None = None
+
+    match = _PAGE_LOCATOR_RE.match(locator.strip())
+    if match:
+        locator_type = "page"
+        page = int(match.group(1))
+    elif locator.startswith("epubcfi("):
+        locator_type = "epubcfi"
+    elif locator.startswith("{"):
+        try:
+            parsed = json.loads(locator)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, dict):
+            if "locations" in parsed and isinstance(parsed["locations"], dict):
+                locator_type = "readium"
+                pos = parsed["locations"].get("position")
+                if isinstance(pos, int) and pos > 0:
+                    page = pos
+                total_pos = parsed["locations"].get("totalPositions")
+                if isinstance(total_pos, int) and total_pos > 0:
+                    total_pages = total_pos
+            else:
+                locator_type = "json"
+                raw_page = parsed.get("page")
+                if isinstance(raw_page, int) and raw_page > 0:
+                    page = raw_page
+                raw_total = parsed.get("total_pages") or parsed.get("totalPages")
+                if isinstance(raw_total, int) and raw_total > 0:
+                    total_pages = raw_total
+
+    return BookProgressResponse(
+        book_id=prog.book_id,
+        locator=prog.locator,
+        percentage=prog.percentage,
+        device_name=prog.device_name,
+        completed=prog.completed,
+        updated_at=prog.updated_at,
+        locator_type=locator_type,
+        page=page,
+        total_pages=total_pages,
+    )
 
 
 class BookProgressRequest(BaseModel):
@@ -246,18 +304,7 @@ def _to_book_list_item(
         else None
     )
     formats = sorted({f.container for f in item.files if f.container and f.missing_since is None})
-    prog_resp = (
-        BookProgressResponse(
-            book_id=progress.book_id,
-            locator=progress.locator,
-            percentage=progress.percentage,
-            device_name=progress.device_name,
-            completed=progress.completed,
-            updated_at=progress.updated_at,
-        )
-        if progress
-        else None
-    )
+    prog_resp = _book_progress_response(progress) if progress else None
     watch_state = watch_state_response(state)
     # Reading progress is the source of truth for a book's completed flag; keep
     # the generic watch state aligned for books that have no UserItemState row.
@@ -505,18 +552,7 @@ async def get_book_detail(
     ]
 
     progress = await session.get(BookProgress, (user.id, item.id))
-    prog_resp = (
-        BookProgressResponse(
-            book_id=progress.book_id,
-            locator=progress.locator,
-            percentage=progress.percentage,
-            device_name=progress.device_name,
-            completed=progress.completed,
-            updated_at=progress.updated_at,
-        )
-        if progress
-        else None
-    )
+    prog_resp = _book_progress_response(progress) if progress else None
 
     double_pages, raw_bookmarks = resolve_comic_page_annotations(book.comic_pages if book else None)
     comic_bookmarks = [
@@ -749,14 +785,7 @@ async def get_reading_progress(
     if prog is None:
         raise NotFoundError("Reading progress not found", code="progress_not_found")
 
-    return BookProgressResponse(
-        book_id=prog.book_id,
-        locator=prog.locator,
-        percentage=prog.percentage,
-        device_name=prog.device_name,
-        completed=prog.completed,
-        updated_at=prog.updated_at,
-    )
+    return _book_progress_response(prog)
 
 
 @router.put("/books/{book_id}/progress", response_model=BookProgressResponse)
@@ -813,14 +842,7 @@ async def record_reading_progress(
         user_state.last_played_at = now
 
     await session.commit()
-    return BookProgressResponse(
-        book_id=prog.book_id,
-        locator=prog.locator,
-        percentage=prog.percentage,
-        device_name=prog.device_name,
-        completed=prog.completed,
-        updated_at=prog.updated_at,
-    )
+    return _book_progress_response(prog)
 
 
 # ------------------------------------------------------------- author endpoints
