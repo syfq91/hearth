@@ -154,7 +154,7 @@
 					genre: currentGenre || undefined,
 					year: currentYear ? Number(currentYear) : undefined,
 					watched: currentWatched === '' ? undefined : currentWatched === 'true',
-					folder: isBookLibrary && currentFolder ? currentFolder : undefined
+					folder: isBookLibrary ? currentFolder || '.' : undefined
 				},
 				signal: controller.signal
 			});

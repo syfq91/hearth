@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Query, Request, Response, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, BeforeValidator
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import and_, func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -53,14 +53,23 @@ from app.services.ratings import apply_rating_filter, is_rating_permitted
 from app.services.subtitles import (
     discover_subtitles,
     encode_subtitle_id,
+    normalize_language_code,
     subtitle_language,
 )
 
 router = APIRouter(tags=["items"])
 logger = logging.getLogger("app.api.v1.items")
 
-SortKey = Literal["title", "added", "year", "rating"]
-SortOrder = Literal["asc", "desc"]
+
+def _normalize_enum_query(value: object) -> object:
+    return value.strip().lower() if isinstance(value, str) else value
+
+
+SortKey = Annotated[
+    Literal["title", "added", "year", "rating"],
+    BeforeValidator(_normalize_enum_query),
+]
+SortOrder = Annotated[Literal["asc", "desc"], BeforeValidator(_normalize_enum_query)]
 
 _DEFAULT_ORDER: dict[str, SortOrder] = {
     "title": "asc",
@@ -110,6 +119,7 @@ class SubtitleResponse(BaseModel):
     name: str
     format: str
     language: str | None = None
+    language_code: str | None = None
     url: str
 
 
@@ -160,6 +170,7 @@ class ItemSummary(BaseModel):
     title: str
     sort_title: str
     library_id: str | None = None
+    library_name: str | None = None
     year: int | None = None
     overview: str | None = None
     rating: float | None = None
@@ -250,7 +261,10 @@ async def list_library_items(
         str | None,
         Query(
             max_length=1024,
-            description="Book libraries only: a folder path from /folders (default: library root)",
+            description=(
+                "Book libraries only: a folder path from /folders. "
+                "When omitted, all books in the library are returned."
+            ),
         ),
     ] = None,
 ) -> ItemPage:
@@ -261,9 +275,9 @@ async def list_library_items(
     (used when a client needs page numbers and a total count). Offset is
     ignored when a cursor is supplied.
 
-    Book libraries keep their directory structure: the list covers one folder
-    at a time, defaulting to the library root. ``folder`` is ignored for other
-    library types.
+    For book libraries, passing ``folder`` scopes the result to that single
+    directory (pass ``folder=`` or ``folder=.`` for root-only books); omitting
+    ``folder`` returns books across the entire library.
     """
     direction: SortOrder = order or _DEFAULT_ORDER[sort]
     key_expression = _sort_expression(sort, direction)
@@ -296,7 +310,7 @@ async def list_library_items(
             )
         )
         filters.append(played if watched else ~played)
-    if library.type == "book":
+    if library.type == "book" and folder is not None:
         filters.append(_in_book_folder(library, _clean_folder(folder)))
 
     count_query = apply_rating_filter(
@@ -763,12 +777,14 @@ def subtitle_responses(
         # (JASSUB, ass-media) render positioning/fonts; everything else is
         # served as the WebVTT conversion.
         extension = "ass" if suffix in (".ass", ".ssa") else "vtt"
+        lang = subtitle_language(video_path, path)
         responses.append(
             SubtitleResponse(
                 id=subtitle_id,
                 name=path.name,
                 format=suffix.lstrip("."),
-                language=subtitle_language(video_path, path),
+                language=lang,
+                language_code=normalize_language_code(lang),
                 url=f"/api/v1/subtitles/{subtitle_id}.{extension}{query}",
             )
         )
@@ -875,6 +891,8 @@ def item_summary(
     item: MediaItem,
     state: UserItemState | None,
     episode_count: int | None = None,
+    *,
+    library_name: str | None = None,
 ) -> ItemSummary:
     series_id: str | None = None
     series_title: str | None = None
@@ -942,6 +960,7 @@ def item_summary(
         id=item.id,
         type=item.type,
         library_id=item.library_id,
+        library_name=library_name,
         title=item.title,
         sort_title=item.sort_title,
         year=item.year,

@@ -673,6 +673,31 @@ async def test_book_library_folder_browsing(
     response = await api_client.get(f"/api/v1/libraries/{lib_id}/items?folder=", headers=headers)
     assert [item["title"] for item in response.json()["items"]] == ["Loose"]
 
+    # Omitting folder returns every book in the library across all subfolders.
+    response = await api_client.get(f"/api/v1/libraries/{lib_id}/items", headers=headers)
+    assert response.status_code == 200, response.text
+    assert [item["title"] for item in response.json()["items"]] == [
+        "Book One",
+        "Book Two",
+        "Foundation",
+        "Loose",
+    ]
+    assert response.json()["total"] == 4
+
+    # Cursor pagination works across book libraries too.
+    page1 = await api_client.get(f"/api/v1/libraries/{lib_id}/items?limit=2", headers=headers)
+    assert page1.status_code == 200
+    body1 = page1.json()
+    assert [item["title"] for item in body1["items"]] == ["Book One", "Book Two"]
+    assert body1["has_more"] is True
+    assert body1["next_cursor"] is not None
+    page2 = await api_client.get(
+        f"/api/v1/libraries/{lib_id}/items?limit=2&cursor={body1['next_cursor']}",
+        headers=headers,
+    )
+    assert page2.status_code == 200
+    assert [item["title"] for item in page2.json()["items"]] == ["Foundation", "Loose"]
+
     # Folder paths cannot escape the library root.
     response = await api_client.get(f"/api/v1/libraries/{lib_id}/items?folder=..", headers=headers)
     assert response.status_code == 422
