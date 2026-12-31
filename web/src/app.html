@@ -4,9 +4,29 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			(function () {
+				var pref = 'system';
+				try {
+					var stored = localStorage.getItem('senjya:theme');
+					if (stored === 'dark' || stored === 'light' || stored === 'system') pref = stored;
+				} catch (e) {}
+				var resolved =
+					pref === 'system'
+						? typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches
+							? 'light'
+							: 'dark'
+						: pref;
+				document.documentElement.dataset.theme = resolved;
+				var meta = document.querySelector('meta[name="theme-color"]');
+				if (meta) meta.setAttribute('content', resolved === 'light' ? '#FFF4E6' : '#140F2A');
+			})();
+		</script>
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/manifest.webmanifest" />
-		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-		<meta name="theme-color" content="#0e1116" />
+		<meta name="theme-color" content="#140F2A" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

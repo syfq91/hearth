@@ -1,6 +1,4 @@
-/* Senjya design tokens and base styles.
-   The full visual design lands with the screens; this file establishes the
-   tokens, focus visibility, and reduced-motion behaviour every screen shares. */
+/* Senjya design tokens and base styles (dusk palette, dark default + light). */
 
 *,
 *::before,
@@ -8,42 +6,89 @@
 	box-sizing: border-box;
 }
 
-html {
+:root,
+:root[data-theme='dark'] {
 	color-scheme: dark;
-	--bg: #0e1116;
-	--surface: #161b22;
-	--surface-2: #1f2630;
-	--border: #2b3441;
-	--border-control: #637286;
-	--text: #e6edf3;
-	--muted: #9aa7b4;
-	--accent: #ff8a3d;
-	--accent-contrast: #1a1205;
-	--focus-ring: #7cc4ff;
-	--danger: #ff6b6b;
-	--success: #4ade80;
-	--success-bg: #15803d;
-	--warning: #e6a23c;
-	--info: #38bdf8;
-	--rating: #eab308;
+	--bg: #140f2a;
+	--surface: #1e1740;
+	--surface-raised: #2a2155;
+	--border: #3a2f6b;
+	--border-strong: #756aae;
+	--text: #fff1e0;
+	--text-muted: #bdb3d9;
+	--accent: #ff8a65;
+	--on-accent: #140f2a;
+	--focus: #ffd166;
+	--success: #6fd6a8;
+	--success-bg: #17694a;
+	--warning: #ffd166;
+	--danger: #ff7a8a;
+	--info: #7cc4ff;
+	--rating: #ffd166;
 	--on-media: #ffffff;
-	--overlay-bg: rgba(14, 17, 22, 0.85);
-	--overlay-menu-bg: rgba(14, 17, 22, 0.96);
-	--hairline: rgba(255, 255, 255, 0.08);
+	--overlay-bg: rgba(20, 15, 42, 0.85);
+	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
+	--hairline: rgba(255, 241, 224, 0.1);
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg: #fff4e6;
+	--surface: #ffffff;
+	--surface-raised: #ffe8cc;
+	--border: #e8d5bc;
+	--border-strong: #93806a;
+	--text: #2e1f66;
+	--text-muted: #655a86;
+	--accent: #b8353f;
+	--on-accent: #ffffff;
+	--focus: #2e1f66;
+	--success: #17694a;
+	--success-bg: #17694a;
+	--warning: #805300;
+	--danger: #a51d3a;
+	--info: #1d4ed8;
+	--rating: #805300;
+	--on-media: #ffffff;
+	--overlay-bg: rgba(20, 15, 42, 0.85);
+	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
+	--hairline: rgba(46, 31, 102, 0.1);
+}
+
+/* Player stays dark in both themes per DESIGN.md. */
+[data-theme-scope='dark'] {
+	color-scheme: dark;
+	--bg: #140f2a;
+	--surface: #1e1740;
+	--surface-raised: #2a2155;
+	--border: #3a2f6b;
+	--border-strong: #756aae;
+	--text: #fff1e0;
+	--text-muted: #bdb3d9;
+	--accent: #ff8a65;
+	--on-accent: #140f2a;
+	--focus: #ffd166;
+	--success: #6fd6a8;
+	--success-bg: #17694a;
+	--warning: #ffd166;
+	--danger: #ff7a8a;
+	--info: #7cc4ff;
+	--rating: #ffd166;
+	--on-media: #ffffff;
+	--overlay-bg: rgba(20, 15, 42, 0.85);
+	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
+	--hairline: rgba(255, 241, 224, 0.1);
+}
+
+html {
 	--radius-xs: 4px;
-	--radius-sm: 6px;
-	--radius: 10px;
+	--radius-sm: 8px;
+	--radius: 12px;
+	--radius-lg: 20px;
 	--radius-full: 999px;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 	--gap: 1rem;
-	font-family:
-		system-ui,
-		-apple-system,
-		'Segoe UI',
-		Roboto,
-		'Helvetica Neue',
-		Arial,
-		sans-serif;
+	font-family: Outfit, system-ui, sans-serif;
 	font-size: 16px;
 	line-height: 1.5;
 	background: var(--bg);
@@ -60,7 +105,8 @@ body {
 h1,
 h2,
 h3 {
-	line-height: 1.25;
+	line-height: 1.2;
+	font-weight: 600;
 	margin: 0 0 0.5rem;
 }
 
@@ -86,9 +132,8 @@ textarea {
 	color: inherit;
 }
 
-/* Visible focus for keyboard navigation (accessibility). */
 :focus-visible {
-	outline: 3px solid var(--focus-ring);
+	outline: 2px solid var(--focus);
 	outline-offset: 2px;
 	border-radius: var(--radius-xs);
 }
