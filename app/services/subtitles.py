@@ -544,6 +544,41 @@ _COMMON_LANGUAGE_ALIASES: dict[str, list[str]] = {
 }
 
 
+_LANGUAGE_ALIAS_TO_CODE: dict[str, str] = {
+    alias: code for code, aliases in _COMMON_LANGUAGE_ALIASES.items() for alias in (code, *aliases)
+}
+
+
+def normalize_language_code(tag: str | None) -> str | None:
+    """Normalize a language tag to BCP-47 / ISO 639-1 where known.
+
+    Converts ISO 639-2 codes such as ``"eng"`` -> ``"en"`` and ``"fre"`` ->
+    ``"fr"``, normalizes region subtags (``"en_us"`` -> ``"en-US"``), and
+    preserves ``"und"`` or unknown tags lowercased.
+    """
+    if not tag:
+        return None
+    cleaned = tag.strip().replace("_", "-")
+    if not cleaned:
+        return None
+    parts = [p for p in cleaned.split("-") if p]
+    if not parts:
+        return None
+    primary = parts[0].casefold()
+    normalized = _LANGUAGE_ALIAS_TO_CODE.get(primary, primary)
+    if len(parts) == 1:
+        return normalized
+    rest: list[str] = []
+    for sub in parts[1:]:
+        if len(sub) == 2 and sub.isalpha():
+            rest.append(sub.upper())
+        elif len(sub) == 4 and sub.isalpha():
+            rest.append(sub.title())
+        else:
+            rest.append(sub.casefold())
+    return "-".join([normalized, *rest])
+
+
 def _has_word(text: str, word: str) -> bool:
     if not text or not word:
         return False
@@ -592,6 +627,7 @@ __all__ = [
     "ensure_embedded_subtitles",
     "extract_embedded_subtitle",
     "matches_language",
+    "normalize_language_code",
     "read_embedded_subtitle",
     "shift_webvtt",
     "subtitle_language",

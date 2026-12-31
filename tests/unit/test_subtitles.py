@@ -271,3 +271,16 @@ async def test_ensure_embedded_subtitles_caches_every_output_once(
         tmp_path / "movie.mkv", tracks, cache_dir, timeout=1.0
     )
     assert len(calls) == 1
+
+
+def test_normalize_language_code() -> None:
+    from app.services.subtitles import normalize_language_code
+
+    assert normalize_language_code("eng") == "en"
+    assert normalize_language_code("fre") == "fr"
+    assert normalize_language_code("fra") == "fr"
+    assert normalize_language_code("jpn") == "ja"
+    assert normalize_language_code("en_us") == "en-US"
+    assert normalize_language_code("und") == "und"
+    assert normalize_language_code(None) is None
+    assert normalize_language_code("  ") is None

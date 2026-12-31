@@ -57,7 +57,12 @@ class AttachmentStream(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _extract_tags(cls, data: Any) -> Any:
-        return _filename_mime_from_tags(data)
+        data = _filename_mime_from_tags(data)
+        if isinstance(data, dict) and data.get("language") and not data.get("language_code"):
+            from app.services.subtitles import normalize_language_code
+
+            data = {**data, "language_code": normalize_language_code(str(data["language"]))}
+        return data
 
     size_bytes: int | None = None
 
@@ -101,6 +106,7 @@ class ProbeStream(BaseModel):
     channel_layout: str | None = None
     sample_rate: int | None = None
     language: str | None = None
+    language_code: str | None = None
     title: str | None = None
     is_default: bool = False
     is_forced: bool = False
@@ -112,7 +118,12 @@ class ProbeStream(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _extract_tags(cls, data: Any) -> Any:
-        return _filename_mime_from_tags(data)
+        data = _filename_mime_from_tags(data)
+        if isinstance(data, dict) and data.get("language") and not data.get("language_code"):
+            from app.services.subtitles import normalize_language_code
+
+            data = {**data, "language_code": normalize_language_code(str(data["language"]))}
+        return data
 
 
 class ProbeChapter(BaseModel):
