@@ -1,4 +1,4 @@
-"""Filesystem walking with Hearth's ignore rules."""
+"""Filesystem walking with Senjya's ignore rules."""
 
 import glob
 import os

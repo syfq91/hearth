@@ -111,7 +111,7 @@
 </script>
 
 <svelte:head>
-	<title>Home · Hearth</title>
+	<title>Home · Senjya</title>
 </svelte:head>
 
 <h1 class="visually-hidden">Home</h1>

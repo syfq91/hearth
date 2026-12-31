@@ -51,7 +51,7 @@ class PluginDetail(BaseModel):
     description: str
     author: str
     category: str
-    min_hearth_version: str
+    min_senjya_version: str
     status: PluginStatus
     capabilities: list[str]
     error_message: str | None = None
@@ -152,7 +152,7 @@ async def get_plugin(
         description=plugin.manifest.description,
         author=plugin.manifest.author,
         category=plugin.manifest.category,
-        min_hearth_version=plugin.manifest.min_hearth_version,
+        min_senjya_version=plugin.manifest.min_senjya_version,
         status=plugin.status,
         capabilities=plugin.manifest.capabilities,
         error_message=plugin.error_message,

@@ -1,5 +1,5 @@
 ---
-name: Hearth
+name: Senjya
 description: Your media, your server.
 colors:
   obsidian: "#0e1116"
@@ -103,15 +103,15 @@ components:
     rounded: "{rounded.md}"
 ---
 
-# Design System: Hearth
+# Design System: Senjya
 
 Token values above are normative for agents and tooling. The long-form catalogue — component rationale, reference mockups in `docs/design/*.html`, and Stitch generation prompts — lives in [`docs/design/design-system.md`](docs/design/design-system.md). Keep that file for narrative; change tokens here.
 
 ## Overview
 
-**Creative North Star: "The Hearth Room"**
+**Creative North Star: "The Senjya Room"**
 
-Hearth is a dark room where the poster is the light source. The interface holds one warm ember (#ff8a3d) against an obsidian canvas (#0e1116) so that cover art, film stills, and album sleeves carry the color while the chrome around them recedes into charcoal. It is a household room, not a control room: someone flops onto the couch, opens a browser, and resumes the thing they were watching last night.
+Senjya is a dark room where the poster is the light source. The interface holds one warm ember (#ff8a3d) against an obsidian canvas (#0e1116) so that cover art, film stills, and album sleeves carry the color while the chrome around them recedes into charcoal. It is a household room, not a control room: someone flops onto the couch, opens a browser, and resumes the thing they were watching last night.
 
 Everything is proportional. Type, spacing, card widths, and hit targets are in `rem`, so raising the root font size scales the whole room instead of breaking it. Motion is short and functional (0.15s ease, with 0.18s for auto-hiding chrome) and collapses to near-zero under `prefers-reduced-motion`.
 
@@ -166,7 +166,7 @@ A four-step neutral ramp carries all structure; ember is the only saturated fill
 
 ## Typography
 
-**Display / Body / Label-Mono Fonts:** The system UI stack (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`) for everything human-readable; `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` for paths, logs, API keys, and player timecode. Hearth ships no webfonts, so text renders instantly and inherits the platform's own character.
+**Display / Body / Label-Mono Fonts:** The system UI stack (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`) for everything human-readable; `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` for paths, logs, API keys, and player timecode. Senjya ships no webfonts, so text renders instantly and inherits the platform's own character.
 
 ### Hierarchy
 
@@ -190,7 +190,7 @@ A four-step neutral ramp carries all structure; ember is the only saturated fill
 
 ## Elevation & Depth
 
-Hearth is tonal first, shadow second. Depth comes from the neutral ramp (canvas → surface → highlight) and 1px steel borders. Shadows appear only on floating layers and are always black at low opacity — there are no colored glows, no soft ambient halos on cards, and no shadows on inline content.
+Senjya is tonal first, shadow second. Depth comes from the neutral ramp (canvas → surface → highlight) and 1px steel borders. Shadows appear only on floating layers and are always black at low opacity — there are no colored glows, no soft ambient halos on cards, and no shadows on inline content.
 
 **Shadow Vocabulary**
 

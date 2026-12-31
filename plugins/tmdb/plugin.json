@@ -1,11 +1,11 @@
 {
-  "id": "org.hearth.plugins.tmdb",
+  "id": "org.senjya.plugins.tmdb",
   "name": "TheMovieDb",
   "version": "1.0.0",
   "description": "Fetches movie and TV series metadata, artwork, and cast from TheMovieDb (TMDB).",
-  "author": "Hearth Team",
+  "author": "Senjya Team",
   "category": "Metadata",
-  "min_hearth_version": "1.0.0",
+  "min_senjya_version": "1.0.0",
   "entrypoint": "plugin:TMDBPlugin",
   "capabilities": [
     "metadata.movie",

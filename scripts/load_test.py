@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hearth load test simulation.
+"""Senjya load test simulation.
 
 Simulates 15 concurrent users:
 - 3 concurrent transcodes (HLS fMP4 delivery, playlist polling, segment streaming)
@@ -32,7 +32,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-logger = logging.getLogger("hearth.load_test")
+logger = logging.getLogger("senjya.load_test")
 
 
 @dataclass
@@ -81,7 +81,7 @@ class LoadTestReport:
         p95_status = "PASS" if self.target_p95_met else "FAIL"
         dropped_status = "PASS" if self.target_dropped_segments_met else "FAIL"
         mem_status = "PASS" if self.target_memory_growth_met else "FAIL"
-        return f"""### Hearth Load Test Results ({status})
+        return f"""### Senjya Load Test Results ({status})
 
 - **Duration**: {self.duration_seconds:.1f} s
 - **Total Requests**: {self.total_requests} (API: {self.api_requests})
@@ -662,11 +662,11 @@ async def execute_load_test(
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="Hearth 15-User Load Test Simulation")
+    parser = argparse.ArgumentParser(description="Senjya 15-User Load Test Simulation")
     parser.add_argument(
         "--url",
         default="http://localhost:8000",
-        help="Base URL of Hearth server (default: http://localhost:8000)",
+        help="Base URL of Senjya server (default: http://localhost:8000)",
     )
     parser.add_argument(
         "--duration",
@@ -682,12 +682,12 @@ async def main() -> None:
     )
     args = parser.parse_args()
 
-    print(f"Starting Hearth load test against {args.url} for {args.duration:.1f}s...")
+    print(f"Starting Senjya load test against {args.url} for {args.duration:.1f}s...")
     async with httpx.AsyncClient(base_url=args.url, timeout=30.0) as client:
         # Check health
         res = await client.get("/api/v1/health")
         if res.status_code != 200:
-            print(f"Error: Hearth server at {args.url} is not healthy: {res.text}")
+            print(f"Error: Senjya server at {args.url} is not healthy: {res.text}")
             sys.exit(1)
 
         # Log in as admin or setup

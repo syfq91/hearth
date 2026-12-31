@@ -198,7 +198,7 @@ async def test_admin_system_info_and_logs(
     assert info["memory_rss_bytes"] > 0
 
     # 2. Trigger log entry and inspect log tail
-    logger = logging.getLogger("hearth.test")
+    logger = logging.getLogger("senjya.test")
     logger.warning("Admin test log message payload 98765")
 
     log_res = await api_client.get("/api/v1/admin/logs?limit=50", headers=admin_hdr)

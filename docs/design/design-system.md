@@ -1,5 +1,5 @@
 ---
-name: Hearth
+name: Senjya
 colors:
   # Primary Foundation (Canvas, Surfaces & Containers)
   background: '#0e1116'
@@ -45,7 +45,7 @@ colors:
   error-container: '#3d1416'
   on-error-container: '#ffdada'
 
-  # Project-Specific Tokens (Hearth Core)
+  # Project-Specific Tokens (Senjya Core)
   bg: '#0e1116'
   surface-2: '#1f2630'
   border: '#2b3441'
@@ -138,7 +138,7 @@ elevation:
   player-panel: '0 8px 30px rgba(0, 0, 0, 0.5)'
 ---
 
-# Design System: Hearth
+# Design System: Senjya
 
 > Normative tokens live in [`DESIGN.md`](../../DESIGN.md) at the repository root.
 > This document keeps the long-form rationale, component styling catalogue, and
@@ -147,7 +147,7 @@ elevation:
 
 ## 1. Visual Theme & Atmosphere
 
-Hearth embodies the warmth, dependability, and intimacy of a home hearth. Built as a single-node, self-hosted media server for movies, TV series, music, books, and comics, its visual identity is strictly media-first and dark-only. The interface steps back into the shadows with deep obsidian and slate surfaces (`#0e1116`, `#161b22`), allowing vibrant cover art, photographic film stills, and album sleeves to command the screen. Accented with the radiant glow of fireplace ember orange (`#ff8a3d`), interactive elements feel lively and welcoming without fatiguing eyes during late-night home theater sessions.
+Senjya embodies the warmth, dependability, and intimacy of a home senjya. Built as a single-node, self-hosted media server for movies, TV series, music, books, and comics, its visual identity is strictly media-first and dark-only. The interface steps back into the shadows with deep obsidian and slate surfaces (`#0e1116`, `#161b22`), allowing vibrant cover art, photographic film stills, and album sleeves to command the screen. Accented with the radiant glow of fireplace ember orange (`#ff8a3d`), interactive elements feel lively and welcoming without fatiguing eyes during late-night home theater sessions.
 
 The design philosophy prioritizes zero-friction resumption. Unfinished media dominates the home view through kinetic, horizontal scroll-snapping shelves (`Continue watching`, `Continue reading`, `Next up`), giving household members instant one-click access back into their content. All geometry and typography are strictly proportional and rem-based, with full keyboard support and high-visibility sky-blue focus rings (`#7cc4ff`). There is no separate TV/10-foot mode (ADR 078): standard keyboard focus and browser Tab order serve every screen size.
 
@@ -162,7 +162,7 @@ The design philosophy prioritizes zero-friction resumption. Unfinished media dom
 * **Muted Steel Structural Border (`#2b3441` / `var(--border)`):** Hairline structural dividing line used for subtle boundaries, table rows, and card perimeters without visual harshness.
 
 ### Accent & Interactive
-* **Fireplace Ember Orange (`#ff8a3d` / `var(--accent)`):** The signature Hearth brand accent. Drives primary calls-to-action (`Play`, `Sign in`), playback scrub progress indicators, and active sliders.
+* **Fireplace Ember Orange (`#ff8a3d` / `var(--accent)`):** The signature Senjya brand accent. Drives primary calls-to-action (`Play`, `Sign in`), playback scrub progress indicators, and active sliders.
 * **Ember Contrast Dark (`#1a1205` / `var(--accent-contrast)`):** Ultra-dark warm tone for high-contrast legible text inside solid ember buttons (`.primary`, `.play`).
 * **Sky Blue Focus Ring (`#7cc4ff` / `var(--focus-ring)`):** High-visibility, accessible focus outline (`3px`) ensuring unmissable keyboard spatial orientation.
 
@@ -286,7 +286,7 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 ## 6. Design System Notes for Stitch Generation
 
 ### Language to Use
-When prompting Stitch to generate new screens or components for Hearth, use evocative, sensory adjectives:
+When prompting Stitch to generate new screens or components for Senjya, use evocative, sensory adjectives:
 * *"Deep obsidian media canvas with subtle charcoal slate containers and hairline steel borders."*
 * *"Warm fireplace ember orange accents on primary action buttons and playback progress meters."*
 * *"High-contrast icy silver typography paired with cool slate gray metadata subtitles."*
@@ -310,7 +310,7 @@ When prompting Stitch to generate new screens or components for Hearth, use evoc
 * **Media Shelf Screen:**
   > "Create a dark-mode media shelf section for a self-hosted media server. Background #0e1116 with container cards #161b22. Display an H2 section title 'Continue watching' in #e6edf3. Add a horizontal row of portrait 2:3 ratio movie posters with 10px rounded corners. Each poster has an orange (#ff8a3d) 4px progress bar along the bottom edge, a bold title, and release year in muted gray (#9aa7b4). Include a high-visibility sky blue (#7cc4ff) focus ring around the currently focused card."
 * **Now Playing Audio Dock:**
-  > "Design a sticky bottom music player bar for Hearth. Background #161b22 with a top border in #2b3441. Show square album art (48x48px), track title in #e6edf3, and artist in #9aa7b4. Include ghost transport buttons (Previous, Play/Pause in orange, Next, Stop), tabular elapsed and total timestamps (03:42 / 05:10), and a thin scrub slider with an orange #ff8a3d active fill and rounded thumb."
+  > "Design a sticky bottom music player bar for Senjya. Background #161b22 with a top border in #2b3441. Show square album art (48x48px), track title in #e6edf3, and artist in #9aa7b4. Include ghost transport buttons (Previous, Play/Pause in orange, Next, Stop), tabular elapsed and total timestamps (03:42 / 05:10), and a thin scrub slider with an orange #ff8a3d active fill and rounded thumb."
 * **Media Detail Page:**
   > "Design an asymmetric media detail layout. Left column has a prominent 2:3 portrait poster with 10px rounded corners and a golden amber (#eab308) star rating badge. Right column features an H1 title in icy white #e6edf3, release year and runtime in muted slate #9aa7b4, a warm fireplace ember orange #ff8a3d primary 'Play' button, and a ghost 'Add to Favourites' button with a heart icon. Underneath, show a brief plot synopsis and a two-column cast definition list."
 

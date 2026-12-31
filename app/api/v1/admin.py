@@ -299,7 +299,7 @@ class AdminRestoreResponse(BaseModel):
     status: str
     schema_version: str
     created_at: str
-    hearth_version: str
+    senjya_version: str
 
 
 class TranscodeStopResponse(BaseModel):
@@ -1082,7 +1082,7 @@ async def restore_database_backup(
         target_id="database",
         details={
             "schema_version": metadata.get("schema_version"),
-            "hearth_version": metadata.get("hearth_version"),
+            "senjya_version": metadata.get("senjya_version"),
         },
     )
     await session.commit()
@@ -1091,7 +1091,7 @@ async def restore_database_backup(
         status="restored",
         schema_version=str(metadata.get("schema_version", "unknown")),
         created_at=str(metadata.get("created_at", "")),
-        hearth_version=str(metadata.get("hearth_version", "")),
+        senjya_version=str(metadata.get("senjya_version", "")),
     )
 
 

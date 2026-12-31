@@ -24,7 +24,7 @@ def settings(tmp_path: Path) -> Settings:
     return Settings(
         env="testing",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         media_dir=tmp_path / "media",
     )
 
@@ -192,7 +192,7 @@ async def test_googlebooks_request_error_redacts_api_key(
     )
 
     with (
-        caplog.at_level("WARNING", logger="hearth.plugins.googlebooks"),
+        caplog.at_level("WARNING", logger="senjya.plugins.googlebooks"),
         pytest.raises(ProviderError),
     ):
         await provider.fetch_book_details("EELNEQAAQBAJ")

@@ -1,5 +1,5 @@
 ---
-name: Hearth
+name: Senjya
 description: Your media, your server.
 colors:
   obsidian: "#0e1116"
@@ -103,16 +103,16 @@ components:
     rounded: "{rounded.md}"
 ---
 
-# Design System: Hearth
+# Design System: Senjya
 
 <!-- impeccable:design-map -->
-Name: Hearth
+Name: Senjya
 Colors: primary: ember #ff8a3d; secondary: sky-focus #7cc4ff; tertiary: amber-rating #eab308; neutral: obsidian #0e1116; on-primary: ember-contrast #1a1205; warning: amber-warning #e6a23c (+7 more in the sidecar)
 Fonts: system-ui (display); ui-monospace (mono)
 Type sizes: display 1.8rem, headline 1.1rem, title 0.95rem, body 1rem, subtitle 0.85rem, label 0.75rem, mono 0.8125rem
 Spacing: xs 4px, sm 8px, md 16px, lg 20px, xl 32px, gap 16px
 Radius: xs 4px, sm 6px, md 10px, full 999px
-North Star: "The Hearth Room"
+North Star: "The Senjya Room"
 Rules:
 - The Poster Is the Light Rule. Surfaces stay inside #0e1116 to #1f2630.
 - The One Ember Rule. Ember marks one primary action per view, plus progress fills and the wordmark.

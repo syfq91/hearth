@@ -114,7 +114,7 @@ export function createHlsRetryLoaderClass<
 	const maxAttempts = options.maxAttempts ?? 5;
 	const maxDelayMs = options.maxDelayMs ?? 10_000;
 
-	return class HearthHlsRetryLoader extends BaseLoader {
+	return class SenjyaHlsRetryLoader extends BaseLoader {
 		private retryTimer: ReturnType<typeof setTimeout> | null = null;
 		private aborted = false;
 

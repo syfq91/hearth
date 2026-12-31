@@ -52,18 +52,18 @@ def test_api_passes_settings_to_uvicorn(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_api_embed_worker_sets_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The --embed-worker option sets the HEARTH_EMBED_WORKER environment variable."""
+    """The --embed-worker option sets the SENJYA_EMBED_WORKER environment variable."""
     import os
 
     monkeypatch.setattr(cli.uvicorn, "run", lambda *a, **k: None)
-    monkeypatch.delenv("HEARTH_EMBED_WORKER", raising=False)
+    monkeypatch.delenv("SENJYA_EMBED_WORKER", raising=False)
 
     try:
         result = runner.invoke(cli_app, ["api", "--embed-worker"])
         assert result.exit_code == 0
-        assert os.environ.get("HEARTH_EMBED_WORKER") == "true"
+        assert os.environ.get("SENJYA_EMBED_WORKER") == "true"
     finally:
-        os.environ.pop("HEARTH_EMBED_WORKER", None)
+        os.environ.pop("SENJYA_EMBED_WORKER", None)
         cli.get_settings.cache_clear()
 
 
@@ -91,7 +91,7 @@ def test_migrate_applies_migrations(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         media_dir=tmp_path / "media",
         secret_key="test-secret-key",
     )

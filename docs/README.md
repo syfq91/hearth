@@ -1,4 +1,4 @@
-# Hearth documentation
+# Senjya documentation
 
 Start with the task, not the document type. An agent should read at most two
 docs before editing. `AGENTS.md` at the repository root holds the always-loaded
@@ -106,7 +106,7 @@ mockups here.
 
 ## Reference
 
-Background material used to design Hearth's playback and transcoding stack.
+Background material used to design Senjya's playback and transcoding stack.
 Read only when working in that area.
 
 | Document | Contents |

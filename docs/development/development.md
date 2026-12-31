@@ -1,6 +1,6 @@
 # Development Guide
 
-This guide covers running Hearth from source, the test and lint commands, and
+This guide covers running Senjya from source, the test and lint commands, and
 the generated artifacts that must be kept in sync. For common change recipes,
 see [agent-recipes.md](agent-recipes.md); for the runtime design,
 [architecture.md](architecture.md); for the HTTP contract, [api.md](api.md).
@@ -23,31 +23,31 @@ uv sync
 group. Run the API against local paths instead of the container defaults:
 
 ```bash
-export HEARTH_DATA_DIR=./.dev-data
-export HEARTH_DB_PATH=./.dev-data/hearth.db
-export HEARTH_MEDIA_DIR=./media
-export HEARTH_TRANSCODE_DIR=./.dev-transcode
-export HEARTH_TRICKPLAY_DIR=./.dev-data/trickplay
-export HEARTH_IMAGE_CACHE_DIR=./.dev-data/cache/images
-export HEARTH_COMIC_CACHE_DIR=./.dev-data/cache/comics
-export HEARTH_BACKUP_DIR=./.dev-data/backups
-mkdir -p "$HEARTH_DATA_DIR" "$HEARTH_MEDIA_DIR" "$HEARTH_TRANSCODE_DIR" \
-  "$HEARTH_TRICKPLAY_DIR" "$HEARTH_IMAGE_CACHE_DIR" "$HEARTH_COMIC_CACHE_DIR" \
-  "$HEARTH_BACKUP_DIR"
+export SENJYA_DATA_DIR=./.dev-data
+export SENJYA_DB_PATH=./.dev-data/senjya.db
+export SENJYA_MEDIA_DIR=./media
+export SENJYA_TRANSCODE_DIR=./.dev-transcode
+export SENJYA_TRICKPLAY_DIR=./.dev-data/trickplay
+export SENJYA_IMAGE_CACHE_DIR=./.dev-data/cache/images
+export SENJYA_COMIC_CACHE_DIR=./.dev-data/cache/comics
+export SENJYA_BACKUP_DIR=./.dev-data/backups
+mkdir -p "$SENJYA_DATA_DIR" "$SENJYA_MEDIA_DIR" "$SENJYA_TRANSCODE_DIR" \
+  "$SENJYA_TRICKPLAY_DIR" "$SENJYA_IMAGE_CACHE_DIR" "$SENJYA_COMIC_CACHE_DIR" \
+  "$SENJYA_BACKUP_DIR"
 
-uv run hearth api --reload     # http://localhost:8000, OpenAPI at /docs
+uv run senjya api --reload     # http://localhost:8000, OpenAPI at /docs
 ```
 
 Migrations run automatically at startup. Useful commands:
 
 ```bash
-uv run hearth migrate          # apply migrations and exit
-uv run hearth worker           # background jobs without the API
-uv run hearth api --embed-worker   # single process, like the container
+uv run senjya migrate          # apply migrations and exit
+uv run senjya worker           # background jobs without the API
+uv run senjya api --embed-worker   # single process, like the container
 ```
 
-With `HEARTH_EMBED_WORKER=false` (the default outside Compose) the API only
-enqueues work; run `hearth worker` in a second terminal if you want scans and
+With `SENJYA_EMBED_WORKER=false` (the default outside Compose) the API only
+enqueues work; run `senjya worker` in a second terminal if you want scans and
 metadata matching to finish.
 
 ## Web client
@@ -59,7 +59,7 @@ cd web
 npm ci
 npm run build
 cd ..
-uv run hearth api --reload
+uv run senjya api --reload
 ```
 
 The client calls same-origin `/api/v1` by default, so there is no dev proxy to
@@ -79,7 +79,7 @@ uv run mypy app plugins       # strict type checking
 Tests create their own temporary databases and media fixtures, so they do not
 use your configured data directory. Hardware tests are marked `vaapi` and
 container-level backup tests are marked `container_e2e` (opt in with
-`HEARTH_CONTAINER_E2E=1`).
+`SENJYA_CONTAINER_E2E=1`).
 
 ### Where to add a test
 
@@ -137,7 +137,7 @@ uv run python scripts/export_endpoint_index.py --check
 ```
 
 The Svelte app imports the generated schema through
-`web/src/lib/api/types.ts` (`@hearth/client`). Do not read `docs/openapi.json`
+`web/src/lib/api/types.ts` (`@senjya/client`). Do not read `docs/openapi.json`
 or `packages/client/src/schema.d.ts` whole. Use
 [endpoint-index.md](endpoint-index.md) to find a route.
 
@@ -155,7 +155,7 @@ Run the full local gate with one command:
 
 ```bash
 ./scripts/verify.sh
-HEARTH_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   # backend checks only
+SENJYA_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   # backend checks only
 ```
 
 It runs ruff format and lint, mypy, all three artifact checks, pytest, and the

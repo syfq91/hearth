@@ -68,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>Books · Hearth</title>
+	<title>Books · Senjya</title>
 </svelte:head>
 
 <h1>Books</h1>

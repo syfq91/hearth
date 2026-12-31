@@ -485,7 +485,7 @@ async def test_criterion_2_backup_restore_identical_catalog(
     # 3. Prepare a brand new, isolated target instance (fresh container simulation)
     fresh_dir = tmp_path / "fresh_container"
     fresh_dir.mkdir(parents=True, exist_ok=True)
-    fresh_db = fresh_dir / "hearth.db"
+    fresh_db = fresh_dir / "senjya.db"
 
     fresh_settings = Settings(
         env="testing",
@@ -495,7 +495,7 @@ async def test_criterion_2_backup_restore_identical_catalog(
 
     # 4. Restore the backup archive into the fresh instance
     restore_meta = restore_backup(backup_file, fresh_settings)
-    assert restore_meta["hearth_version"] is not None
+    assert restore_meta["senjya_version"] is not None
     assert fresh_db.exists()
 
     # 5. Query fresh instance and verify 100% catalog equivalence

@@ -1,4 +1,4 @@
-# Traefik v3 Compose example with TLS for Hearth
+# Traefik v3 Compose example with TLS for Senjya
 # Run alongside docker/compose.yaml:
 #   docker compose -f docker/compose.yaml -f docker/examples/traefik/compose.traefik.yaml up -d
 
@@ -23,14 +23,14 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "traefik-certificates:/letsencrypt"
 
-  hearth:
+  senjya:
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.hearth.rule=Host(`${HEARTH_DOMAIN:-hearth.example.com}`)"
-      - "traefik.http.routers.hearth.entrypoints=websecure"
-      - "traefik.http.routers.hearth.tls.certresolver=letsencrypt"
-      - "traefik.http.services.hearth.loadbalancer.server.port=8000"
-      - "traefik.http.services.hearth.loadbalancer.responseforwarding.flushinterval=100ms"
+      - "traefik.http.routers.senjya.rule=Host(`${SENJYA_DOMAIN:-senjya.example.com}`)"
+      - "traefik.http.routers.senjya.entrypoints=websecure"
+      - "traefik.http.routers.senjya.tls.certresolver=letsencrypt"
+      - "traefik.http.services.senjya.loadbalancer.server.port=8000"
+      - "traefik.http.services.senjya.loadbalancer.responseforwarding.flushinterval=100ms"
 
 volumes:
   traefik-certificates:

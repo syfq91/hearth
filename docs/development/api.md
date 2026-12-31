@@ -1,6 +1,6 @@
-# Hearth Media Server: API Reference
+# Senjya Media Server: API Reference
 
-This document provides a comprehensive guide to the Hearth REST API (`/api/v1`), including core conventions, authentication flows, the playback-info decision engine contract, streaming lifecycles, and event streaming.
+This document provides a comprehensive guide to the Senjya REST API (`/api/v1`), including core conventions, authentication flows, the playback-info decision engine contract, streaming lifecycles, and event streaming.
 
 ---
 
@@ -21,19 +21,19 @@ This document provides a comprehensive guide to the Hearth REST API (`/api/v1`),
   ```
 - **Correlation ID**: Every HTTP response echoes `X-Request-ID`. Clients may optionally provide an incoming `X-Request-ID` header matching `^[A-Za-z0-9._-]{1,64}$`.
 - **Request Size Limit**: Request bodies are capped at 50 MiB by default. Exceeding this returns HTTP 413 (`payload_too_large`).
-- **CORS**: Configurable via `HEARTH_CORS_ORIGINS`. Defaults to permissive origins for local network clients and exposes `ETag`, `Content-Length`, `Accept-Ranges`, `Content-Range`, and `X-Request-ID`.
+- **CORS**: Configurable via `SENJYA_CORS_ORIGINS`. Defaults to permissive origins for local network clients and exposes `ETag`, `Content-Length`, `Accept-Ranges`, `Content-Range`, and `X-Request-ID`.
 
 ---
 
 ## 2. Authentication and Authorization
 
-Hearth provides two primary authentication mechanisms: **Bearer Access Tokens** for standard REST communication and **Scoped Media Tokens** for HTML5 media elements.
+Senjya provides two primary authentication mechanisms: **Bearer Access Tokens** for standard REST communication and **Scoped Media Tokens** for HTML5 media elements.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Client as Web/Mobile Client
-    participant Auth as Hearth /api/v1/auth
+    participant Auth as Senjya /api/v1/auth
     participant API as Protected Endpoints
     participant Stream as /api/v1/stream & /hls
 
@@ -104,7 +104,7 @@ sequenceDiagram
   }
   ```
 - **Rotation**: Refresh tokens are strictly single-use. Every successful refresh rotates the presented token and issues a new refresh token under the same `family_id`.
-- **Reuse Detection**: If an already-rotated or revoked refresh token is presented again, Hearth assumes a replay attack, immediately revokes **all** active tokens in that family, and returns `401 Unauthorized` (`refresh_token_reuse`).
+- **Reuse Detection**: If an already-rotated or revoked refresh token is presented again, Senjya assumes a replay attack, immediately revokes **all** active tokens in that family, and returns `401 Unauthorized` (`refresh_token_reuse`).
 
 ### 2.4 Scoped Media Tokens
 Standard HTML `<video>`, `<audio>`, and `<img>` tags cannot include custom `Authorization` HTTP headers.
@@ -116,7 +116,7 @@ Standard HTML `<video>`, `<audio>`, and `<img>` tags cannot include custom `Auth
   }
   ```
   Clients cannot choose the lifetime: expiry is fixed by
-  `HEARTH_MEDIA_TOKEN_SECONDS` (default 21600 = 6 hours) and reported back as
+  `SENJYA_MEDIA_TOKEN_SECONDS` (default 21600 = 6 hours) and reported back as
   `expires_in` alongside `token`, `expires_at`, and `item_id`.
 - **Usage**: Pass as a query parameter:
   - `<video src="/api/v1/stream/file-123?token=MEDIA_TOKEN">`
@@ -126,7 +126,7 @@ Standard HTML `<video>`, `<audio>`, and `<img>` tags cannot include custom `Auth
 ### 2.5 Immediate Revocation and Role Enforcement
 - Disabling a user in admin controls (`PATCH /api/v1/users/{id}`) revokes their access tokens immediately.
 - Password resets increment the user's `token_version`, instantly invalidating existing JWTs.
-- Hearth enforces roles: `admin` and `user`.
+- Senjya enforces roles: `admin` and `user`.
 - Library isolation: Users without access to a specific library receive HTTP 404 (`item_not_found` / `library_not_found`), never leaking the existence of media.
 
 ---
@@ -185,7 +185,7 @@ All fields are optional. Keys are snake_case only; unknown keys are ignored (ADR
 
 `quality` is a user-facing convenience ceiling with five stable values: `auto`, `sd`, `hd`, `fhd`, and `4k` (default `auto`). It maps to resolution and bitrate ceilings (480p/1.5 Mbps, 720p/3 Mbps, 1080p/6 Mbps, and 2160p/20 Mbps respectively); `auto` adds no ceiling. A selected level is intersected with the client's own `max_height`/`max_bitrate` and the user's `max_bitrate`, so device and account limits still win. These are ceilings, not targets: a source already at or below the selected level still direct plays. Changing quality during playback is a new negotiation — the client stops the old session and re-POSTs playback-info with the new value, which yields a fresh transcode session at the same resume position.
 
-`video_transcode_codecs` and `audio_transcode_codecs` are ordered encoder preferences, separate from the pass-through `video_codecs`/`audio_codecs` lists. A client that can decode both H.264 and HEVC can, for example, put `hevc` first with `h264` as fallback. The server filters this list through its own encoder capability and an HLS codec allow-list, then prefers a target matching the source codec so quality and channel layout are preserved. Defaults are `["h264"]` and `["aac"]`, so clients that omit these fields keep Hearth's existing output.
+`video_transcode_codecs` and `audio_transcode_codecs` are ordered encoder preferences, separate from the pass-through `video_codecs`/`audio_codecs` lists. A client that can decode both H.264 and HEVC can, for example, put `hevc` first with `h264` as fallback. The server filters this list through its own encoder capability and an HLS codec allow-list, then prefers a target matching the source codec so quality and channel layout are preserved. Defaults are `["h264"]` and `["aac"]`, so clients that omit these fields keep Senjya's existing output.
 
 For conditional preferences, `transcode_targets` is an ordered list of objects such as:
 
@@ -254,10 +254,10 @@ The `reasons` values are stable `TranscodeReason` identifiers, not prose. `Trans
 ### 3.3 Transcode Session Lifecycle and HLS Delivery
 When `mode` is `transcode_hls` or `remux_hls`:
 1. **Master Playlist**: `GET /api/v1/hls/{session_id}/master.m3u8` delays responding until ffmpeg emits the first segment, eliminating player race conditions. HEVC stream-copy (`remux_hls`) sessions pass `-tag:v hvc1` so the fMP4 `init.mp4` sample entry matches the `hvc1.*` `CODECS` attribute required by Apple HLS/MediaSource.
-2. **Media Playlist**: `GET /api/v1/hls/{session_id}/media.m3u8` rewrites segment URLs to preserve media access tokens across child requests. Video transcodes open with a shorter first segment (`HEARTH_TRANSCODE_FIRST_SEGMENT_DURATION_SECONDS`, default 2s) so playback can start before a full segment is encoded; `#EXT-X-TARGETDURATION` reports the longest segment, and every later segment keeps the configured duration.
+2. **Media Playlist**: `GET /api/v1/hls/{session_id}/media.m3u8` rewrites segment URLs to preserve media access tokens across child requests. Video transcodes open with a shorter first segment (`SENJYA_TRANSCODE_FIRST_SEGMENT_DURATION_SECONDS`, default 2s) so playback can start before a full segment is encoded; `#EXT-X-TARGETDURATION` reports the longest segment, and every later segment keeps the configured duration.
 3. **Segments**: Media chunks (`seg_0.m4s`, ...) use atomic writes and are cached for one hour. `init.mp4` is rewritten in place whenever a seek restarts ffmpeg, so it is served with `Cache-Control: no-store` and its playlist URL carries a generation counter (`init.mp4?v=N&token=...`); clients must not reuse an init box across seeks.
 4. **Seeking & quality changes**: Clients should call `POST /api/v1/hls/{session_id}/seek` with `{"position_seconds": N}` immediately after a seek so ffmpeg restarts at the target offset (`-ss`, keyframe aligned) before the browser requests segments that do not exist yet. Without it, a segment request can wait and then return a JSON 503, which native HLS demuxers report as `DEMUXER_ERROR_COULD_NOT_PARSE`. Positions past the item duration are clamped; seeking into an already-produced segment reuses cached files without a restart. Quality changes instead initiate a new playback-info request with a different `quality` value and a new session, preserving the current position as `start_time_offset_seconds`. Multiple renditions are not produced in one ffmpeg process (ADR 071), so each quality switch rebuffers briefly.
-5. **Idle Reaper**: An active transcode process with no active transfers is automatically reaped after an idle interval — 60 seconds by default (`HEARTH_TRANSCODE_IDLE_TIMEOUT_SECONDS`, admin-adjustable).
+5. **Idle Reaper**: An active transcode process with no active transfers is automatically reaped after an idle interval — 60 seconds by default (`SENJYA_TRANSCODE_IDLE_TIMEOUT_SECONDS`, admin-adjustable).
 6. **Explicit Stop & Live Stats**: Clients can explicitly release server resources with `POST /api/v1/hls/{session_id}/stop` (supports bearer auth, query string token, or body token for `sendBeacon`), and poll `GET /api/v1/hls/{session_id}/stats` for live FFmpeg `fps`, `speed`, and `is_paused` metrics.
 7. **Concurrency Caps**: Exceeding server transcoding capacity yields HTTP 503 (`transcode_capacity_exceeded`) with a `Retry-After: 5` header.
 
@@ -279,11 +279,11 @@ Clients rendering ASS subtitles client-side (via WebAssembly/JASSUB) supply thes
 
 When an embedded subtitle is selected, `PlaybackInfoResponse` may also include `embedded_subtitle_url` and `embedded_subtitle_format` (`vtt` or `ass`). This is populated when the server is not delivering the subtitle inside an HLS manifest: direct-play `sidecar_vtt` tracks and client-rendered `external_ass` tracks. Clients load that URL directly (`text/vtt` into a native text track, `text/x-ssa` into JASSUB). For HLS `sidecar_vtt` delivery the master playlist advertises the rendition instead, and these fields are null.
 
-`PlaybackInfoResponse.embedded_subtitle_urls` lists a client-renderable `url` and `format` (`vtt` or `ass`) for every embedded text subtitle stream, keyed by the container stream `index` that the client uses in its `emb:<index>` selector. Bitmap streams (PGS, DVD) are omitted because they can only be burned in; when `HEARTH_TRANSCODE_COMPLEX_SUBTITLES` is on, ASS/SSA tracks are likewise excluded because they are burned in server-side instead. Clients use this list to switch embedded text tracks mid-playback without renegotiating the stream; selecting a bitmap track still requires a new playback-info request.
+`PlaybackInfoResponse.embedded_subtitle_urls` lists a client-renderable `url` and `format` (`vtt` or `ass`) for every embedded text subtitle stream, keyed by the container stream `index` that the client uses in its `emb:<index>` selector. Bitmap streams (PGS, DVD) are omitted because they can only be burned in; when `SENJYA_TRANSCODE_COMPLEX_SUBTITLES` is on, ASS/SSA tracks are likewise excluded because they are burned in server-side instead. Clients use this list to switch embedded text tracks mid-playback without renegotiating the stream; selecting a bitmap track still requires a new playback-info request.
 
-The embedded subtitle endpoints extract text tracks on demand into a revision-keyed cache (`HEARTH_TRANSCODE_DIR/subtitles/`). All text tracks for a file are produced in a single FFmpeg demux pass and cached by stream revision, so switching tracks or replaying a title does not re-read the whole source file.
+The embedded subtitle endpoints extract text tracks on demand into a revision-keyed cache (`SENJYA_TRANSCODE_DIR/subtitles/`). All text tracks for a file are produced in a single FFmpeg demux pass and cached by stream revision, so switching tracks or replaying a title does not re-read the whole source file.
 
-When `HEARTH_TRICKPLAY_ENABLED` is on, `PlaybackInfoResponse.trickplay` is present once a sprite sheet is ready. It carries a media-token URL, sampling interval, grid dimensions, frame size and frame count. A cache miss enqueues one durable `trickplay.generate` job for the file's `partial_hash` and interval; playback never waits for it and the field stays null until the sprite exists. Sprites live under `HEARTH_TRICKPLAY_DIR/{file_id}/` and are served by `GET /api/v1/trickplay/{file_id}/sprite.jpg?interval=N&token=...`. The endpoint accepts a scoped media token but still checks that the file belongs to the token's user, is registered inside a library root, and that the sprite path stays under the trickplay cache root.
+When `SENJYA_TRICKPLAY_ENABLED` is on, `PlaybackInfoResponse.trickplay` is present once a sprite sheet is ready. It carries a media-token URL, sampling interval, grid dimensions, frame size and frame count. A cache miss enqueues one durable `trickplay.generate` job for the file's `partial_hash` and interval; playback never waits for it and the field stays null until the sprite exists. Sprites live under `SENJYA_TRICKPLAY_DIR/{file_id}/` and are served by `GET /api/v1/trickplay/{file_id}/sprite.jpg?interval=N&token=...`. The endpoint accepts a scoped media token but still checks that the file belongs to the token's user, is registered inside a library root, and that the sprite path stays under the trickplay cache root.
 
 #### Media Segments (`segments`)
 
@@ -307,16 +307,16 @@ If a client encounters an unrecoverable client-side subtitle crash, it can re-re
     "duration_ms": 7200000
   }
   ```
-- **Auto-Watched Threshold**: An item is automatically marked as `watched: true` when progress reaches the watched threshold — **90%** of total duration by default (`HEARTH_WATCHED_THRESHOLD`, admin-configurable 0.5–1.0) — or when playback hits a detected credits chapter.
+- **Auto-Watched Threshold**: An item is automatically marked as `watched: true` when progress reaches the watched threshold — **90%** of total duration by default (`SENJYA_WATCHED_THRESHOLD`, admin-configurable 0.5–1.0) — or when playback hits a detected credits chapter.
 - **Favorites**:
   - `POST /api/v1/items/{item_id}/favorite` sets the flag from the body (`{"favorite": true}`; the body defaults to `true`)
   - `GET /api/v1/home/favorites` returns a `FavoritesShelf` (`items`, `has_more`, `next_cursor`, `total`) of the caller's favorites as catalog `ItemSummary` cards with optional `library_id`, `offset`, and `cursor` query parameters. Each card includes `library_name`; for a favorited `track`, `album_id` holds its parent album and `poster` falls back to the album's cover, so clients can show artwork and link to `/music/album/{album_id}`.
-- **Audio Scrobbling**: When an audio track crosses the watched transition (threshold or credits chapter), Hearth queues a ListenBrainz scrobble — provided the global `HEARTH_LISTENBRAINZ_ENABLED` is on and the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
+- **Audio Scrobbling**: When an audio track crosses the watched transition (threshold or credits chapter), Senjya queues a ListenBrainz scrobble — provided the global `SENJYA_LISTENBRAINZ_ENABLED` is on and the user has configured a token via `PUT /api/v1/users/me/listenbrainz`.
 - **Plugin Watch Sync**: Every transition to watched or unwatched queues one durable `scrobble.plugin` job per active plugin with the `scrobbler` capability. Transitions come from auto-watched playback, `POST /api/v1/items/{item_id}/watched`, `POST /api/v1/seasons/{season_id}/watched`, and `POST /api/v1/series/{series_id}/watched`. Plugins perform outbound requests in the worker, never inside the request or SQLite transaction.
 
 ### Simkl Plugin
 
-The external **Simkl** plugin (`org.hearth.plugins.simkl`, from the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). These routes are registered by the plugin only when it is installed and active; a stock deployment without the plugin returns `404` for every `/api/v1/simkl/*` path. An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
+The external **Simkl** plugin (`org.senjya.plugins.simkl`, from the [senjya-plugins](https://github.com/syfq91/senjya-plugins) repository) pushes watched movies, series, seasons and episodes to [Simkl](https://simkl.com). These routes are registered by the plugin only when it is installed and active; a stock deployment without the plugin returns `404` for every `/api/v1/simkl/*` path. An administrator sets the AUTH V2 `client_id` (and optional `client_secret` for a Server app) through the plugin configuration API. Each user links their own account with the device flow:
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -576,7 +576,7 @@ The response contains `access_token` (15 minutes by default) and
 ### 8.2 Create a library and scan it
 
 Library paths must resolve inside the read-only media mount (`/media` in the
-container, `HEARTH_MEDIA_DIR` locally). Roots may not equal, contain, or sit
+container, `SENJYA_MEDIA_DIR` locally). Roots may not equal, contain, or sit
 inside another library's root; create and update return `409
 library_path_overlap` because one physical file may only belong to one
 library (ADR 082).
@@ -641,7 +641,7 @@ curl -X POST "$BASE/api/v1/items/$ITEM_ID/progress" \
 ```
 
 The server auto-marks an item watched at the watched threshold (90% by
-default, `HEARTH_WATCHED_THRESHOLD`) or at a credits chapter. See §4 for the
+default, `SENJYA_WATCHED_THRESHOLD`) or at a credits chapter. See §4 for the
 full watch-state contract.
 
 `GET /api/v1/tracks/{id}/lyrics` returns a track's lyrics read live (ADR 080):

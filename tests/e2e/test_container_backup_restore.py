@@ -4,8 +4,8 @@ Seeds a catalog in one container, downloads a backup archive through the admin
 API, then restores that archive into a freshly started container with an empty
 volume and asserts the catalog is identical.
 
-Opt-in: requires ``HEARTH_CONTAINER_E2E=1`` plus a built image
-(``HEARTH_E2E_IMAGE``, default ``hearth:e2e``). The CI container job runs this
+Opt-in: requires ``SENJYA_CONTAINER_E2E=1`` plus a built image
+(``SENJYA_E2E_IMAGE``, default ``senjya:e2e``). The CI container job runs this
 against the image it just built.
 """
 
@@ -24,8 +24,8 @@ import pytest
 
 pytestmark = pytest.mark.container_e2e
 
-IMAGE = os.environ.get("HEARTH_E2E_IMAGE", "hearth:e2e")
-SECRET_KEY = "hearth-e2e-secret-key"
+IMAGE = os.environ.get("SENJYA_E2E_IMAGE", "senjya:e2e")
+SECRET_KEY = "senjya-e2e-secret-key"
 ADMIN = {"username": "admin", "password": "correct horse"}
 TEMP_ADMIN = {"username": "temp-admin", "password": "temporary pass"}
 
@@ -37,8 +37,8 @@ def _docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 @pytest.fixture
 def docker_ready() -> None:
     """Skip unless the environment can build and run the container test."""
-    if os.environ.get("HEARTH_CONTAINER_E2E") != "1":
-        pytest.skip("container e2e is opt-in: set HEARTH_CONTAINER_E2E=1")
+    if os.environ.get("SENJYA_CONTAINER_E2E") != "1":
+        pytest.skip("container e2e is opt-in: set SENJYA_CONTAINER_E2E=1")
     if shutil.which("docker") is None:
         pytest.skip("docker CLI is not available")
     if _docker("info", check=False).returncode != 0:
@@ -52,7 +52,7 @@ def _bearer(tokens: dict[str, str]) -> dict[str, str]:
 
 
 def _start_container(name: str, volume: str, media_root: str) -> str:
-    """Run a Hearth container on an ephemeral port and return its base URL."""
+    """Run a Senjya container on an ephemeral port and return its base URL."""
     _docker(
         "run",
         "-d",
@@ -70,19 +70,19 @@ def _start_container(name: str, volume: str, media_root: str) -> str:
         "-v",
         f"{media_root}:/media:ro",
         "-e",
-        "HEARTH_ENV=production",
+        "SENJYA_ENV=production",
         "-e",
-        f"HEARTH_SECRET_KEY={SECRET_KEY}",
+        f"SENJYA_SECRET_KEY={SECRET_KEY}",
         "-e",
-        "HEARTH_DATA_DIR=/config",
+        "SENJYA_DATA_DIR=/config",
         "-e",
-        "HEARTH_DB_PATH=/config/hearth.db",
+        "SENJYA_DB_PATH=/config/senjya.db",
         "-e",
-        "HEARTH_MEDIA_DIR=/media",
+        "SENJYA_MEDIA_DIR=/media",
         "-e",
-        "HEARTH_TRANSCODE_DIR=/transcode",
+        "SENJYA_TRANSCODE_DIR=/transcode",
         "-e",
-        "HEARTH_LOG_LEVEL=WARNING",
+        "SENJYA_LOG_LEVEL=WARNING",
         "-p",
         "127.0.0.1::8000",
         IMAGE,
@@ -129,9 +129,9 @@ def test_backup_restore_into_fresh_container_yields_identical_catalog(
     docker_ready: None, tmp_path: Any
 ) -> None:
     suffix = uuid.uuid4().hex[:8]
-    name_a, name_b = f"hearth-e2e-a-{suffix}", f"hearth-e2e-b-{suffix}"
-    volume_a, volume_b = f"hearth-e2e-a-{suffix}", f"hearth-e2e-b-{suffix}"
-    archive = tmp_path / "hearth_e2e_backup.tar.gz"
+    name_a, name_b = f"senjya-e2e-a-{suffix}", f"senjya-e2e-b-{suffix}"
+    volume_a, volume_b = f"senjya-e2e-a-{suffix}", f"senjya-e2e-b-{suffix}"
+    archive = tmp_path / "senjya_e2e_backup.tar.gz"
 
     media_root = tmp_path / "media"
     (media_root / "movies").mkdir(parents=True)

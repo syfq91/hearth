@@ -14,7 +14,7 @@
  * let album: S['AlbumSummary'];
  * ```
  */
-import type { components } from '@hearth/client';
+import type { components } from '@senjya/client';
 
 /** Shorthand for the generated JSON-schema component namespace. */
 export type S = components['schemas'];

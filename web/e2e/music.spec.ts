@@ -210,7 +210,7 @@ test('queueing from idle never starts playback', async ({ page, request }) => {
 
 	await page.addInitScript(() => {
 		const state = { plays: 0 };
-		(window as Window & { __hearthPlayCalls?: typeof state }).__hearthPlayCalls = state;
+		(window as Window & { __senjyaPlayCalls?: typeof state }).__senjyaPlayCalls = state;
 		const original = HTMLMediaElement.prototype.play;
 		HTMLMediaElement.prototype.play = function () {
 			state.plays += 1;
@@ -237,7 +237,7 @@ test('queueing from idle never starts playback', async ({ page, request }) => {
 
 	const plays = await page.evaluate(
 		() =>
-			(window as Window & { __hearthPlayCalls?: { plays: number } }).__hearthPlayCalls?.plays ??
+			(window as Window & { __senjyaPlayCalls?: { plays: number } }).__senjyaPlayCalls?.plays ??
 			-1
 	);
 	expect(plays).toBe(0);
@@ -262,7 +262,7 @@ test('ReplayGain is opt-in so plain playback survives backgrounding', async ({
 	// background on mobile. Count contexts to prove the default path is direct.
 	await page.addInitScript(() => {
 		const state = { contexts: 0 };
-		(window as Window & { __hearthAudioContexts?: typeof state }).__hearthAudioContexts = state;
+		(window as Window & { __senjyaAudioContexts?: typeof state }).__senjyaAudioContexts = state;
 		const Original = window.AudioContext;
 		if (Original) {
 			window.AudioContext = class extends Original {
@@ -276,8 +276,8 @@ test('ReplayGain is opt-in so plain playback survives backgrounding', async ({
 	const contextCount = () =>
 		page.evaluate(
 			() =>
-				(window as Window & { __hearthAudioContexts?: { contexts: number } })
-					.__hearthAudioContexts?.contexts ?? -1
+				(window as Window & { __senjyaAudioContexts?: { contexts: number } })
+					.__senjyaAudioContexts?.contexts ?? -1
 		);
 
 	await page.goto('/music');
@@ -305,5 +305,5 @@ test('ReplayGain is opt-in so plain playback survives backgrounding', async ({
 	await expect.poll(contextCount).toBeGreaterThan(0);
 
 	await page.reload();
-	expect(await page.evaluate(() => localStorage.getItem('hearth.replay_gain'))).toBe('1');
+	expect(await page.evaluate(() => localStorage.getItem('senjya.replay_gain'))).toBe('1');
 });

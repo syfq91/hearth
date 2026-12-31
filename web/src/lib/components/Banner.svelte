@@ -12,12 +12,12 @@
 	const role = $derived(variant === 'error' ? 'alert' : 'status');
 </script>
 
-<div class={['hearth-banner', `hearth-banner-${variant}`, className]} {role}>
+<div class={['senjya-banner', `senjya-banner-${variant}`, className]} {role}>
 	{@render children()}
 </div>
 
 <style>
-	.hearth-banner {
+	.senjya-banner {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -31,19 +31,19 @@
 		margin-bottom: 1rem;
 	}
 
-	.hearth-banner-error {
+	.senjya-banner-error {
 		border-left-color: var(--danger);
 	}
 
-	.hearth-banner-success {
+	.senjya-banner-success {
 		border-left-color: var(--success);
 	}
 
-	.hearth-banner-warning {
+	.senjya-banner-warning {
 		border-left-color: var(--warning);
 	}
 
-	.hearth-banner-info {
+	.senjya-banner-info {
 		border-left-color: var(--info);
 	}
 </style>

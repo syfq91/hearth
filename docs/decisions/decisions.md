@@ -177,7 +177,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Phase 0 delivers the CLI contract before the database and job runner exist.
-- **Decision:** `hearth api` runs uvicorn with our JSON logging and disables uvicorn's duplicate access log. `hearth worker` idles on a signal-driven asyncio loop so compose orchestration and shutdown handling can be verified now. `hearth migrate` logs its pending status and exits 0 (safe, idempotent stub), while `hearth create-admin` exits 1 because reporting success for an uncreated admin would be misleading.
+- **Decision:** `senjya api` runs uvicorn with our JSON logging and disables uvicorn's duplicate access log. `senjya worker` idles on a signal-driven asyncio loop so compose orchestration and shutdown handling can be verified now. `senjya migrate` logs its pending status and exits 0 (safe, idempotent stub), while `senjya create-admin` exits 1 because reporting success for an uncreated admin would be misleading.
 - **Alternatives Considered:** Failing every stub (breaks compose startup before Phase 1), silently exiting 0 for `create-admin` (hides an unimplemented security-critical path).
 
 ## ADR 007: Container Image and Runtime Hardening
@@ -185,7 +185,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** The image must carry ffmpeg, the Intel non-free VAAPI driver and the AMD/Mesa driver on a Debian base, while running unprivileged. The plan fixes Debian 12, non-root, tini and a parameterized render GID.
-- **Decision:** Use a two-stage build on `python:3.12-slim-bookworm`: uv 0.10.7 installs the locked environment into `/app/.venv` (non-editable), then the runtime stage copies only the venv and adds ffmpeg, `vainfo`, `libva-drm2`, `mesa-va-drivers`, `intel-media-va-driver-non-free` and tini. Enable Debian's `non-free`/`non-free-firmware` components explicitly. Run as UID/GID 1000 `hearth` with a read-only root filesystem, all capabilities dropped, `no-new-privileges`, a writable `/config` volume, and tmpfs for `/transcode` (4 GB) and `/tmp`. Media is a read-only bind mount. The image healthcheck calls `/api/v1/health` with the stdlib so curl is not installed. GPU passthrough lives in the base compose file; `docker/compose.cpu.yaml` removes `devices` and `group_add` with Compose `!override` for hosts without a render node.
+- **Decision:** Use a two-stage build on `python:3.12-slim-bookworm`: uv 0.10.7 installs the locked environment into `/app/.venv` (non-editable), then the runtime stage copies only the venv and adds ffmpeg, `vainfo`, `libva-drm2`, `mesa-va-drivers`, `intel-media-va-driver-non-free` and tini. Enable Debian's `non-free`/`non-free-firmware` components explicitly. Run as UID/GID 1000 `senjya` with a read-only root filesystem, all capabilities dropped, `no-new-privileges`, a writable `/config` volume, and tmpfs for `/transcode` (4 GB) and `/tmp`. Media is a read-only bind mount. The image healthcheck calls `/api/v1/health` with the stdlib so curl is not installed. GPU passthrough lives in the base compose file; `docker/compose.cpu.yaml` removes `devices` and `group_add` with Compose `!override` for hosts without a render node.
 - **Alternatives Considered:** Alpine (musl driver gaps called out in the plan), running as root or privileged (rejected by the security rule), installing `curl` just for the healthcheck, hard-coding the render GID (varies by host), making GPU passthrough mandatory (breaks CPU-only hosts and the graceful-degradation criterion).
 
 ## ADR 008: CI Gates and Local Hooks
@@ -233,7 +233,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Access tokens and refresh tokens need tightly defined validation so a token minted for one purpose cannot be replayed as another.
-- **Decision:** Access tokens are validated for signature, issuer, audience (`hearth-api`), expiry, required claims and `type=access`. Token timestamps are truncated to whole seconds so the returned `expires_at` matches the JWT `exp` exactly. Refresh tokens are never stored raw; tests assert the database contains only 64-character SHA-256 digests.
+- **Decision:** Access tokens are validated for signature, issuer, audience (`senjya-api`), expiry, required claims and `type=access`. Token timestamps are truncated to whole seconds so the returned `expires_at` matches the JWT `exp` exactly. Refresh tokens are never stored raw; tests assert the database contains only 64-character SHA-256 digests.
 - **Alternatives Considered:** Relying on signature alone (allows cross-purpose replay), accepting tokens without an audience (harder to separate future token types), returning microsecond-precision expiry that does not match the encoded claim.
 
 ## ADR 014: Media Access Token Format
@@ -241,7 +241,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** `<video>`, `<img>` and `<audio>` cannot send an Authorization header, so media URLs need a separate, narrowly scoped credential. This is needed before Phase 3 streaming exists so the contract is stable.
-- **Decision:** Tokens are `base64url(payload).base64url(HMAC-SHA256(media_key, payload))`, where the media key is derived from the installation secret with a separate domain string from the JWT key. The payload carries `sub`, optional `item`, `tv`, `scope=media`, `iat`, `exp` and `jti`. Default lifetime is 6 hours (`HEARTH_MEDIA_TOKEN_SECONDS`). Verification is constant-time, checks scope and expiry, and a dependency re-checks the user's disabled flag and token version on every media request. Minting requires a normal bearer token at `POST /api/v1/auth/media-tokens`. Media tokens cannot authenticate management endpoints because they are never accepted as bearer credentials and their scope is checked.
+- **Decision:** Tokens are `base64url(payload).base64url(HMAC-SHA256(media_key, payload))`, where the media key is derived from the installation secret with a separate domain string from the JWT key. The payload carries `sub`, optional `item`, `tv`, `scope=media`, `iat`, `exp` and `jti`. Default lifetime is 6 hours (`SENJYA_MEDIA_TOKEN_SECONDS`). Verification is constant-time, checks scope and expiry, and a dependency re-checks the user's disabled flag and token version on every media request. Minting requires a normal bearer token at `POST /api/v1/auth/media-tokens`. Media tokens cannot authenticate management endpoints because they are never accepted as bearer credentials and their scope is checked.
 - **Alternatives Considered:** Signed URLs with JWT (larger and shares the access-token validation path), cookies (not usable by every native media element/client), long-lived API keys (cannot be revoked or scoped per item), putting access tokens in query strings (leaks a management credential into logs and history).
 
 ## ADR 015: Library Authorization Returns 404 and Admins Bypass Grants
@@ -257,7 +257,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Admin user management can lock a household out or silently leave old credentials valid.
-- **Decision:** Admin-only `/api/v1/users` supports create, list, read, patch (username, role, enabled, bitrate cap, transcode permission, max rating, library grants) and password reset. Grants are replaced atomically on update and unknown library ids return 404. Creating or re-enabling an account checks `HEARTH_MAX_ENABLED_USERS` (default 15). Disabling bumps `token_version` and revokes all live refresh tokens, so re-enabling cannot resurrect a previously issued access token. Password reset bumps `token_version` and revokes refresh tokens. Admins cannot disable or demote themselves, and an update that would remove the final enabled admin is rejected. Audit entries record actions and changed field names but never passwords or hashes.
+- **Decision:** Admin-only `/api/v1/users` supports create, list, read, patch (username, role, enabled, bitrate cap, transcode permission, max rating, library grants) and password reset. Grants are replaced atomically on update and unknown library ids return 404. Creating or re-enabling an account checks `SENJYA_MAX_ENABLED_USERS` (default 15). Disabling bumps `token_version` and revokes all live refresh tokens, so re-enabling cannot resurrect a previously issued access token. Password reset bumps `token_version` and revokes refresh tokens. Admins cannot disable or demote themselves, and an update that would remove the final enabled admin is rejected. Audit entries record actions and changed field names but never passwords or hashes.
 - **Alternatives Considered:** Soft deleting accounts (unnecessary now), letting admins disable themselves (easy lockout), leaving refresh tokens alive after reset/disable (violates immediate-revocation intent), deleting grants through separate endpoints (chatty and hard to keep atomic).
 
 ## ADR 017: Library Path Containment and Visibility
@@ -265,7 +265,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Library roots come from administrators but must never allow a scan or stream to escape the read-only media mount. Normal users also do not need host filesystem layout.
-- **Decision:** `validate_library_paths` requires absolute paths, resolves them with `strict=True`, requires a directory, checks it is inside `HEARTH_MEDIA_DIR` using `Path.is_relative_to` after resolution, and checks `R_OK|X_OK`. This blocks `..` segments and symlinks that point outside the mount. Duplicate paths are collapsed; an empty list is invalid. Admin CRUD lives on `/api/v1/libraries`; root paths are returned only to admins, while normal users receive id, name and type. Deleting a library cascades its path and access rows but never touches media files.
+- **Decision:** `validate_library_paths` requires absolute paths, resolves them with `strict=True`, requires a directory, checks it is inside `SENJYA_MEDIA_DIR` using `Path.is_relative_to` after resolution, and checks `R_OK|X_OK`. This blocks `..` segments and symlinks that point outside the mount. Duplicate paths are collapsed; an empty list is invalid. Admin CRUD lives on `/api/v1/libraries`; root paths are returned only to admins, while normal users receive id, name and type. Deleting a library cascades its path and access rows but never touches media files.
 - **Alternatives Considered:** `os.path.commonpath` on unresolved strings (symlink bypass), trusting admin input (a typo could expose `/` to the scanner), exposing paths to every user (unnecessary information disclosure), rejecting the mount root itself (legitimate single-root setups).
 
 ## ADR 018: Login Throttling and Audit Visibility
@@ -273,7 +273,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Login is the only unauthenticated credential endpoint, and the audit table needs an operator-facing read path.
-- **Decision:** Failed logins are counted in a process-local sliding window for both `ip:<addr>` and `user:<lowercased username>`, with defaults of 5 failures per 60 seconds. Checks happen before password verification and raise 429 with a `Retry-After` header; a successful login clears the username counter (the IP counter ages out naturally). Client IPs come from the socket unless `HEARTH_TRUST_PROXY_HEADERS=true`, because `X-Forwarded-For` is spoofable. `GET /api/v1/admin/audit` exposes newest-first entries with a limit (1-200) and optional action filter to admins only. Audit details never contain passwords or hashes.
+- **Decision:** Failed logins are counted in a process-local sliding window for both `ip:<addr>` and `user:<lowercased username>`, with defaults of 5 failures per 60 seconds. Checks happen before password verification and raise 429 with a `Retry-After` header; a successful login clears the username counter (the IP counter ages out naturally). Client IPs come from the socket unless `SENJYA_TRUST_PROXY_HEADERS=true`, because `X-Forwarded-For` is spoofable. `GET /api/v1/admin/audit` exposes newest-first entries with a limit (1-200) and optional action filter to admins only. Audit details never contain passwords or hashes.
 - **Alternatives Considered:** Persistent throttle counters (extra writes on every failed login), only per-IP limiting (allows distributed guessing of one account), only per-username limiting (allows spraying many accounts), trusting proxy headers by default (trivial bypass), a separate audit UI (frontend is out of scope until Phase 9).
 
 ## ADR 019: Durable Jobs, Claiming and SSE Delivery
@@ -281,7 +281,7 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-10-21
 - **Status:** Accepted
 - **Context:** Background work must survive process restarts, avoid duplicate execution, support per-type concurrency and expose progress without Redis. The API and worker run in separate containers sharing one SQLite file.
-- **Decision:** Jobs live in the `jobs` table. A worker claims work with a single conditional `UPDATE ... WHERE status='pending' ... RETURNING id`, so two processes cannot run the same row. Startup requeues every `running` row (including rows claimed by a dead process); graceful shutdown cancels handlers and requeues rows claimed by that worker id. Concurrency is enforced per job type by the handler registry plus a global `HEARTH_JOB_WORKER_CONCURRENCY`. Failures retry with capped exponential backoff until `max_attempts`; handlers observe cancellation through a callback and raise `JobCancelled`. Handlers receive a `JobContext` with progress and cancellation callbacks and never hold a session across work. SSE at `/api/v1/events` polls the jobs table (1s) rather than using an in-process queue, so events work when the job runs in the worker container; it sends an initial active-job snapshot, updates, and 15s keepalives. Only admins may stream events, and clients must use `fetch`-based SSE because `EventSource` cannot set the bearer header. Compose gains a `worker` service using the same image and config volume.
+- **Decision:** Jobs live in the `jobs` table. A worker claims work with a single conditional `UPDATE ... WHERE status='pending' ... RETURNING id`, so two processes cannot run the same row. Startup requeues every `running` row (including rows claimed by a dead process); graceful shutdown cancels handlers and requeues rows claimed by that worker id. Concurrency is enforced per job type by the handler registry plus a global `SENJYA_JOB_WORKER_CONCURRENCY`. Failures retry with capped exponential backoff until `max_attempts`; handlers observe cancellation through a callback and raise `JobCancelled`. Handlers receive a `JobContext` with progress and cancellation callbacks and never hold a session across work. SSE at `/api/v1/events` polls the jobs table (1s) rather than using an in-process queue, so events work when the job runs in the worker container; it sends an initial active-job snapshot, updates, and 15s keepalives. Only admins may stream events, and clients must use `fetch`-based SSE because `EventSource` cannot set the bearer header. Compose gains a `worker` service using the same image and config volume.
 - **Alternatives Considered:** In-memory `asyncio.Queue` (loses jobs on restart and does not cross containers), Redis (explicitly out of scope), `SELECT ... FOR UPDATE SKIP LOCKED` (SQLite has no such lock; conditional update is portable), SSE via in-process pub/sub (worker events invisible to the API process), WebSockets (extra protocol for one-way progress).
 
 ## ADR 020: OpenAPI Snapshot and Drift Check
@@ -344,7 +344,7 @@ Check these before proposing a change in the affected area.
 
 - **Date:** 2026-10-21
 - **Status:** Accepted
-- **Context:** Posters and backdrops arrive from TMDB as remote URLs and from NFOs as local files. Clients need small, modern images without re-downloading originals, and an NFO must not be able to make Hearth fetch arbitrary URLs.
+- **Context:** Posters and backdrops arrive from TMDB as remote URLs and from NFOs as local files. Clients need small, modern images without re-downloading originals, and an NFO must not be able to make Senjya fetch arbitrary URLs.
 - **Decision:** `ImagePipeline` is the matcher's artwork callback. It accepts `ProviderImage`s, copies local files or downloads remote ones into `data_dir/cache/images/originals/<item>/`, and records an `images` row with dimensions, BlurHash and the origin (`source_url` holds the URL or local path). Downloads are http(s)-only, restricted to `image_allowed_hosts` (default `image.tmdb.org`), capped by `image_max_download_bytes`, and never follow redirects. Duplicate origins are skipped per item, and a new primary image clears the previous primary of the same kind. Variants are rendered on demand into `variants/<image>/<width>w.<ext>` for WebP/JPEG/PNG at 16–4096 px, using a shared `ProcessPoolExecutor` (thread fallback if a process pool is unavailable) with atomic temp-file replacement; cached variants are reused. BlurHash and dimension inspection also run in the pool and are best effort, so a blurhash failure never fails a match.
 - **Alternatives Considered:** storing originals next to media files (writes into user libraries and can fail on read-only mounts), downloading on every request (slow, rate-limited, offline-hostile), following redirects (SSRF pivot), rendering variants during the scan (delays scans and wastes work for sizes nobody requests), generating all sizes eagerly (storage and CPU waste).
 
@@ -423,7 +423,7 @@ Check these before proposing a change in the affected area.
 - **Context:** Phase 4 will add remuxing and transcoding, and clients should not need a breaking change when that happens. The decision engine also needs a full client capability profile, while Phase 3 can only serve the original file.
 - **Decision:** `POST /items/{id}/playback-info` accepts an optional body with `file_id` and a `capabilities` object (preset name, containers, video codecs and profiles, audio codecs, max width/height/bitrate, subtitle formats, HDR and HLS-fMP4 support). The capability fields are validated but deliberately unused in Phase 3; they exist so Phase 4's decision engine can start consuming them without reshaping requests. The response always names a `mode` from a closed set that already includes the Phase 4 modes: `direct_play`, `remux_hls`, `transcode_hls`. `url` carries the direct stream URL, while `hls_url` and `session_id` are present but null until HLS exists, so clients can implement the final branch structure now. Every response also includes the selected `file` (id, container, duration, size), tokenized subtitle URLs, human-readable `reasons`, and the media token's `expires_at`.
   File selection is explicit: `file_id` must be a non-missing version of the requested item, otherwise 404; omitting it picks the first playable version by path so the choice is deterministic. The selected path is re-resolved against the library roots before any URL is minted, matching the stream route's containment rule. URLs are relative (like image URLs) and carry an item-scoped media token in `?token=`, so `<video>` and `<track>` can use them without headers. The route itself requires a bearer token: media tokens are for media elements, not for minting more URLs.
-- **Note (2026-11-18):** the "deliberately unused in Phase 3" clause described the original implementation window only. ADR 055's pure decision engine now consumes the capability fields; ADR 068 further narrowed the request to snake_case body keys only. The `hls_fmp4` flag was removed because Hearth only emits fMP4 HLS, so it never gated anything. The closed `mode` enum, relative tokenized URLs and bearer-only route rule remain in force.
+- **Note (2026-11-18):** the "deliberately unused in Phase 3" clause described the original implementation window only. ADR 055's pure decision engine now consumes the capability fields; ADR 068 further narrowed the request to snake_case body keys only. The `hls_fmp4` flag was removed because Senjya only emits fMP4 HLS, so it never gated anything. The closed `mode` enum, relative tokenized URLs and bearer-only route rule remain in force.
 - **Alternatives Considered:** a Phase 3-only response and a breaking Phase 4 response (the task explicitly forbids it), a boolean `direct_play` plus separate fields for every later mode (ambiguous and duplicative; one enum is the decision), absolute URLs (the server does not know the public origin behind a proxy), returning the raw media token separately (two sources of truth for the same credential), accepting a media token on this route (a URL credential should not mint URLs), using the stored `sidecar_subtitles` cache (live discovery keeps subtitle URLs correct after a rename).
 
 ## ADR 037: TV Shows Data Model Hierarchy and MediaFile Linkage
@@ -537,7 +537,7 @@ Check these before proposing a change in the affected area.
 - **Decision:**
   - Implement `MusicBrainzProvider` implementing `MetadataProvider` with artist lookups/search and release lookups/search.
   - Enforce strict 1 req/sec pacing with `asyncio.Lock` and elapsed monotonic clock timing.
-  - Send structured `User-Agent: HearthMediaServer/0.1.0 ( https://github.com/hearth-media/hearth )` on all HTTP requests.
+  - Send structured `User-Agent: SenjyaMediaServer/1.0.0 ( https://github.com/syfq91/senjya )` on all HTTP requests.
   - Cache responses in `provider_cache` using namespace prefixes `mb:artist:`, `mb:release:`, `mb:artist_search:`, `mb:release_search:`.
   - Wire Cover Art Archive (`https://coverartarchive.org/release/{mbid}/front`) into `AlbumMetadata.images` as fallback artwork when embedded cover art is absent.
   - Update `ImagePipeline` to allow `coverartarchive.org` and `archive.org` hosts, supporting subdomain redirects (e.g. `iaXXXXXX.us.archive.org`).
@@ -629,7 +629,7 @@ Check these before proposing a change in the affected area.
 - **Decision:**
   - EPUB: Parse metadata and Calibre series tags directly from `META-INF/container.xml` and the OPF package via standard library `zipfile` and `xml.etree.ElementTree`. Extract cover images referenced by `<meta name="cover">` or `<item properties="cover-image">`.
   - CBZ: Parse `ComicInfo.xml` and sort image entries using natural alphanumeric ordering (`1`, `2`, `10`), treating the first image as the cover.
-  - PDF: Extract metadata and page count using `pypdf` (BSD-3-Clause). Render page 0 as a JPEG cover image using `pypdfium2` (Apache-2.0 / BSD-3-Clause). We explicitly select `pypdfium2` over `pymupdf` because PyMuPDF is licensed under AGPL-3.0 (with commercial licensing options), which imposes copyleft obligations that conflict with Hearth's permissive MIT open-source license.
+  - PDF: Extract metadata and page count using `pypdf` (BSD-3-Clause). Render page 0 as a JPEG cover image using `pypdfium2` (Apache-2.0 / BSD-3-Clause). We explicitly select `pypdfium2` over `pymupdf` because PyMuPDF is licensed under AGPL-3.0 (with commercial licensing options), which imposes copyleft obligations that conflict with Senjya's permissive MIT open-source license.
   - CBR: Attempt reading via `rarfile` when available, falling back gracefully to path-based metadata when unrar tooling is not installed.
 - **Alternatives Considered:**
   - PyMuPDF / `fitz` (rejected due to AGPL-3.0 copyleft license).
@@ -655,7 +655,7 @@ Check these before proposing a change in the affected area.
   - `parse_vainfo_output` extracts `VAEntrypointVLD` for decoding and `VAEntrypointEncSlice` / `VAEntrypointEncSliceLP` for encoding across H.264, HEVC, AV1, VP9, MPEG2, and VC1.
   - Run a 1-second test encode (`lavfi testsrc` -> `format=nv12,hwupload` -> `<codec>_vaapi` -> `null`) for each reported hardware encoder. Only encoders that exit 0 within timeout are marked `test_encode_ok=True`.
   - Cache results in `ServerTranscodeCapabilities` singleton with asynchronous thread-safe lock.
-  - Provide `HEARTH_TRANSCODE_FORCE_SOFTWARE` setting allowing operators to disable hardware transcoding explicitly.
+  - Provide `SENJYA_TRANSCODE_FORCE_SOFTWARE` setting allowing operators to disable hardware transcoding explicitly.
   - Expose `GET /api/v1/admin/transcoding/capabilities` for administrative inspection.
 - **Alternatives Considered:**
   - Running test encodes on every playback request (would introduce unacceptable startup latency).
@@ -665,7 +665,7 @@ Check these before proposing a change in the affected area.
 
 - **Date:** 2026-10-27
 - **Status:** Accepted
-- **Context:** Playback decisions must align server output with client device capabilities. Rather than requiring clients to provide extensive codec, profile, and container specifications on every request, Hearth provides standard presets with optional parameter overrides.
+- **Context:** Playback decisions must align server output with client device capabilities. Rather than requiring clients to provide extensive codec, profile, and container specifications on every request, Senjya provides standard presets with optional parameter overrides.
 - **Decision:**
   - Define built-in presets: `chrome` (H.264, VP9, AV1, VTT, WebM, MP4, HLS fMP4), `firefox` (H.264, VP9, AV1, VTT, WebM, MP4, HLS fMP4), `safari` (H.264, HEVC, Main 10, VTT, MP4, HLS fMP4, HDR), `android_tv` (H.264, HEVC, VP9, AC3, EAC3, DTS, SRT, VTT, MKV, MP4, HLS fMP4), and `unknown` (conservative MP4, H.264 baseline/main/high, AAC, 1080p, 4 Mbps limit).
   - Clients can specify `preset="chrome"` and selectively override specific constraints (e.g. `max_bitrate=8_000_000` or `max_width=1920`).
@@ -793,7 +793,7 @@ Check these before proposing a change in the affected area.
 
 - **Date:** 2026-11-08
 - **Status:** Accepted
-- **Context:** Initial hardware acceleration support included configuration for AMD Radeon GPUs via VA-API (`radeonsi`), passing `/dev/kfd` alongside `/dev/dri/renderD128` and installing `mesa-va-drivers`. In practice, AMD VA-API transcoding requires additional kernel device nodes, complex supplemental video group permissions, and driver compatibility varies widely across AMD architectures. Hearth prioritizes a clean, predictable, single-node architecture with low maintenance overhead.
+- **Context:** Initial hardware acceleration support included configuration for AMD Radeon GPUs via VA-API (`radeonsi`), passing `/dev/kfd` alongside `/dev/dri/renderD128` and installing `mesa-va-drivers`. In practice, AMD VA-API transcoding requires additional kernel device nodes, complex supplemental video group permissions, and driver compatibility varies widely across AMD architectures. Senjya prioritizes a clean, predictable, single-node architecture with low maintenance overhead.
 - **Decision:** Drop support and documentation for AMD hardware transcoding (`radeonsi`, `/dev/kfd`, `VIDEO_GID`). Remove `mesa-va-drivers` from the container image. Intel QuickSync (`iHD` / `i965`) remains the only supported hardware acceleration platform; non-Intel hosts automatically fall back to CPU software transcoding (`libx264`).
 - **Alternatives Considered:**
   - Maintaining untested AMD compose configurations (leads to user confusion and bug reports on unsupported hardware).
@@ -821,13 +821,13 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-10
 - **Status:** Accepted
 - **Context:**
-  Hearth was originally built with online metadata providers (TMDB, MusicBrainz, Open Library, Google Books) hardcoded directly into `app/services/metadata/`. This tightly coupled external APIs and schema details to core server logic, preventing modular extensions such as custom scrobblers, notification services, alternative metadata sources, or API adapters (Subsonic / Jellyfin shims). Additionally, operators needed a clean, extensible way to configure external services without touching core server code.
+  Senjya was originally built with online metadata providers (TMDB, MusicBrainz, Open Library, Google Books) hardcoded directly into `app/services/metadata/`. This tightly coupled external APIs and schema details to core server logic, preventing modular extensions such as custom scrobblers, notification services, alternative metadata sources, or API adapters (Subsonic / Jellyfin shims). Additionally, operators needed a clean, extensible way to configure external services without touching core server code.
 - **Decision:**
   - Implement a Jellyfin-inspired, modular plugin architecture in `app/core/plugins/` consisting of:
     1. **Manifest Contract (`plugin.json`)**: Validated via Pydantic (`PluginManifest`), specifying unique reverse-DNS ID, semantic versioning, author, capabilities, entrypoint, and a JSON schema for configuration (`config_schema`).
     2. **Storage Layout**:
        - Built-in plugins located in `plugins/` (`/app/plugins/` in container).
-       - Custom user plugins mounted in `/config/plugins/` (mapped to `HEARTH_DATA_DIR/plugins`).
+       - Custom user plugins mounted in `/config/plugins/` (mapped to `SENJYA_DATA_DIR/plugins`).
     3. **Lifecycle & Dependency Injection**:
        - `BasePlugin` base class with typed configuration (`BaseModel`), initialized with `PluginContext` (settings, sessionmaker, logger, data_dir).
        - Safe dynamic loading via `importlib` with fault isolation; failing plugins enter `FAILED` status without degrading the server or other plugins.
@@ -844,7 +844,7 @@ Check these before proposing a change in the affected area.
        - Supersede the legacy `/admin/metadata` UI with a unified `/admin/plugins` dashboard with schema-driven configuration modals, while maintaining backwards compatibility for existing `/api/v1/admin/metadata/settings` endpoints.
 - **Alternatives Considered:**
   - Subprocess or RPC-based plugin isolation (gRPC/IPC): Rejected due to excessive latency, serialization overhead, and complexity for a single-node media server.
-  - Runtime `pip install` inside containers: Rejected because Hearth enforces a read-only root filesystem and dropped privileges; runtime package installations introduce non-deterministic network dependencies and startup delays.
+  - Runtime `pip install` inside containers: Rejected because Senjya enforces a read-only root filesystem and dropped privileges; runtime package installations introduce non-deterministic network dependencies and startup delays.
   - Keeping online metadata providers hardcoded in core: Rejected because it prevents community extensibility and clutters the core codebase with third-party API quirks.
 
 
@@ -853,11 +853,11 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-14
 - **Status:** Accepted
 - **Context:**
-  Hearth's web client implemented video playback via `video.js` and Video.js HTTP Streaming (VHS). While functional, Video.js added substantial bundle weight and legacy DOM layers that complicated custom TV/D-pad spatial navigation, subtitle canvas synchronization, and error recovery ladders. Furthermore, complex anime and foreign-language ASS/SSA subtitles suffered from missing embedded container fonts and lacked real-time sync adjustments.
+  Senjya's web client implemented video playback via `video.js` and Video.js HTTP Streaming (VHS). While functional, Video.js added substantial bundle weight and legacy DOM layers that complicated custom TV/D-pad spatial navigation, subtitle canvas synchronization, and error recovery ladders. Furthermore, complex anime and foreign-language ASS/SSA subtitles suffered from missing embedded container fonts and lacked real-time sync adjustments.
 - **Decision:**
   - **Player Engine Migration**: Deprecate and remove `video.js` and `video-js.css`. Drive playback directly through native `<HTMLVideoElement>` (for DirectPlay and Safari native HLS) and `hls.js` (for transcoded fMP4 HLS streams).
   - **Native Svelte 5 UI**: Implement all OSD playback controls, timeline scrubbers, quality selectors, and TV spatial D-pad navigation natively using Svelte 5 runes (`$state`, `$derived`, `$effect`), eliminating Video.js component wrappers.
-  - **Container Font Extraction**: Extract embedded font attachments (`application/x-truetype-font`, `font/otf`, `font/ttf`, `font/woff`, `font/woff2`) on-the-fly using FFmpeg, cache them on disk under `HEARTH_TRANSCODE_DIR/fonts/`, and serve them via `/api/v1/media/{file_id}/attachments/{idx}` to JASSUB's WebAssembly canvas renderer.
+  - **Container Font Extraction**: Extract embedded font attachments (`application/x-truetype-font`, `font/otf`, `font/ttf`, `font/woff`, `font/woff2`) on-the-fly using FFmpeg, cache them on disk under `SENJYA_TRANSCODE_DIR/fonts/`, and serve them via `/api/v1/media/{file_id}/attachments/{idx}` to JASSUB's WebAssembly canvas renderer.
   - **Automated Fallback Ladder**: On JASSUB/WASM crashes or initialization failures, immediately re-negotiate playback with `force_burn_in_subtitles: true` to seamlessly resume playback with FFmpeg server-side burn-in.
   - **Dynamic Subtitle Synchronization**: Compensate for HLS transcode start offsets and allow manual user offset adjustment ($\pm 5.0\text{ s}$), persisting offsets per item in browser `localStorage`.
   - **High-Bitrate 4K Buffer Clamping**: Clamp `hls.js` maximum buffer length to 6 seconds for streams $\ge 25\text{ Mbps}$ on Chromium and Firefox to avoid memory pressure and crashes.
@@ -872,10 +872,10 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-17
 - **Status:** Accepted
 - **Context:**
-  Several earlier refactors deliberately preserved backward compatibility: the metadata providers moved from core into plugins while thin adapter classes, `HEARTH_*` credential variables, and `/api/v1/admin/metadata/settings` remained; the playback API accepted case-insensitive query aliases; capability profiles accepted Jellyfin-style PascalCase keys; the metadata registry treated `tv` as an alias for `series`; playback-info silently re-probed rows written before attachment metadata was persisted; and `video-resilience.ts` retained a Video.js VHS interceptor after Video.js itself was removed (ADR 067). Hearth is still in private development with no external consumers, so these surfaces only added complexity and a second source of truth for provider configuration.
+  Several earlier refactors deliberately preserved backward compatibility: the metadata providers moved from core into plugins while thin adapter classes, `SENJYA_*` credential variables, and `/api/v1/admin/metadata/settings` remained; the playback API accepted case-insensitive query aliases; capability profiles accepted Jellyfin-style PascalCase keys; the metadata registry treated `tv` as an alias for `series`; playback-info silently re-probed rows written before attachment metadata was persisted; and `video-resilience.ts` retained a Video.js VHS interceptor after Video.js itself was removed (ADR 067). Senjya is still in private development with no external consumers, so these surfaces only added complexity and a second source of truth for provider configuration.
 - **Decision:**
   - **Single plugin-config source:** Online provider API keys and enabled state come only from persisted plugin configuration under `plugin.<id>` in the `settings` table. Remove `tmdb_api_key`, `google_books_api_key`, `musicbrainz_enabled`, `openlibrary_enabled`, and `google_books_enabled` from `Settings`, the `metadata.*` credential override layer, and the backward-compatible adapter modules. The matcher registers active `MetadataPlugin` instances directly.
-  - **Plugin-aware worker:** Both the API and `hearth worker` load their own `PluginManager` at startup and pass it through `JobContext`, so scans and manual matches resolve the same providers.
+  - **Plugin-aware worker:** Both the API and `senjya worker` load their own `PluginManager` at startup and pass it through `JobContext`, so scans and manual matches resolve the same providers.
   - **One management API:** Remove `GET`/`PUT /api/v1/admin/metadata/settings`; **Admin → Plugins** is the only configuration path.
   - **Canonical playback contract:** `POST /api/v1/items/{id}/playback-info` accepts only its validated body. Remove legacy query aliases, replace tolerant stored-probe parsing with validation plus column fallbacks (no re-probe), accept only snake_case capability keys, and drop the `tv` media-type alias.
   - **Dead code:** Remove the vestigial Video.js VHS retry interceptor; keep the hls.js retry loader and stop beacon.
@@ -892,13 +892,13 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-18
 - **Status:** Accepted
 - **Context:**
-  ADR 036 and ADR 054 established a client-owned capability profile and ADR 055 a pure decision engine, but until Phase 1 the engine always produced H.264 video and AAC audio. A reference study of Jellyfin's `StreamBuilder` showed that an ordered transcoding-profile list, evaluated in two stages (relevance conditions, then ranking by stream-copy potential and codec match), expresses cases a flat codec list cannot: preferring H.264 up to 1080p and HEVC above it, or keeping six audio channels in AAC rather than downmixing a FLAC source that the client only accepts in stereo. Hearth also only emits HLS fMP4, and ADR 064 confines hardware encoding to Intel VA-API H.264. The richer capability document must therefore be additive, snake_case-only (ADR 068), and must not reopen the closed playback `mode` enum or the bearer-only playback-info route.
+  ADR 036 and ADR 054 established a client-owned capability profile and ADR 055 a pure decision engine, but until Phase 1 the engine always produced H.264 video and AAC audio. A reference study of Jellyfin's `StreamBuilder` showed that an ordered transcoding-profile list, evaluated in two stages (relevance conditions, then ranking by stream-copy potential and codec match), expresses cases a flat codec list cannot: preferring H.264 up to 1080p and HEVC above it, or keeping six audio channels in AAC rather than downmixing a FLAC source that the client only accepts in stereo. Senjya also only emits HLS fMP4, and ADR 064 confines hardware encoding to Intel VA-API H.264. The richer capability document must therefore be additive, snake_case-only (ADR 068), and must not reopen the closed playback `mode` enum or the bearer-only playback-info route.
 - **Decision:**
   - `ClientCapabilities` gains an optional `transcode_targets` list of `TranscodeTarget` objects, ordered by client preference. Each target carries a container, ordered `video_codecs` and `audio_codecs`, and typed ceilings: `max_width`, `max_height`, `max_bitrate`, `max_video_level`, `max_audio_channels`. No general condition-expression tree is accepted.
   - Evaluation is two-stage and pure (`app/services/transcode/targets.py`). **Applicability** rejects a target whose container is not an fMP4-compatible alias (`mp4`/`fmp4`/`m4s`) or for which neither codec list contains a codec the server can encode and HLS can carry. **Ranking** prefers a target whose video codec matches the source (unless the source exceeds that target's own ceilings) and then one whose audio codec matches the source, with list order as the tie-breaker. Equal ranks keep client order.
-  - The chosen target's ceilings shape output: aspect-preserving, even-dimension resolution, a bitrate cap combined with the client/user/request caps, and an audio-channel downmix. If no target is applicable, Hearth falls back to the flat `video_transcode_codecs`/`audio_transcode_codecs` lists from Phase 1.
+  - The chosen target's ceilings shape output: aspect-preserving, even-dimension resolution, a bitrate cap combined with the client/user/request caps, and an audio-channel downmix. If no target is applicable, Senjya falls back to the flat `video_transcode_codecs`/`audio_transcode_codecs` lists from Phase 1.
   - `TranscodeTargetNotSupported` is appended to `reasons` when a requested target could not be honoured. It is added *after* the mode is computed, so it is diagnostic only and cannot turn a direct-play or remux into a transcode. The closed `mode` enum is unchanged.
-  - Codec strings for encoders Hearth cannot describe are omitted from the HLS master playlist rather than fabricated (INV-2). Hardware encoding stays scoped to H.264 (`HARDWARE_VIDEO_FAMILIES`), and the HLS codec allow-lists remain centralized in one module so selection and output cannot disagree.
+  - Codec strings for encoders Senjya cannot describe are omitted from the HLS master playlist rather than fabricated (INV-2). Hardware encoding stays scoped to H.264 (`HARDWARE_VIDEO_FAMILIES`), and the HLS codec allow-lists remain centralized in one module so selection and output cannot disagree.
 - **Alternatives Considered:**
   - Import Jellyfin's full `DeviceProfile` with `ProfileCondition` trees: Rejected because it conflicts with the snake_case-only, preset-plus-override contract of ADR 054/068 and adds an unbounded rule language for a single-node server. The typed ceilings cover the useful cases with a fixed schema.
   - A server-side table mapping clients to codecs: Rejected per the reference report; capability must stay client-owned so a device can report a new codec without a server release.
@@ -912,14 +912,14 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-18
 - **Status:** Accepted
 - **Context:**
-  ADR 005 established a two-stage build on `python:3.12-slim-bookworm`, which pins the runtime to Debian 12's FFmpeg 5.1. That branch dates from 2022 and predates VA-API AV1 encoding (6.1), VAAPI 10/12-bit 4:2:2 and 4:4:4 HEVC/VP9 (6.0), the `libx264` `P_SKIP` speedup (6.1), and newer VAAPI filters and codec fixes. Debian 13 (trixie) ships FFmpeg `7.1.5-0+deb13u1` with `tonemap_vaapi` still available, Intel's non-free iHD driver 25.2.x, libva 2.22, and Python 3.12 remains available as an official image, so the CI/toolchain pin is unaffected. The fMP4 HLS flags Hearth relies on were already smoke-tested against exactly this FFmpeg version (Phase 3 verification evidence), so the upgrade aligns runtime and evidence. Hardware support stays Intel VA-API only per ADR 064.
+  ADR 005 established a two-stage build on `python:3.12-slim-bookworm`, which pins the runtime to Debian 12's FFmpeg 5.1. That branch dates from 2022 and predates VA-API AV1 encoding (6.1), VAAPI 10/12-bit 4:2:2 and 4:4:4 HEVC/VP9 (6.0), the `libx264` `P_SKIP` speedup (6.1), and newer VAAPI filters and codec fixes. Debian 13 (trixie) ships FFmpeg `7.1.5-0+deb13u1` with `tonemap_vaapi` still available, Intel's non-free iHD driver 25.2.x, libva 2.22, and Python 3.12 remains available as an official image, so the CI/toolchain pin is unaffected. The fMP4 HLS flags Senjya relies on were already smoke-tested against exactly this FFmpeg version (Phase 3 verification evidence), so the upgrade aligns runtime and evidence. Hardware support stays Intel VA-API only per ADR 064.
 - **Decision:**
   - Change both the builder and runtime stages in `docker/Dockerfile` to `python:3.12-slim-trixie`. They move together because a builder linked against an older glibc must not feed a newer runtime; the Node web-build stage stays on bookworm because it is independent and gains nothing from the change.
   - Keep the existing deb822 component enablement for `contrib non-free non-free-firmware`, the amd64-only `intel-media-va-driver-non-free` install, the non-root UID/GID 1000 user, the read-only root filesystem, and the stdlib healthcheck. No ADR 064 hardware scope is reopened.
   - No application code changes: binary paths are bare names resolved through `PATH`, ffprobe's typed models ignore unfamiliar JSON fields, and the health version regex accepts Debian version strings. Update the sample health version in `docs/development/architecture.md`, the hardware guide, and `CHANGELOG.md`.
   - The newer iHD driver can require a newer host kernel. CI has no GPU and cannot validate hardware paths, so a manual render-node check (health `vaapi: ok`, capability probe reports H.264 encode, a session negotiates `h264_vaapi` without falling back to `libx264`, and an HDR sample exercises `tonemap_vaapi`) is required before rollout.
 - **Alternatives Considered:**
-  - Stay on bookworm: Rejected. Debian backports carries no FFmpeg for bookworm, so this permanently pins Hearth to FFmpeg 5.1 and forgoes the codec and VAAPI fixes.
+  - Stay on bookworm: Rejected. Debian backports carries no FFmpeg for bookworm, so this permanently pins Senjya to FFmpeg 5.1 and forgoes the codec and VAAPI fixes.
   - Adopt jellyfin-ffmpeg: Rejected for now. Its remaining unique value is HDR/DV tone mapping (`tonemapx`, OpenCL/CUDA), not the 7.x codec and VAAPI improvements, which mainline already provides. Taking a fork plus a new download source and libva pairing is unnecessary to get to FFmpeg 7.1.
   - Ship a static FFmpeg 9.0 build: Rejected. It has the newest features but needs manual version pinning, checksum management, and a matching libva/driver set — a much larger supply-chain and validation burden for a single-node image.
 
@@ -971,7 +971,7 @@ Check these before proposing a change in the affected area.
   ReplayGain leveling was introduced by applying the scanner's existing tags through a Web Audio `GainNode` on the single persistent `<audio>` element. `createMediaElementSource()` reroutes that element's output through an `AudioContext`. Mobile browsers suspend `AudioContext` when the page is backgrounded or the screen locks, so music went silent as soon as the user opened another app, even though the element, `player.playing`, and the Media Session state all still reported playback. Background media is a first-class expectation for a self-hosted music server; the leveling feature must not silently disable it.
 
 - **Decision:**
-  - ReplayGain is opt-in and **off by default**, persisted in local storage under `hearth.replay_gain`. The default path never creates an `AudioContext`, leaving the element on the browser's direct media output so background playback keeps working.
+  - ReplayGain is opt-in and **off by default**, persisted in local storage under `senjya.replay_gain`. The default path never creates an `AudioContext`, leaving the element on the browser's direct media output so background playback keeps working.
   - A toggle in the user settings (Profile) page flips the preference. Because a `MediaElementAudioSourceNode` can only be created once per element, the `<audio>` element is remounted when the preference changes; the existing `bind:currentTime` restores the position and `player.playing` resumes it.
   - For users who opt in, `visibilitychange` (visible only) and `pageshow` handlers resume the context and restart the element if the OS paused it. The existing `play` element event and Media Session `play` action still resume it too.
   - No API, schema, or server changes: the tags already travel on `TrackSummary`, and no transcoding is introduced.
@@ -1004,7 +1004,7 @@ Check these before proposing a change in the affected area.
   - Extend `ScrobblerPlugin.scrobble()` with a keyword-only `watched` flag. `watched=False` asks the service to remove a previous watch event, so one method covers both directions. `now_playing()` remains available but optional for services that support live progress.
   - Add one generic job type, `scrobble.plugin`, with payload `plugin_id`, `user_id`, `item_id`, `watched` and `watched_at`. Its handler resolves the plugin through `JobContext.plugin_manager` and calls `scrobble()`.
   - Enqueue jobs from every watch-state transition: auto-watched playback, the item watched toggle, and the season/series watched endpoints. Rows are inserted in the same transaction as the state change; the worker owns all network I/O.
-  - The Simkl plugin is the first implementation. It maps Hearth items to Simkl history payloads using external IDs and parent-series metadata, and keeps its per-user OAuth credentials in the `settings` table under `simkl.token.<user_id>`, outside the `plugin.` config namespace.
+  - The Simkl plugin is the first implementation. It maps Senjya items to Simkl history payloads using external IDs and parent-series metadata, and keeps its per-user OAuth credentials in the `settings` table under `simkl.token.<user_id>`, outside the `plugin.` config namespace.
 
 - **Alternatives Considered:**
   - Broadcast watch changes on the in-memory event bus and let plugins subscribe: rejected because broadcasts are process-local. With separate API and worker processes, an API-only event would never reach a handler running in the worker, and there would be no retry on failure.
@@ -1016,11 +1016,11 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-11-28
 - **Status:** Accepted
 - **Context:**
-  The Simkl plugin needs to pull watch history from Simkl into Hearth on demand and on a per-user interval. The core already owns the durable job queue and the worker process, but `REGISTRY` is imported before dynamic plugins load, so a plugin cannot register its own job type. Running network I/O in a router would put a slow provider on the request path, and a process-local timer in the API would never fire in a worker-only deployment.
+  The Simkl plugin needs to pull watch history from Simkl into Senjya on demand and on a per-user interval. The core already owns the durable job queue and the worker process, but `REGISTRY` is imported before dynamic plugins load, so a plugin cannot register its own job type. Running network I/O in a router would put a slow provider on the request path, and a process-local timer in the API would never fire in a worker-only deployment.
 
 - **Decision:**
   - Add `TaskPlugin` with the `task` capability and one core job type `plugin.task`. Its payload is `plugin_id`, `task`, `user_id` and `options`; the worker handler resolves the plugin and calls `run_task()`. `enqueue_plugin_task()` refuses a duplicate of an equivalent pending job.
-  - Add `ScheduledPlugin` with the `scheduled` capability. The worker starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default). Scheduling lives only in `hearth worker`.
+  - Add `ScheduledPlugin` with the `scheduled` capability. The worker starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default). Scheduling lives only in `senjya worker`.
   - The Simkl plugin implements both. Import cursors and the last result live in the `settings` table under `simkl.import.<user_id>`, separate from tokens and plugin config. Full imports and resets read all history; incremental runs use `/sync/activities` and a `date_from` watermark from `activities.all`. Import only writes played state and never unmarks an item.
   - Per-user `auto_import` and `auto_import_hours` live beside the other mirroring settings. A manual import, reset or check enqueues the same `plugin.task` job with different options.
 
@@ -1034,19 +1034,19 @@ Check these before proposing a change in the affected area.
 - **Date:** 2026-12-03
 - **Status:** Accepted
 - **Context:**
-  Jellyfin's seekbar shows sampled frames while hovering. Hearth has one node,
+  Jellyfin's seekbar shows sampled frames while hovering. Senjya has one node,
   one SQLite database and a scratch transcode directory, so previews must not
   add a second service, fill the disk unnoticed, or expose files outside a
   library. Generating frames during playback would delay the player, and a
   sprite keyed only by file id could survive a changed file.
 
 - **Decision:**
-  - Trickplay is opt-in (`HEARTH_TRICKPLAY_ENABLED=false`). A `playback-info`
+  - Trickplay is opt-in (`SENJYA_TRICKPLAY_ENABLED=false`). A `playback-info`
     cache miss enqueues one durable `trickplay.generate` job; the response
     stays null until the worker publishes the sprite. Seeking and playback are
     never blocked on generation.
   - Sprites are keyed by the file's `partial_hash` plus sampling interval and
-    live under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/`. Metadata records
+    live under `SENJYA_TRANSCODE_DIR/trickplay/{file_id}/`. Metadata records
     grid size, frame dimensions, interval and count; publication is atomic.
   - Generation uses `asyncio.create_subprocess_exec` with an argument list and
     `asyncio.to_thread` for filesystem work. Files over `trickplay_max_frames`,
@@ -1085,7 +1085,7 @@ Check these before proposing a change in the affected area.
   so a later tag edit would never reach the catalog.
 
 - **Decision:**
-  - Add `HEARTH_MUSIC_GENRE_SOURCE` (`provider`, `file`, `prefer_file`; default
+  - Add `SENJYA_MUSIC_GENRE_SOURCE` (`provider`, `file`, `prefer_file`; default
     `prefer_file`), persisted as a runtime setting and editable under
     **Admin → General & Metadata** via `GET`/`PUT /api/v1/admin/settings`.
   - `prefer_file` uses the union of an album's track genre tags, falling back to
@@ -1298,7 +1298,7 @@ Check these before proposing a change in the affected area.
   opaque, rotating value whose family is revoked on reuse (ADR 012). The web
   client already persists both and hydrates them at boot.
 - **Decision:**
-  - Store `hearth.access` and `hearth.refresh` in `localStorage` through the
+  - Store `senjya.access` and `senjya.refresh` in `localStorage` through the
     API client (`hydrateTokens`/`applyTokenPair`/`clearTokens`), not in
     component state. Access tokens are refreshed single-flight on a 401.
   - Treat `localStorage` as an XSS-exposed store: the SPA renders no raw HTML
@@ -1358,11 +1358,11 @@ Check these before proposing a change in the affected area.
   trickplay sprites on every restart so they had to be regenerated.
 - **Decision:**
   - Add a persistent `/data` volume owned by UID/GID 1000. Compose mounts it as
-    `hearth-data` and keeps `/transcode` as tmpfs for active transcode scratch.
+    `senjya-data` and keeps `/transcode` as tmpfs for active transcode scratch.
   - Cache and backup paths default to `/data/trickplay`,
     `/data/cache/images`, `/data/cache/comics` and `/data/backups`, matching
-    the persistent volume. `HEARTH_TRICKPLAY_DIR`, `HEARTH_IMAGE_CACHE_DIR`,
-    `HEARTH_COMIC_CACHE_DIR` and `HEARTH_BACKUP_DIR` override them for custom
+    the persistent volume. `SENJYA_TRICKPLAY_DIR`, `SENJYA_IMAGE_CACHE_DIR`,
+    `SENJYA_COMIC_CACHE_DIR` and `SENJYA_BACKUP_DIR` override them for custom
     layouts. The container image creates `/data` so named-volume ownership is
     writable by the app user.
   - `/config` remains the backup target for database, secret and plugins;
@@ -1375,5 +1375,5 @@ Check these before proposing a change in the affected area.
   - Make `/transcode` persistent: rejected because it would persist active
     transcode segments and stale session directories, not just caches.
   - Move everything under `/config` and rely on backup exclusions: rejected
-    because `hearth backup` archives only the database, and folder-level
+    because `senjya backup` archives only the database, and folder-level
     backups still include the large caches.

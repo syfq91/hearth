@@ -22,7 +22,7 @@ from app.db.models import Library
 from app.services.scanner.jobs import enqueue_scan
 from app.services.scanner.settings import apply_scanner_settings
 
-logger = logging.getLogger("hearth.scanner.scheduler")
+logger = logging.getLogger("senjya.scanner.scheduler")
 
 
 class ScanScheduler:

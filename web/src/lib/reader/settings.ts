@@ -22,7 +22,7 @@ export const DEFAULT_READER_SETTINGS: ReaderSettings = {
 	columns: 1
 };
 
-const STORAGE_KEY = 'hearth:epub-reader-settings';
+const STORAGE_KEY = 'senjya:epub-reader-settings';
 
 export function loadReaderSettings(): ReaderSettings {
 	if (typeof localStorage === 'undefined') return { ...DEFAULT_READER_SETTINGS };

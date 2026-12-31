@@ -1,9 +1,9 @@
-# Hearth
+# Senjya
 
-**Your media, your server.** Hearth turns the folders of movies, TV shows,
-music, books, and comics on your own hardware into a fast, good-looking web app
-for the whole household. Your files stay on your hardware, and there is no
-subscription.
+**Your media, your server.** Senjya (named after the Malay word *senja*,
+meaning dusk) turns the folders of movies, TV shows, music, books, and comics
+on your own hardware into a fast, good-looking web app for the whole
+household. Your files stay on your hardware, and there is no subscription.
 
 It runs as a single Docker container, works on a spare PC, NAS, or home server,
 and falls back to CPU transcoding when there is no GPU.
@@ -17,7 +17,7 @@ and falls back to CPU transcoding when there is no GPU.
 - **Books and comics** — read EPUB, PDF, and CBZ/CBR in the browser. Reading
   position syncs between your devices.
 - **Simkl sync** — an optional external plugin from the
-  [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository pushes
+  [senjya-plugins](https://github.com/syfq91/senjya-plugins) repository pushes
   watched movies and TV episodes to your Simkl account, with per-user device
   linking.
 - **A place for everyone** — separate accounts, per-user watch and reading
@@ -26,7 +26,7 @@ and falls back to CPU transcoding when there is no GPU.
 - **Extensible plugin system** — decoupled online metadata providers
   (TMDB, MusicBrainz, Open Library, Google Books), external notification
   integrations, and client API adapters (including a Jellyfin compatibility
-  plugin from the [hearth-plugins](https://github.com/syfq91/hearth-plugins)
+  plugin from the [senjya-plugins](https://github.com/syfq91/senjya-plugins)
   repository) managed from the web dashboard.
 - **Simple administration** — add libraries, scan, configure plugins,
   fix unmatched metadata, and watch active transcodes and jobs.
@@ -38,7 +38,7 @@ watching** and **Continue reading** rows.
 
 You need Docker with Compose v2 and a folder containing your media.
 
-1. **Point Hearth at your media.** Copy the example environment file and set
+1. **Point Senjya at your media.** Copy the example environment file and set
    `MEDIA_DIR` to your library folder:
 
    ```bash
@@ -57,7 +57,7 @@ You need Docker with Compose v2 and a folder containing your media.
 
 > **No GPU?** Comment out the `devices` and `group_add` blocks in
 > `docker/compose.yaml` before starting, or Docker will fail to find the render
-> device. Hearth then transcodes on the CPU automatically.
+> device. Senjya then transcodes on the CPU automatically.
 
 > **Using a GPU?** Intel QuickSync works out of the box with the default
 > compose configuration — see [Hardware Transcoding](docs/guides/hardware-transcoding.md).
@@ -69,7 +69,7 @@ You need Docker with Compose v2 and a folder containing your media.
    a folder inside `/media`, then save.
 3. Press **Scan** and follow progress on the admin overview.
 
-Hearth understands common file and folder naming, embedded tags, and local
+Senjya understands common file and folder naming, embedded tags, and local
 `.nfo` / `metadata.opf` files (an OPF named after an individual book, such as
 `Dune.opf` for `Dune.epub`, is also read) plus sidecar artwork. Comics can use a
 ComicInfo sidecar named after the archive, such as `Watchmen #1.xml` for
@@ -89,7 +89,7 @@ See [Plugins](docs/guides/plugins.md) and [Configuration](docs/guides/configurat
 
 ## Hardware acceleration
 
-Hearth probes the GPU at startup and uses VA-API when available:
+Senjya probes the GPU at startup and uses VA-API when available:
 
 - **Intel** (8th Gen and newer QuickSync) works with the default Compose configuration.
 - **CPU-only** or non-Intel hosts need no configuration beyond removing the device mapping;
@@ -102,7 +102,7 @@ Drivers, permissions, render GIDs, and verification commands are covered in the
 
 - **Update:** `docker compose --env-file .env -f docker/compose.yaml pull` then
   `docker compose --env-file .env -f docker/compose.yaml up -d`. Migrations run automatically.
-- **Back up:** use the `hearth backup` command or
+- **Back up:** use the `senjya backup` command or
   `POST /api/v1/admin/backup`; see
   [Backup and Upgrade](docs/guides/backup-and-upgrade.md). Back up `/config`, which
   holds the database, signing secret, and plugins. `/data` holds disposable
@@ -137,7 +137,7 @@ reference document in the repository.
 
 Source setup, the test and lint commands, and how to regenerate the OpenAPI
 schema are in the [Development Guide](docs/development/development.md). The short version:
-`uv sync`, `uv run hearth api --reload`, and `uv run pytest`.
+`uv sync`, `uv run senjya api --reload`, and `uv run pytest`.
 
 ## License
 

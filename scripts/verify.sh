@@ -2,7 +2,7 @@
 # Run every local check that CI requires, in CI order.
 #
 #   ./scripts/verify.sh                       full chain
-#   HEARTH_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   backend checks only
+#   SENJYA_VERIFY_SKIP_WEB=1 ./scripts/verify.sh   backend checks only
 #
 # Run this before opening a pull request. Individual commands remain available
 # in docs/development/development.md when you need a focused check.
@@ -34,7 +34,7 @@ uv run python scripts/export_endpoint_index.py --check
 printf '%s\n' '[verify] pytest'
 uv run pytest -q
 
-if [ "${HEARTH_VERIFY_SKIP_WEB:-0}" != "1" ]; then
+if [ "${SENJYA_VERIFY_SKIP_WEB:-0}" != "1" ]; then
   printf '%s\n' '[verify] web type check, unit tests and build'
   (
     cd web

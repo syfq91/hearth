@@ -16,11 +16,11 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.migrate import run_migrations
 
-logger = logging.getLogger("hearth.backup")
+logger = logging.getLogger("senjya.backup")
 
 
 _MAX_BACKUP_MEMBER_BYTES = 512 * 1024 * 1024  # 512 MiB extracted DB cap
-_ALLOWED_ARCHIVE_MEMBERS = {"hearth.db", "metadata.json"}
+_ALLOWED_ARCHIVE_MEMBERS = {"senjya.db", "metadata.json"}
 
 
 class BackupError(AppError):
@@ -48,11 +48,11 @@ def create_backup(settings: Settings, destination_path: Path | None = None) -> P
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         backups_dir = settings.backups_dir
         backups_dir.mkdir(parents=True, exist_ok=True)
-        target_path = backups_dir / f"hearth_backup_{timestamp}.tar.gz"
+        target_path = backups_dir / f"senjya_backup_{timestamp}.tar.gz"
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_dir_path = Path(tmpdir)
-        temp_db_path = tmp_dir_path / "hearth.db"
+        temp_db_path = tmp_dir_path / "senjya.db"
 
         # 1. Online sqlite backup: non-blocking snapshot
         src_conn = sqlite3.connect(str(settings.db_path.resolve()))
@@ -80,7 +80,7 @@ def create_backup(settings: Settings, destination_path: Path | None = None) -> P
 
         # 3. Write metadata.json
         metadata: dict[str, Any] = {
-            "hearth_version": __version__,
+            "senjya_version": __version__,
             "schema_version": schema_version,
             "created_at": datetime.now(UTC).isoformat(),
             "db_size_bytes": temp_db_path.stat().st_size,
@@ -91,7 +91,7 @@ def create_backup(settings: Settings, destination_path: Path | None = None) -> P
         # 4. Pack into .tar.gz
         temp_tar_path = tmp_dir_path / "archive.tar.gz"
         with tarfile.open(temp_tar_path, "w:gz") as tar:
-            tar.add(temp_db_path, arcname="hearth.db")
+            tar.add(temp_db_path, arcname="senjya.db")
             tar.add(meta_path, arcname="metadata.json")
 
         shutil.move(str(temp_tar_path), str(target_path))
@@ -135,11 +135,11 @@ def restore_backup(
         except tarfile.TarError as exc:
             raise BackupError(f"Invalid tar.gz archive: {exc}") from exc
 
-        temp_db_path = tmp_dir_path / "hearth.db"
+        temp_db_path = tmp_dir_path / "senjya.db"
         meta_path = tmp_dir_path / "metadata.json"
 
         if not temp_db_path.exists():
-            raise BackupError("Backup archive missing hearth.db")
+            raise BackupError("Backup archive missing senjya.db")
         if not meta_path.exists():
             raise BackupError("Backup archive missing metadata.json")
 

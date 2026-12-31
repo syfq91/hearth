@@ -10,7 +10,7 @@ from app.core.config import Settings
 from app.core.spa import SpaStaticFiles, find_web_dist
 from app.main import create_app
 
-INDEX_HTML = "<!doctype html><html><body>Hearth SPA shell</body></html>"
+INDEX_HTML = "<!doctype html><html><body>Senjya SPA shell</body></html>"
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ def settings(tmp_path: Path) -> Settings:
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         transcode_dir=tmp_path / "transcode",
         media_dir=tmp_path / "media",
         render_device=tmp_path / "renderD128",

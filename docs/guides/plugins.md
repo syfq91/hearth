@@ -1,6 +1,6 @@
 # Plugin System Developer Guide
 
-Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers. Built-in examples are the TMDB, MusicBrainz, Open Library, and Google Books plugins. External plugins, including Simkl, OPDS Feed, and Jellyfin Compatibility, live in the [hearth-plugins](https://github.com/syfq91/hearth-plugins) repository and are installed into the user plugins directory.
+Senjya features a modular, in-process plugin subsystem inspired by Jellyfin Server. The plugin system decouples external metadata providers (TMDB, MusicBrainz, Open Library, Google Books) from core server logic and allows adding custom integrations—including notification dispatchers, client API adapters, and scrobblers. Built-in examples are the TMDB, MusicBrainz, Open Library, and Google Books plugins. External plugins, including Simkl, OPDS Feed, and Jellyfin Compatibility, live in the [senjya-plugins](https://github.com/syfq91/senjya-plugins) repository and are installed into the user plugins directory.
 
 ---
 
@@ -8,19 +8,19 @@ Hearth features a modular, in-process plugin subsystem inspired by Jellyfin Serv
 
 ### 1.1 Design Principles
 
-- **In-Process Shared Runtime**: Plugins execute inside Hearth's Python runtime, sharing standard asynchronous infrastructure (`httpx`, `sqlalchemy`, `pydantic`, `fastapi`, `asyncio`).
-- **Fault Isolation**: If a plugin fails during initialization or runtime calls, its status becomes `failed` without crashing Hearth or interrupting other plugins or background scan jobs.
+- **In-Process Shared Runtime**: Plugins execute inside Senjya's Python runtime, sharing standard asynchronous infrastructure (`httpx`, `sqlalchemy`, `pydantic`, `fastapi`, `asyncio`).
+- **Fault Isolation**: If a plugin fails during initialization or runtime calls, its status becomes `failed` without crashing Senjya or interrupting other plugins or background scan jobs.
 - **Contract-Driven Manifests**: Every plugin declares its identity, version compatibility, entrypoint, capabilities, and configuration options through a declarative `plugin.json` manifest.
 - **Dynamic Registry**: Capabilities such as metadata matching query the server's `MetadataRegistry` dynamically by media type and library-specific priority ordering.
-- **Trust Model (Admin-Trusted Code Only)**: Plugins run in-process without a sandbox and receive full access to Hearth's runtime `settings` and database `sessionmaker`. Only install custom plugins from sources you trust. Manifest `entrypoint` values must be valid dotted Python module identifiers (`module:ClassName`) and must resolve within the plugin's own directory.
+- **Trust Model (Admin-Trusted Code Only)**: Plugins run in-process without a sandbox and receive full access to Senjya's runtime `settings` and database `sessionmaker`. Only install custom plugins from sources you trust. Manifest `entrypoint` values must be valid dotted Python module identifiers (`module:ClassName`) and must resolve within the plugin's own directory.
 
 ### 1.2 Directory Layout
 
-Hearth scans two distinct directories for plugins:
+Senjya scans two distinct directories for plugins:
 
 | Location | Default Path | Purpose |
 | :--- | :--- | :--- |
-| **Built-in Plugins** | `<repo>/plugins/` (or `/app/plugins` in container) | Shipped with Hearth; read-only. |
+| **Built-in Plugins** | `<repo>/plugins/` (or `/app/plugins` in container) | Shipped with Senjya; read-only. |
 | **Custom User Plugins** | `<data_dir>/plugins/` (or `/config/plugins` in container) | User-installed custom plugins on the persistent writable volume. |
 
 Each plugin resides in its own subdirectory containing at minimum `plugin.json` and the Python entrypoint:
@@ -50,7 +50,7 @@ Every plugin directory must contain a valid `plugin.json` file conforming to the
   "description": "Enriches movie catalog with custom community metadata.",
   "author": "Community Contributor",
   "category": "Metadata",
-  "min_hearth_version": "1.0.0",
+  "min_senjya_version": "1.0.0",
   "entrypoint": "plugin:CustomMetaPlugin",
   "capabilities": [
     "metadata.movie"
@@ -87,13 +87,13 @@ Every plugin directory must contain a valid `plugin.json` file conforming to the
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `id` | `string` | Unique reverse-DNS identifier (e.g. `org.hearth.plugins.tmdb`). Must match `^[a-zA-Z0-9_.-]{3,64}$`. |
+| `id` | `string` | Unique reverse-DNS identifier (e.g. `org.senjya.plugins.tmdb`). Must match `^[a-zA-Z0-9_.-]{3,64}$`. |
 | `name` | `string` | Human-readable plugin name displayed in the UI. |
 | `version` | `string` | Semantic version string (e.g. `1.0.0`). |
 | `description` | `string` | Short summary of what the plugin does. |
 | `author` | `string` | Author name or organization. |
 | `category` | `string` | Category grouping (e.g. `Metadata`, `Notifications`, `Adapters`, `Scrobblers`). |
-| `min_hearth_version`| `string` | Minimum required Hearth version for compatibility. |
+| `min_senjya_version`| `string` | Minimum required Senjya version for compatibility. |
 | `entrypoint` | `string` | File and class name separated by a colon (`<module>:<ClassName>`). |
 | `capabilities` | `list[str]` | List of capability identifiers provided by this plugin. |
 | `config_schema` | `object` | Standard JSON Schema object describing user-configurable options. |
@@ -107,7 +107,7 @@ Every plugin directory must contain a valid `plugin.json` file conforming to the
 ```mermaid
 stateDiagram-v2
     [*] --> Discovered: Parsed plugin.json
-    Discovered --> Incompatible: min_hearth_version > Server
+    Discovered --> Incompatible: min_senjya_version > Server
     Discovered --> Loading: Compatible
     Loading --> FAILED: Import or init exception
     Loading --> CONFIG_REQUIRED: Required config missing
@@ -117,7 +117,7 @@ stateDiagram-v2
     ACTIVE --> [*]: Server shutdown (dispose)
 ```
 
-1. **Discovery**: On server startup (or via `POST /api/v1/plugins/reload`), Hearth scans plugin directories, parses `plugin.json`, and verifies `min_hearth_version`.
+1. **Discovery**: On server startup (or via `POST /api/v1/plugins/reload`), Senjya scans plugin directories, parses `plugin.json`, and verifies `min_senjya_version`.
 2. **Import & Instantiation**: Loads the entrypoint class and instantiates it with `PluginContext`.
 3. **Configuration**: Restores saved settings from SQLite `settings` table (`plugin.<id>`). If required fields are absent, plugin enters `CONFIG_REQUIRED` status.
 4. **Initialization**: If enabled, `await plugin.initialize()` is called.
@@ -213,7 +213,7 @@ class DiscordNotifierPlugin(NotificationPlugin[DiscordConfig]):
             await self._send_discord_message(event.payload)
 ```
 
-Core queues one durable `notify.plugin` job per active `notification` plugin for discrete server events (`media.added`, `scan.completed`, `scan.failed`, `job.failed`, `playback.active`, `playback.paused`, `playback.stopped`), while high-frequency `playback.progress` ticks remain SSE-only. Outbound network calls run in `hearth worker` with retries and backoff, never in request handlers.
+Core queues one durable `notify.plugin` job per active `notification` plugin for discrete server events (`media.added`, `scan.completed`, `scan.failed`, `job.failed`, `playback.active`, `playback.paused`, `playback.stopped`), while high-frequency `playback.progress` ticks remain SSE-only. Outbound network calls run in `senjya worker` with retries and backoff, never in request handlers.
 
 ### 4.3 Scrobblers (`scrobbler`)
 
@@ -246,15 +246,15 @@ class MyScrobbler(ScrobblerPlugin[MyConfig]):
 
 Core queues one durable `scrobble.plugin` job per active scrobbler on every watched/unwatched state change, so the outbound request runs in the worker and never in a request or SQLite transaction. The payload carries `source: "playback"` for an auto-watch and `"manual"` for a toggle. Repeating the same state enqueues nothing. The handler re-reads persisted plugin configuration before each call, so admin changes made through the API reach a worker that started earlier. The job calls `scrobble()` with the media item id, the transition time and the source. A plugin maps that item to its service using `MediaItem.type`, `provider_ids`, and the parent series for seasons and episodes. `now_playing()` is an optional hook with a no-op default; core does not call it today.
 
-The external **Simkl** plugin (`hearth-plugins/simkl`, `org.hearth.plugins.simkl`) implements this contract. It uses AUTH V2 device authorization with per-user tokens stored under `simkl.token.<user_id>` in the `settings` table (never in plugin config, so secret masking and admin endpoints do not expose them), and pushes to `/sync/history` or `/sync/history/remove`. Per-user mirroring settings live under `simkl.settings.<user_id>` and are exposed by `GET`/`PUT /api/v1/simkl/settings` and by the Sync settings form on the user's Profile page: `scrobble_movies`, `scrobble_shows`, `sync_watched_marks` and `min_length_minutes`. Manual toggles honour those settings; a season or series unmark is skipped so it cannot wipe a Simkl show history. Items with no external ID are sent with title and year for Simkl to resolve, and episodes carry their own TVDB/AniDB IDs. A token Simkl rejects is cleared, and HTTP 409 is treated as an already-recorded watch.
+The external **Simkl** plugin (`senjya-plugins/simkl`, `org.senjya.plugins.simkl`) implements this contract. It uses AUTH V2 device authorization with per-user tokens stored under `simkl.token.<user_id>` in the `settings` table (never in plugin config, so secret masking and admin endpoints do not expose them), and pushes to `/sync/history` or `/sync/history/remove`. Per-user mirroring settings live under `simkl.settings.<user_id>` and are exposed by `GET`/`PUT /api/v1/simkl/settings` and by the Sync settings form on the user's Profile page: `scrobble_movies`, `scrobble_shows`, `sync_watched_marks` and `min_length_minutes`. Manual toggles honour those settings; a season or series unmark is skipped so it cannot wipe a Simkl show history. Items with no external ID are sent with title and year for Simkl to resolve, and episodes carry their own TVDB/AniDB IDs. A token Simkl rejects is cleared, and HTTP 409 is treated as an already-recorded watch.
 
-The plugin also imports Simkl history into Hearth. It implements both `task` and `scheduled`: `GET`/`PUT /api/v1/simkl/settings` control `auto_import` and `auto_import_hours` (also editable on the Profile page), and `POST /api/v1/simkl/import`, `/import/reset`, `/import/check` and `GET /api/v1/simkl/import/status` manage manual runs. Imports read `/sync/activities` and `/sync/all-items`, match entries by external ID or episode coordinates, and only mark items played. Per-user cursors live under `simkl.import.<user_id>` in the `settings` table.
+The plugin also imports Simkl history into Senjya. It implements both `task` and `scheduled`: `GET`/`PUT /api/v1/simkl/settings` control `auto_import` and `auto_import_hours` (also editable on the Profile page), and `POST /api/v1/simkl/import`, `/import/reset`, `/import/check` and `GET /api/v1/simkl/import/status` manage manual runs. Imports read `/sync/activities` and `/sync/all-items`, match entries by external ID or episode coordinates, and only mark items played. Per-user cursors live under `simkl.import.<user_id>` in the `settings` table.
 
 ### 4.4 Background Tasks and Schedulers (`task`, `scheduled`)
 
 A plugin that needs durable background work can combine `TaskPlugin` with the `task` capability. Core registers one `plugin.task` job with payload `plugin_id`, `task`, `user_id` and `options`; its worker handler calls `run_task()`. `enqueue_plugin_task()` skips an identical pending job, so callers can enqueue from a request or a periodic tick without duplicates.
 
-A plugin with periodic work adds `ScheduledPlugin` and the `scheduled` capability. The standalone `hearth worker` starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default) and can enqueue `plugin.task` jobs. Scheduled loops do not run in the API process — including the embedded worker (`HEARTH_EMBED_WORKER=true`, the Compose default), which starts only the job worker, scan scheduler, and watcher. Deployments relying on scheduled plugins must run a standalone `hearth worker`.
+A plugin with periodic work adds `ScheduledPlugin` and the `scheduled` capability. The standalone `senjya worker` starts one `run()` loop per such plugin; each `tick()` runs every `poll_seconds` (300 by default) and can enqueue `plugin.task` jobs. Scheduled loops do not run in the API process — including the embedded worker (`SENJYA_EMBED_WORKER=true`, the Compose default), which starts only the job worker, scan scheduler, and watcher. Deployments relying on scheduled plugins must run a standalone `senjya worker`.
 
 ```python
 class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[MyConfig]):
@@ -271,7 +271,7 @@ class MyPlugin(ScrobblerPlugin[MyConfig], TaskPlugin[MyConfig], ScheduledPlugin[
 
 ### 4.5 Client API Adapters (`api.router`)
 
-Hearth mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app at process startup. Reloading plugins does not mount routers from newly discovered adapters; restart the process to pick those up. For example, the external **Jellyfin Compatibility** plugin (`hearth-plugins/jellyfin`, `org.hearth.plugins.jellyfin`) uses this contract to expose Hearth libraries, playback, artwork, and user state to Jellyfin clients.
+Senjya mounts routers from active `ApiAdapterPlugin` implementations directly on the FastAPI app at process startup. Reloading plugins does not mount routers from newly discovered adapters; restart the process to pick those up. For example, the external **Jellyfin Compatibility** plugin (`senjya-plugins/jellyfin`, `org.senjya.plugins.jellyfin`) uses this contract to expose Senjya libraries, playback, artwork, and user state to Jellyfin clients.
 
 ```python
 from app.core.plugins.base import ApiAdapterPlugin
@@ -312,7 +312,7 @@ class MyLinksPlugin(ExternalUrlPlugin[MyConfig]):
 
 ## 5. Dependency Vendoring (Option 4A)
 
-Hearth enforces a read-only root filesystem in container deployments for security. Therefore, plugins must **not** invoke `pip install` at runtime.
+Senjya enforces a read-only root filesystem in container deployments for security. Therefore, plugins must **not** invoke `pip install` at runtime.
 
 Instead, pure-Python dependencies can be vendored directly in the plugin directory under `vendor/`:
 

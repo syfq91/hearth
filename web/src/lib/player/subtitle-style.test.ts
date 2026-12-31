@@ -25,7 +25,7 @@ class FakeStorage implements SubtitleStorage {
 	}
 }
 
-const KEY = 'hearth.subtitle_style_v1';
+const KEY = 'senjya.subtitle_style_v1';
 
 test('missing storage or missing entry yields defaults', () => {
 	assert.deepEqual(loadSubtitleStyle(null), DEFAULT_SUBTITLE_STYLE);

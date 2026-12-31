@@ -1,4 +1,4 @@
-# Hearth Frontend Decision (Phase 9, Step 1)
+# Senjya Frontend Decision (Phase 9, Step 1)
 
 > **Status: APPROVED AND IMPLEMENTED.** The human approved Option B — SvelteKit
 > as a static SPA — on 2026-10-28 (see §9). The web client in `web/` has shipped
@@ -13,7 +13,7 @@
 
 ## 1. Context
 
-Hearth's backend is complete and API-first through Phase 8: a stable OpenAPI
+Senjya's backend is complete and API-first through Phase 8: a stable OpenAPI
 schema (now 130 paths / 151 operations in `docs/openapi.json`), a generated typed
 client artifact (`packages/client/src/schema.d.ts` via `openapi-typescript`),
 HLS fMP4 transcoding with `hls.js`-compatible playlists, native book APIs with
@@ -76,7 +76,7 @@ framework delta that actually reaches the first paint of the home page is
 
 ### 4.2 HLS playback is a `<video>` + hls.js problem, not a framework problem
 
-Hearth emits HLS fMP4 (`master.m3u8` / `media.m3u8` / `init.mp4` / `seg_N.m4s`),
+Senjya emits HLS fMP4 (`master.m3u8` / `media.m3u8` / `init.mp4` / `seg_N.m4s`),
 auth'ed by media tokens in the query string — exactly what `hls.js` consumes.
 `hls.js` attaches to any HTMLMediaElement; Safari uses native HLS via the same
 `<video>` src. The existing developer player (`tools/testplayer/index.html`)

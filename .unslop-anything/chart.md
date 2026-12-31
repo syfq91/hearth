@@ -9,7 +9,7 @@ Visits: on
 2. Browse libraries and start media (starts on `/library/[libraryId]`, `/music`, `/books`)
 
 ## Users and context
-Household members using Hearth from desktop web browsers, mobile devices, and TV apps.
+Household members using Senjya from desktop web browsers, mobile devices, and TV apps.
 
 ## Brand
 - Color: `#ff8a3d` accent (`--accent`), `#0e1116` background (`--bg`), `#161b22` / `#1f2630` surfaces, `#7cc4ff` focus ring (`--focus-ring`) — all from `web/src/app.css`

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-22T04:15:00Z",
-  "title": "Design System: Hearth",
+  "title": "Design System: Senjya",
   "extensions": {
     "colorMeta": {
       "obsidian": {
@@ -252,8 +252,8 @@
     }
   ],
   "narrative": {
-    "northStar": "The Hearth Room",
-    "overview": "Hearth is a dark room where the poster is the light source. The interface holds one warm ember (#ff8a3d) against an obsidian canvas (#0e1116) so that cover art, film stills, and album sleeves carry the color while the chrome around them recedes into charcoal. It is a household room, not a control room: someone flops onto the couch, opens a browser, and resumes the thing they were watching last night.\n\nEverything is proportional. Type, spacing, card widths, and hit targets are in `rem`, so raising the root font size scales the whole room instead of breaking it. Motion is short and functional (0.15s ease, with 0.18s for auto-hiding chrome) and collapses to near-zero under `prefers-reduced-motion`.\n\nThe system is dark-only by construction (`color-scheme: dark`) and has no separate 10-foot or TV mode (ADR 078). Standard Tab order and a sky-blue focus ring serve every viewport.",
+    "northStar": "The Senjya Room",
+    "overview": "Senjya is a dark room where the poster is the light source. The interface holds one warm ember (#ff8a3d) against an obsidian canvas (#0e1116) so that cover art, film stills, and album sleeves carry the color while the chrome around them recedes into charcoal. It is a household room, not a control room: someone flops onto the couch, opens a browser, and resumes the thing they were watching last night.\n\nEverything is proportional. Type, spacing, card widths, and hit targets are in `rem`, so raising the root font size scales the whole room instead of breaking it. Motion is short and functional (0.15s ease, with 0.18s for auto-hiding chrome) and collapses to near-zero under `prefers-reduced-motion`.\n\nThe system is dark-only by construction (`color-scheme: dark`) and has no separate 10-foot or TV mode (ADR 078). Standard Tab order and a sky-blue focus ring serve every viewport.",
     "keyCharacteristics": [
       "Obsidian canvas, charcoal surfaces, hairline steel borders — no light panels.",
       "One ember accent for primary action and playback progress; everything else neutral.",

@@ -268,7 +268,7 @@
 </script>
 
 <svelte:head>
-	<title>Libraries · Admin · Hearth</title>
+	<title>Libraries · Admin · Senjya</title>
 </svelte:head>
 
 <header class="page-head">
@@ -684,7 +684,7 @@
 			<span>Watch library folders for file changes</span>
 		</label>
 		<p class="muted">
-			Controls how often Hearth rescans library folders, how long missing files wait before removal, and when bulk deletions abort. Toggling scheduler or folder watching requires a worker restart to start or stop background loops.
+			Controls how often Senjya rescans library folders, how long missing files wait before removal, and when bulk deletions abort. Toggling scheduler or folder watching requires a worker restart to start or stop background loops.
 		</p>
 
 		<button type="submit" disabled={savingScanSettings}>

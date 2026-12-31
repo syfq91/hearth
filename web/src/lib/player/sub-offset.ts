@@ -8,7 +8,7 @@
 const SUB_OFFSET_LIMIT_SECONDS = 5;
 
 export function subOffsetStorageKey(itemId: string): string {
-	return `hearth_sub_offset_${itemId}`;
+	return `senjya_sub_offset_${itemId}`;
 }
 
 /** Clamp and round to milliseconds, matching the sync control's range. */

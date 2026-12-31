@@ -29,11 +29,11 @@ test('settings survive a save/load round trip', () => {
 });
 
 test('corrupt stored settings fall back to defaults', () => {
-	store.set('hearth:epub-reader-settings', '{not json');
+	store.set('senjya:epub-reader-settings', '{not json');
 	assert.deepEqual(loadReaderSettings(), DEFAULT_READER_SETTINGS);
 
 	store.set(
-		'hearth:epub-reader-settings',
+		'senjya:epub-reader-settings',
 		JSON.stringify({ fontSize: 999, fontFamily: 'comic', theme: 'neon' })
 	);
 	assert.deepEqual(loadReaderSettings(), {

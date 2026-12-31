@@ -46,7 +46,7 @@ export function isHlsSupported(): boolean {
  * Map a play start to the hls.js `startPosition` config.
  *
  * A fresh play must pass `0`, not hls.js's `-1` sentinel. `-1` makes hls.js
- * choose the position itself, and for an HLS EVENT playlist (Hearth writes
+ * choose the position itself, and for an HLS EVENT playlist (Senjya writes
  * those for remux sessions) that choice is the live edge: the playhead jumps to
  * wherever ffmpeg has already encoded. Only an absent value keeps the sentinel.
  */
@@ -75,7 +75,7 @@ export function isMediaDecodeError(error: ErrorData): boolean {
  * Decide whether to hand an HLS URL straight to the native `<video>` element.
  *
  * Native demuxers answer "maybe" to canPlayType() but have no Retry-After
- * loader for the JSON 503s Hearth emits while a transcode segment is being
+ * loader for the JSON 503s Senjya emits while a transcode segment is being
  * generated, and they cannot be given a start position. On a cold resume the
  * first segment request can 503, after which a native player stalls with the
  * playhead stranded outside the buffered range. hls.js handles both (it has a
@@ -118,7 +118,7 @@ export class HlsEngine {
 
 		if (options.debug) {
 			const log = (event: string, detail: Record<string, unknown>) =>
-				console.debug('[hearth:hls]', event, detail);
+				console.debug('[senjya:hls]', event, detail);
 			this.hls.on(Events.MANIFEST_PARSED, () =>
 				log('manifestParsed', { startPosition: options.startPositionSeconds })
 			);

@@ -2,7 +2,7 @@
 </script>
 
 <svelte:head>
-	<title>Metadata · Admin · Hearth</title>
+	<title>Metadata · Admin · Senjya</title>
 </svelte:head>
 
 <p class="muted">Redirecting to plugins…</p>

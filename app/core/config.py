@@ -11,10 +11,10 @@ from app.core.useragent import USER_AGENT
 
 
 class Settings(BaseSettings):
-    """Hearth application settings parsed from environment variables."""
+    """Senjya application settings parsed from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_prefix="HEARTH_",
+        env_prefix="SENJYA_",
         case_sensitive=False,
         env_file=".env",
         extra="ignore",
@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     trickplay_dir: Path = Path("/data/trickplay")
     backup_dir: Path = Path("/data/backups")
     media_dir: Path = Path("/media")
-    db_path: Path = Path("/config/hearth.db")
+    db_path: Path = Path("/config/senjya.db")
     db_pool_size: int = 5
     db_max_overflow: int = 10
 
@@ -86,8 +86,8 @@ class Settings(BaseSettings):
     # Authentication. When secret_key is unset a random key is generated once
     # and persisted in data_dir with mode 0600.
     secret_key: str | None = None
-    jwt_issuer: str = "hearth"
-    jwt_audience: str = "hearth-api"
+    jwt_issuer: str = "senjya"
+    jwt_audience: str = "senjya-api"
     # Tolerance, in seconds, for clock movement between issuing and verifying a
     # token. The ``iat`` claim is stored with second granularity, so an NTP step
     # of even a fraction of a second backwards can otherwise make a token that

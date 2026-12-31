@@ -103,7 +103,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.album.title} · Hearth</title>
+	<title>{data.album.title} · Senjya</title>
 </svelte:head>
 
 <article class="album">

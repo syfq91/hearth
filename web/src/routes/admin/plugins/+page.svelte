@@ -100,7 +100,7 @@
 </script>
 
 <svelte:head>
-	<title>Plugins · Admin · Hearth</title>
+	<title>Plugins · Admin · Senjya</title>
 </svelte:head>
 
 <section class="admin-header">

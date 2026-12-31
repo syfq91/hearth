@@ -20,14 +20,14 @@ def test_default_settings() -> None:
 
 
 def test_env_override() -> None:
-    """Verify settings parse HEARTH_ prefixed environment variables."""
+    """Verify settings parse SENJYA_ prefixed environment variables."""
     with mock.patch.dict(
         os.environ,
         {
-            "HEARTH_ENV": "production",
-            "HEARTH_PORT": "9000",
-            "HEARTH_LOG_LEVEL": "DEBUG",
-            "HEARTH_EMBED_WORKER": "true",
+            "SENJYA_ENV": "production",
+            "SENJYA_PORT": "9000",
+            "SENJYA_LOG_LEVEL": "DEBUG",
+            "SENJYA_EMBED_WORKER": "true",
         },
     ):
         settings = Settings()
@@ -93,5 +93,5 @@ def test_provider_user_agent_tracks_version() -> None:
     from app.core.useragent import USER_AGENT
 
     assert __version__ in USER_AGENT
-    assert "HearthMediaServer/" in USER_AGENT
+    assert "SenjyaMediaServer/" in USER_AGENT
     assert Settings().musicbrainz_user_agent == USER_AGENT

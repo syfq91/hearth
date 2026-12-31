@@ -21,7 +21,7 @@ from app.core.ids import new_id
 from app.core.locks import LoopAwareLock
 from app.services.media.probe import AttachmentStream
 
-logger = logging.getLogger("hearth.media.attachments")
+logger = logging.getLogger("senjya.media.attachments")
 
 # Extraction is a header read for Matroska and MP4, so this only guards against
 # a wedged ffmpeg rather than a slow scan of a huge file.

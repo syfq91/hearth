@@ -130,7 +130,7 @@
 </script>
 
 <svelte:head>
-	<title>Users · Admin · Hearth</title>
+	<title>Users · Admin · Senjya</title>
 </svelte:head>
 
 <header class="page-head">

@@ -39,7 +39,7 @@ async def test_submit_listen_payload_and_headers() -> None:
     assert ok is True
     assert sent_request is not None
     assert sent_request.headers["Authorization"] == "Token my-lb-token"
-    assert "HearthMediaServer" in sent_request.headers["User-Agent"]
+    assert "SenjyaMediaServer" in sent_request.headers["User-Agent"]
 
     import json
 

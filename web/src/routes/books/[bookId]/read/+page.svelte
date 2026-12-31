@@ -317,7 +317,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.book.title} · Reading · Hearth</title>
+	<title>{data.book.title} · Reading · Senjya</title>
 </svelte:head>
 
 <ActivityBridge onactivity={chrome.reveal} />

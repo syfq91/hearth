@@ -27,20 +27,20 @@ async def test_discover_and_load_builtin_metadata_plugins(
     plugins = await manager.discover_and_load()
 
     # API keys come exclusively from persisted plugin configuration.
-    await manager.configure_plugin("org.hearth.plugins.tmdb", {"api_key": "test-config-tmdb-key"})
+    await manager.configure_plugin("org.senjya.plugins.tmdb", {"api_key": "test-config-tmdb-key"})
     await manager.configure_plugin(
-        "org.hearth.plugins.googlebooks", {"api_key": "test-config-gb-key"}
+        "org.senjya.plugins.googlebooks", {"api_key": "test-config-gb-key"}
     )
 
     assert len(plugins) >= 4
     plugin_ids = {p.manifest.id for p in plugins}
-    assert "org.hearth.plugins.tmdb" in plugin_ids
-    assert "org.hearth.plugins.musicbrainz" in plugin_ids
-    assert "org.hearth.plugins.openlibrary" in plugin_ids
-    assert "org.hearth.plugins.googlebooks" in plugin_ids
+    assert "org.senjya.plugins.tmdb" in plugin_ids
+    assert "org.senjya.plugins.musicbrainz" in plugin_ids
+    assert "org.senjya.plugins.openlibrary" in plugin_ids
+    assert "org.senjya.plugins.googlebooks" in plugin_ids
 
     # TMDB plugin checks
-    tmdb = manager.get_plugin("org.hearth.plugins.tmdb")
+    tmdb = manager.get_plugin("org.senjya.plugins.tmdb")
     assert tmdb is not None
     assert isinstance(tmdb, MetadataPlugin)
     assert tmdb.status == PluginStatus.ACTIVE
@@ -50,7 +50,7 @@ async def test_discover_and_load_builtin_metadata_plugins(
     assert tmdb.config.api_key == "test-config-tmdb-key"
 
     # MusicBrainz plugin checks
-    mb = manager.get_plugin("org.hearth.plugins.musicbrainz")
+    mb = manager.get_plugin("org.senjya.plugins.musicbrainz")
     assert mb is not None
     assert isinstance(mb, MetadataPlugin)
     assert mb.status == PluginStatus.ACTIVE
@@ -58,14 +58,14 @@ async def test_discover_and_load_builtin_metadata_plugins(
     assert "album" in mb.supported_media_types
 
     # Open Library plugin checks
-    ol = manager.get_plugin("org.hearth.plugins.openlibrary")
+    ol = manager.get_plugin("org.senjya.plugins.openlibrary")
     assert ol is not None
     assert isinstance(ol, MetadataPlugin)
     assert ol.status == PluginStatus.ACTIVE
     assert "book" in ol.supported_media_types
 
     # Google Books plugin checks
-    gb = manager.get_plugin("org.hearth.plugins.googlebooks")
+    gb = manager.get_plugin("org.senjya.plugins.googlebooks")
     assert gb is not None
     assert isinstance(gb, MetadataPlugin)
     assert gb.status == PluginStatus.ACTIVE
@@ -86,7 +86,7 @@ async def test_metadata_plugins_integration_with_registry(
 
     manager = PluginManager(db_settings, db_sessionmaker)
     await manager.discover_and_load()
-    await manager.configure_plugin("org.hearth.plugins.tmdb", {"api_key": "test-config-tmdb-key"})
+    await manager.configure_plugin("org.senjya.plugins.tmdb", {"api_key": "test-config-tmdb-key"})
 
     registry = MetadataRegistry(sessionmaker=db_sessionmaker)
 
@@ -140,7 +140,7 @@ async def test_disable_and_enable_metadata_plugin(
     assert any(p.name == "googlebooks" for p in registry.get_providers_for("book"))
 
     # Disable Google Books plugin
-    gb = await manager.disable_plugin("org.hearth.plugins.googlebooks")
+    gb = await manager.disable_plugin("org.senjya.plugins.googlebooks")
     assert gb.status == PluginStatus.DISABLED
     assert not gb.enabled
 
@@ -148,7 +148,7 @@ async def test_disable_and_enable_metadata_plugin(
     assert not any(p.name == "googlebooks" for p in registry.get_providers_for("book"))
 
     # Re-enable
-    await manager.enable_plugin("org.hearth.plugins.googlebooks")
+    await manager.enable_plugin("org.senjya.plugins.googlebooks")
     assert gb.status == PluginStatus.ACTIVE
     assert gb.enabled
     assert any(p.name == "googlebooks" for p in registry.get_providers_for("book"))

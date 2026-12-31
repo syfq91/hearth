@@ -104,7 +104,7 @@ async def test_admin_sessions_requires_admin_and_tracks_playback(
                 "duration_ms": 9_840_000,
                 "state": "playing",
                 "device_id": "browser-tab-1",
-                "client_name": "Hearth Web",
+                "client_name": "Senjya Web",
             },
             headers={
                 **_bearer(alice),
@@ -118,7 +118,7 @@ async def test_admin_sessions_requires_admin_and_tracks_playback(
         assert ev["data"]["username"] == "alice"
         assert ev["data"]["subtitle"] == "2017"
         assert ev["data"]["image_id"] == img_id
-        assert ev["data"]["client_name"] == "Hearth Web"
+        assert ev["data"]["client_name"] == "Senjya Web"
         assert ev["data"]["device_name"] == "Linux"
         assert ev["data"]["play_method"] == "direct_play"
 
@@ -135,7 +135,7 @@ async def test_admin_sessions_requires_admin_and_tracks_playback(
         assert s["position_ms"] == 45_000
         assert s["state"] == "playing"
         assert s["play_method"] == "direct_play"
-        assert s["client_name"] == "Hearth Web"
+        assert s["client_name"] == "Senjya Web"
         assert s["device_name"] == "Linux"
 
         # Pause updates state.

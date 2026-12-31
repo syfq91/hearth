@@ -16,7 +16,7 @@ _SECRET_FILE = "secret_key"
 def load_or_create_secret(settings: Settings) -> str:
     """Return the configured secret or a generated, persisted one.
 
-    A missing ``HEARTH_SECRET_KEY`` is not an error on a home server: a random
+    A missing ``SENJYA_SECRET_KEY`` is not an error on a home server: a random
     secret is created once in the data directory with mode 0600. Operators who
     run multiple nodes or rotate keys should set the environment variable.
     """
@@ -72,6 +72,6 @@ def load_keys(settings: Settings) -> Keys:
     """Load (and if necessary create) the key set for this installation."""
     secret = load_or_create_secret(settings)
     return Keys(
-        jwt=derive_key(secret, "hearth/jwt/v1"),
-        media=derive_key(secret, "hearth/media/v1"),
+        jwt=derive_key(secret, "senjya/jwt/v1"),
+        media=derive_key(secret, "senjya/media/v1"),
     )

@@ -59,7 +59,7 @@ async def get_attachment(
 
     Authenticates via bearer token or short-lived media token in ``?token=``.
     Extracts the attachment stream on-the-fly via FFmpeg and caches it under
-    ``HEARTH_TRANSCODE_DIR/fonts/``.
+    ``SENJYA_TRANSCODE_DIR/fonts/``.
     """
     media_file = await session.get(MediaFile, file_id)
     if media_file is None or media_file.missing_since is not None:

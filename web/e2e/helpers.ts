@@ -1,7 +1,7 @@
 /**
- * Shared helpers for the Hearth e2e suite.
+ * Shared helpers for the Senjya e2e suite.
  *
- * The suite talks to a live server (scripts/e2e.sh starts a Hearth container
+ * The suite talks to a live server (scripts/e2e.sh starts a Senjya container
  * with web/e2e/fixtures/media mounted read-only at /media). Specs seed through
  * the API and then drive the UI, except `00-first-run.spec.ts`, which walks the
  * whole first-time flow through the UI alone.
@@ -10,7 +10,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 /** The account the first-run spec creates; other specs reuse it. */
 export const ADMIN_USERNAME = 'admin';
-export const ADMIN_PASSWORD = 'hearth-e2e-admin';
+export const ADMIN_PASSWORD = 'senjya-e2e-admin';
 
 /** Library paths as seen inside the container (fixtures mounted at /media). */
 export const LIBRARIES = [
@@ -139,8 +139,8 @@ export async function seedServer(request: APIRequestContext): Promise<TokenPair>
 export async function signIn(page: Page, pair: TokenPair): Promise<void> {
 	await page.addInitScript(
 		(tokens: TokenPair) => {
-			localStorage.setItem('hearth.access', tokens.access_token);
-			localStorage.setItem('hearth.refresh', tokens.refresh_token);
+			localStorage.setItem('senjya.access', tokens.access_token);
+			localStorage.setItem('senjya.refresh', tokens.refresh_token);
 		},
 		{ access_token: pair.access_token, refresh_token: pair.refresh_token }
 	);

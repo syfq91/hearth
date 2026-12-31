@@ -75,7 +75,7 @@
 </script>
 
 <svelte:head>
-	<title>Transcoding · Admin · Hearth</title>
+	<title>Transcoding · Admin · Senjya</title>
 </svelte:head>
 
 <header class="page-head">

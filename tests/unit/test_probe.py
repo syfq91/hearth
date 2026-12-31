@@ -181,7 +181,7 @@ async def test_probe_media_runs_ffprobe_and_parses_output(tmp_path: Path) -> Non
 
 async def test_probe_media_reports_missing_binary(tmp_path: Path) -> None:
     with pytest.raises(ProbeError, match="not installed"):
-        await probe_media(tmp_path / "movie.mkv", ffprobe_binary="hearth-missing-ffprobe")
+        await probe_media(tmp_path / "movie.mkv", ffprobe_binary="senjya-missing-ffprobe")
 
 
 async def test_probe_media_reports_nonzero_exit(tmp_path: Path) -> None:

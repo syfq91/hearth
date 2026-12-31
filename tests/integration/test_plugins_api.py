@@ -58,12 +58,12 @@ async def test_list_plugins(api_client: httpx.AsyncClient) -> None:
     assert isinstance(plugins, list)
     plugin_ids = {p["id"] for p in plugins}
 
-    assert "org.hearth.plugins.tmdb" in plugin_ids
-    assert "org.hearth.plugins.musicbrainz" in plugin_ids
-    assert "org.hearth.plugins.openlibrary" in plugin_ids
-    assert "org.hearth.plugins.googlebooks" in plugin_ids
+    assert "org.senjya.plugins.tmdb" in plugin_ids
+    assert "org.senjya.plugins.musicbrainz" in plugin_ids
+    assert "org.senjya.plugins.openlibrary" in plugin_ids
+    assert "org.senjya.plugins.googlebooks" in plugin_ids
 
-    tmdb = next(p for p in plugins if p["id"] == "org.hearth.plugins.tmdb")
+    tmdb = next(p for p in plugins if p["id"] == "org.senjya.plugins.tmdb")
     assert tmdb["name"] == "TheMovieDb"
     assert tmdb["category"] == "Metadata"
     assert tmdb["has_config_schema"] is True
@@ -77,15 +77,15 @@ async def test_get_plugin_detail_and_not_found(api_client: httpx.AsyncClient) ->
     admin_hdr = _bearer(admin_tokens)
 
     # Valid plugin
-    res = await api_client.get("/api/v1/plugins/org.hearth.plugins.tmdb", headers=admin_hdr)
+    res = await api_client.get("/api/v1/plugins/org.senjya.plugins.tmdb", headers=admin_hdr)
     assert res.status_code == 200
     data = res.json()
-    assert data["id"] == "org.hearth.plugins.tmdb"
+    assert data["id"] == "org.senjya.plugins.tmdb"
     assert data["config_schema"] is not None
     assert "api_key" in data["config_schema"]["properties"]
 
     # Non-existent plugin
-    res = await api_client.get("/api/v1/plugins/org.hearth.plugins.nonexistent", headers=admin_hdr)
+    res = await api_client.get("/api/v1/plugins/org.senjya.plugins.nonexistent", headers=admin_hdr)
     assert res.status_code == 404
     assert res.json()["error"]["code"] == "plugin_not_found"
 
@@ -97,7 +97,7 @@ async def test_get_and_update_plugin_config_secret_masking(
     admin_tokens = await _setup_admin(api_client)
     admin_hdr = _bearer(admin_tokens)
 
-    plugin_id = "org.hearth.plugins.tmdb"
+    plugin_id = "org.senjya.plugins.tmdb"
 
     # Set new API key
     put_res = await api_client.put(
@@ -134,7 +134,7 @@ async def test_enable_disable_and_reload_plugins(api_client: httpx.AsyncClient) 
     admin_tokens = await _setup_admin(api_client)
     admin_hdr = _bearer(admin_tokens)
 
-    plugin_id = "org.hearth.plugins.openlibrary"
+    plugin_id = "org.senjya.plugins.openlibrary"
 
     # Disable plugin
     dis_res = await api_client.post(f"/api/v1/plugins/{plugin_id}/disable", headers=admin_hdr)

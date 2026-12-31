@@ -113,7 +113,7 @@
 </script>
 
 <svelte:head>
-	<title>Unmatched · Admin · Hearth</title>
+	<title>Unmatched · Admin · Senjya</title>
 </svelte:head>
 
 <header class="page-head">

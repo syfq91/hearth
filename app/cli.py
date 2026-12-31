@@ -1,7 +1,7 @@
-"""Hearth command-line interface.
+"""Senjya command-line interface.
 
 The API and worker share one image and one settings source; only the command
-differs (``hearth api`` vs ``hearth worker``).
+differs (``senjya api`` vs ``senjya worker``).
 """
 
 import asyncio
@@ -26,10 +26,10 @@ from app.services.scanner.scheduler import ScanScheduler
 from app.services.scanner.settings import apply_scanner_settings
 from app.services.scanner.watcher import LibraryWatcher
 
-logger = logging.getLogger("hearth.cli")
+logger = logging.getLogger("senjya.cli")
 
 app = typer.Typer(
-    name="hearth",
+    name="senjya",
     help="Self-hosted personal media server.",
     no_args_is_help=True,
     add_completion=False,
@@ -40,11 +40,11 @@ app = typer.Typer(
 def api(
     host: Annotated[
         str | None,
-        typer.Option(help="Bind address; defaults to HEARTH_HOST."),
+        typer.Option(help="Bind address; defaults to SENJYA_HOST."),
     ] = None,
     port: Annotated[
         int | None,
-        typer.Option(help="Bind port; defaults to HEARTH_PORT."),
+        typer.Option(help="Bind port; defaults to SENJYA_PORT."),
     ] = None,
     reload: Annotated[
         bool,
@@ -59,7 +59,7 @@ def api(
     if embed_worker:
         import os
 
-        os.environ["HEARTH_EMBED_WORKER"] = "true"
+        os.environ["SENJYA_EMBED_WORKER"] = "true"
         get_settings.cache_clear()
 
     settings = get_settings()

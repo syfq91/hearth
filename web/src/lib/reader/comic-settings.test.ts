@@ -28,7 +28,7 @@ test('comic settings survive a save/load round trip', () => {
 });
 
 test('invalid comic settings fall back to defaults', () => {
-	store.set('hearth:cbz-reader-settings', JSON.stringify({ direction: 'vertical', pageMode: 'wide' }));
+	store.set('senjya:cbz-reader-settings', JSON.stringify({ direction: 'vertical', pageMode: 'wide' }));
 	assert.deepEqual(loadComicSettings(), DEFAULT_COMIC_SETTINGS);
 });
 

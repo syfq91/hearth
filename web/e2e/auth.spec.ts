@@ -48,8 +48,8 @@ test('"Remember me" is on by default and an unremembered login uses sessionStora
 	await expect(page).toHaveURL(/\/$/);
 
 	const stored = await page.evaluate(() => ({
-		local: localStorage.getItem('hearth.refresh'),
-		session: sessionStorage.getItem('hearth.refresh')
+		local: localStorage.getItem('senjya.refresh'),
+		session: sessionStorage.getItem('senjya.refresh')
 	}));
 	expect(stored.local).toBeNull();
 	expect(stored.session).not.toBeNull();

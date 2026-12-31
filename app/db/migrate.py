@@ -10,7 +10,7 @@ from alembic.config import Config
 
 from app.core.config import Settings
 
-logger = logging.getLogger("hearth.db.migrations")
+logger = logging.getLogger("senjya.db.migrations")
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"

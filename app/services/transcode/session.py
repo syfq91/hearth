@@ -32,7 +32,7 @@ from app.services.subtitles import (
 from app.services.transcode.builder import build_ffmpeg_hls_command
 from app.services.transcode.decision import TranscodePlan, budget_audio_bitrate
 
-logger = logging.getLogger("hearth.transcode.session")
+logger = logging.getLogger("senjya.transcode.session")
 
 _FRAME_RE = re.compile(r"frame=\s*(\d+)")
 _FPS_RE = re.compile(r"fps=\s*([\d.]+)")

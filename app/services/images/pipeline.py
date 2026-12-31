@@ -37,7 +37,7 @@ from app.db.models import LibraryPath, MediaItem
 from app.services.libraries import path_is_within_roots
 from app.services.metadata.base import ProviderImage
 
-logger = logging.getLogger("hearth.images")
+logger = logging.getLogger("senjya.images")
 
 # A variant format maps to (file extension, Pillow format name).
 _VARIANT_FORMATS: dict[str, tuple[str, str]] = {
@@ -411,7 +411,7 @@ class ImagePipeline:
                     self._client = httpx.AsyncClient(
                         timeout=self.settings.image_download_timeout_seconds,
                         follow_redirects=False,
-                        headers={"User-Agent": "Hearth/0.1 (+https://github.com/hearth)"},
+                        headers={"User-Agent": "Senjya/1.0 (+https://github.com/syfq91/senjya)"},
                     )
         return self._client
 

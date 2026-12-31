@@ -62,10 +62,10 @@ RUN sed -i \
     && (dpkg --print-architecture | grep -q -E 'amd64|i386' && apt-get install -y --no-install-recommends intel-media-va-driver-non-free || true) \
     && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd --gid 1000 hearth \
-    && useradd --uid 1000 --gid hearth --create-home --shell /usr/sbin/nologin hearth \
+RUN groupadd --gid 1000 senjya \
+    && useradd --uid 1000 --gid senjya --create-home --shell /usr/sbin/nologin senjya \
     && mkdir -p /config /data /transcode \
-    && chown hearth:hearth /config /data /transcode
+    && chown senjya:senjya /config /data /transcode
 
 WORKDIR /app
 COPY --from=builder --chown=root:root /app/.venv /app/.venv
@@ -74,12 +74,12 @@ COPY --from=web --chown=root:root /src/web/dist /app/web/dist
 # Built-in plugins, loaded by PluginManager from /app/plugins
 COPY --chown=root:root plugins ./plugins
 
-USER hearth
+USER senjya
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('HEARTH_PORT', '8000')}/api/v1/health\", timeout=3)"]
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('SENJYA_PORT', '8000')}/api/v1/health\", timeout=3)"]
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["hearth", "api"]
+CMD ["senjya", "api"]

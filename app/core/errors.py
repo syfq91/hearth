@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-logger = logging.getLogger("hearth.errors")
+logger = logging.getLogger("senjya.errors")
 
 
 class AppError(Exception):

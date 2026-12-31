@@ -91,7 +91,7 @@ test('EPUB reader: TOC, settings, header toggle and tap-to-turn', async ({ page,
 	await expect(dialog.locator('.stepper-value')).toHaveText('22');
 	await dialog.getByRole('button', { name: 'Sepia' }).click();
 	await dialog.getByRole('button', { name: 'Double' }).click();
-	const stored = await page.evaluate(() => localStorage.getItem('hearth:epub-reader-settings'));
+	const stored = await page.evaluate(() => localStorage.getItem('senjya:epub-reader-settings'));
 	expect(stored).toContain('"fontSize":22');
 	expect(stored).toContain('"sepia"');
 	expect(stored).toContain('"columns":2');

@@ -41,13 +41,13 @@ class PluginManifest(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    id: str = Field(description="Unique plugin identifier, e.g. org.hearth.plugins.tmdb")
+    id: str = Field(description="Unique plugin identifier, e.g. org.senjya.plugins.tmdb")
     name: str = Field(min_length=1, max_length=100, description="Display name")
     version: str = Field(description="Semver version string, e.g. 1.0.0")
     description: str = Field(default="", description="Summary of plugin features")
     author: str = Field(default="Unknown", description="Plugin author or organization")
     category: str = Field(default="General", description="Category for sorting/filtering")
-    min_hearth_version: str = Field(default="1.0.0", description="Minimum Hearth version required")
+    min_senjya_version: str = Field(default="1.0.0", description="Minimum Senjya version required")
     entrypoint: str = Field(
         description="Path to entrypoint class in module:ClassName format, e.g. plugin:TMDBPlugin"
     )

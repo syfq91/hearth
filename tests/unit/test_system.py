@@ -9,7 +9,7 @@ from app.core.system import check_database, probe_ffmpeg, probe_vaapi
 
 async def test_probe_ffmpeg_reports_missing_binary() -> None:
     """A missing ffmpeg is unavailable, not an exception."""
-    result = await probe_ffmpeg(binary="hearth-definitely-not-installed")
+    result = await probe_ffmpeg(binary="senjya-definitely-not-installed")
 
     assert result.status == "unavailable"
     assert result.version is None
@@ -67,14 +67,14 @@ async def test_probe_vaapi_reports_failed_probe(tmp_path: Path) -> None:
 
 def test_check_database_missing_file(tmp_path: Path) -> None:
     """A missing DB file is not initialized, which is expected in Phase 0."""
-    result = check_database(tmp_path / "hearth.db")
+    result = check_database(tmp_path / "senjya.db")
 
     assert result.status == "not_initialized"
 
 
 def test_check_database_valid_file(tmp_path: Path) -> None:
     """An existing SQLite database is reported as ok without mutation."""
-    db_path = tmp_path / "hearth.db"
+    db_path = tmp_path / "senjya.db"
     connection = sqlite3.connect(db_path)
     connection.execute("CREATE TABLE example (id INTEGER PRIMARY KEY)")
     connection.commit()
@@ -88,7 +88,7 @@ def test_check_database_valid_file(tmp_path: Path) -> None:
 
 def test_check_database_corrupt_file(tmp_path: Path) -> None:
     """A non-database file is reported as an error rather than crashing."""
-    db_path = tmp_path / "hearth.db"
+    db_path = tmp_path / "senjya.db"
     db_path.write_text("definitely not sqlite", encoding="utf-8")
 
     result = check_database(db_path)

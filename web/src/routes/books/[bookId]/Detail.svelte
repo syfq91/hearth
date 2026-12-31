@@ -17,7 +17,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.book.title} · Hearth</title>
+	<title>{data.book.title} · Senjya</title>
 </svelte:head>
 
 <article class="book">

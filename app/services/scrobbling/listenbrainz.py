@@ -14,7 +14,7 @@ from app.core.useragent import USER_AGENT
 from app.db.models import Job, MediaItem, User
 from app.services.jobs.types import JobContext
 
-logger = logging.getLogger("hearth.scrobbling.listenbrainz")
+logger = logging.getLogger("senjya.scrobbling.listenbrainz")
 
 LISTENBRAINZ_SCROBBLE_JOB_TYPE = "scrobble.listenbrainz"
 
@@ -39,7 +39,7 @@ async def submit_listen(
     }
 
     additional_info: dict[str, Any] = {
-        "submission_client": "Hearth",
+        "submission_client": "Senjya",
         "submission_client_version": __version__,
     }
     if track_metadata.get("musicbrainz_track_id"):

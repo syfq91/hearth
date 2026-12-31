@@ -1,17 +1,17 @@
-# Hearth Reader Integration Guide
+# Senjya Reader Integration Guide
 
 > **Status: implemented.** This contract describes the shipped web readers
 > (`web/src/lib/reader/`, format-gated routes under `web/src/routes/books/`)
 > against the `/api/v1/books` endpoints in `app/api/v1/books.py`. It was
 > written for Phase 9 frontend work and is kept current with the code.
 
-This document specifies the integration architecture, protocols, and frontend libraries used to embed written works (EPUB ebooks, PDF documents, and CBZ/CBR comics and manga) in the Hearth web client: `foliate-js` for EPUB and `pdfjs-dist` for PDF (see `web/package.json`).
+This document specifies the integration architecture, protocols, and frontend libraries used to embed written works (EPUB ebooks, PDF documents, and CBZ/CBR comics and manga) in the Senjya web client: `foliate-js` for EPUB and `pdfjs-dist` for PDF (see `web/package.json`).
 
 ---
 
 ## 1. Architectural Overview
 
-Hearth serves written works through dedicated REST and streaming APIs under `/api/v1/books`. The reader frontend interacts with the server through four primary endpoints:
+Senjya serves written works through dedicated REST and streaming APIs under `/api/v1/books`. The reader frontend interacts with the server through four primary endpoints:
 
 1. **Book Metadata & Format Discovery**:
    - `GET /api/v1/books/{id}`: Returns book metadata, author, series, page count, and list of available formats (`formats: ["epub", "pdf"]`).
@@ -25,7 +25,7 @@ Hearth serves written works through dedicated REST and streaming APIs under `/ap
 
 ### Authentication for Media Elements
 
-Web readers (and iframe/canvas contexts) load assets directly. Hearth provides two authentication methods:
+Web readers (and iframe/canvas contexts) load assets directly. Senjya provides two authentication methods:
 - **Authorization Header**: `Authorization: Bearer <access_token>` for fetch/XHR requests.
 - **Media Tokens**: For direct `<img>` src or Web Worker script contexts where custom headers cannot be attached, clients obtain a short-lived media token via `POST /api/v1/auth/media-tokens` (`{"item_id": book_id}`) and pass it as a query parameter:
   ```
@@ -66,7 +66,7 @@ For modern web clients, **`foliate-js`** is strongly recommended over `epub.js`.
 sequenceDiagram
     participant UI as Reader UI
     participant Client as Foliate-JS
-    participant Server as Hearth Server
+    participant Server as Senjya Server
 
     UI->>Server: GET /api/v1/books/{id}/progress
     Server-->>UI: { locator: "epubcfi(...)", percentage: 34.2 }
@@ -113,7 +113,7 @@ sequenceDiagram
 
 Comics require high-resolution image rendering, zero stutter during page turns, and flexible layout modes (single page, dual page spread, vertical webtoon scroll).
 
-Rather than downloading multi-hundred-megabyte CBZ archives to the browser, the frontend consumes Hearth's on-demand page extraction API:
+Rather than downloading multi-hundred-megabyte CBZ archives to the browser, the frontend consumes Senjya's on-demand page extraction API:
 ```
 GET /api/v1/books/{id}/pages/{n}?width={container_width}&token={media_token}
 ```
@@ -128,7 +128,7 @@ To guarantee instantaneous page flips without network lag:
    - Medium Priority: Prefetch `n+2` and `n-1`.
    - Low Priority: Prefetch `n-2`.
 3. **Browser Cache Utilization**:
-   Hearth responds with `Cache-Control: private, max-age=86400` and `X-Cache: HIT/MISS`. Prefetched pages are served from browser cache upon turning.
+   Senjya responds with `Cache-Control: private, max-age=86400` and `X-Cache: HIT/MISS`. Prefetched pages are served from browser cache upon turning.
 
 ### Reading Modes & Direction
 
@@ -162,4 +162,4 @@ To guarantee instantaneous page flips without network lag:
 ### Auto-Completion
 
 - When `percentage >= 99.0` or user reaches the final page/chapter, `completed: true` is sent.
-- Hearth marks the book completed in catalog queries and continues-reading shelves.
+- Senjya marks the book completed in catalog queries and continues-reading shelves.

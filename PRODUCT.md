@@ -8,16 +8,16 @@ web
 
 ## Users
 
-Hearth serves a household sharing one self-hosted server:
+Senjya serves a household sharing one self-hosted server:
 
 - **Household members** watch movies and TV, listen to music, and read books and comics in a web browser on desktop or mobile. Each person has an account with personal watch/reading progress, favorites, and access to the libraries granted to them.
-- **The self-hosting operator** (often the same person) runs Hearth on a spare PC, NAS, or home server and handles first-run setup, libraries, scans, users, plugins, metadata matching, and monitoring of jobs and transcodes.
+- **The self-hosting operator** (often the same person) runs Senjya on a spare PC, NAS, or home server and handles first-run setup, libraries, scans, users, plugins, metadata matching, and monitoring of jobs and transcodes.
 
 Inferred from `README.md`, `AGENTS.md`, and the users/admin routes; the repo contains no interview-confirmed personas or testimonials.
 
 ## Product Purpose
 
-Hearth turns the folders of movies, TV shows, music, books, and comics on the operator's own hardware into a fast, good-looking web app for the whole household. Files stay on that hardware, and there is no subscription. It runs as a single Docker container and falls back to CPU transcoding when there is no GPU. Success means household members can find and resume their media from any browser while the operator keeps administration simple.
+Senjya turns the folders of movies, TV shows, music, books, and comics on the operator's own hardware into a fast, good-looking web app for the whole household. Files stay on that hardware, and there is no subscription. It runs as a single Docker container and falls back to CPU transcoding when there is no GPU. Success means household members can find and resume their media from any browser while the operator keeps administration simple.
 
 ## Positioning
 
@@ -27,11 +27,11 @@ A complete local media server distributed as one Docker image: FastAPI API, back
 
 - **Deployment:** Docker Compose v2 on Linux; one container at `http://localhost:8000`; media mounted read-only at `/media`; writable `/config` holds the SQLite database and signing secret; optional GPU device mapping with automatic CPU fallback; TLS and streaming examples for Caddy, Traefik, and Nginx in `docs/guides/reverse-proxy.md`.
 - **First run:** the setup wizard creates the first administrator account; there are no default credentials.
-- **Library setup:** an administrator adds a library, picks a type (Movies, TV shows, Music, Books) and a folder inside `/media`, then scans. Hearth reads common file/folder naming, embedded tags, local `.nfo` / `metadata.opf` / ComicInfo sidecars, and sidecar artwork; online metadata comes from toggleable plugins.
+- **Library setup:** an administrator adds a library, picks a type (Movies, TV shows, Music, Books) and a folder inside `/media`, then scans. Senjya reads common file/folder naming, embedded tags, local `.nfo` / `metadata.opf` / ComicInfo sidecars, and sidecar artwork; online metadata comes from toggleable plugins.
 - **Everyday use:** home shelves offer Continue watching, Continue reading, and favorites; playback runs in the browser with per-device resume; unified search spans every library.
 - **Administration:** dashboard areas cover libraries, scans, users, plugins, unmatched metadata fixes, active transcodes and jobs, logs, and backup/restore.
 - **Maintenance:** updates pull the image and run migrations automatically; backups cover `/config`.
-- **Integrations:** optional ListenBrainz scrobbling from a user profile; external plugins from the `hearth-plugins` repository provide Simkl sync and a Jellyfin-compatible API adapter.
+- **Integrations:** optional ListenBrainz scrobbling from a user profile; external plugins from the `senjya-plugins` repository provide Simkl sync and a Jellyfin-compatible API adapter.
 
 ## Capabilities and Constraints
 
@@ -48,13 +48,13 @@ A complete local media server distributed as one Docker image: FastAPI API, back
 
 ### Constraints
 
-- Single node, a handful of concurrent streams; no external infrastructure services. The `jobs` table is the queue for the `hearth worker`.
+- Single node, a handful of concurrent streams; no external infrastructure services. The `jobs` table is the queue for the `senjya worker`.
 - SQLite in WAL mode with Alembic migrations; transactions stay short and never span network or ffmpeg I/O.
 - Container defaults stay hardened: UID/GID 1000, read-only root filesystem, dropped capabilities, no-new-privileges, read-only `/media`, writable `/config` only.
 - Secrets never appear in the repository, logs, or API responses. Media tokens are scoped and short-lived, valid only as media credentials.
 - Every served path must resolve to a registered media file inside a library root; inaccessible resources return 404.
 - Health checks are read-only and never create or migrate the database.
-- CORS is configured by `HEARTH_CORS_ORIGINS` (default `["*"]` for LAN use).
+- CORS is configured by `SENJYA_CORS_ORIGINS` (default `["*"]` for LAN use).
 - Keyboard and screen-reader affordances, including visible focus, are preserved in the player and shelves; the 10-foot TV mode was removed and its spatial-navigation code is gone.
 - License: MIT; TMDB and third-party attribution is recorded in `docs/attribution.md`.
 
@@ -65,7 +65,7 @@ A complete local media server distributed as one Docker image: FastAPI API, back
 
 ## Brand Commitments
 
-- **Name:** Hearth.
+- **Name:** Senjya.
 - **Tagline:** "Your media, your server."
 - **Voice:** plain, direct, second-person, household-oriented; benefits and concrete steps over jargon (as in `README.md`).
 - **Existing assets:** app icons and PWA manifest in `web/static/icons/` and `web/static/manifest.webmanifest`; incumbent visual tokens and reference mockups are documented in `docs/design/design-system.md` and `docs/design/*.html`.

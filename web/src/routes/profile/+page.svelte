@@ -463,7 +463,7 @@
 </script>
 
 <svelte:head>
-	<title>Profile · Hearth</title>
+	<title>Profile · Senjya</title>
 </svelte:head>
 
 <h1>Profile</h1>
@@ -729,7 +729,7 @@
 							<input type="checkbox" bind:checked={syncWatchedMarks} />
 							<span>
 								<strong>Mirror manual watched marks</strong>
-								<small>Sync watched/unwatched toggles you make in Hearth.</small>
+								<small>Sync watched/unwatched toggles you make in Senjya.</small>
 							</span>
 						</label>
 						<label class="toggle">
@@ -743,7 +743,7 @@
 							<input type="checkbox" bind:checked={autoImport} />
 							<span>
 								<strong>Auto-import Simkl history</strong>
-								<small>Mark items played in Hearth on a fixed interval.</small>
+								<small>Mark items played in Senjya on a fixed interval.</small>
 							</span>
 						</label>
 						<div class="row">

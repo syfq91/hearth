@@ -12,7 +12,7 @@ export const SUBTITLE_OFF = 'off';
 type SubtitleStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export function subtitleChoiceStorageKey(itemId: string): string {
-	return `hearth_subtitle_choice_${itemId}`;
+	return `senjya_subtitle_choice_${itemId}`;
 }
 
 function defaultStorage(): SubtitleStorage | null {

@@ -14,7 +14,7 @@ def test_classify_chapter_title_recognizes_standard_markers() -> None:
     assert classify_chapter_title("End Credits") == "outro"
     assert classify_chapter_title("Outro") == "outro"
     assert classify_chapter_title("ED") == "outro"
-    assert classify_chapter_title("Previously on Hearth") == "recap"
+    assert classify_chapter_title("Previously on Senjya") == "recap"
     assert classify_chapter_title("Recap") == "recap"
     assert classify_chapter_title("Next Episode Preview") == "preview"
     assert classify_chapter_title("Teaser") == "preview"

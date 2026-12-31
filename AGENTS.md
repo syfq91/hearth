@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Hearth is a single-node, self-hosted media server for movies, TV, music, books,
+Senjya is a single-node, self-hosted media server for movies, TV, music, books,
 and comics. One Docker image runs a FastAPI API and a background worker against
 the same SQLite database. This file is the always-loaded agent contract.
 `README.md` is for end users. `docs/` holds operator guides, developer docs,
@@ -44,8 +44,8 @@ Local setup, command list, and generated-artifact workflow:
   or derives keys; tests pass an explicit `secret_key`.
 - Media tokens are scoped, short-lived, and accepted only as media credentials,
   never as bearer tokens for JSON/management endpoints.
-- CORS comes from `HEARTH_CORS_ORIGINS` (code default `["*"]` for LAN use;
-  restrict it when exposing Hearth publicly). Security headers and the
+- CORS comes from `SENJYA_CORS_ORIGINS` (code default `["*"]` for LAN use;
+  restrict it when exposing Senjya publicly). Security headers and the
   request-body limit are global middleware.
 - Health checks are read-only and must never create or migrate the database.
 - Every served path must resolve to a registered media file inside a library
@@ -96,7 +96,7 @@ Local setup, command list, and generated-artifact workflow:
 
 ### Jobs
 
-- The `jobs` table is the queue; `hearth worker` claims rows. Do not add a
+- The `jobs` table is the queue; `senjya worker` claims rows. Do not add a
   separate broker.
 - Register a new job type in `REGISTRY` in `app/services/jobs/handlers.py` with
   a `JobSpec` handler and per-type concurrency. Handler payloads must be
@@ -107,7 +107,7 @@ Local setup, command list, and generated-artifact workflow:
 
 ### Configuration
 
-- Add `HEARTH_*` settings as fields on `Settings` in `app/core/config.py`.
+- Add `SENJYA_*` settings as fields on `Settings` in `app/core/config.py`.
   The prefix is applied automatically.
 - Document operator-facing variables in `docs/guides/configuration.md`, and
   keep `.env.example`/Compose examples consistent where relevant.
@@ -152,7 +152,7 @@ Local setup, command list, and generated-artifact workflow:
   not depend on network access or production providers. Use fakes in
   `tests/support.py` or provider-specific fakes.
 - Mark hardware tests `vaapi`; container E2E tests are `container_e2e` and opt
-  in with `HEARTH_CONTAINER_E2E=1`. Add or update a regression test for every
+  in with `SENJYA_CONTAINER_E2E=1`. Add or update a regression test for every
   bug fix and every new contract.
 - Playwright specs share one server and one database, are serialized
   (`workers: 1`), and seed through the API. Fixtures live in

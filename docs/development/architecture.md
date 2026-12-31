@@ -1,6 +1,6 @@
-# Hearth Architecture
+# Senjya Architecture
 
-Hearth is a single-node, self-hosted media server for movies, TV, music,
+Senjya is a single-node, self-hosted media server for movies, TV, music,
 books, and comics. The backend is API-first; the SvelteKit SPA in `web/` is one
 client of that API, served by FastAPI as a static build.
 
@@ -10,7 +10,7 @@ client of that API, served by FastAPI as a static build.
                        reverse proxy / LAN
                               │
                      ┌────────▼────────┐
-                     │  hearth api     │  FastAPI + uvicorn
+                     │  senjya api     │  FastAPI + uvicorn
                      │  (UID 1000)     │
                      └───┬────────┬────┘
         read/write       │        │        read-only
@@ -26,13 +26,13 @@ client of that API, served by FastAPI as a static build.
                      └─────────────────────────┘
 
                      ┌─────────────────────────┐
-                     │ hearth worker           │  same image, asyncio
+                     │ senjya worker           │  same image, asyncio
                      │ jobs + plugin manager   │  polls SQLite
                      └─────────────────────────┘
 ```
 
 The API and worker run from the same image with different commands
-(`hearth api`, `hearth worker`). Each process loads its own `PluginManager` at
+(`senjya api`, `senjya worker`). Each process loads its own `PluginManager` at
 startup and passes it to job handlers, so scans and manual matches resolve
 metadata providers from plugin configuration. A single node with a handful of
 concurrent streams is the design target; there is no horizontal scaling or Redis.
@@ -44,7 +44,7 @@ app/
   main.py              FastAPI app factory, exception handlers, lifespan
   cli.py               Typer: api, worker, migrate, create-admin, backup, restore
   core/
-    config.py          pydantic-settings, HEARTH_* environment
+    config.py          pydantic-settings, SENJYA_* environment
     logging.py         JSON logs, request-ID ContextVar
     middleware.py      request ID + access log
     errors.py          AppError hierarchy and unified handlers
@@ -176,7 +176,7 @@ so they cannot reach the JSON read or management endpoints.
 
 ## Configuration
 
-`Settings` is loaded once per process from `HEARTH_*` variables (optionally a
+`Settings` is loaded once per process from `SENJYA_*` variables (optionally a
 `.env` file) and cached. The app factory accepts explicit settings so tests use
 temporary paths. Defaults assume the container filesystem contract:
 `/config` persistent, `/data` persistent caches, `/transcode` tmpfs, `/media`

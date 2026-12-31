@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>Libraries · Hearth</title>
+	<title>Libraries · Senjya</title>
 </svelte:head>
 
 <h1>Libraries</h1>

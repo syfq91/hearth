@@ -26,7 +26,7 @@ def db_settings(tmp_path: Path) -> Settings:
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         transcode_dir=tmp_path / "transcode",
         image_cache_dir=tmp_path / "cache" / "images",
         comic_cache_dir=tmp_path / "cache" / "comics",

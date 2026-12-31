@@ -2,7 +2,7 @@
 # Regenerate the committed e2e media fixtures under web/e2e/fixtures/media/.
 #
 # - The EPUB is plain XML in a zip: generated with Python (stdlib only).
-# - The video and audio come from ffmpeg inside the Hearth image itself, so the
+# - The video and audio come from ffmpeg inside the Senjya image itself, so the
 #   codecs match what the scanner and the player see in the e2e container.
 #
 # The fixtures are committed; this script only needs to run when they change.
@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIXTURES="$REPO_ROOT/web/e2e/fixtures"
-IMAGE="${HEARTH_IMAGE:-hearth:e2e}"
+IMAGE="${SENJYA_IMAGE:-senjya:e2e}"
 
 command -v docker >/dev/null || { echo "docker is required (ffmpeg runs in $IMAGE)" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
@@ -106,7 +106,7 @@ with zipfile.ZipFile(path, 'w') as z:
 print(f'wrote {path}')
 PY
 
-# --- Audio + video: ffmpeg inside the Hearth image ---------------------------
+# --- Audio + video: ffmpeg inside the Senjya image ---------------------------
 # H.264 + AAC so Chromium can decode without transcoding. The video is 75s on
 # purpose: the player refuses to jump to a resume point within 30s of the end
 # (rewatch, not resume), so a short fixture could never exercise resume. The

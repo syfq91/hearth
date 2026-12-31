@@ -44,7 +44,7 @@ class PluginContext:
 
 
 class BasePlugin[TConfig: BaseModel](ABC):
-    """Base class that all Hearth plugins inherit from."""
+    """Base class that all Senjya plugins inherit from."""
 
     manifest: PluginManifest
     context: PluginContext

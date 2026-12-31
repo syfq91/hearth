@@ -1,6 +1,6 @@
 # Attribution and trademarks
 
-Hearth is not affiliated with or endorsed by any metadata provider.
+Senjya is not affiliated with or endorsed by any metadata provider.
 
 ## TMDB
 
@@ -19,5 +19,5 @@ written to logs.
 ## Other media
 
 All movie titles, artwork and metadata remain the property of their respective
-rights holders. Hearth stores only references and cached copies needed to display
+rights holders. Senjya stores only references and cached copies needed to display
 a user's own local library.

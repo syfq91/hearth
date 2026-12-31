@@ -12,7 +12,7 @@ export const DEFAULT_COMIC_SETTINGS: ComicSettings = {
 	pageMode: 'single'
 };
 
-const STORAGE_KEY = 'hearth:cbz-reader-settings';
+const STORAGE_KEY = 'senjya:cbz-reader-settings';
 
 export function loadComicSettings(defaultDirection?: string | null): ComicSettings {
 	const bookDirection =

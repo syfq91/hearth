@@ -263,7 +263,7 @@
 </script>
 
 <svelte:head>
-	<title>Admin · Hearth</title>
+	<title>Admin · Senjya</title>
 </svelte:head>
 
 <header class="page-head">

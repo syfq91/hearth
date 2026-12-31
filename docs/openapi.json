@@ -259,12 +259,12 @@
             "title": "Created At",
             "type": "string"
           },
-          "hearth_version": {
-            "title": "Hearth Version",
-            "type": "string"
-          },
           "schema_version": {
             "title": "Schema Version",
+            "type": "string"
+          },
+          "senjya_version": {
+            "title": "Senjya Version",
             "type": "string"
           },
           "status": {
@@ -276,7 +276,7 @@
           "status",
           "schema_version",
           "created_at",
-          "hearth_version"
+          "senjya_version"
         ],
         "title": "AdminRestoreResponse",
         "type": "object"
@@ -6764,8 +6764,8 @@
             "title": "Is Builtin",
             "type": "boolean"
           },
-          "min_hearth_version": {
-            "title": "Min Hearth Version",
+          "min_senjya_version": {
+            "title": "Min Senjya Version",
             "type": "string"
           },
           "name": {
@@ -6787,7 +6787,7 @@
           "description",
           "author",
           "category",
-          "min_hearth_version",
+          "min_senjya_version",
           "status",
           "capabilities"
         ],
@@ -10597,7 +10597,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "Hearth access token",
+        "description": "Senjya access token",
         "scheme": "bearer",
         "type": "http"
       }
@@ -10605,8 +10605,8 @@
   },
   "info": {
     "description": "Self-hosted personal media server",
-    "title": "Hearth",
-    "version": "1.1.0"
+    "title": "Senjya",
+    "version": "1.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -14420,7 +14420,7 @@
     },
     "/api/v1/hls/{session_id}/seek": {
       "post": {
-        "description": "Move an active transcode session to a new media position.\n\nHearth publishes a VOD-style media playlist that lists every segment up\nfront, so a native HLS client can request a segment far beyond the range\nffmpeg has produced. Without an explicit seek notification the segment\nhandler can only wait and then return a JSON 503, which a native demuxer\ntreats as unparseable media. Clients call this immediately after a seek so\nthe session restarts ffmpeg at the target offset while the request is still\nin flight and can be retried.",
+        "description": "Move an active transcode session to a new media position.\n\nSenjya publishes a VOD-style media playlist that lists every segment up\nfront, so a native HLS client can request a segment far beyond the range\nffmpeg has produced. Without an explicit seek notification the segment\nhandler can only wait and then return a JSON 503, which a native demuxer\ntreats as unparseable media. Clients call this immediately after a seek so\nthe session restarts ffmpeg at the target offset while the request is still\nin flight and can be retried.",
         "operationId": "seek_hls_session_api_v1_hls__session_id__seek_post",
         "parameters": [
           {
@@ -16469,7 +16469,7 @@
     },
     "/api/v1/media/{file_id}/attachments/{attachment_index}": {
       "get": {
-        "description": "Return an extracted container attachment (e.g. embedded font) by stream index.\n\nAuthenticates via bearer token or short-lived media token in ``?token=``.\nExtracts the attachment stream on-the-fly via FFmpeg and caches it under\n``HEARTH_TRANSCODE_DIR/fonts/``.",
+        "description": "Return an extracted container attachment (e.g. embedded font) by stream index.\n\nAuthenticates via bearer token or short-lived media token in ``?token=``.\nExtracts the attachment stream on-the-fly via FFmpeg and caches it under\n``SENJYA_TRANSCODE_DIR/fonts/``.",
         "operationId": "get_attachment_api_v1_media__file_id__attachments__attachment_index__get",
         "parameters": [
           {

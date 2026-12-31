@@ -77,7 +77,7 @@
 </script>
 
 <svelte:head>
-	<title>Songs · Hearth</title>
+	<title>Songs · Senjya</title>
 </svelte:head>
 
 <h1>Songs</h1>

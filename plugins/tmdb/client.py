@@ -24,7 +24,7 @@ from app.services.metadata.base import (
     SeriesMetadata,
 )
 
-logger = logging.getLogger("hearth.plugins.tmdb.client")
+logger = logging.getLogger("senjya.plugins.tmdb.client")
 
 TMDB_SITE_URL = "https://www.themoviedb.org"
 

@@ -28,7 +28,7 @@ the new or changed operation with the expected auth column.
 
 ## 2. Add or change a setting
 
-1. Add a field to `Settings` in `app/core/config.py`. The `HEARTH_` prefix is
+1. Add a field to `Settings` in `app/core/config.py`. The `SENJYA_` prefix is
    applied automatically.
 2. Document the variable in [configuration](../guides/configuration.md).
    Update `.env.example` and `docker/compose.yaml` when operators need it.
@@ -46,7 +46,7 @@ default, and description match the field.
 2. Keep the payload JSON-serializable. Report progress and check cancellation
    through `JobContext`; raise `JobCancelled` cooperatively.
 3. Enqueue only from administrative paths. The `jobs` table is the queue;
-   `hearth worker` claims rows. Do not add a broker.
+   `senjya worker` claims rows. Do not add a broker.
 4. Test in `tests/integration/test_jobs.py` or with a unit test for the handler.
    Confirm cancellation and retry behavior.
 
@@ -115,7 +115,7 @@ change. A green type check alone is not enough.
    `app/services/metadata/factory.py`. Local metadata stays preferred; online
    providers are fallbacks.
 3. Every process loads its own `PluginManager` at startup. The plugin must work
-   in both `hearth api` and `hearth worker`.
+   in both `senjya api` and `senjya worker`.
 4. Network calls belong in durable jobs, not in the request path. Test in
    `tests/integration/test_plugins_api.py` and with provider fakes from
    `tests/support.py`.

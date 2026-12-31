@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-	<title>Missing media · Admin · Hearth</title>
+	<title>Missing media · Admin · Senjya</title>
 </svelte:head>
 
 <h1>Missing media</h1>

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run the Playwright suite against a fresh Hearth deployment.
+# Run the Playwright suite against a fresh Senjya deployment.
 #
 #   scripts/e2e.sh                 build image, start container, run all specs
-#   SKIP_BUILD=1 scripts/e2e.sh    reuse the existing hearth:e2e image
+#   SKIP_BUILD=1 scripts/e2e.sh    reuse the existing senjya:e2e image
 #   scripts/e2e.sh video           run only the named spec(s)
 #
-# By default docker/compose.yaml runs all-in-one (HEARTH_EMBED_WORKER=true).
-# This script runs separate `hearth api` and `hearth worker` containers against
+# By default docker/compose.yaml runs all-in-one (SENJYA_EMBED_WORKER=true).
+# This script runs separate `senjya api` and `senjya worker` containers against
 # a shared /config volume to exercise the two-process deployment mode.
 #
 # Both containers share a host directory for /config (SQLite + migrations).
@@ -15,11 +15,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="${HEARTH_IMAGE:-hearth:e2e}"
+IMAGE="${SENJYA_IMAGE:-senjya:e2e}"
 FIXTURES="$REPO_ROOT/web/e2e/fixtures/media"
 SUFFIX="$$"
-API_CONTAINER="hearth-e2e-api-$SUFFIX"
-WORKER_CONTAINER="hearth-e2e-worker-$SUFFIX"
+API_CONTAINER="senjya-e2e-api-$SUFFIX"
+WORKER_CONTAINER="senjya-e2e-worker-$SUFFIX"
 SECRET_KEY="e2e-only-secret-key-0123456789abcdef"
 
 # /config must be a real shared directory: SQLite needs a filesystem that both
@@ -27,15 +27,15 @@ SECRET_KEY="e2e-only-secret-key-0123456789abcdef"
 # database. It is world-writable because the container runs as uid 1000 while
 # the host user may not (CI runners are uid 1001); a 0700 mktemp dir would
 # make the migration lock fail with EACCES.
-CONFIG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-config.XXXXXX")"
+CONFIG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/senjya-e2e-config.XXXXXX")"
 chmod 0777 "$CONFIG_DIR"
 # The worker generates trickplay sprites and the API serves them, so both must
 # see the same transcode directory (a per-container tmpfs would hide them).
-TRANSCODE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-transcode.XXXXXX")"
+TRANSCODE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/senjya-e2e-transcode.XXXXXX")"
 chmod 0777 "$TRANSCODE_DIR"
 # Caches, trickplay and backups live under /data and are shared by API and
 # worker. It is a real directory for the same uid-1000 reason as /config.
-DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hearth-e2e-data.XXXXXX")"
+DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/senjya-e2e-data.XXXXXX")"
 chmod 0777 "$DATA_DIR"
 
 log() { echo "e2e: $*" >&2; }
@@ -74,13 +74,13 @@ common_args=(
 	-v "$DATA_DIR:/data"
 	-v "$TRANSCODE_DIR:/transcode"
 	-v "$FIXTURES:/media:ro"
-	-e "HEARTH_SECRET_KEY=$SECRET_KEY"
-	-e HEARTH_LOG_LEVEL=WARNING
-	-e "HEARTH_TRICKPLAY_ENABLED=${HEARTH_TRICKPLAY_ENABLED:-false}"
+	-e "SENJYA_SECRET_KEY=$SECRET_KEY"
+	-e SENJYA_LOG_LEVEL=WARNING
+	-e "SENJYA_TRICKPLAY_ENABLED=${SENJYA_TRICKPLAY_ENABLED:-false}"
 )
 
 log "starting worker $WORKER_CONTAINER"
-docker run -d --name "$WORKER_CONTAINER" "${common_args[@]}" "$IMAGE" hearth worker >/dev/null
+docker run -d --name "$WORKER_CONTAINER" "${common_args[@]}" "$IMAGE" senjya worker >/dev/null
 
 log "starting api $API_CONTAINER"
 docker run -d --name "$API_CONTAINER" "${common_args[@]}" -p "127.0.0.1::8000" "$IMAGE" >/dev/null
@@ -101,14 +101,14 @@ curl -fsS "$BASE_URL/api/v1/health" >/dev/null || {
 
 cd "$REPO_ROOT/web"
 if [ "$#" -gt 0 ]; then
-	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test "$@"
+	SENJYA_E2E_BASE_URL="$BASE_URL" npx playwright test "$@"
 else
 	# The first-run spec needs the pristine server, so it always goes first;
 	# the rest seed through the API and are order-independent.
 	log "running first-run acceptance spec"
-	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test first-run
+	SENJYA_E2E_BASE_URL="$BASE_URL" npx playwright test first-run
 	log "running remaining specs"
 	mapfile -t remaining_specs < <(find e2e -maxdepth 1 -name '*.spec.ts' ! -name 'first-run.spec.ts' | sort)
-	HEARTH_E2E_BASE_URL="$BASE_URL" npx playwright test "${remaining_specs[@]}"
+	SENJYA_E2E_BASE_URL="$BASE_URL" npx playwright test "${remaining_specs[@]}"
 fi
 log "all specs passed"

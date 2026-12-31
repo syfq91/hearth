@@ -1,11 +1,11 @@
 {
-  "id": "org.hearth.plugins.openlibrary",
+  "id": "org.senjya.plugins.openlibrary",
   "name": "Open Library",
   "version": "1.0.0",
   "description": "Fetches book metadata, covers, and author details from Open Library.",
-  "author": "Hearth Team",
+  "author": "Senjya Team",
   "category": "Metadata",
-  "min_hearth_version": "1.0.0",
+  "min_senjya_version": "1.0.0",
   "entrypoint": "plugin:OpenLibraryPlugin",
   "capabilities": [
     "metadata.book"

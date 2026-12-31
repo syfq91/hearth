@@ -20,7 +20,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.artist.name} · Hearth</title>
+	<title>{data.artist.name} · Senjya</title>
 </svelte:head>
 
 <article class="artist">

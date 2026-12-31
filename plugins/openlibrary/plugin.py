@@ -20,7 +20,7 @@ from app.services.metadata.base import (
 )
 from app.services.metadata.provider_cache import RateLimiter, cache_get, cache_set
 
-logger = logging.getLogger("hearth.plugins.openlibrary")
+logger = logging.getLogger("senjya.plugins.openlibrary")
 
 
 class OpenLibraryConfig(BaseModel):

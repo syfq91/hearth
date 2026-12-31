@@ -4,7 +4,7 @@
  * Stored in `localStorage`; invalid or missing entries fall back to defaults.
  */
 
-const STORAGE_KEY = 'hearth.subtitle_style_v1';
+const STORAGE_KEY = 'senjya.subtitle_style_v1';
 
 export type SubtitleFontSize = 'small' | 'medium' | 'large' | 'xlarge';
 export type SubtitleColor = 'white' | 'yellow' | 'cyan' | 'green';

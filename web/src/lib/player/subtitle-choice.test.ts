@@ -24,7 +24,7 @@ function fakeStorage(initial: Record<string, string> = {}) {
 }
 
 test('subtitle choices use a per-item storage key', () => {
-	assert.strictEqual(subtitleChoiceStorageKey('abc'), 'hearth_subtitle_choice_abc');
+	assert.strictEqual(subtitleChoiceStorageKey('abc'), 'senjya_subtitle_choice_abc');
 });
 
 test('stored choices distinguish Off from no choice', () => {
@@ -35,12 +35,12 @@ test('stored choices distinguish Off from no choice', () => {
 	assert.strictEqual(readStoredSubtitleChoice('other', storage), null);
 
 	writeStoredSubtitleChoice('abc', '', storage);
-	assert.strictEqual(storage.values.get('hearth_subtitle_choice_abc'), SUBTITLE_OFF);
+	assert.strictEqual(storage.values.get('senjya_subtitle_choice_abc'), SUBTITLE_OFF);
 	assert.strictEqual(readStoredSubtitleChoice('abc', storage), '');
 });
 
 test('a choice is cleared after the player consumes it', () => {
-	const storage = fakeStorage({ hearth_subtitle_choice_abc: 'ext:42' });
+	const storage = fakeStorage({ senjya_subtitle_choice_abc: 'ext:42' });
 	assert.strictEqual(readStoredSubtitleChoice('abc', storage), 'ext:42');
 	clearStoredSubtitleChoice('abc', storage);
 	assert.strictEqual(readStoredSubtitleChoice('abc', storage), null);

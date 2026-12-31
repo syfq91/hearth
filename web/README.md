@@ -1,6 +1,6 @@
-# Hearth web UI
+# Senjya web UI
 
-The first usable Hearth frontend: a **SvelteKit single-page app** (Svelte 5,
+The first usable Senjya frontend: a **SvelteKit single-page app** (Svelte 5,
 TypeScript strict, Vite) selected in `docs/development/frontend-decision.md` and built
 during Phase 9.
 
@@ -8,13 +8,13 @@ during Phase 9.
 
 - **Generated API types**: `src/lib/api/types.ts` re-exports
   `packages/client/src/schema.d.ts` (produced by `openapi-typescript` from
-  `docs/openapi.json`) through the `@hearth/client` alias in `tsconfig.json`.
+  `docs/openapi.json`) through the `@senjya/client` alias in `tsconfig.json`.
   The alias also exists in `vite.config.ts`; imports must stay type-only.
 - **API layer**: `src/lib/api/client.ts` — same-origin `/api/v1` fetch with
   bearer auth, single-flight refresh on 401, and the unified error envelope
   surfaced as `ApiError`.
 - **Session**: `src/lib/auth.svelte.ts` — Svelte 5 runes state; tokens persist
-  in `localStorage` (`hearth.access` / `hearth.refresh`).
+  in `localStorage` (`senjya.access` / `senjya.refresh`).
 - **Serving**: `npm run build` writes `dist/`; FastAPI mounts it at `/` with
   an SPA fallback (`app/core/spa.py`) when the directory exists, and the
   Docker image always contains it (`docker/Dockerfile`, `web` stage).

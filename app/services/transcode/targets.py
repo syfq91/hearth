@@ -33,7 +33,7 @@ DEFAULT_AUDIO_CODEC = "aac"
 # client listing more codecs.
 HARDWARE_VIDEO_FAMILIES: frozenset[str] = frozenset({"h264"})
 
-# Hearth packages video as fMP4 HLS; no other container target can be produced.
+# Senjya packages video as fMP4 HLS; no other container target can be produced.
 FMP4_CONTAINERS: frozenset[str] = frozenset({"mp4", "fmp4", "m4s"})
 
 

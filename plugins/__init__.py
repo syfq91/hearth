@@ -1,1 +1,1 @@
-"""Hearth built-in plugins package."""
+"""Senjya built-in plugins package."""

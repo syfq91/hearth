@@ -79,7 +79,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} · Hearth</title>
+	<title>{page.status} · Senjya</title>
 </svelte:head>
 
 <div class="error-container">

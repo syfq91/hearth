@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.item.title} · Hearth</title>
+	<title>{data.item.title} · Senjya</title>
 </svelte:head>
 
 <ItemDetail item={data.item} />

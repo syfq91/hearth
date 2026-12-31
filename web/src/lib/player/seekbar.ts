@@ -1,7 +1,7 @@
 /**
  * Seekbar time normalization for media with a container presentation offset.
  *
- * HTML media elements (and Hearth's probe data) report timestamps in raw
+ * HTML media elements (and Senjya's probe data) report timestamps in raw
  * container time. Containers such as MKV can start well after zero, so a raw
  * `currentTime` of 70s may be only 60s into the actual content. The seekbar,
  * its buffered overlay and all time labels work in content time, which is

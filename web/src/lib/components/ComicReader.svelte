@@ -2,7 +2,7 @@
 	/**
 	 * Comic reader (CBZ/CBR/PDF page mode).
 	 *
-	 * Consumes Hearth's on-demand page API (`/books/{id}/pages/{n}`) rather
+	 * Consumes Senjya's on-demand page API (`/books/{id}/pages/{n}`) rather
 	 * than shipping the whole archive to the browser, and keeps a 5-page
 	 * window in memory with priority-ordered prefetch
 	 * (docs/development/reader-integration.md §4).

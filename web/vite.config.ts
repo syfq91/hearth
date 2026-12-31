@@ -4,9 +4,9 @@ import { defineConfig } from 'vite';
 
 // The generated OpenAPI types live in packages/client (repo root, outside
 // this package). They are consumed as type-only imports through the
-// `@hearth/client` alias in tsconfig.json; the Vite alias and fs.allow entry
+// `@senjya/client` alias in tsconfig.json; the Vite alias and fs.allow entry
 // below let Vite resolve the same file if it is ever loaded for real.
-const hearthClient = new URL('../packages/client/src/index.ts', import.meta.url).pathname;
+const senjyaClient = new URL('../packages/client/src/index.ts', import.meta.url).pathname;
 
 export default defineConfig({
 	plugins: [
@@ -27,7 +27,7 @@ export default defineConfig({
 	],
 	resolve: {
 		alias: {
-			'@hearth/client': hearthClient
+			'@senjya/client': senjyaClient
 		}
 	},
 	server: {

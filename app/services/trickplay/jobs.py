@@ -23,7 +23,7 @@ from app.services.trickplay.sprites import (
     sprite_rows,
 )
 
-logger = logging.getLogger("hearth.trickplay.jobs")
+logger = logging.getLogger("senjya.trickplay.jobs")
 
 TRICKPLAY_JOB_TYPE = "trickplay.generate"
 _GENERATION_TIMEOUT_SECONDS = 120

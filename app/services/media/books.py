@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pypdf
 
-logger = logging.getLogger("hearth.media.books")
+logger = logging.getLogger("senjya.media.books")
 
 _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
@@ -388,7 +388,7 @@ def parse_comic_info(xml_data: bytes) -> BookTagData:
                 with contextlib.suppress(ValueError):
                     val_f = float(text)
                     if 0.0 <= val_f <= 5.0:
-                        # Scale ComicInfo 0..5 rating to Hearth's 0..10 scale.
+                        # Scale ComicInfo 0..5 rating to Senjya's 0..10 scale.
                         info.rating = round(val_f * 2.0, 1)
             elif tag == "agerating" and not info.content_rating:
                 if text.lower() != "unknown":

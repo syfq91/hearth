@@ -22,7 +22,7 @@ def settings(tmp_path: Path) -> Settings:
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         transcode_dir=tmp_path / "transcode",
         media_dir=tmp_path / "media",
         render_device=tmp_path / "renderD128",
@@ -221,7 +221,7 @@ def test_version_endpoint(client: TestClient) -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["name"] == "hearth"
+    assert payload["name"] == "senjya"
     assert payload["version"] == __version__
     assert payload["api_version"] == "v1"
     assert payload["python_version"]
@@ -343,7 +343,7 @@ def test_about_reports_tmdb_attribution(client: TestClient) -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["name"] == "Hearth"
+    assert payload["name"] == "Senjya"
     assert payload["version"] == __version__
     attribution = payload["attributions"][0]
     assert attribution["provider"] == "TMDB"

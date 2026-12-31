@@ -26,7 +26,7 @@ export type QualityLevel = NonNullable<PlaybackInfoRequest['quality']>;
 
 const REPORT_INTERVAL_MS = 10_000;
 const INITIAL_SUBTITLE_WAIT_MS = 10_000;
-const DEVICE_ID_KEY = 'hearth.device_id';
+const DEVICE_ID_KEY = 'senjya.device_id';
 
 let fallbackDeviceId: string | null = null;
 
@@ -712,7 +712,7 @@ export class PlaybackController {
 					duration_ms,
 					state,
 					device_id: getBrowserDeviceId(),
-					client_name: 'Hearth Web'
+					client_name: 'Senjya Web'
 				}
 			});
 		} catch {

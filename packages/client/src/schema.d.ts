@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health
+         * @description Report application, database, ffmpeg and VAAPI status.
+         */
+        get: operations["health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Version
+         * @description Report the application version and API generation.
+         */
+        get: operations["version_api_v1_version_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/about": {
         parameters: {
             query?: never;
@@ -24,7 +64,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/audit": {
+    "/api/v1/auth/setup": {
         parameters: {
             query?: never;
             header?: never;
@@ -32,632 +72,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Audit
-         * @description Return the most recent administrative actions, newest first.
+         * Get Setup Status
+         * @description Return whether the server has at least one admin account created.
          */
-        get: operations["list_audit_api_v1_admin_audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/backup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
+        get: operations["get_setup_status_api_v1_auth_setup_get"];
         put?: never;
         /**
-         * Create Database Backup
-         * @description Trigger an online database backup and download the archive.
+         * Setup
+         * @description Create the first administrator. Only allowed while no accounts exist.
          */
-        post: operations["create_database_backup_api_v1_admin_backup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/filesystem": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Browse Filesystem
-         * @description Browse server directories within the configured media mount for library folder selection.
-         */
-        get: operations["browse_filesystem_api_v1_admin_filesystem_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/items/{item_id}/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Item Image
-         * @description Upload a replacement primary artwork image (raw JPEG, PNG, or WebP body).
-         */
-        post: operations["upload_item_image_api_v1_admin_items__item_id__images_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/items/{item_id}/metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Editable Metadata
-         * @description Return the full editable metadata snapshot for one item.
-         */
-        get: operations["get_editable_metadata_api_v1_admin_items__item_id__metadata_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Item Metadata
-         * @description Partially update editable metadata fields for an item in the database.
-         */
-        patch: operations["update_item_metadata_api_v1_admin_items__item_id__metadata_patch"];
-        trace?: never;
-    };
-    "/api/v1/admin/items/{item_id}/rematch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Rematch Item
-         * @description Reset item match state with optional manual hints to force immediate matching.
-         */
-        post: operations["rematch_item_api_v1_admin_items__item_id__rematch_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Admin Jobs
-         * @description List background jobs with status filter.
-         */
-        get: operations["list_admin_jobs_api_v1_admin_jobs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/jobs/{job_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel Admin Job
-         * @description Request cancellation of an active or pending background job.
-         */
-        post: operations["cancel_admin_job_api_v1_admin_jobs__job_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/libraries/refresh-metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Refresh All Libraries Metadata
-         * @description Queue a forced metadata and artwork refresh across all libraries.
-         */
-        post: operations["refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/libraries/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Scan All Libraries
-         * @description Trigger an immediate scan across all libraries.
-         */
-        post: operations["scan_all_libraries_api_v1_admin_libraries_scan_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/libraries/{library_id}/refresh-metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Refresh Single Library Metadata
-         * @description Queue a forced metadata and artwork refresh for a specific library.
-         */
-        post: operations["refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/libraries/{library_id}/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Scan Single Library
-         * @description Trigger an immediate scan of a specific library.
-         */
-        post: operations["scan_single_library_api_v1_admin_libraries__library_id__scan_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Admin Logs
-         * @description Tail recent in-memory log entries in reverse chronological order.
-         */
-        get: operations["list_admin_logs_api_v1_admin_logs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/metadata/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Metadata Editor Items
-         * @description List catalog items for the admin metadata editor tree and search.
-         */
-        get: operations["list_metadata_editor_items_api_v1_admin_metadata_items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/missing-files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Missing Files
-         * @description List files the scanner marked missing, newest first.
-         *
-         *     Soft-deleted files stay in the catalog until the grace period expires and a
-         *     later scan removes them. This view lets an admin inspect what is pending
-         *     removal without exposing those items to regular users.
-         */
-        get: operations["list_missing_files_api_v1_admin_missing_files_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/restore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Restore Database Backup
-         * @description Restore database from an uploaded tar.gz archive stream.
-         */
-        post: operations["restore_database_backup_api_v1_admin_restore_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/scanner/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Scanner Settings
-         * @description Return runtime scanner settings.
-         */
-        get: operations["get_scanner_settings_api_v1_admin_scanner_settings_get"];
-        /**
-         * Update Scanner Settings
-         * @description Update runtime scanner settings and persist to database.
-         */
-        put: operations["update_scanner_settings_api_v1_admin_scanner_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Active Sessions
-         * @description List currently active playback sessions enriched with transcoding metrics.
-         */
-        get: operations["list_active_sessions_api_v1_admin_sessions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get General Settings
-         * @description Return runtime general and metadata settings.
-         */
-        get: operations["get_general_settings_api_v1_admin_settings_get"];
-        /**
-         * Update General Settings
-         * @description Update runtime general and metadata settings and persist to database.
-         */
-        put: operations["update_general_settings_api_v1_admin_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/system/info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Admin System Info
-         * @description Comprehensive host environment, memory, disk, and transcoding telemetry.
-         */
-        get: operations["get_admin_system_info_api_v1_admin_system_info_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Transcoding Capabilities
-         * @description Return hardware and software transcoding capabilities.
-         */
-        get: operations["get_transcoding_capabilities_api_v1_admin_transcoding_capabilities_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Transcoding Sessions
-         * @description List active transcoding sessions with current progress metrics.
-         */
-        get: operations["list_transcoding_sessions_api_v1_admin_transcoding_sessions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/sessions/{session_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Stop Transcoding Session
-         * @description Stop and terminate an active transcoding session.
-         */
-        delete: operations["stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/sessions/{session_id}/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Transcoding Session Logs
-         * @description Return the recent stderr log lines for an active transcoding session.
-         */
-        get: operations["get_transcoding_session_logs_api_v1_admin_transcoding_sessions__session_id__logs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/sessions/{session_id}/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stop Transcoding Session
-         * @description Stop and terminate an active transcoding session.
-         */
-        post: operations["stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__stop_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/transcoding/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Transcode Settings
-         * @description Return runtime transcoding and trickplay parameters.
-         */
-        get: operations["get_transcode_settings_api_v1_admin_transcoding_settings_get"];
-        /**
-         * Update Transcode Settings
-         * @description Update runtime transcoding and trickplay parameters and persist to database.
-         */
-        put: operations["update_transcode_settings_api_v1_admin_transcoding_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/unmatched": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Unmatched Items
-         * @description List media items pending match or with match errors.
-         */
-        get: operations["list_unmatched_items_api_v1_admin_unmatched_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/albums": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Albums
-         * @description List albums with filtering and pagination.
-         */
-        get: operations["list_albums_api_v1_albums_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/albums/{album_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Album Detail
-         * @description Return album details with tracklist grouped by disc.
-         */
-        get: operations["get_album_detail_api_v1_albums__album_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/artists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Artists
-         * @description List artists with pagination and counts.
-         */
-        get: operations["list_artists_api_v1_artists_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/artists/{artist_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Artist Detail
-         * @description Return artist details with albums and top tracks.
-         */
-        get: operations["get_artist_detail_api_v1_artists__artist_id__get"];
-        put?: never;
-        post?: never;
+        post: operations["setup_api_v1_auth_setup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -678,6 +102,29 @@ export interface paths {
          * @description Authenticate with username and password and issue a token pair.
          */
         post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Rotate a refresh token.
+         *
+         *     Presenting an already-revoked token is treated as theft: every live token
+         *     in that family is revoked before returning 401.
+         */
+        post: operations["refresh_api_v1_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -748,7 +195,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/libraries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Libraries
+         * @description List the libraries visible to the current user.
+         */
+        get: operations["list_libraries_api_v1_libraries_get"];
+        put?: never;
+        /**
+         * Create Library
+         * @description Create a library with validated root paths.
+         */
+        post: operations["create_library_api_v1_libraries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/libraries/{library_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Library
+         * @description Return one library if the current user can access it.
+         *
+         *     Root paths are only exposed to administrators; a normal user has no need
+         *     for host filesystem layout and it may leak mount structure.
+         */
+        get: operations["get_library_api_v1_libraries__library_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Library
+         * @description Delete a library and its grants. Media files on disk are untouched.
+         */
+        delete: operations["delete_library_api_v1_libraries__library_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Library
+         * @description Rename, retype or replace the root paths of a library.
+         */
+        patch: operations["update_library_api_v1_libraries__library_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/libraries/{library_id}/scan": {
         parameters: {
             query?: never;
             header?: never;
@@ -758,55 +260,107 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Refresh
-         * @description Rotate a refresh token.
+         * Scan Library
+         * @description Queue a scan for one library, reusing an active scan job if present.
+         */
+        post: operations["scan_library_api_v1_libraries__library_id__scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Users
+         * @description List all accounts.
+         */
+        get: operations["list_users_api_v1_users_get"];
+        put?: never;
+        /**
+         * Create User
+         * @description Create an account with options and optional library grants.
+         */
+        post: operations["create_user_api_v1_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/listenbrainz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Listenbrainz
+         * @description Return whether the current user has configured a ListenBrainz token.
+         */
+        get: operations["get_my_listenbrainz_api_v1_users_me_listenbrainz_get"];
+        /**
+         * Set My Listenbrainz
+         * @description Configure or update the current user's ListenBrainz user token.
+         */
+        put: operations["set_my_listenbrainz_api_v1_users_me_listenbrainz_put"];
+        post?: never;
+        /**
+         * Delete My Listenbrainz
+         * @description Remove the current user's ListenBrainz token.
+         */
+        delete: operations["delete_my_listenbrainz_api_v1_users_me_listenbrainz_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Preferences
+         * @description Return the current user's playback preferences.
+         */
+        get: operations["get_my_preferences_api_v1_users_me_preferences_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update My Preferences
+         * @description Update current user's preferences.
+         */
+        patch: operations["update_my_preferences_api_v1_users_me_preferences_patch"];
+        trace?: never;
+    };
+    "/api/v1/users/me/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My History
+         * @description List the current user's played items, most recently active first.
          *
-         *     Presenting an already-revoked token is treated as theft: every live token
-         *     in that family is revoked before returning 401.
+         *     History is derived from ``user_item_state``. It records the latest state
+         *     and a play count, not an immutable log of every play event.
          */
-        post: operations["refresh_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Setup Status
-         * @description Return whether the server has at least one admin account created.
-         */
-        get: operations["get_setup_status_api_v1_auth_setup_get"];
-        put?: never;
-        /**
-         * Setup
-         * @description Create the first administrator. Only allowed while no accounts exist.
-         */
-        post: operations["setup_api_v1_auth_setup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Authors
-         * @description List authors who have books in accessible libraries.
-         */
-        get: operations["list_authors_api_v1_authors_get"];
+        get: operations["get_my_history_api_v1_users_me_history_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -815,7 +369,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authors/{author_id}": {
+    "/api/v1/users/{user_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -823,10 +377,54 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Author Detail
-         * @description Get an author and their books in accessible libraries.
+         * Get User
+         * @description Return one account.
          */
-        get: operations["get_author_detail_api_v1_authors__author_id__get"];
+        get: operations["get_user_api_v1_users__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update User
+         * @description Edit username, role, options, enabled state and library grants.
+         */
+        patch: operations["update_user_api_v1_users__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Password
+         * @description Reset a password and revoke every existing session for that account.
+         */
+        post: operations["reset_password_api_v1_users__user_id__password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit
+         * @description Return the most recent administrative actions, newest first.
+         */
+        get: operations["list_audit_api_v1_admin_audit_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -835,7 +433,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/book-series": {
+    "/api/v1/admin/libraries/{library_id}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan Single Library
+         * @description Trigger an immediate scan of a specific library.
+         */
+        post: operations["scan_single_library_api_v1_admin_libraries__library_id__scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/libraries/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan All Libraries
+         * @description Trigger an immediate scan across all libraries.
+         */
+        post: operations["scan_all_libraries_api_v1_admin_libraries_scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/libraries/{library_id}/refresh-metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Single Library Metadata
+         * @description Queue a forced metadata and artwork refresh for a specific library.
+         */
+        post: operations["refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/libraries/refresh-metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh All Libraries Metadata
+         * @description Queue a forced metadata and artwork refresh across all libraries.
+         */
+        post: operations["refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/scanner/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -843,10 +521,58 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Series
-         * @description List book series with book counts in accessible libraries.
+         * Get Scanner Settings
+         * @description Return runtime scanner settings.
          */
-        get: operations["list_series_api_v1_book_series_get"];
+        get: operations["get_scanner_settings_api_v1_admin_scanner_settings_get"];
+        /**
+         * Update Scanner Settings
+         * @description Update runtime scanner settings and persist to database.
+         */
+        put: operations["update_scanner_settings_api_v1_admin_scanner_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get General Settings
+         * @description Return runtime general and metadata settings.
+         */
+        get: operations["get_general_settings_api_v1_admin_settings_get"];
+        /**
+         * Update General Settings
+         * @description Update runtime general and metadata settings and persist to database.
+         */
+        put: operations["update_general_settings_api_v1_admin_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/unmatched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Unmatched Items
+         * @description List media items pending match or with match errors.
+         */
+        get: operations["list_unmatched_items_api_v1_admin_unmatched_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -855,7 +581,1053 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/book-series/{series_id}": {
+    "/api/v1/admin/missing-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Missing Files
+         * @description List files the scanner marked missing, newest first.
+         *
+         *     Soft-deleted files stay in the catalog until the grace period expires and a
+         *     later scan removes them. This view lets an admin inspect what is pending
+         *     removal without exposing those items to regular users.
+         */
+        get: operations["list_missing_files_api_v1_admin_missing_files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/items/{item_id}/rematch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rematch Item
+         * @description Reset item match state with optional manual hints to force immediate matching.
+         */
+        post: operations["rematch_item_api_v1_admin_items__item_id__rematch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Jobs
+         * @description List background jobs with status filter.
+         */
+        get: operations["list_admin_jobs_api_v1_admin_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Admin Job
+         * @description Request cancellation of an active or pending background job.
+         */
+        post: operations["cancel_admin_job_api_v1_admin_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin System Info
+         * @description Comprehensive host environment, memory, disk, and transcoding telemetry.
+         */
+        get: operations["get_admin_system_info_api_v1_admin_system_info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Logs
+         * @description Tail recent in-memory log entries in reverse chronological order.
+         */
+        get: operations["list_admin_logs_api_v1_admin_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Transcode Settings
+         * @description Return runtime transcoding and trickplay parameters.
+         */
+        get: operations["get_transcode_settings_api_v1_admin_transcoding_settings_get"];
+        /**
+         * Update Transcode Settings
+         * @description Update runtime transcoding and trickplay parameters and persist to database.
+         */
+        put: operations["update_transcode_settings_api_v1_admin_transcoding_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Transcoding Capabilities
+         * @description Return hardware and software transcoding capabilities.
+         */
+        get: operations["get_transcoding_capabilities_api_v1_admin_transcoding_capabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Sessions
+         * @description List currently active playback sessions enriched with transcoding metrics.
+         */
+        get: operations["list_active_sessions_api_v1_admin_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Transcoding Sessions
+         * @description List active transcoding sessions with current progress metrics.
+         */
+        get: operations["list_transcoding_sessions_api_v1_admin_transcoding_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop Transcoding Session
+         * @description Stop and terminate an active transcoding session.
+         */
+        delete: operations["stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/sessions/{session_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Transcoding Session
+         * @description Stop and terminate an active transcoding session.
+         */
+        post: operations["stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transcoding/sessions/{session_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Transcoding Session Logs
+         * @description Return the recent stderr log lines for an active transcoding session.
+         */
+        get: operations["get_transcoding_session_logs_api_v1_admin_transcoding_sessions__session_id__logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Database Backup
+         * @description Trigger an online database backup and download the archive.
+         */
+        post: operations["create_database_backup_api_v1_admin_backup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Database Backup
+         * @description Restore database from an uploaded tar.gz archive stream.
+         */
+        post: operations["restore_database_backup_api_v1_admin_restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/filesystem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse Filesystem
+         * @description Browse server directories within the configured media mount for library folder selection.
+         */
+        get: operations["browse_filesystem_api_v1_admin_filesystem_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plugins
+         * @description List all installed and discovered plugins with their operational status.
+         */
+        get: operations["list_plugins_api_v1_plugins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plugin
+         * @description Get detailed manifest, capabilities, and masked configuration for a plugin.
+         */
+        get: operations["get_plugin_api_v1_plugins__plugin_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plugin Config
+         * @description Get current configuration for a plugin with secrets masked.
+         */
+        get: operations["get_plugin_config_api_v1_plugins__plugin_id__config_get"];
+        /**
+         * Update Plugin Config
+         * @description Update configuration for a plugin, preserving unchanged masked secrets.
+         */
+        put: operations["update_plugin_config_api_v1_plugins__plugin_id__config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enable Plugin
+         * @description Enable a plugin.
+         */
+        post: operations["enable_plugin_api_v1_plugins__plugin_id__enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disable Plugin
+         * @description Disable a plugin.
+         */
+        post: operations["disable_plugin_api_v1_plugins__plugin_id__disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/reload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reload Plugins
+         * @description Rescan plugin directories and reload active plugins.
+         */
+        post: operations["reload_plugins_api_v1_plugins_reload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Jobs
+         * @description List jobs newest first with optional filters.
+         */
+        get: operations["list_jobs_api_v1_jobs_get"];
+        put?: never;
+        /**
+         * Create Job
+         * @description Enqueue a job of a registered type.
+         */
+        post: operations["create_job_api_v1_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Job
+         * @description Return one job.
+         */
+        get: operations["get_job_api_v1_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Job
+         * @description Cancel a pending job or request cancellation of a running one.
+         */
+        post: operations["cancel_job_api_v1_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Events
+         * @description Stream real-time job progress, scan events, and playback status.
+         */
+        get: operations["events_api_v1_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metadata/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Metadata
+         * @description Search configured metadata providers for a manual match.
+         *
+         *     When ``item_id`` is supplied the search is dispatched to providers that
+         *     support that item's media type (books need ``search_book``, for example).
+         */
+        get: operations["search_metadata_api_v1_metadata_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metadata/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Metadata Url
+         * @description Fetch the exact item named by a pasted public provider URL.
+         */
+        post: operations["resolve_metadata_url_api_v1_metadata_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metadata/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Metadata Providers
+         * @description List enabled online metadata providers available for manual matching.
+         *
+         *     The local NFO provider is omitted: it cannot be searched as an online
+         *     source and is useful only during automatic matching.
+         */
+        get: operations["list_metadata_providers_api_v1_metadata_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{item_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manual Match
+         * @description Attach a specific provider candidate to an item, bypassing scoring.
+         */
+        post: operations["manual_match_api_v1_items__item_id__match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Metadata Editor Items
+         * @description List catalog items for the admin metadata editor tree and search.
+         */
+        get: operations["list_metadata_editor_items_api_v1_admin_metadata_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/items/{item_id}/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Editable Metadata
+         * @description Return the full editable metadata snapshot for one item.
+         */
+        get: operations["get_editable_metadata_api_v1_admin_items__item_id__metadata_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Item Metadata
+         * @description Partially update editable metadata fields for an item in the database.
+         */
+        patch: operations["update_item_metadata_api_v1_admin_items__item_id__metadata_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/items/{item_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Item Image
+         * @description Upload a replacement primary artwork image (raw JPEG, PNG, or WebP body).
+         */
+        post: operations["upload_item_image_api_v1_admin_items__item_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/libraries/{library_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Library Items
+         * @description List a library's items, sorted and filtered.
+         *
+         *     Supports two pagination modes: keyset pagination via cursor (the
+         *     default, used by infinite scroll) and numbered pagination via offset
+         *     (used when a client needs page numbers and a total count). Offset is
+         *     ignored when a cursor is supplied.
+         *
+         *     For book libraries, passing ``folder`` scopes the result to that single
+         *     directory (pass ``folder=`` or ``folder=.`` for root-only books); omitting
+         *     ``folder`` returns books across the entire library.
+         */
+        get: operations["list_library_items_api_v1_libraries__library_id__items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/libraries/{library_id}/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Library Folders
+         * @description List the immediate subfolders of one directory in a book library.
+         *
+         *     Folder paths are relative to the library root and are derived from the
+         *     files on disk, so they mirror the directory tree the books came from.
+         */
+        get: operations["list_library_folders_api_v1_libraries__library_id__folders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Item
+         * @description Return one item if the current user can access its library.
+         */
+        get: operations["get_item_api_v1_items__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{item_id}/external-urls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get External Urls
+         * @description Return external links contributed by active plugins for one item.
+         */
+        get: operations["get_external_urls_api_v1_items__item_id__external_urls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Collections
+         * @description List all curated collections with item counts.
+         */
+        get: operations["list_collections_api_v1_collections_get"];
+        put?: never;
+        /**
+         * Create Collection
+         * @description Create a new collection (admin only).
+         *
+         *     If tmdb_id is supplied and item_ids is empty, any existing movies
+         *     in the database whose provider_ids contain matching tmdb_collection_id
+         *     will automatically be included.
+         */
+        post: operations["create_collection_api_v1_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Collection
+         * @description Get a collection with its items (respecting library access).
+         */
+        get: operations["get_collection_api_v1_collections__collection_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Collection
+         * @description Delete a collection (admin only).
+         */
+        delete: operations["delete_collection_api_v1_collections__collection_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Collection
+         * @description Update collection metadata (admin only).
+         */
+        patch: operations["update_collection_api_v1_collections__collection_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collection_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Collection Items
+         * @description Add items to a collection (admin only).
+         */
+        post: operations["add_collection_items_api_v1_collections__collection_id__items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collection_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Collection Item
+         * @description Remove an item from a collection (admin only).
+         */
+        delete: operations["remove_collection_item_api_v1_collections__collection_id__items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collection_id}/items/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Collection Items
+         * @description Reorder items in a collection (admin only).
+         */
+        put: operations["reorder_collection_items_api_v1_collections__collection_id__items_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Playlists
+         * @description List playlists owned by the current user.
+         */
+        get: operations["list_playlists_api_v1_playlists_get"];
+        put?: never;
+        /**
+         * Create Playlist
+         * @description Create a new playlist for the current user.
+         */
+        post: operations["create_playlist_api_v1_playlists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{playlist_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Playlist
+         * @description Get playlist detail with items.
+         */
+        get: operations["get_playlist_api_v1_playlists__playlist_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Playlist
+         * @description Delete a playlist.
+         */
+        delete: operations["delete_playlist_api_v1_playlists__playlist_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Playlist
+         * @description Update playlist title or description.
+         */
+        patch: operations["update_playlist_api_v1_playlists__playlist_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/playlists/{playlist_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Playlist Items
+         * @description Add items to a playlist.
+         */
+        post: operations["add_playlist_items_api_v1_playlists__playlist_id__items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{playlist_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Playlist Item
+         * @description Remove an item from a playlist and compact positions.
+         */
+        delete: operations["remove_playlist_item_api_v1_playlists__playlist_id__items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{playlist_id}/items/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Playlist Items
+         * @description Reorder items in a playlist.
+         */
+        put: operations["reorder_playlist_items_api_v1_playlists__playlist_id__items_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{playlist_id}/items/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Playlist Items
+         * @description Reorder items in a playlist.
+         */
+        put: operations["reorder_playlist_items_api_v1_playlists__playlist_id__items_reorder_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Unified search across all accessible media libraries and credits.
+         */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -864,9 +1636,409 @@ export interface paths {
         };
         /**
          * Get Series Detail
-         * @description Get a series with its books ordered by series_index.
+         * @description Return complete details for a TV series or book series.
          */
-        get: operations["get_series_detail_api_v1_book_series__series_id__get"];
+        get: operations["get_series_detail_api_v1_series__series_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Series Seasons
+         * @description Return all seasons belonging to a series.
+         */
+        get: operations["list_series_seasons_api_v1_series__series_id__seasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{season_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Season Detail
+         * @description Return season details along with its constituent episodes.
+         */
+        get: operations["get_season_detail_api_v1_seasons__season_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{season_id}/episodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Season Episodes
+         * @description Return all episodes belonging to a season.
+         */
+        get: operations["list_season_episodes_api_v1_seasons__season_id__episodes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/episodes/{episode_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Episode Detail
+         * @description Return complete details for a single episode.
+         */
+        get: operations["get_episode_detail_api_v1_episodes__episode_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/next-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Series Next Up
+         * @description Return the next-up episode for a specific series.
+         */
+        get: operations["get_series_next_up_api_v1_series__series_id__next_up_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shows/next-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Next Up
+         * @description Return next-up episodes across active series for the current user.
+         */
+        get: operations["list_next_up_api_v1_shows_next_up_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{season_id}/watched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Season Watched
+         * @description Mark all episodes in a season as watched or unwatched.
+         */
+        post: operations["mark_season_watched_api_v1_seasons__season_id__watched_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/watched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Series Watched
+         * @description Mark all seasons and episodes in a series as watched or unwatched.
+         */
+        post: operations["mark_series_watched_api_v1_series__series_id__watched_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Artists
+         * @description List artists with pagination and counts.
+         */
+        get: operations["list_artists_api_v1_artists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artists/{artist_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Artist Detail
+         * @description Return artist details with albums and top tracks.
+         */
+        get: operations["get_artist_detail_api_v1_artists__artist_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Genres
+         * @description List genres with album and track counts from the user's libraries.
+         */
+        get: operations["list_genres_api_v1_genres_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/albums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Albums
+         * @description List albums with filtering and pagination.
+         */
+        get: operations["list_albums_api_v1_albums_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/albums/{album_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Album Detail
+         * @description Return album details with tracklist grouped by disc.
+         */
+        get: operations["get_album_detail_api_v1_albums__album_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tracks
+         * @description List tracks with optional album, artist, genre, or title filtering.
+         */
+        get: operations["list_tracks_api_v1_tracks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracks/{track_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Track Detail
+         * @description Return track details including audio technical properties and ReplayGain.
+         */
+        get: operations["get_track_detail_api_v1_tracks__track_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracks/{track_id}/lyrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Track Lyrics
+         * @description Return a track's lyrics from a same-stem ``.lrc`` sidecar or its tags.
+         */
+        get: operations["get_track_lyrics_api_v1_tracks__track_id__lyrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/random": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Random Music
+         * @description Return random albums and tracks.
+         */
+        get: operations["random_music_api_v1_music_random_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/recently-added": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recently Added Albums
+         * @description Return recently added albums.
+         */
+        get: operations["recently_added_albums_api_v1_music_recently_added_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/most-played": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Most Played Music
+         * @description Return user's most played tracks and albums.
+         */
+        get: operations["most_played_music_api_v1_music_most_played_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Music
+         * @description Search across artist names, album titles, and track titles.
+         */
+        get: operations["search_music_api_v1_music_search_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -999,7 +2171,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/collections": {
+    "/api/v1/authors": {
         parameters: {
             query?: never;
             header?: never;
@@ -1007,55 +2179,225 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Collections
-         * @description List all curated collections with item counts.
+         * List Authors
+         * @description List authors who have books in accessible libraries.
          */
-        get: operations["list_collections_api_v1_collections_get"];
+        get: operations["list_authors_api_v1_authors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authors/{author_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Author Detail
+         * @description Get an author and their books in accessible libraries.
+         */
+        get: operations["get_author_detail_api_v1_authors__author_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Series
+         * @description List book series with book counts in accessible libraries.
+         */
+        get: operations["list_series_api_v1_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Series
+         * @description List book series with book counts in accessible libraries.
+         */
+        get: operations["list_series_api_v1_book_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-series/{series_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Series Detail
+         * @description Get a series with its books ordered by series_index.
+         */
+        get: operations["get_series_detail_api_v1_book_series__series_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Home Overview
+         * @description Return all home shelves in a single composite response.
+         */
+        get: operations["home_overview_api_v1_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/continue-watching": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Continue Watching
+         * @description Return the current user's unfinished items, most recently played first.
+         */
+        get: operations["continue_watching_api_v1_home_continue_watching_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/continue-reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Continue Reading
+         * @description Return the current user's unfinished books, most recently read first.
+         */
+        get: operations["continue_reading_api_v1_home_continue_reading_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/recently-added": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recently Added
+         * @description Return recently added items across accessible libraries or one library.
+         */
+        get: operations["recently_added_api_v1_home_recently_added_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Favorites
+         * @description Return the current user's favorites, most recently changed first.
+         */
+        get: operations["favorites_api_v1_home_favorites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{item_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         /**
-         * Create Collection
-         * @description Create a new collection (admin only).
+         * Report Progress
+         * @description Store a playback position and auto-mark the item watched when finished.
          *
-         *     If tmdb_id is supplied and item_ids is empty, any existing movies
-         *     in the database whose provider_ids contain matching tmdb_collection_id
-         *     will automatically be included.
+         *     Watched when the position reaches a labelled credits chapter or
+         *     ``settings.watched_threshold`` of the known duration. A new playback session
+         *     (and therefore one more ``play_count``) starts when the client reports
+         *     ``playing`` after at least ``settings.playback_session_gap_seconds`` without
+         *     any progress report.
          */
-        post: operations["create_collection_api_v1_collections_post"];
+        post: operations["report_progress_api_v1_items__item_id__progress_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/collections/{collection_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Collection
-         * @description Get a collection with its items (respecting library access).
-         */
-        get: operations["get_collection_api_v1_collections__collection_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Collection
-         * @description Delete a collection (admin only).
-         */
-        delete: operations["delete_collection_api_v1_collections__collection_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Collection
-         * @description Update collection metadata (admin only).
-         */
-        patch: operations["update_collection_api_v1_collections__collection_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/collections/{collection_id}/items": {
+    "/api/v1/items/{item_id}/playback-info": {
         parameters: {
             query?: never;
             header?: never;
@@ -1065,37 +2407,21 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add Collection Items
-         * @description Add items to a collection (admin only).
+         * Playback Info
+         * @description Return how the client should play an item.
+         *
+         *     Evaluates client capabilities against media streams, user bitrate/transcode
+         *     limits, and server hardware capabilities. Returns either direct play or an
+         *     HLS stream session.
          */
-        post: operations["add_collection_items_api_v1_collections__collection_id__items_post"];
+        post: operations["playback_info_api_v1_items__item_id__playback_info_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/collections/{collection_id}/items/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder Collection Items
-         * @description Reorder items in a collection (admin only).
-         */
-        put: operations["reorder_collection_items_api_v1_collections__collection_id__items_order_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/collections/{collection_id}/items/{item_id}": {
+    "/api/v1/items/{item_id}/watched": {
         parameters: {
             query?: never;
             header?: never;
@@ -1104,18 +2430,41 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
         /**
-         * Remove Collection Item
-         * @description Remove an item from a collection (admin only).
+         * Set Watched
+         * @description Mark an item watched or unwatched.
+         *
+         *     Marking unwatched also clears the stored position so the item starts from
+         *     the beginning next time.
          */
-        delete: operations["remove_collection_item_api_v1_collections__collection_id__items__item_id__delete"];
+        post: operations["set_watched_api_v1_items__item_id__watched_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/episodes/{episode_id}": {
+    "/api/v1/items/{item_id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Favorite
+         * @description Add or remove an item from the current user's favorites.
+         */
+        post: operations["set_favorite_api_v1_items__item_id__favorite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/images/{image_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1123,10 +2472,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Episode Detail
-         * @description Return complete details for a single episode.
+         * Get Image
+         * @description Return a resized artwork variant, authenticating by header or media token.
          */
-        get: operations["get_episode_detail_api_v1_episodes__episode_id__get"];
+        get: operations["get_image_api_v1_images__image_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1135,7 +2484,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events": {
+    "/api/v1/stream/{file_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1143,10 +2492,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Events
-         * @description Stream real-time job progress, scan events, and playback status.
+         * Stream File
+         * @description Stream a registered media file, honoring a single byte range.
+         *
+         *     Accepts a bearer token or a media token in ``?token=``. The path must be a
+         *     registered ``media_file`` inside one of its library's roots, so a tampered
+         *     database row cannot turn this endpoint into arbitrary file access.
          */
-        get: operations["events_api_v1_events_get"];
+        get: operations["stream_file_api_v1_stream__file_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1155,7 +2508,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/genres": {
+    "/api/v1/stream/audio/{track_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1163,10 +2516,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Genres
-         * @description List genres with album and track counts from the user's libraries.
+         * Stream Audio Track
+         * @description Stream an audio track by its item ID, honoring a single byte range.
          */
-        get: operations["list_genres_api_v1_genres_get"];
+        get: operations["stream_audio_track_api_v1_stream_audio__track_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1175,7 +2528,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/health": {
+    "/api/v1/stream/audio/{track_id}/transcode": {
         parameters: {
             query?: never;
             header?: never;
@@ -1183,10 +2536,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Health
-         * @description Report application, database, ffmpeg and VAAPI status.
+         * Stream Audio Track Transcode
+         * @description Stream an audio track transcoded on the fly to Opus, MP3, or AAC.
          */
-        get: operations["health_api_v1_health_get"];
+        get: operations["stream_audio_track_transcode_api_v1_stream_audio__track_id__transcode_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1195,7 +2548,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/hls/{session_id}/init.mp4": {
+    "/api/v1/stream/{file_id}/transcode": {
         parameters: {
             query?: never;
             header?: never;
@@ -1203,10 +2556,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Init Segment
-         * @description Return the fMP4 initialization segment.
+         * Stream File Transcode
+         * @description Stream an audio file transcoded on the fly to Opus, MP3, or AAC.
          */
-        get: operations["get_init_segment_api_v1_hls__session_id__init_mp4_get"];
+        get: operations["stream_file_transcode_api_v1_stream__file_id__transcode_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1258,76 +2611,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/hls/{session_id}/seek": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Seek Hls Session
-         * @description Move an active transcode session to a new media position.
-         *
-         *     Hearth publishes a VOD-style media playlist that lists every segment up
-         *     front, so a native HLS client can request a segment far beyond the range
-         *     ffmpeg has produced. Without an explicit seek notification the segment
-         *     handler can only wait and then return a JSON 503, which a native demuxer
-         *     treats as unparseable media. Clients call this immediately after a seek so
-         *     the session restarts ffmpeg at the target offset while the request is still
-         *     in flight and can be retried.
-         */
-        post: operations["seek_hls_session_api_v1_hls__session_id__seek_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hls/{session_id}/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Hls Session Stats
-         * @description Return live FFmpeg transcoding fps/speed for an active HLS session.
-         */
-        get: operations["get_hls_session_stats_api_v1_hls__session_id__stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hls/{session_id}/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stop Hls Session
-         * @description Explicitly stop an active playback session.
-         *
-         *     Accepts bearer auth, query string token, or body token for beacon requests.
-         */
-        post: operations["stop_hls_session_api_v1_hls__session_id__stop_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/hls/{session_id}/subtitles.m3u8": {
         parameters: {
             query?: never;
@@ -1368,6 +2651,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hls/{session_id}/init.mp4": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Init Segment
+         * @description Return the fMP4 initialization segment.
+         */
+        get: operations["get_init_segment_api_v1_hls__session_id__init_mp4_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hls/{session_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Hls Session Stats
+         * @description Return live FFmpeg transcoding fps/speed for an active HLS session.
+         */
+        get: operations["get_hls_session_stats_api_v1_hls__session_id__stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hls/{session_id}/{segment_file}": {
         parameters: {
             query?: never;
@@ -1388,167 +2711,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Home Overview
-         * @description Return all home shelves in a single composite response.
-         */
-        get: operations["home_overview_api_v1_home_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/continue-reading": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Continue Reading
-         * @description Return the current user's unfinished books, most recently read first.
-         */
-        get: operations["continue_reading_api_v1_home_continue_reading_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/continue-watching": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Continue Watching
-         * @description Return the current user's unfinished items, most recently played first.
-         */
-        get: operations["continue_watching_api_v1_home_continue_watching_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Favorites
-         * @description Return the current user's favorites, most recently changed first.
-         */
-        get: operations["favorites_api_v1_home_favorites_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/recently-added": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recently Added
-         * @description Return recently added items across accessible libraries or one library.
-         */
-        get: operations["recently_added_api_v1_home_recently_added_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/images/{image_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Image
-         * @description Return a resized artwork variant, authenticating by header or media token.
-         */
-        get: operations["get_image_api_v1_images__image_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Item
-         * @description Return one item if the current user can access its library.
-         */
-        get: operations["get_item_api_v1_items__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/external-urls": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get External Urls
-         * @description Return external links contributed by active plugins for one item.
-         */
-        get: operations["get_external_urls_api_v1_items__item_id__external_urls_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/favorite": {
+    "/api/v1/hls/{session_id}/seek": {
         parameters: {
             query?: never;
             header?: never;
@@ -1558,17 +2721,25 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Set Favorite
-         * @description Add or remove an item from the current user's favorites.
+         * Seek Hls Session
+         * @description Move an active transcode session to a new media position.
+         *
+         *     Senjya publishes a VOD-style media playlist that lists every segment up
+         *     front, so a native HLS client can request a segment far beyond the range
+         *     ffmpeg has produced. Without an explicit seek notification the segment
+         *     handler can only wait and then return a JSON 503, which a native demuxer
+         *     treats as unparseable media. Clients call this immediately after a seek so
+         *     the session restarts ffmpeg at the target offset while the request is still
+         *     in flight and can be retried.
          */
-        post: operations["set_favorite_api_v1_items__item_id__favorite_post"];
+        post: operations["seek_hls_session_api_v1_hls__session_id__seek_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/items/{item_id}/match": {
+    "/api/v1/hls/{session_id}/stop": {
         parameters: {
             query?: never;
             header?: never;
@@ -1578,318 +2749,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Manual Match
-         * @description Attach a specific provider candidate to an item, bypassing scoring.
-         */
-        post: operations["manual_match_api_v1_items__item_id__match_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/playback-info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Playback Info
-         * @description Return how the client should play an item.
+         * Stop Hls Session
+         * @description Explicitly stop an active playback session.
          *
-         *     Evaluates client capabilities against media streams, user bitrate/transcode
-         *     limits, and server hardware capabilities. Returns either direct play or an
-         *     HLS stream session.
+         *     Accepts bearer auth, query string token, or body token for beacon requests.
          */
-        post: operations["playback_info_api_v1_items__item_id__playback_info_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/progress": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Report Progress
-         * @description Store a playback position and auto-mark the item watched when finished.
-         *
-         *     Watched when the position reaches a labelled credits chapter or
-         *     ``settings.watched_threshold`` of the known duration. A new playback session
-         *     (and therefore one more ``play_count``) starts when the client reports
-         *     ``playing`` after at least ``settings.playback_session_gap_seconds`` without
-         *     any progress report.
-         */
-        post: operations["report_progress_api_v1_items__item_id__progress_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/watched": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set Watched
-         * @description Mark an item watched or unwatched.
-         *
-         *     Marking unwatched also clears the stored position so the item starts from
-         *     the beginning next time.
-         */
-        post: operations["set_watched_api_v1_items__item_id__watched_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Jobs
-         * @description List jobs newest first with optional filters.
-         */
-        get: operations["list_jobs_api_v1_jobs_get"];
-        put?: never;
-        /**
-         * Create Job
-         * @description Enqueue a job of a registered type.
-         */
-        post: operations["create_job_api_v1_jobs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Job
-         * @description Return one job.
-         */
-        get: operations["get_job_api_v1_jobs__job_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/jobs/{job_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel Job
-         * @description Cancel a pending job or request cancellation of a running one.
-         */
-        post: operations["cancel_job_api_v1_jobs__job_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/libraries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Libraries
-         * @description List the libraries visible to the current user.
-         */
-        get: operations["list_libraries_api_v1_libraries_get"];
-        put?: never;
-        /**
-         * Create Library
-         * @description Create a library with validated root paths.
-         */
-        post: operations["create_library_api_v1_libraries_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/libraries/{library_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Library
-         * @description Return one library if the current user can access it.
-         *
-         *     Root paths are only exposed to administrators; a normal user has no need
-         *     for host filesystem layout and it may leak mount structure.
-         */
-        get: operations["get_library_api_v1_libraries__library_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Library
-         * @description Delete a library and its grants. Media files on disk are untouched.
-         */
-        delete: operations["delete_library_api_v1_libraries__library_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Library
-         * @description Rename, retype or replace the root paths of a library.
-         */
-        patch: operations["update_library_api_v1_libraries__library_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/libraries/{library_id}/folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Library Folders
-         * @description List the immediate subfolders of one directory in a book library.
-         *
-         *     Folder paths are relative to the library root and are derived from the
-         *     files on disk, so they mirror the directory tree the books came from.
-         */
-        get: operations["list_library_folders_api_v1_libraries__library_id__folders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/libraries/{library_id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Library Items
-         * @description List a library's items, sorted and filtered.
-         *
-         *     Supports two pagination modes: keyset pagination via cursor (the
-         *     default, used by infinite scroll) and numbered pagination via offset
-         *     (used when a client needs page numbers and a total count). Offset is
-         *     ignored when a cursor is supplied.
-         *
-         *     For book libraries, passing ``folder`` scopes the result to that single
-         *     directory (pass ``folder=`` or ``folder=.`` for root-only books); omitting
-         *     ``folder`` returns books across the entire library.
-         */
-        get: operations["list_library_items_api_v1_libraries__library_id__items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/libraries/{library_id}/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Scan Library
-         * @description Queue a scan for one library, reusing an active scan job if present.
-         */
-        post: operations["scan_library_api_v1_libraries__library_id__scan_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/media/{file_id}/attachments/{attachment_index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Attachment
-         * @description Return an extracted container attachment (e.g. embedded font) by stream index.
-         *
-         *     Authenticates via bearer token or short-lived media token in ``?token=``.
-         *     Extracts the attachment stream on-the-fly via FFmpeg and caches it under
-         *     ``HEARTH_TRANSCODE_DIR/fonts/``.
-         */
-        get: operations["get_attachment_api_v1_media__file_id__attachments__attachment_index__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/media/{file_id}/subtitles/{stream_index}.ass": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Embedded Subtitle Ass
-         * @description Serve an embedded subtitle stream as ASS for client-side rendering.
-         */
-        get: operations["get_embedded_subtitle_ass_api_v1_media__file_id__subtitles__stream_index__ass_get"];
-        put?: never;
-        post?: never;
+        post: operations["stop_hls_session_api_v1_hls__session_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1918,7 +2783,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/metadata/providers": {
+    "/api/v1/media/{file_id}/subtitles/{stream_index}.ass": {
         parameters: {
             query?: never;
             header?: never;
@@ -1926,13 +2791,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Metadata Providers
-         * @description List enabled online metadata providers available for manual matching.
-         *
-         *     The local NFO provider is omitted: it cannot be searched as an online
-         *     source and is useful only during automatic matching.
+         * Get Embedded Subtitle Ass
+         * @description Serve an embedded subtitle stream as ASS for client-side rendering.
          */
-        get: operations["list_metadata_providers_api_v1_metadata_providers_get"];
+        get: operations["get_embedded_subtitle_ass_api_v1_media__file_id__subtitles__stream_index__ass_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1941,27 +2803,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/metadata/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resolve Metadata Url
-         * @description Fetch the exact item named by a pasted public provider URL.
-         */
-        post: operations["resolve_metadata_url_api_v1_metadata_resolve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/metadata/search": {
+    "/api/v1/subtitles/{subtitle_id}.vtt": {
         parameters: {
             query?: never;
             header?: never;
@@ -1969,633 +2811,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search Metadata
-         * @description Search configured metadata providers for a manual match.
-         *
-         *     When ``item_id`` is supplied the search is dispatched to providers that
-         *     support that item's media type (books need ``search_book``, for example).
+         * Get Subtitle
+         * @description Return a sidecar subtitle as WebVTT (or raw bytes with ``?raw=true``).
          */
-        get: operations["search_metadata_api_v1_metadata_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/music/most-played": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Most Played Music
-         * @description Return user's most played tracks and albums.
-         */
-        get: operations["most_played_music_api_v1_music_most_played_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/music/random": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Random Music
-         * @description Return random albums and tracks.
-         */
-        get: operations["random_music_api_v1_music_random_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/music/recently-added": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recently Added Albums
-         * @description Return recently added albums.
-         */
-        get: operations["recently_added_albums_api_v1_music_recently_added_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/music/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Music
-         * @description Search across artist names, album titles, and track titles.
-         */
-        get: operations["search_music_api_v1_music_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playlists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Playlists
-         * @description List playlists owned by the current user.
-         */
-        get: operations["list_playlists_api_v1_playlists_get"];
-        put?: never;
-        /**
-         * Create Playlist
-         * @description Create a new playlist for the current user.
-         */
-        post: operations["create_playlist_api_v1_playlists_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playlists/{playlist_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Playlist
-         * @description Get playlist detail with items.
-         */
-        get: operations["get_playlist_api_v1_playlists__playlist_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Playlist
-         * @description Delete a playlist.
-         */
-        delete: operations["delete_playlist_api_v1_playlists__playlist_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Playlist
-         * @description Update playlist title or description.
-         */
-        patch: operations["update_playlist_api_v1_playlists__playlist_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/playlists/{playlist_id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Playlist Items
-         * @description Add items to a playlist.
-         */
-        post: operations["add_playlist_items_api_v1_playlists__playlist_id__items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playlists/{playlist_id}/items/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder Playlist Items
-         * @description Reorder items in a playlist.
-         */
-        put: operations["reorder_playlist_items_api_v1_playlists__playlist_id__items_order_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playlists/{playlist_id}/items/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder Playlist Items
-         * @description Reorder items in a playlist.
-         */
-        put: operations["reorder_playlist_items_api_v1_playlists__playlist_id__items_reorder_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playlists/{playlist_id}/items/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Playlist Item
-         * @description Remove an item from a playlist and compact positions.
-         */
-        delete: operations["remove_playlist_item_api_v1_playlists__playlist_id__items__item_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Plugins
-         * @description List all installed and discovered plugins with their operational status.
-         */
-        get: operations["list_plugins_api_v1_plugins_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins/reload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reload Plugins
-         * @description Rescan plugin directories and reload active plugins.
-         */
-        post: operations["reload_plugins_api_v1_plugins_reload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins/{plugin_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Plugin
-         * @description Get detailed manifest, capabilities, and masked configuration for a plugin.
-         */
-        get: operations["get_plugin_api_v1_plugins__plugin_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins/{plugin_id}/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Plugin Config
-         * @description Get current configuration for a plugin with secrets masked.
-         */
-        get: operations["get_plugin_config_api_v1_plugins__plugin_id__config_get"];
-        /**
-         * Update Plugin Config
-         * @description Update configuration for a plugin, preserving unchanged masked secrets.
-         */
-        put: operations["update_plugin_config_api_v1_plugins__plugin_id__config_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins/{plugin_id}/disable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Disable Plugin
-         * @description Disable a plugin.
-         */
-        post: operations["disable_plugin_api_v1_plugins__plugin_id__disable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/plugins/{plugin_id}/enable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Enable Plugin
-         * @description Enable a plugin.
-         */
-        post: operations["enable_plugin_api_v1_plugins__plugin_id__enable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search
-         * @description Unified search across all accessible media libraries and credits.
-         */
-        get: operations["search_api_v1_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/seasons/{season_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Season Detail
-         * @description Return season details along with its constituent episodes.
-         */
-        get: operations["get_season_detail_api_v1_seasons__season_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/seasons/{season_id}/episodes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Season Episodes
-         * @description Return all episodes belonging to a season.
-         */
-        get: operations["list_season_episodes_api_v1_seasons__season_id__episodes_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/seasons/{season_id}/watched": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark Season Watched
-         * @description Mark all episodes in a season as watched or unwatched.
-         */
-        post: operations["mark_season_watched_api_v1_seasons__season_id__watched_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/series": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Series
-         * @description List book series with book counts in accessible libraries.
-         */
-        get: operations["list_series_api_v1_series_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/series/{series_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Series Detail
-         * @description Return complete details for a TV series or book series.
-         */
-        get: operations["get_series_detail_api_v1_series__series_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/series/{series_id}/next-up": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Series Next Up
-         * @description Return the next-up episode for a specific series.
-         */
-        get: operations["get_series_next_up_api_v1_series__series_id__next_up_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/series/{series_id}/seasons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Series Seasons
-         * @description Return all seasons belonging to a series.
-         */
-        get: operations["list_series_seasons_api_v1_series__series_id__seasons_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/series/{series_id}/watched": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark Series Watched
-         * @description Mark all seasons and episodes in a series as watched or unwatched.
-         */
-        post: operations["mark_series_watched_api_v1_series__series_id__watched_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shows/next-up": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Next Up
-         * @description Return next-up episodes across active series for the current user.
-         */
-        get: operations["list_next_up_api_v1_shows_next_up_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stream/audio/{track_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stream Audio Track
-         * @description Stream an audio track by its item ID, honoring a single byte range.
-         */
-        get: operations["stream_audio_track_api_v1_stream_audio__track_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stream/audio/{track_id}/transcode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stream Audio Track Transcode
-         * @description Stream an audio track transcoded on the fly to Opus, MP3, or AAC.
-         */
-        get: operations["stream_audio_track_transcode_api_v1_stream_audio__track_id__transcode_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stream/{file_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stream File
-         * @description Stream a registered media file, honoring a single byte range.
-         *
-         *     Accepts a bearer token or a media token in ``?token=``. The path must be a
-         *     registered ``media_file`` inside one of its library's roots, so a tampered
-         *     database row cannot turn this endpoint into arbitrary file access.
-         */
-        get: operations["stream_file_api_v1_stream__file_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stream/{file_id}/transcode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stream File Transcode
-         * @description Stream an audio file transcoded on the fly to Opus, MP3, or AAC.
-         */
-        get: operations["stream_file_transcode_api_v1_stream__file_id__transcode_get"];
+        get: operations["get_subtitle_api_v1_subtitles__subtitle_id__vtt_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2627,7 +2846,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/subtitles/{subtitle_id}.vtt": {
+    "/api/v1/media/{file_id}/attachments/{attachment_index}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2635,70 +2854,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Subtitle
-         * @description Return a sidecar subtitle as WebVTT (or raw bytes with ``?raw=true``).
+         * Get Attachment
+         * @description Return an extracted container attachment (e.g. embedded font) by stream index.
+         *
+         *     Authenticates via bearer token or short-lived media token in ``?token=``.
+         *     Extracts the attachment stream on-the-fly via FFmpeg and caches it under
+         *     ``SENJYA_TRANSCODE_DIR/fonts/``.
          */
-        get: operations["get_subtitle_api_v1_subtitles__subtitle_id__vtt_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tracks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Tracks
-         * @description List tracks with optional album, artist, genre, or title filtering.
-         */
-        get: operations["list_tracks_api_v1_tracks_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tracks/{track_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Track Detail
-         * @description Return track details including audio technical properties and ReplayGain.
-         */
-        get: operations["get_track_detail_api_v1_tracks__track_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tracks/{track_id}/lyrics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Track Lyrics
-         * @description Return a track's lyrics from a same-stem ``.lrc`` sidecar or its tags.
-         */
-        get: operations["get_track_lyrics_api_v1_tracks__track_id__lyrics_get"];
+        get: operations["get_attachment_api_v1_media__file_id__attachments__attachment_index__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2731,169 +2894,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Users
-         * @description List all accounts.
-         */
-        get: operations["list_users_api_v1_users_get"];
-        put?: never;
-        /**
-         * Create User
-         * @description Create an account with options and optional library grants.
-         */
-        post: operations["create_user_api_v1_users_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My History
-         * @description List the current user's played items, most recently active first.
-         *
-         *     History is derived from ``user_item_state``. It records the latest state
-         *     and a play count, not an immutable log of every play event.
-         */
-        get: operations["get_my_history_api_v1_users_me_history_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/listenbrainz": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Listenbrainz
-         * @description Return whether the current user has configured a ListenBrainz token.
-         */
-        get: operations["get_my_listenbrainz_api_v1_users_me_listenbrainz_get"];
-        /**
-         * Set My Listenbrainz
-         * @description Configure or update the current user's ListenBrainz user token.
-         */
-        put: operations["set_my_listenbrainz_api_v1_users_me_listenbrainz_put"];
-        post?: never;
-        /**
-         * Delete My Listenbrainz
-         * @description Remove the current user's ListenBrainz token.
-         */
-        delete: operations["delete_my_listenbrainz_api_v1_users_me_listenbrainz_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Preferences
-         * @description Return the current user's playback preferences.
-         */
-        get: operations["get_my_preferences_api_v1_users_me_preferences_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update My Preferences
-         * @description Update current user's preferences.
-         */
-        patch: operations["update_my_preferences_api_v1_users_me_preferences_patch"];
-        trace?: never;
-    };
-    "/api/v1/users/{user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get User
-         * @description Return one account.
-         */
-        get: operations["get_user_api_v1_users__user_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update User
-         * @description Edit username, role, options, enabled state and library grants.
-         */
-        patch: operations["update_user_api_v1_users__user_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/users/{user_id}/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reset Password
-         * @description Reset a password and revoke every existing session for that account.
-         */
-        post: operations["reset_password_api_v1_users__user_id__password_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/version": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Version
-         * @description Report the application version and API generation.
-         */
-        get: operations["version_api_v1_version_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2903,81 +2903,81 @@ export interface components {
          * @description Application identity and third-party notices.
          */
         AboutResponse: {
-            /** Attributions */
-            attributions: components["schemas"]["Attribution"][];
-            /** Description */
-            description: string;
             /** Name */
             name: string;
             /** Version */
             version: string;
+            /** Description */
+            description: string;
+            /** Attributions */
+            attributions: components["schemas"]["Attribution"][];
         };
         /**
          * ActiveSessionResponse
          * @description An active playback session enriched with user, media, device, and transcode info.
          */
         ActiveSessionResponse: {
-            /** Client Name */
-            client_name: string;
-            /** Device Id */
-            device_id: string;
-            /** Device Name */
-            device_name: string;
-            /** Duration Ms */
-            duration_ms?: number | null;
-            /** Fps */
-            fps?: number | null;
-            /** Image Id */
-            image_id?: string | null;
-            /**
-             * Is Hardware
-             * @default false
-             */
-            is_hardware: boolean;
+            /** Session Key */
+            session_key: string;
+            /** User Id */
+            user_id: string;
+            /** Username */
+            username: string;
             /** Item Id */
             item_id: string;
-            /** Item Type */
-            item_type: string;
-            /**
-             * Last Activity At
-             * Format: date-time
-             */
-            last_activity_at: string;
             /** Library Id */
             library_id: string;
+            /** Item Type */
+            item_type: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Image Id */
+            image_id?: string | null;
+            /** Position Ms */
+            position_ms: number;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "playing" | "paused";
             /**
              * Play Method
              * @enum {string}
              */
             play_method: "direct_play" | "remux" | "transcode";
-            /** Position Ms */
-            position_ms: number;
-            /** Session Key */
-            session_key: string;
-            /** Speed */
-            speed?: string | null;
+            /** Device Id */
+            device_id: string;
+            /** Device Name */
+            device_name: string;
+            /** Client Name */
+            client_name: string;
             /**
              * Started At
              * Format: date-time
              */
             started_at: string;
             /**
-             * State
-             * @enum {string}
+             * Last Activity At
+             * Format: date-time
              */
-            state: "playing" | "paused";
-            /** Subtitle */
-            subtitle?: string | null;
-            /** Title */
-            title: string;
-            /** Transcode Mode */
-            transcode_mode?: string | null;
+            last_activity_at: string;
             /** Transcode Session Id */
             transcode_session_id?: string | null;
-            /** User Id */
-            user_id: string;
-            /** Username */
-            username: string;
+            /** Transcode Mode */
+            transcode_mode?: string | null;
+            /**
+             * Is Hardware
+             * @default false
+             */
+            is_hardware: boolean;
+            /** Fps */
+            fps?: number | null;
+            /** Speed */
+            speed?: string | null;
         };
         /**
          * AddCollectionItemsRequest
@@ -3002,74 +3002,56 @@ export interface components {
          * @description Response returned after restoring a database snapshot.
          */
         AdminRestoreResponse: {
-            /** Created At */
-            created_at: string;
-            /** Hearth Version */
-            hearth_version: string;
-            /** Schema Version */
-            schema_version: string;
             /** Status */
             status: string;
+            /** Schema Version */
+            schema_version: string;
+            /** Created At */
+            created_at: string;
+            /** Senjya Version */
+            senjya_version: string;
         };
         /**
          * AdminSystemInfoResponse
          * @description Host environment, resource metrics, and storage diagnostics.
          */
         AdminSystemInfoResponse: {
-            /** Cpu Count */
-            cpu_count: number;
-            data_disk: components["schemas"]["DiskUsage"];
-            media_disk: components["schemas"]["DiskUsage"];
+            /** Os Platform */
+            os_platform: string;
+            /** Os Release */
+            os_release: string;
+            /** Python Version */
+            python_version: string;
+            /** Sqlite Version */
+            sqlite_version: string;
+            /** Pid */
+            pid: number;
             /**
              * Memory Rss Bytes
              * Format: int64
              */
             memory_rss_bytes: number;
-            /** Os Platform */
-            os_platform: string;
-            /** Os Release */
-            os_release: string;
-            /** Pid */
-            pid: number;
-            /** Python Version */
-            python_version: string;
-            /** Sqlite Version */
-            sqlite_version: string;
-            transcode_capabilities: components["schemas"]["ServerTranscodeCapabilities"];
+            /** Cpu Count */
+            cpu_count: number;
+            media_disk: components["schemas"]["DiskUsage"];
+            data_disk: components["schemas"]["DiskUsage"];
             transcode_disk: components["schemas"]["DiskUsage"];
+            transcode_capabilities: components["schemas"]["ServerTranscodeCapabilities"];
         };
         /** AlbumDetail */
         AlbumDetail: {
+            /** Id */
+            id: string;
             /** Artist Id */
             artist_id?: string | null;
             /** Artist Name */
             artist_name?: string | null;
-            /**
-             * Discs
-             * @default []
-             */
-            discs: components["schemas"]["DiscTracklist"][];
-            /**
-             * Duration Seconds
-             * @default 0
-             */
-            duration_seconds: number;
-            /**
-             * Genres
-             * @default []
-             */
-            genres: string[];
-            /** Id */
-            id: string;
-            /** Musicbrainz Id */
-            musicbrainz_id?: string | null;
-            /** Musicbrainz Release Group Id */
-            musicbrainz_release_group_id?: string | null;
-            poster?: components["schemas"]["ImageResponse"] | null;
-            /** Release Date */
-            release_date?: string | null;
             /** Title */
             title: string;
+            /** Year */
+            year?: number | null;
+            /** Release Date */
+            release_date?: string | null;
             /**
              * Total Discs
              * @default 1
@@ -3077,27 +3059,6 @@ export interface components {
             total_discs: number | null;
             /** Total Tracks */
             total_tracks?: number | null;
-            watch_state?: components["schemas"]["WatchStateResponse"] | null;
-            /** Year */
-            year?: number | null;
-        };
-        /** AlbumListResponse */
-        AlbumListResponse: {
-            /** Items */
-            items: components["schemas"]["AlbumSummary"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** AlbumSummary */
-        AlbumSummary: {
-            /** Artist Id */
-            artist_id?: string | null;
-            /** Artist Name */
-            artist_name?: string | null;
             /**
              * Duration Seconds
              * @default 0
@@ -3108,15 +3069,43 @@ export interface components {
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /** Musicbrainz Id */
             musicbrainz_id?: string | null;
-            poster?: components["schemas"]["ImageResponse"] | null;
-            /** Release Date */
-            release_date?: string | null;
+            /** Musicbrainz Release Group Id */
+            musicbrainz_release_group_id?: string | null;
+            /**
+             * Discs
+             * @default []
+             */
+            discs: components["schemas"]["DiscTracklist"][];
+            watch_state?: components["schemas"]["WatchStateResponse"] | null;
+        };
+        /** AlbumListResponse */
+        AlbumListResponse: {
+            /** Items */
+            items: components["schemas"]["AlbumSummary"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** AlbumSummary */
+        AlbumSummary: {
+            /** Id */
+            id: string;
+            /** Artist Id */
+            artist_id?: string | null;
+            /** Artist Name */
+            artist_name?: string | null;
             /** Title */
             title: string;
+            /** Year */
+            year?: number | null;
+            /** Release Date */
+            release_date?: string | null;
             /**
              * Total Discs
              * @default 1
@@ -3129,37 +3118,48 @@ export interface components {
              * @default 0
              */
             track_count: number;
-            watch_state?: components["schemas"]["WatchStateResponse"] | null;
-            /** Year */
-            year?: number | null;
-        };
-        /** ArtistDetail */
-        ArtistDetail: {
             /**
-             * Albums
-             * @default []
+             * Duration Seconds
+             * @default 0
              */
-            albums: components["schemas"]["AlbumSummary"][];
-            /** Country */
-            country?: string | null;
-            /** Disambiguation */
-            disambiguation?: string | null;
+            duration_seconds: number;
             /**
              * Genres
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /** Musicbrainz Id */
             musicbrainz_id?: string | null;
+            watch_state?: components["schemas"]["WatchStateResponse"] | null;
+        };
+        /** ArtistDetail */
+        ArtistDetail: {
+            /** Id */
+            id: string;
             /** Name */
             name: string;
-            /** Overview */
-            overview?: string | null;
-            poster?: components["schemas"]["ImageResponse"] | null;
             /** Sort Name */
             sort_name?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Disambiguation */
+            disambiguation?: string | null;
+            /** Musicbrainz Id */
+            musicbrainz_id?: string | null;
+            /** Overview */
+            overview?: string | null;
+            /**
+             * Genres
+             * @default []
+             */
+            genres: string[];
+            poster?: components["schemas"]["ImageResponse"] | null;
+            /**
+             * Albums
+             * @default []
+             */
+            albums: components["schemas"]["AlbumSummary"][];
             /**
              * Top Tracks
              * @default []
@@ -3170,33 +3170,33 @@ export interface components {
         ArtistListResponse: {
             /** Items */
             items: components["schemas"]["ArtistSummary"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /** ArtistSummary */
         ArtistSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sort Name */
+            sort_name?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Disambiguation */
+            disambiguation?: string | null;
+            /** Musicbrainz Id */
+            musicbrainz_id?: string | null;
+            poster?: components["schemas"]["ImageResponse"] | null;
             /**
              * Album Count
              * @default 0
              */
             album_count: number;
-            /** Country */
-            country?: string | null;
-            /** Disambiguation */
-            disambiguation?: string | null;
-            /** Id */
-            id: string;
-            /** Musicbrainz Id */
-            musicbrainz_id?: string | null;
-            /** Name */
-            name: string;
-            poster?: components["schemas"]["ImageResponse"] | null;
-            /** Sort Name */
-            sort_name?: string | null;
             /**
              * Track Count
              * @default 0
@@ -3208,10 +3208,10 @@ export interface components {
          * @description An embedded container attachment (e.g. font) that can be downloaded.
          */
         AttachmentResponse: {
-            /** Filename */
-            filename?: string | null;
             /** Index */
             index: number;
+            /** Filename */
+            filename?: string | null;
             /** Mime Type */
             mime_type?: string | null;
             /** Url */
@@ -3222,36 +3222,36 @@ export interface components {
          * @description Required attribution for a metadata source.
          */
         Attribution: {
-            /** Logo Url */
-            logo_url?: string | null;
-            /** Notice */
-            notice: string;
             /** Provider */
             provider: string;
+            /** Notice */
+            notice: string;
             /** Url */
             url: string;
+            /** Logo Url */
+            logo_url?: string | null;
         };
         /** AuditEntry */
         AuditEntry: {
-            /** Action */
-            action: string;
+            /** Id */
+            id: string;
             /** Actor Id */
             actor_id: string | null;
+            /** Action */
+            action: string;
+            /** Target Type */
+            target_type: string | null;
+            /** Target Id */
+            target_id: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** Details */
-            details: {
-                [key: string]: unknown;
-            };
-            /** Id */
-            id: string;
-            /** Target Id */
-            target_id: string | null;
-            /** Target Type */
-            target_type: string | null;
         };
         /** AuthorBrief */
         AuthorBrief: {
@@ -3262,205 +3262,205 @@ export interface components {
         };
         /** AuthorDetail */
         AuthorDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sort Name */
+            sort_name?: string | null;
             /**
              * Books
              * @default []
              */
             books: components["schemas"]["BookListItem"][];
+        };
+        /** AuthorListItem */
+        AuthorListItem: {
             /** Id */
             id: string;
             /** Name */
             name: string;
             /** Sort Name */
             sort_name?: string | null;
-        };
-        /** AuthorListItem */
-        AuthorListItem: {
             /**
              * Book Count
              * @default 0
              */
             book_count: number;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Sort Name */
-            sort_name?: string | null;
         };
         /** AuthorListResponse */
         AuthorListResponse: {
             /** Items */
             items: components["schemas"]["AuthorListItem"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /** BookDetail */
         BookDetail: {
-            author?: components["schemas"]["AuthorBrief"] | null;
-            /**
-             * Comic Bookmarks
-             * @default []
-             */
-            comic_bookmarks: components["schemas"]["ComicBookmarkResponse"][];
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Rating */
+            rating?: number | null;
             /** Content Rating */
             content_rating?: string | null;
-            /** Cover Image Id */
-            cover_image_id?: string | null;
             /**
-             * Created At
-             * Format: date-time
+             * Genres
+             * @default []
              */
-            created_at: string;
+            genres: string[];
+            /** Isbn */
+            isbn?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Published Date */
+            published_date?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Language */
+            language?: string | null;
+            /** Reading Direction */
+            reading_direction?: string | null;
+            /** Volume */
+            volume?: number | null;
+            /** Issue Count */
+            issue_count?: number | null;
             /**
              * Double Pages
              * @default []
              */
             double_pages: number[];
             /**
+             * Comic Bookmarks
+             * @default []
+             */
+            comic_bookmarks: components["schemas"]["ComicBookmarkResponse"][];
+            author?: components["schemas"]["AuthorBrief"] | null;
+            series?: components["schemas"]["SeriesBrief"] | null;
+            /**
+             * Formats
+             * @default []
+             */
+            formats: string[];
+            /**
              * Files
              * @default []
              */
             files: components["schemas"]["BookFileResponse"][];
-            /**
-             * Formats
-             * @default []
-             */
-            formats: string[];
-            /**
-             * Genres
-             * @default []
-             */
-            genres: string[];
-            /** Id */
-            id: string;
-            /** Isbn */
-            isbn?: string | null;
-            /** Issue Count */
-            issue_count?: number | null;
-            /** Language */
-            language?: string | null;
-            /** Library Id */
-            library_id: string;
-            /** Overview */
-            overview?: string | null;
-            /** Page Count */
-            page_count?: number | null;
+            /** Cover Image Id */
+            cover_image_id?: string | null;
             progress?: components["schemas"]["BookProgressResponse"] | null;
-            /** Published Date */
-            published_date?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Rating */
-            rating?: number | null;
-            /** Reading Direction */
-            reading_direction?: string | null;
-            series?: components["schemas"]["SeriesBrief"] | null;
-            /** Sort Title */
-            sort_title?: string | null;
-            /** Title */
-            title: string;
-            /** Volume */
-            volume?: number | null;
-            /** Year */
-            year?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** BookFileResponse */
         BookFileResponse: {
-            /** Container */
-            container: string;
             /** Id */
             id: string;
-            /** Mtime */
-            mtime?: number | null;
+            /** Container */
+            container: string;
             /** Size Bytes */
             size_bytes?: number | null;
+            /** Mtime */
+            mtime?: number | null;
         };
         /** BookListItem */
         BookListItem: {
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Isbn */
+            isbn?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Published Date */
+            published_date?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Language */
+            language?: string | null;
             author?: components["schemas"]["AuthorBrief"] | null;
-            /** Cover Image Id */
-            cover_image_id?: string | null;
+            series?: components["schemas"]["SeriesBrief"] | null;
             /**
              * Formats
              * @default []
              */
             formats: string[];
-            /** Id */
-            id: string;
-            /** Isbn */
-            isbn?: string | null;
-            /** Language */
-            language?: string | null;
-            /** Library Id */
-            library_id: string;
-            /** Overview */
-            overview?: string | null;
-            /** Page Count */
-            page_count?: number | null;
+            /** Cover Image Id */
+            cover_image_id?: string | null;
             progress?: components["schemas"]["BookProgressResponse"] | null;
-            /** Published Date */
-            published_date?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            series?: components["schemas"]["SeriesBrief"] | null;
-            /** Sort Title */
-            sort_title?: string | null;
-            /** Title */
-            title: string;
             watch_state?: components["schemas"]["WatchStateResponse"] | null;
-            /** Year */
-            year?: number | null;
         };
         /** BookListResponse */
         BookListResponse: {
             /** Items */
             items: components["schemas"]["BookListItem"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /** BookProgressRequest */
         BookProgressRequest: {
-            /** Completed */
-            completed?: boolean | null;
-            /** Device Name */
-            device_name?: string | null;
             /** Locator */
             locator: string;
             /** Percentage */
             percentage: number;
+            /** Device Name */
+            device_name?: string | null;
+            /** Completed */
+            completed?: boolean | null;
         };
         /** BookProgressResponse */
         BookProgressResponse: {
             /** Book Id */
             book_id: string;
-            /** Completed */
-            completed: boolean;
-            /** Device Name */
-            device_name?: string | null;
             /** Locator */
             locator: string;
-            /** Locator Type */
-            locator_type?: string | null;
-            /** Page */
-            page?: number | null;
             /** Percentage */
             percentage: number;
-            /** Total Pages */
-            total_pages?: number | null;
+            /** Device Name */
+            device_name?: string | null;
+            /** Completed */
+            completed: boolean;
             /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
+            /** Locator Type */
+            locator_type?: string | null;
+            /** Page */
+            page?: number | null;
+            /** Total Pages */
+            total_pages?: number | null;
         };
         /** BookSearchResponse */
         BookSearchResponse: {
@@ -3471,94 +3471,94 @@ export interface components {
         };
         /** BookSeriesDetail */
         BookSeriesDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
             /**
              * Books
              * @default []
              */
             books: components["schemas"]["BookListItem"][];
+        };
+        /** BookSeriesListItem */
+        BookSeriesListItem: {
             /** Id */
             id: string;
             /** Name */
             name: string;
-        };
-        /** BookSeriesListItem */
-        BookSeriesListItem: {
             /**
              * Book Count
              * @default 0
              */
             book_count: number;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
         };
         /** BookSeriesListResponse */
         BookSeriesListResponse: {
             /** Items */
             items: components["schemas"]["BookSeriesListItem"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /**
          * BookShelf
          * @description A short, ordered list of books for a home row.
          */
         BookShelf: {
+            /** Items */
+            items: components["schemas"]["BookListItem"][];
             /**
              * Has More
              * @default false
              */
             has_more: boolean;
-            /** Items */
-            items: components["schemas"]["BookListItem"][];
         };
         /**
          * ClientCapabilities
          * @description What a client device or browser player supports.
          */
         ClientCapabilities: {
-            /** Audio Codecs */
-            audio_codecs?: string[];
-            /** Audio Transcode Codecs */
-            audio_transcode_codecs?: string[];
+            /** Preset */
+            preset?: string | null;
             /** Containers */
             containers?: string[];
+            /** Video Codecs */
+            video_codecs?: string[];
+            /** Video Profiles */
+            video_profiles?: string[];
+            /** Audio Codecs */
+            audio_codecs?: string[];
+            /** Video Transcode Codecs */
+            video_transcode_codecs?: string[];
+            /** Audio Transcode Codecs */
+            audio_transcode_codecs?: string[];
+            /** Transcode Targets */
+            transcode_targets?: components["schemas"]["TranscodeTarget"][];
+            /** Max Width */
+            max_width?: number | null;
+            /** Max Height */
+            max_height?: number | null;
+            /** Max Bitrate */
+            max_bitrate?: number | null;
+            /** Max Video Level */
+            max_video_level?: number | null;
+            /** Max Audio Channels */
+            max_audio_channels?: number | null;
+            /** Max Audio Sample Rate */
+            max_audio_sample_rate?: number | null;
+            /** Subtitle Formats */
+            subtitle_formats?: string[];
+            /** Subtitle Profiles */
+            subtitle_profiles?: components["schemas"]["SubtitleProfile"][];
             /**
              * Hdr
              * @default false
              */
             hdr: boolean;
-            /** Max Audio Channels */
-            max_audio_channels?: number | null;
-            /** Max Audio Sample Rate */
-            max_audio_sample_rate?: number | null;
-            /** Max Bitrate */
-            max_bitrate?: number | null;
-            /** Max Height */
-            max_height?: number | null;
-            /** Max Video Level */
-            max_video_level?: number | null;
-            /** Max Width */
-            max_width?: number | null;
-            /** Preset */
-            preset?: string | null;
-            /** Subtitle Formats */
-            subtitle_formats?: string[];
-            /** Subtitle Profiles */
-            subtitle_profiles?: components["schemas"]["SubtitleProfile"][];
-            /** Transcode Targets */
-            transcode_targets?: components["schemas"]["TranscodeTarget"][];
-            /** Video Codecs */
-            video_codecs?: string[];
-            /** Video Profiles */
-            video_profiles?: string[];
-            /** Video Transcode Codecs */
-            video_transcode_codecs?: string[];
         };
         /**
          * CodecCapability
@@ -3582,31 +3582,21 @@ export interface components {
              * @default false
              */
             encode_low_power: boolean;
-            /** Test Encode Error */
-            test_encode_error?: string | null;
             /**
              * Test Encode Ok
              * @default false
              */
             test_encode_ok: boolean;
+            /** Test Encode Error */
+            test_encode_error?: string | null;
         };
         /**
          * CollectionDetail
          * @description Collection with ordered media items.
          */
         CollectionDetail: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
             /** Id */
             id: string;
-            /**
-             * Items
-             * @default []
-             */
-            items: components["schemas"]["ItemSummary"][];
             /** Name */
             name: string;
             /** Overview */
@@ -3615,6 +3605,16 @@ export interface components {
             poster_path?: string | null;
             /** Tmdb Id */
             tmdb_id?: number | null;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["ItemSummary"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -3626,18 +3626,8 @@ export interface components {
          * @description Collection overview without child items.
          */
         CollectionSummary: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
             /** Id */
             id: string;
-            /**
-             * Item Count
-             * @default 0
-             */
-            item_count: number;
             /** Name */
             name: string;
             /** Overview */
@@ -3646,6 +3636,16 @@ export interface components {
             poster_path?: string | null;
             /** Tmdb Id */
             tmdb_id?: number | null;
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -3654,31 +3654,29 @@ export interface components {
         };
         /** ComicBookmarkResponse */
         ComicBookmarkResponse: {
-            /** Label */
-            label: string;
             /** Page */
             page: number;
+            /** Label */
+            label: string;
         };
         /**
          * ComponentHealth
          * @description Health of a single runtime dependency.
          */
         ComponentHealth: {
-            /** Detail */
-            detail?: string | null;
             /**
              * Status
              * @enum {string}
              */
             status: "ok" | "unavailable" | "not_initialized" | "error";
+            /** Detail */
+            detail?: string | null;
         };
         /**
          * CreateCollectionRequest
          * @description Create a new collection.
          */
         CreateCollectionRequest: {
-            /** Item Ids */
-            item_ids?: string[];
             /** Name */
             name: string;
             /** Overview */
@@ -3687,25 +3685,27 @@ export interface components {
             poster_path?: string | null;
             /** Tmdb Id */
             tmdb_id?: number | null;
+            /** Item Ids */
+            item_ids?: string[];
         };
         /**
          * CreatePlaylistRequest
          * @description Create a new playlist.
          */
         CreatePlaylistRequest: {
+            /** Name */
+            name: string;
             /** Description */
             description?: string | null;
             /** Item Ids */
             item_ids?: string[];
-            /** Name */
-            name: string;
         };
         /** Credentials */
         Credentials: {
-            /** Password */
-            password: string;
             /** Username */
             username: string;
+            /** Password */
+            password: string;
         };
         /** DiscTracklist */
         DiscTracklist: {
@@ -3717,11 +3717,6 @@ export interface components {
         /** DiskUsage */
         DiskUsage: {
             /**
-             * Free Bytes
-             * Format: int64
-             */
-            free_bytes: number;
-            /**
              * Total Bytes
              * Format: int64
              */
@@ -3731,169 +3726,192 @@ export interface components {
              * Format: int64
              */
             used_bytes: number;
+            /**
+             * Free Bytes
+             * Format: int64
+             */
+            free_bytes: number;
         };
         /**
          * EditableImage
          * @description Artwork row attached to an editable item.
          */
         EditableImage: {
-            /** Height */
-            height?: number | null;
             /** Id */
             id: string;
-            /** Is Primary */
-            is_primary: boolean;
             /** Kind */
             kind: string;
+            /** Is Primary */
+            is_primary: boolean;
             /** Provider */
             provider?: string | null;
-            /** Url */
-            url: string;
             /** Width */
             width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Url */
+            url: string;
         };
         /**
          * EditableMetadataResponse
          * @description Full editable metadata snapshot for any catalog item.
          */
         EditableMetadataResponse: {
-            /** Absolute Number */
-            absolute_number?: number | null;
-            /** Air Date */
-            air_date?: string | null;
-            /** Album Artist */
-            album_artist?: string | null;
-            /** Author Name */
-            author_name?: string | null;
-            /** Content Rating */
-            content_rating?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Disambiguation */
-            disambiguation?: string | null;
-            /** Disc Number */
-            disc_number?: number | null;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /** Edition */
-            edition?: string | null;
-            /** Episode Number */
-            episode_number?: number | null;
-            /** File Paths */
-            file_paths?: string[];
-            /** First Air Date */
-            first_air_date?: string | null;
-            /** Genres */
-            genres?: string[];
             /** Id */
             id: string;
-            /** Images */
-            images?: components["schemas"]["EditableImage"][];
-            /** Isbn */
-            isbn?: string | null;
-            /** Language */
-            language?: string | null;
             /** Library Id */
             library_id: string;
-            /** Match State */
-            match_state: string;
-            /** Network */
-            network?: string | null;
-            /** Original Title */
-            original_title?: string | null;
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title: string;
+            /** Year */
+            year?: number | null;
             /** Overview */
             overview?: string | null;
-            /** Page Count */
-            page_count?: number | null;
-            /** Part */
-            part?: number | null;
+            /** Rating */
+            rating?: number | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Match State */
+            match_state: string;
             /** Provider Ids */
             provider_ids?: {
                 [key: string]: unknown;
             };
-            /** Published Date */
-            published_date?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Rating */
-            rating?: number | null;
+            /** Genres */
+            genres?: string[];
+            /** Images */
+            images?: components["schemas"]["EditableImage"][];
+            /** File Paths */
+            file_paths?: string[];
+            /** Original Title */
+            original_title?: string | null;
+            /** Edition */
+            edition?: string | null;
+            /** Part */
+            part?: number | null;
+            /** Tagline */
+            tagline?: string | null;
             /** Release Date */
             release_date?: string | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
+            /** Status */
+            status?: string | null;
+            /** First Air Date */
+            first_air_date?: string | null;
+            /** Network */
+            network?: string | null;
+            /** Series Id */
+            series_id?: string | null;
             /** Season Id */
             season_id?: string | null;
             /** Season Number */
             season_number?: number | null;
-            /** Series Id */
-            series_id?: string | null;
-            /** Series Index */
-            series_index?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Absolute Number */
+            absolute_number?: number | null;
+            /** Author Name */
+            author_name?: string | null;
             /** Series Name */
             series_name?: string | null;
+            /** Series Index */
+            series_index?: number | null;
+            /** Isbn */
+            isbn?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Published Date */
+            published_date?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Language */
+            language?: string | null;
             /** Sort Name */
             sort_name?: string | null;
-            /** Sort Title */
-            sort_title: string;
-            /** Status */
-            status?: string | null;
-            /** Tagline */
-            tagline?: string | null;
-            /** Title */
-            title: string;
+            /** Country */
+            country?: string | null;
+            /** Disambiguation */
+            disambiguation?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
             /** Total Discs */
             total_discs?: number | null;
             /** Total Tracks */
             total_tracks?: number | null;
+            /** Disc Number */
+            disc_number?: number | null;
             /** Track Number */
             track_number?: number | null;
-            /** Type */
-            type: string;
-            /** Year */
-            year?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
         };
         /**
          * EmbeddedSubtitleUrl
          * @description A client-renderable URL for one embedded subtitle stream.
          */
         EmbeddedSubtitleUrl: {
-            /** Format */
-            format: string;
             /** Index */
             index: number;
             /** Url */
             url: string;
+            /** Format */
+            format: string;
         };
         /**
          * EpisodeDetail
          * @description Complete detail response for an episode.
          */
         EpisodeDetail: {
-            /** Air Date */
-            air_date?: string | null;
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Series Id */
+            series_id: string;
+            /** Season Id */
+            season_id?: string | null;
+            /** Season Number */
+            season_number?: number | null;
             /** Episode Number */
             episode_number?: number | null;
+            /** Title */
+            title: string;
+            /** Overview */
+            overview?: string | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Rating */
+            rating?: number | null;
+            still?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
             /**
              * Files
              * @default []
              */
             files: components["schemas"]["MediaFileResponse"][];
-            /** Id */
-            id: string;
-            /**
-             * Images
-             * @default []
-             */
-            images: components["schemas"]["ImageResponse"][];
-            /** Library Id */
-            library_id?: string | null;
-            /** Overview */
-            overview?: string | null;
+            /** Series Title */
+            series_title: string;
+            /** Season Title */
+            season_title?: string | null;
             /**
              * People
              * @default []
              */
             people: components["schemas"]["PersonCreditResponse"][];
+            /**
+             * Images
+             * @default []
+             */
+            images: components["schemas"]["ImageResponse"][];
             /**
              * Provider Ids
              * @default {}
@@ -3901,59 +3919,41 @@ export interface components {
             provider_ids: {
                 [key: string]: string;
             };
-            /** Rating */
-            rating?: number | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Id */
-            season_id?: string | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Season Title */
-            season_title?: string | null;
-            /** Series Id */
-            series_id: string;
-            /** Series Title */
-            series_title: string;
-            still?: components["schemas"]["ImageResponse"] | null;
-            /** Title */
-            title: string;
-            watch_state: components["schemas"]["WatchStateResponse"];
         };
         /**
          * EpisodeSummary
          * @description Catalog card for an episode.
          */
         EpisodeSummary: {
-            /** Air Date */
-            air_date?: string | null;
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Series Id */
+            series_id: string;
+            /** Season Id */
+            season_id?: string | null;
+            /** Season Number */
+            season_number?: number | null;
             /** Episode Number */
             episode_number?: number | null;
+            /** Title */
+            title: string;
+            /** Overview */
+            overview?: string | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Rating */
+            rating?: number | null;
+            still?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
             /**
              * Files
              * @default []
              */
             files: components["schemas"]["MediaFileResponse"][];
-            /** Id */
-            id: string;
-            /** Library Id */
-            library_id?: string | null;
-            /** Overview */
-            overview?: string | null;
-            /** Rating */
-            rating?: number | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Id */
-            season_id?: string | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Series Id */
-            series_id: string;
-            still?: components["schemas"]["ImageResponse"] | null;
-            /** Title */
-            title: string;
-            watch_state: components["schemas"]["WatchStateResponse"];
         };
         /**
          * ExternalUrlResponse
@@ -3978,13 +3978,13 @@ export interface components {
          * @description Health and version of the ffmpeg binary.
          */
         FFmpegHealth: {
-            /** Detail */
-            detail?: string | null;
             /**
              * Status
              * @enum {string}
              */
             status: "ok" | "unavailable" | "not_initialized" | "error";
+            /** Detail */
+            detail?: string | null;
             /** Version */
             version?: string | null;
         };
@@ -4004,13 +4004,13 @@ export interface components {
          * @description Paginated favorites list with optional library filtering.
          */
         FavoritesShelf: {
+            /** Items */
+            items: components["schemas"]["ItemSummary"][];
             /**
              * Has More
              * @default false
              */
             has_more: boolean;
-            /** Items */
-            items: components["schemas"]["ItemSummary"][];
             /** Next Cursor */
             next_cursor?: string | null;
             /**
@@ -4023,66 +4023,66 @@ export interface components {
         FilesystemBrowseResponse: {
             /** Current Path */
             current_path: string;
-            /** Entries */
-            entries?: components["schemas"]["FilesystemEntry"][];
             /** Parent Path */
             parent_path?: string | null;
+            /** Entries */
+            entries?: components["schemas"]["FilesystemEntry"][];
         };
         /** FilesystemEntry */
         FilesystemEntry: {
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
             /**
              * Has Children
              * @default false
              */
             has_children: boolean;
-            /** Name */
-            name: string;
-            /** Path */
-            path: string;
         };
         /**
          * GeneralSettingsResponse
          * @description Active runtime general and metadata settings.
          */
         GeneralSettingsResponse: {
-            /** Listenbrainz Enabled */
-            listenbrainz_enabled: boolean;
+            /** Watched Threshold */
+            watched_threshold: number;
             /** Metadata Match Threshold */
             metadata_match_threshold: number;
+            /** Listenbrainz Enabled */
+            listenbrainz_enabled: boolean;
             /**
              * Music Genre Source
              * @enum {string}
              */
             music_genre_source: "provider" | "file" | "prefer_file";
-            /** Watched Threshold */
-            watched_threshold: number;
         };
         /** GenreListResponse */
         GenreListResponse: {
             /** Items */
             items: components["schemas"]["GenreSummary"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /** GenreSummary */
         GenreSummary: {
+            /** Name */
+            name: string;
             /**
              * Album Count
              * @default 0
              */
             album_count: number;
-            /** Name */
-            name: string;
-            poster?: components["schemas"]["ImageResponse"] | null;
             /**
              * Track Count
              * @default 0
              */
             track_count: number;
+            poster?: components["schemas"]["ImageResponse"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -4099,126 +4099,140 @@ export interface components {
          *     passthrough.
          */
         HealthResponse: {
-            /** Build */
-            build?: string | null;
-            database: components["schemas"]["ComponentHealth"];
-            ffmpeg: components["schemas"]["FFmpegHealth"];
             /**
              * Status
              * @enum {string}
              */
             status: "ok" | "degraded";
-            vaapi: components["schemas"]["VaapiHealth"];
             /** Version */
             version: string;
+            /** Build */
+            build?: string | null;
+            database: components["schemas"]["ComponentHealth"];
+            ffmpeg: components["schemas"]["FFmpegHealth"];
+            vaapi: components["schemas"]["VaapiHealth"];
         };
         /**
          * HomeOverview
          * @description Composite response containing all home shelves.
          */
         HomeOverview: {
-            continue_reading: components["schemas"]["BookShelf"];
             continue_watching: components["schemas"]["HomeShelf"];
+            continue_reading: components["schemas"]["BookShelf"];
             next_up: components["schemas"]["NextUpShelf"];
-            /** Recent Albums */
-            recent_albums: components["schemas"]["AlbumSummary"][];
             /** Recent Libraries */
             recent_libraries: components["schemas"]["LibraryShelf"][];
+            /** Recent Albums */
+            recent_albums: components["schemas"]["AlbumSummary"][];
         };
         /**
          * HomeShelf
          * @description A short, ordered list of items for a home row.
          */
         HomeShelf: {
+            /** Items */
+            items: components["schemas"]["ItemSummary"][];
             /**
              * Has More
              * @default false
              */
             has_more: boolean;
-            /** Items */
-            items: components["schemas"]["ItemSummary"][];
         };
         /**
          * ImageResponse
          * @description A cached artwork original and the URL that serves variants of it.
          */
         ImageResponse: {
-            /** Blurhash */
-            blurhash?: string | null;
-            /** Height */
-            height: number;
             /** Id */
             id: string;
+            /** Kind */
+            kind: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Blurhash */
+            blurhash?: string | null;
             /**
              * Is Primary
              * @default false
              */
             is_primary: boolean;
-            /** Kind */
-            kind: string;
             /** Url */
             url: string;
-            /** Width */
-            width: number;
         };
         /**
          * ItemDetail
          * @description Everything the detail page needs for one movie.
          */
         ItemDetail: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @default movie
+             */
+            type: string;
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
             /**
              * Added At
              * Format: date-time
              */
             added_at: string;
-            /** Album Artist */
-            album_artist?: string | null;
-            /** Album Id */
-            album_id?: string | null;
-            backdrop?: components["schemas"]["ImageResponse"] | null;
-            /** Content Rating */
-            content_rating?: string | null;
-            /** Edition */
-            edition?: string | null;
-            /** Episode Count */
-            episode_count?: number | null;
-            /** Episode Number */
-            episode_number?: number | null;
-            /**
-             * Files
-             * @default []
-             */
-            files: components["schemas"]["MediaFileResponse"][];
+            /** Match State */
+            match_state: string;
             /**
              * Genres
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
-            /**
-             * Images
-             * @default []
-             */
-            images: components["schemas"]["ImageResponse"][];
-            /** Library Id */
-            library_id?: string | null;
-            /** Library Name */
-            library_name?: string | null;
-            /** Match State */
-            match_state: string;
+            poster?: components["schemas"]["ImageResponse"] | null;
+            backdrop?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
+            /** Series Id */
+            series_id?: string | null;
+            /** Series Title */
+            series_title?: string | null;
+            series_poster?: components["schemas"]["ImageResponse"] | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Episode Count */
+            episode_count?: number | null;
+            /** Volume */
+            volume?: string | null;
+            /** Album Id */
+            album_id?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
             /** Original Title */
             original_title?: string | null;
-            /** Overview */
-            overview?: string | null;
+            /** Tagline */
+            tagline?: string | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Edition */
+            edition?: string | null;
             /** Part */
             part?: number | null;
-            /**
-             * People
-             * @default []
-             */
-            people: components["schemas"]["PersonCreditResponse"][];
-            poster?: components["schemas"]["ImageResponse"] | null;
             /**
              * Provider Ids
              * @default {}
@@ -4226,35 +4240,21 @@ export interface components {
             provider_ids: {
                 [key: string]: string;
             };
-            /** Rating */
-            rating?: number | null;
-            /** Release Date */
-            release_date?: string | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Series Id */
-            series_id?: string | null;
-            series_poster?: components["schemas"]["ImageResponse"] | null;
-            /** Series Title */
-            series_title?: string | null;
-            /** Sort Title */
-            sort_title: string;
-            /** Tagline */
-            tagline?: string | null;
-            /** Title */
-            title: string;
             /**
-             * Type
-             * @default movie
+             * Files
+             * @default []
              */
-            type: string;
-            /** Volume */
-            volume?: string | null;
-            watch_state: components["schemas"]["WatchStateResponse"];
-            /** Year */
-            year?: number | null;
+            files: components["schemas"]["MediaFileResponse"][];
+            /**
+             * People
+             * @default []
+             */
+            people: components["schemas"]["PersonCreditResponse"][];
+            /**
+             * Images
+             * @default []
+             */
+            images: components["schemas"]["ImageResponse"][];
         };
         /**
          * ItemPage
@@ -4264,15 +4264,15 @@ export interface components {
          *     with the offset request parameter.
          */
         ItemPage: {
+            /** Items */
+            items: components["schemas"]["ItemSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
             /**
              * Has More
              * @default false
              */
             has_more: boolean;
-            /** Items */
-            items: components["schemas"]["ItemSummary"][];
-            /** Next Cursor */
-            next_cursor?: string | null;
             /**
              * Total
              * @default 0
@@ -4284,137 +4284,137 @@ export interface components {
          * @description A catalog card.
          */
         ItemSummary: {
-            /**
-             * Added At
-             * Format: date-time
-             */
-            added_at: string;
-            /** Album Artist */
-            album_artist?: string | null;
-            /** Album Id */
-            album_id?: string | null;
-            backdrop?: components["schemas"]["ImageResponse"] | null;
-            /** Content Rating */
-            content_rating?: string | null;
-            /** Episode Count */
-            episode_count?: number | null;
-            /** Episode Number */
-            episode_number?: number | null;
-            /**
-             * Genres
-             * @default []
-             */
-            genres: string[];
             /** Id */
             id: string;
-            /** Library Id */
-            library_id?: string | null;
-            /** Library Name */
-            library_name?: string | null;
-            /** Match State */
-            match_state: string;
-            /** Overview */
-            overview?: string | null;
-            poster?: components["schemas"]["ImageResponse"] | null;
-            /** Rating */
-            rating?: number | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Series Id */
-            series_id?: string | null;
-            series_poster?: components["schemas"]["ImageResponse"] | null;
-            /** Series Title */
-            series_title?: string | null;
-            /** Sort Title */
-            sort_title: string;
-            /** Title */
-            title: string;
             /**
              * Type
              * @default movie
              */
             type: string;
-            /** Volume */
-            volume?: string | null;
-            watch_state: components["schemas"]["WatchStateResponse"];
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
             /** Year */
             year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Match State */
+            match_state: string;
+            /**
+             * Genres
+             * @default []
+             */
+            genres: string[];
+            poster?: components["schemas"]["ImageResponse"] | null;
+            backdrop?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
+            /** Series Id */
+            series_id?: string | null;
+            /** Series Title */
+            series_title?: string | null;
+            series_poster?: components["schemas"]["ImageResponse"] | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Episode Count */
+            episode_count?: number | null;
+            /** Volume */
+            volume?: string | null;
+            /** Album Id */
+            album_id?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
         };
         /** JobCreate */
         JobCreate: {
+            /** Type */
+            type: string;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            };
             /**
              * Max Attempts
              * @default 3
              */
             max_attempts: number;
-            /** Payload */
-            payload?: {
-                [key: string]: unknown;
-            };
-            /** Type */
-            type: string;
         };
         /** JobResponse */
         JobResponse: {
-            /** Attempts */
-            attempts: number;
-            /** Cancel Requested */
-            cancel_requested: boolean;
-            /** Claimed By */
-            claimed_by: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Error */
-            error: string | null;
-            /** Finished At */
-            finished_at: string | null;
             /** Id */
             id: string;
-            /** Max Attempts */
-            max_attempts: number;
+            /** Type */
+            type: string;
             /** Payload */
             payload: {
                 [key: string]: unknown;
             };
+            /** Status */
+            status: string;
             /** Progress */
             progress: number;
+            /** Error */
+            error: string | null;
             /** Result */
             result: {
                 [key: string]: unknown;
             } | null;
+            /** Attempts */
+            attempts: number;
+            /** Max Attempts */
+            max_attempts: number;
             /**
              * Run After
              * Format: date-time
              */
             run_after: string;
-            /** Started At */
-            started_at: string | null;
-            /** Status */
-            status: string;
-            /** Type */
-            type: string;
+            /** Claimed By */
+            claimed_by: string | null;
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
         };
         /** LibraryCreate */
         LibraryCreate: {
             /** Name */
             name: string;
-            /** Paths */
-            paths: string[];
             /**
              * Type
              * @enum {string}
              */
             type: "movie" | "tv" | "music" | "book";
+            /** Paths */
+            paths: string[];
         };
         /** LibraryDetail */
         LibraryDetail: {
@@ -4422,22 +4422,22 @@ export interface components {
             id: string;
             /** Name */
             name: string;
-            /** Paths */
-            paths: string[];
             /** Type */
             type: string;
+            /** Paths */
+            paths: string[];
         };
         /**
          * LibraryFolder
          * @description A directory inside a book library and how many books it holds.
          */
         LibraryFolder: {
-            /** Item Count */
-            item_count: number;
             /** Name */
             name: string;
             /** Path */
             path: string;
+            /** Item Count */
+            item_count: number;
             poster?: components["schemas"]["ImageResponse"] | null;
         };
         /**
@@ -4445,15 +4445,15 @@ export interface components {
          * @description The subfolders of one directory in a book library.
          */
         LibraryFolderPage: {
+            /** Path */
+            path: string;
+            /** Parent */
+            parent?: string | null;
             /**
              * Folders
              * @default []
              */
             folders: components["schemas"]["LibraryFolder"][];
-            /** Parent */
-            parent?: string | null;
-            /** Path */
-            path: string;
         };
         /**
          * LibraryShelf
@@ -4476,10 +4476,10 @@ export interface components {
         LibraryUpdate: {
             /** Name */
             name?: string | null;
-            /** Paths */
-            paths?: string[] | null;
             /** Type */
             type?: ("movie" | "tv" | "music" | "book") | null;
+            /** Paths */
+            paths?: string[] | null;
         };
         /** ListenBrainzStatus */
         ListenBrainzStatus: {
@@ -4493,12 +4493,8 @@ export interface components {
         };
         /** LogEntryResponse */
         LogEntryResponse: {
-            /** Exception */
-            exception?: string | null;
-            /** Extra */
-            extra?: {
-                [key: string]: unknown;
-            };
+            /** Timestamp */
+            timestamp: string;
             /** Level */
             level: string;
             /** Logger */
@@ -4507,102 +4503,106 @@ export interface components {
             message: string;
             /** Request Id */
             request_id?: string | null;
-            /** Timestamp */
-            timestamp: string;
+            /** Exception */
+            exception?: string | null;
+            /** Extra */
+            extra?: {
+                [key: string]: unknown;
+            };
         };
         /** LyricLineResponse */
         LyricLineResponse: {
-            /** Text */
-            text: string;
             /** Time Seconds */
             time_seconds?: number | null;
+            /** Text */
+            text: string;
         };
         /**
          * MatchRequest
          * @description A specific candidate chosen by an administrator.
          */
         MatchRequest: {
-            /** Episode Number */
-            episode_number?: number | null;
             /** Provider */
             provider: string;
             /** Provider Id */
             provider_id: string;
             /** Season Number */
             season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
         };
         /**
          * MatchResponse
          * @description The result of a manual match.
          */
         MatchResponse: {
-            /** Error */
-            error?: string | null;
             /** Item Id */
             item_id: string;
+            /** State */
+            state: string;
             /** Provider */
             provider?: string | null;
             /** Provider Id */
             provider_id?: string | null;
             /** Score */
             score?: number | null;
-            /** State */
-            state: string;
+            /** Error */
+            error?: string | null;
         };
         /**
          * MediaFileResponse
          * @description A file version without exposing its host path.
          */
         MediaFileResponse: {
-            /** Bit Rate */
-            bit_rate?: number | null;
+            /** Id */
+            id: string;
             /** Container */
             container?: string | null;
             /** Duration Seconds */
             duration_seconds?: number | null;
-            /** Id */
-            id: string;
-            /**
-             * Missing
-             * @default false
-             */
-            missing: boolean;
-            /** Probe Error */
-            probe_error?: string | null;
+            /** Bit Rate */
+            bit_rate?: number | null;
             /**
              * Size Bytes
              * Format: int64
              */
             size_bytes: number;
+            /** Version Label */
+            version_label?: string | null;
+            /** Probe Error */
+            probe_error?: string | null;
             /**
-             * Streams
-             * @default []
+             * Missing
+             * @default false
              */
-            streams: components["schemas"]["ProbeStream"][];
+            missing: boolean;
             /**
              * Subtitles
              * @default []
              */
             subtitles: components["schemas"]["SubtitleResponse"][];
-            /** Version Label */
-            version_label?: string | null;
+            /**
+             * Streams
+             * @default []
+             */
+            streams: components["schemas"]["ProbeStream"][];
         };
         /**
          * MediaSegmentResponse
          * @description A classified time range derived from embedded chapter markers.
          */
         MediaSegmentResponse: {
-            /** End Seconds */
-            end_seconds: number;
-            /** Start Seconds */
-            start_seconds: number;
-            /** Title */
-            title?: string | null;
             /**
              * Type
              * @enum {string}
              */
             type: "intro" | "outro" | "recap" | "preview" | "commercial";
+            /** Start Seconds */
+            start_seconds: number;
+            /** End Seconds */
+            end_seconds: number;
+            /** Title */
+            title?: string | null;
         };
         /** MediaTokenRequest */
         MediaTokenRequest: {
@@ -4611,6 +4611,8 @@ export interface components {
         };
         /** MediaTokenResponse */
         MediaTokenResponse: {
+            /** Token */
+            token: string;
             /**
              * Expires At
              * Format: date-time
@@ -4620,135 +4622,133 @@ export interface components {
             expires_in: number;
             /** Item Id */
             item_id: string | null;
-            /** Token */
-            token: string;
         };
         /**
          * MetadataTreeItem
          * @description Compact item row for the metadata editor browser tree.
          */
         MetadataTreeItem: {
-            /** Disc Number */
-            disc_number?: number | null;
-            /** Episode Number */
-            episode_number?: number | null;
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year?: number | null;
+            /** Match State */
+            match_state: string;
             /**
              * Has Children
              * @default false
              */
             has_children: boolean;
-            /** Id */
-            id: string;
-            /** Library Id */
-            library_id: string;
-            /** Match State */
-            match_state: string;
-            /** Parent Id */
-            parent_id?: string | null;
             /** Primary Image Id */
             primary_image_id?: string | null;
+            /** Parent Id */
+            parent_id?: string | null;
             /** Season Number */
             season_number?: number | null;
-            /** Title */
-            title: string;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Disc Number */
+            disc_number?: number | null;
             /** Track Number */
             track_number?: number | null;
-            /** Type */
-            type: string;
-            /** Year */
-            year?: number | null;
         };
         /**
          * MetadataTreeResponse
          * @description Paginated slice of metadata editor browser rows.
          */
         MetadataTreeResponse: {
-            /** Has More */
-            has_more: boolean;
             /** Items */
             items: components["schemas"]["MetadataTreeItem"][];
             /** Total */
             total: number;
+            /** Has More */
+            has_more: boolean;
         };
         /**
          * MetadataUpdateRequest
          * @description Partial update payload for editing item metadata in the database.
          */
         MetadataUpdateRequest: {
-            /** Absolute Number */
-            absolute_number?: number | null;
-            /** Air Date */
-            air_date?: string | null;
-            /** Album Artist */
-            album_artist?: string | null;
-            /** Author Name */
-            author_name?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Sort Title */
+            sort_title?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Rating */
+            rating?: number | null;
             /** Content Rating */
             content_rating?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Genres */
+            genres?: string[] | null;
+            /** Original Title */
+            original_title?: string | null;
+            /** Edition */
+            edition?: string | null;
+            /** Part */
+            part?: number | null;
+            /** Tagline */
+            tagline?: string | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Status */
+            status?: string | null;
+            /** First Air Date */
+            first_air_date?: string | null;
+            /** Network */
+            network?: string | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Absolute Number */
+            absolute_number?: number | null;
+            /** Author Name */
+            author_name?: string | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Series Index */
+            series_index?: number | null;
+            /** Isbn */
+            isbn?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Published Date */
+            published_date?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Language */
+            language?: string | null;
+            /** Sort Name */
+            sort_name?: string | null;
             /** Country */
             country?: string | null;
             /** Disambiguation */
             disambiguation?: string | null;
-            /** Disc Number */
-            disc_number?: number | null;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /** Edition */
-            edition?: string | null;
-            /** Episode Number */
-            episode_number?: number | null;
-            /** First Air Date */
-            first_air_date?: string | null;
-            /** Genres */
-            genres?: string[] | null;
-            /** Isbn */
-            isbn?: string | null;
-            /** Language */
-            language?: string | null;
-            /** Network */
-            network?: string | null;
-            /** Original Title */
-            original_title?: string | null;
-            /** Overview */
-            overview?: string | null;
-            /** Page Count */
-            page_count?: number | null;
-            /** Part */
-            part?: number | null;
-            /** Published Date */
-            published_date?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Rating */
-            rating?: number | null;
-            /** Release Date */
-            release_date?: string | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Series Index */
-            series_index?: number | null;
-            /** Series Name */
-            series_name?: string | null;
-            /** Sort Name */
-            sort_name?: string | null;
-            /** Sort Title */
-            sort_title?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Tagline */
-            tagline?: string | null;
-            /** Title */
-            title?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
             /** Total Discs */
             total_discs?: number | null;
             /** Total Tracks */
             total_tracks?: number | null;
+            /** Disc Number */
+            disc_number?: number | null;
             /** Track Number */
             track_number?: number | null;
-            /** Year */
-            year?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
         };
         /**
          * MissingFilePage
@@ -4757,12 +4757,12 @@ export interface components {
         MissingFilePage: {
             /** Items */
             items: components["schemas"]["MissingFileResponse"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /**
          * MissingFileResponse
@@ -4771,6 +4771,13 @@ export interface components {
         MissingFileResponse: {
             /** Id */
             id: string;
+            /** Path */
+            path: string;
+            /**
+             * Missing Since
+             * Format: date-time
+             */
+            missing_since: string;
             /** Item Id */
             item_id: string;
             /** Item Title */
@@ -4781,13 +4788,6 @@ export interface components {
             library_id: string;
             /** Library Name */
             library_name?: string | null;
-            /**
-             * Missing Since
-             * Format: date-time
-             */
-            missing_since: string;
-            /** Path */
-            path: string;
         };
         /** MusicMostPlayedResponse */
         MusicMostPlayedResponse: {
@@ -4805,10 +4805,10 @@ export interface components {
         };
         /** MusicSearchResponse */
         MusicSearchResponse: {
-            /** Albums */
-            albums: components["schemas"]["AlbumSummary"][];
             /** Artists */
             artists: components["schemas"]["ArtistSummary"][];
+            /** Albums */
+            albums: components["schemas"]["AlbumSummary"][];
             /** Tracks */
             tracks: components["schemas"]["TrackSummary"][];
         };
@@ -4817,40 +4817,40 @@ export interface components {
          * @description An episode queued in Next Up with its parent series information.
          */
         NextUpEpisode: {
-            /** Air Date */
-            air_date?: string | null;
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Series Id */
+            series_id: string;
+            /** Season Id */
+            season_id?: string | null;
+            /** Season Number */
+            season_number?: number | null;
             /** Episode Number */
             episode_number?: number | null;
+            /** Title */
+            title: string;
+            /** Overview */
+            overview?: string | null;
+            /** Air Date */
+            air_date?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
+            /** Rating */
+            rating?: number | null;
+            still?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
             /**
              * Files
              * @default []
              */
             files: components["schemas"]["MediaFileResponse"][];
-            /** Id */
-            id: string;
-            /** Library Id */
-            library_id?: string | null;
-            /** Overview */
-            overview?: string | null;
-            /** Rating */
-            rating?: number | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Id */
-            season_id?: string | null;
-            /** Season Number */
-            season_number?: number | null;
-            /** Season Title */
-            season_title?: string | null;
-            /** Series Id */
-            series_id: string;
-            series_poster?: components["schemas"]["ImageResponse"] | null;
             /** Series Title */
             series_title: string;
-            still?: components["schemas"]["ImageResponse"] | null;
-            /** Title */
-            title: string;
-            watch_state: components["schemas"]["WatchStateResponse"];
+            series_poster?: components["schemas"]["ImageResponse"] | null;
+            /** Season Title */
+            season_title?: string | null;
         };
         /**
          * NextUpShelf
@@ -4870,29 +4870,29 @@ export interface components {
          * @description One cast or crew credit.
          */
         PersonCreditResponse: {
-            /** Character */
-            character?: string | null;
             /** Name */
             name: string;
+            /** Role */
+            role: string;
+            /** Character */
+            character?: string | null;
             /**
              * Ordering
              * @default 0
              */
             ordering: number;
-            /** Role */
-            role: string;
         };
         /**
          * PlaybackFileResponse
          * @description The selected playable file.
          */
         PlaybackFileResponse: {
+            /** Id */
+            id: string;
             /** Container */
             container?: string | null;
             /** Duration Seconds */
             duration_seconds?: number | null;
-            /** Id */
-            id: string;
             /**
              * Size Bytes
              * Format: int64
@@ -4904,11 +4904,22 @@ export interface components {
          * @description A playback-info request; omitting it asks for defaults.
          */
         PlaybackInfoRequest: {
-            /** Audio Track Index */
-            audio_track_index?: number | null;
-            capabilities?: components["schemas"]["ClientCapabilities"] | null;
             /** File Id */
             file_id?: string | null;
+            capabilities?: components["schemas"]["ClientCapabilities"] | null;
+            /** Audio Track Index */
+            audio_track_index?: number | null;
+            /** Subtitle Track Index */
+            subtitle_track_index?: number | null;
+            /** Subtitle Id */
+            subtitle_id?: string | null;
+            /**
+             * Start Time Offset Seconds
+             * @default 0
+             */
+            start_time_offset_seconds: number;
+            /** Target Max Bitrate */
+            target_max_bitrate?: number | null;
             /**
              * Force Burn In Subtitles
              * @default false
@@ -4920,17 +4931,6 @@ export interface components {
              * @enum {string}
              */
             quality: "auto" | "sd" | "hd" | "fhd" | "4k";
-            /**
-             * Start Time Offset Seconds
-             * @default 0
-             */
-            start_time_offset_seconds: number;
-            /** Subtitle Id */
-            subtitle_id?: string | null;
-            /** Subtitle Track Index */
-            subtitle_track_index?: number | null;
-            /** Target Max Bitrate */
-            target_max_bitrate?: number | null;
         };
         /**
          * PlaybackInfoResponse
@@ -4940,46 +4940,18 @@ export interface components {
          *     for the HLS modes so clients can stream fMP4 live transcoding.
          */
         PlaybackInfoResponse: {
-            /** Attachments */
-            attachments?: components["schemas"]["AttachmentResponse"][];
-            /** Audio Streams */
-            audio_streams?: components["schemas"]["ProbeStream"][];
-            /**
-             * Burn In Complex Subtitles
-             * @default false
-             */
-            burn_in_complex_subtitles: boolean;
-            /** Chapters */
-            chapters?: {
-                [key: string]: unknown;
-            }[];
-            /** Command */
-            command?: string[] | null;
-            /** Embedded Subtitle Format */
-            embedded_subtitle_format?: string | null;
-            /** Embedded Subtitle Url */
-            embedded_subtitle_url?: string | null;
-            /** Embedded Subtitle Urls */
-            embedded_subtitle_urls?: components["schemas"]["EmbeddedSubtitleUrl"][];
-            /** Embedded Subtitles */
-            embedded_subtitles?: components["schemas"]["ProbeStream"][];
-            /** Expires At */
-            expires_at?: string | null;
-            file: components["schemas"]["PlaybackFileResponse"];
-            /** Hls Url */
-            hls_url?: string | null;
             /**
              * Mode
              * @enum {string}
              */
             mode: "direct_play" | "remux_hls" | "transcode_hls";
-            plan?: components["schemas"]["TranscodePlan"] | null;
-            /** Reasons */
-            reasons?: string[];
-            /** Segments */
-            segments?: components["schemas"]["MediaSegmentResponse"][];
+            /** Url */
+            url?: string | null;
+            /** Hls Url */
+            hls_url?: string | null;
             /** Session Id */
             session_id?: string | null;
+            file: components["schemas"]["PlaybackFileResponse"];
             /**
              * Start Time Seconds
              * @default 0
@@ -4987,47 +4959,75 @@ export interface components {
             start_time_seconds: number;
             /** Subtitles */
             subtitles?: components["schemas"]["SubtitleResponse"][];
-            trickplay?: components["schemas"]["TrickplayInfo"] | null;
-            /** Url */
-            url?: string | null;
             video_stream?: components["schemas"]["ProbeStream"] | null;
+            /** Audio Streams */
+            audio_streams?: components["schemas"]["ProbeStream"][];
+            /** Embedded Subtitles */
+            embedded_subtitles?: components["schemas"]["ProbeStream"][];
+            /** Embedded Subtitle Urls */
+            embedded_subtitle_urls?: components["schemas"]["EmbeddedSubtitleUrl"][];
+            /** Attachments */
+            attachments?: components["schemas"]["AttachmentResponse"][];
+            /** Embedded Subtitle Url */
+            embedded_subtitle_url?: string | null;
+            /** Embedded Subtitle Format */
+            embedded_subtitle_format?: string | null;
+            /**
+             * Burn In Complex Subtitles
+             * @default false
+             */
+            burn_in_complex_subtitles: boolean;
+            /** Reasons */
+            reasons?: string[];
+            /** Expires At */
+            expires_at?: string | null;
+            plan?: components["schemas"]["TranscodePlan"] | null;
+            /** Command */
+            command?: string[] | null;
+            /** Chapters */
+            chapters?: {
+                [key: string]: unknown;
+            }[];
+            /** Segments */
+            segments?: components["schemas"]["MediaSegmentResponse"][];
+            trickplay?: components["schemas"]["TrickplayInfo"] | null;
         };
         /**
          * PlaylistDetail
          * @description Playlist detail with ordered items.
          */
         PlaylistDetail: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Duration Seconds
-             * @default 0
-             */
-            duration_seconds: number;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
             /**
              * Item Count
              * @default 0
              */
             item_count: number;
             /**
-             * Items
-             * @default []
+             * Duration Seconds
+             * @default 0
              */
-            items: components["schemas"]["PlaylistItemDetail"][];
-            /** Name */
-            name: string;
+            duration_seconds: number;
             /**
              * Total Duration Seconds
              * @default 0
              */
             total_duration_seconds: number;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["PlaylistItemDetail"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -5039,49 +5039,49 @@ export interface components {
          * @description An item within a playlist.
          */
         PlaylistItemDetail: {
+            /** Id */
+            id: string;
+            /** Position */
+            position: number;
             /**
              * Added At
              * Format: date-time
              */
             added_at: string;
-            /** Id */
-            id: string;
-            item?: components["schemas"]["ItemSummary"] | null;
-            /** Position */
-            position: number;
             track?: components["schemas"]["TrackSummary"] | null;
+            item?: components["schemas"]["ItemSummary"] | null;
         };
         /**
          * PlaylistSummary
          * @description Playlist overview without child items.
          */
         PlaylistSummary: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Duration Seconds
-             * @default 0
-             */
-            duration_seconds: number;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
             /**
              * Item Count
              * @default 0
              */
             item_count: number;
-            /** Name */
-            name: string;
+            /**
+             * Duration Seconds
+             * @default 0
+             */
+            duration_seconds: number;
             /**
              * Total Duration Seconds
              * @default 0
              */
             total_duration_seconds: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -5093,12 +5093,12 @@ export interface components {
          * @description Current configuration for a plugin with sensitive fields masked.
          */
         PluginConfigResponse: {
+            /** Plugin Id */
+            plugin_id: string;
             /** Config */
             config: {
                 [key: string]: unknown;
             };
-            /** Plugin Id */
-            plugin_id: string;
             /** Schema */
             schema?: {
                 [key: string]: unknown;
@@ -5109,38 +5109,38 @@ export interface components {
          * @description Detailed manifest and configuration for a single plugin.
          */
         PluginDetail: {
-            /** Author */
-            author: string;
-            /** Capabilities */
-            capabilities: string[];
-            /** Category */
-            category: string;
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            };
-            /** Config Schema */
-            config_schema?: {
-                [key: string]: unknown;
-            } | null;
-            /** Description */
-            description: string;
-            /** Error Message */
-            error_message?: string | null;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Description */
+            description: string;
+            /** Author */
+            author: string;
+            /** Category */
+            category: string;
+            /** Min Senjya Version */
+            min_senjya_version: string;
+            status: components["schemas"]["PluginStatus"];
+            /** Capabilities */
+            capabilities: string[];
+            /** Error Message */
+            error_message?: string | null;
             /**
              * Is Builtin
              * @default true
              */
             is_builtin: boolean;
-            /** Min Hearth Version */
-            min_hearth_version: string;
-            /** Name */
-            name: string;
-            status: components["schemas"]["PluginStatus"];
-            /** Version */
-            version: string;
+            /** Config Schema */
+            config_schema?: {
+                [key: string]: unknown;
+            } | null;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * PluginStatus
@@ -5153,62 +5153,72 @@ export interface components {
          * @description Summary of an installed plugin and its runtime status.
          */
         PluginSummary: {
-            /** Author */
-            author: string;
-            /** Capabilities */
-            capabilities: string[];
-            /** Category */
-            category: string;
-            /** Description */
-            description: string;
-            /** Error Message */
-            error_message?: string | null;
-            /**
-             * Has Config Schema
-             * @default false
-             */
-            has_config_schema: boolean;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Description */
+            description: string;
+            /** Author */
+            author: string;
+            /** Category */
+            category: string;
+            status: components["schemas"]["PluginStatus"];
+            /** Capabilities */
+            capabilities: string[];
+            /** Error Message */
+            error_message?: string | null;
             /**
              * Is Builtin
              * @default true
              */
             is_builtin: boolean;
             /**
+             * Has Config Schema
+             * @default false
+             */
+            has_config_schema: boolean;
+            /**
              * Is Configured
              * @default true
              */
             is_configured: boolean;
-            /** Name */
-            name: string;
-            status: components["schemas"]["PluginStatus"];
-            /** Version */
-            version: string;
         };
         /**
          * ProbeStream
          * @description One audio, video, subtitle or data stream.
          */
         ProbeStream: {
-            /** Bit Rate */
-            bit_rate?: number | null;
-            /** Channel Layout */
-            channel_layout?: string | null;
-            /** Channels */
-            channels?: number | null;
-            /** Codec Name */
-            codec_name?: string | null;
-            /** Codec Type */
-            codec_type: string;
-            /** Filename */
-            filename?: string | null;
-            /** Hdr Format */
-            hdr_format?: string | null;
-            /** Height */
-            height?: number | null;
             /** Index */
             index: number;
+            /** Codec Type */
+            codec_type: string;
+            /** Codec Name */
+            codec_name?: string | null;
+            /** Profile */
+            profile?: string | null;
+            /** Level */
+            level?: number | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Bit Rate */
+            bit_rate?: number | null;
+            /** Channels */
+            channels?: number | null;
+            /** Channel Layout */
+            channel_layout?: string | null;
+            /** Sample Rate */
+            sample_rate?: number | null;
+            /** Language */
+            language?: string | null;
+            /** Language Code */
+            language_code?: string | null;
+            /** Title */
+            title?: string | null;
             /**
              * Is Default
              * @default false
@@ -5224,40 +5234,30 @@ export interface components {
              * @default false
              */
             is_hdr: boolean;
-            /** Language */
-            language?: string | null;
-            /** Language Code */
-            language_code?: string | null;
-            /** Level */
-            level?: number | null;
+            /** Hdr Format */
+            hdr_format?: string | null;
+            /** Filename */
+            filename?: string | null;
             /** Mime Type */
             mime_type?: string | null;
-            /** Profile */
-            profile?: string | null;
-            /** Sample Rate */
-            sample_rate?: number | null;
-            /** Title */
-            title?: string | null;
-            /** Width */
-            width?: number | null;
         };
         /**
          * ProgressRequest
          * @description A playback checkpoint from the client.
          */
         ProgressRequest: {
-            /** Client Name */
-            client_name?: string | null;
+            /** Position Ms */
+            position_ms: number;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** State */
+            state?: ("playing" | "paused" | "stopped") | null;
             /** Device Id */
             device_id?: string | null;
             /** Device Name */
             device_name?: string | null;
-            /** Duration Ms */
-            duration_ms?: number | null;
-            /** Position Ms */
-            position_ms: number;
-            /** State */
-            state?: ("playing" | "paused" | "stopped") | null;
+            /** Client Name */
+            client_name?: string | null;
         };
         /**
          * ProgressResponse
@@ -5265,32 +5265,32 @@ export interface components {
          */
         ProgressResponse: {
             /**
-             * Auto Watched
+             * Watched
              * @default false
              */
-            auto_watched: boolean;
-            /**
-             * Favorite
-             * @default false
-             */
-            favorite: boolean;
-            /** Last Played At */
-            last_played_at?: string | null;
-            /**
-             * Play Count
-             * @default 0
-             */
-            play_count: number;
+            watched: boolean;
             /**
              * Position Ms
              * @default 0
              */
             position_ms: number;
             /**
-             * Watched
+             * Favorite
              * @default false
              */
-            watched: boolean;
+            favorite: boolean;
+            /**
+             * Play Count
+             * @default 0
+             */
+            play_count: number;
+            /** Last Played At */
+            last_played_at?: string | null;
+            /**
+             * Auto Watched
+             * @default false
+             */
+            auto_watched: boolean;
             /** Watched Reason */
             watched_reason?: string | null;
         };
@@ -5304,12 +5304,12 @@ export interface components {
          * @description Force rematching with optional manual metadata hints.
          */
         RematchRequest: {
-            /** Provider Id */
-            provider_id?: string | null;
             /** Title */
             title?: string | null;
             /** Year */
             year?: number | null;
+            /** Provider Id */
+            provider_id?: string | null;
         };
         /**
          * ReorderCollectionItemsRequest
@@ -5342,25 +5342,25 @@ export interface components {
          * @description The scan job queued for a library (or already active).
          */
         ScanJobResponse: {
-            /** Created */
-            created: boolean;
             /** Job Id */
             job_id: string;
             /** Status */
             status: string;
+            /** Created */
+            created: boolean;
         };
         /** ScannerSettingsResponse */
         ScannerSettingsResponse: {
             /** Scan Interval Hours */
             scan_interval_hours: number;
-            /** Scan Mass Delete Threshold */
-            scan_mass_delete_threshold: number;
-            /** Scan Missing Grace Hours */
-            scan_missing_grace_hours: number;
             /** Scan Scheduler Enabled */
             scan_scheduler_enabled: boolean;
             /** Scan Watch Enabled */
             scan_watch_enabled: boolean;
+            /** Scan Missing Grace Hours */
+            scan_missing_grace_hours: number;
+            /** Scan Mass Delete Threshold */
+            scan_mass_delete_threshold: number;
         };
         /**
          * SearchPersonResult
@@ -5378,192 +5378,234 @@ export interface components {
          */
         SearchResponse: {
             /**
-             * Albums
-             * @default []
-             */
-            albums: components["schemas"]["ItemSummary"][];
-            /**
-             * Books
-             * @default []
-             */
-            books: components["schemas"]["ItemSummary"][];
-            /**
-             * Episodes
-             * @default []
-             */
-            episodes: components["schemas"]["ItemSummary"][];
-            /**
              * Movies
              * @default []
              */
             movies: components["schemas"]["ItemSummary"][];
-            /**
-             * People
-             * @default []
-             */
-            people: components["schemas"]["SearchPersonResult"][];
             /**
              * Series
              * @default []
              */
             series: components["schemas"]["ItemSummary"][];
             /**
-             * Total
-             * @default 0
+             * Episodes
+             * @default []
              */
-            total: number;
+            episodes: components["schemas"]["ItemSummary"][];
+            /**
+             * Albums
+             * @default []
+             */
+            albums: components["schemas"]["ItemSummary"][];
             /**
              * Tracks
              * @default []
              */
             tracks: components["schemas"]["ItemSummary"][];
+            /**
+             * Books
+             * @default []
+             */
+            books: components["schemas"]["ItemSummary"][];
+            /**
+             * People
+             * @default []
+             */
+            people: components["schemas"]["SearchPersonResult"][];
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
         };
         /**
          * SearchResultResponse
          * @description One candidate returned to an administrator.
          */
         SearchResultResponse: {
-            /** Backdrop Url */
-            backdrop_url?: string | null;
-            /** Episode Number */
-            episode_number?: number | null;
+            /** Provider */
+            provider: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year?: number | null;
             /** Overview */
             overview?: string | null;
+            /** Poster Url */
+            poster_url?: string | null;
+            /** Backdrop Url */
+            backdrop_url?: string | null;
             /**
              * Popularity
              * @default 0
              */
             popularity: number;
-            /** Poster Url */
-            poster_url?: string | null;
-            /** Provider */
-            provider: string;
-            /** Provider Id */
-            provider_id: string;
-            /** Season Number */
-            season_number?: number | null;
             /** Source Url */
             source_url?: string | null;
-            /** Title */
-            title: string;
-            /** Year */
-            year?: number | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
         };
         /**
          * SeasonDetail
          * @description Complete detail response for a season including its episodes.
          */
         SeasonDetail: {
-            /** Air Date */
-            air_date?: string | null;
+            /** Id */
+            id: string;
+            /** Series Id */
+            series_id: string;
+            /** Season Number */
+            season_number: number;
+            /** Title */
+            title: string;
+            /** Overview */
+            overview?: string | null;
             /**
              * Episode Count
              * @default 0
              */
             episode_count: number;
+            /** Air Date */
+            air_date?: string | null;
+            poster?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
             /**
              * Episodes
              * @default []
              */
             episodes: components["schemas"]["EpisodeSummary"][];
-            /** Id */
-            id: string;
-            /** Overview */
-            overview?: string | null;
-            poster?: components["schemas"]["ImageResponse"] | null;
-            /** Season Number */
-            season_number: number;
-            /** Series Id */
-            series_id: string;
-            /** Title */
-            title: string;
-            watch_state: components["schemas"]["WatchStateResponse"];
         };
         /**
          * SeasonSummary
          * @description Catalog card for a season.
          */
         SeasonSummary: {
-            /** Air Date */
-            air_date?: string | null;
+            /** Id */
+            id: string;
+            /** Series Id */
+            series_id: string;
+            /** Season Number */
+            season_number: number;
+            /** Title */
+            title: string;
+            /** Overview */
+            overview?: string | null;
             /**
              * Episode Count
              * @default 0
              */
             episode_count: number;
-            /** Id */
-            id: string;
-            /** Overview */
-            overview?: string | null;
+            /** Air Date */
+            air_date?: string | null;
             poster?: components["schemas"]["ImageResponse"] | null;
-            /** Season Number */
-            season_number: number;
-            /** Series Id */
-            series_id: string;
-            /** Title */
-            title: string;
             watch_state: components["schemas"]["WatchStateResponse"];
         };
         /** SeriesBrief */
         SeriesBrief: {
             /** Id */
             id: string;
-            /** Index */
-            index?: number | null;
             /** Name */
             name: string;
+            /** Index */
+            index?: number | null;
         };
         /**
          * SeriesDetail
          * @description Complete detail response for a TV show.
          */
         SeriesDetail: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @default movie
+             */
+            type: string;
+            /** Title */
+            title: string;
+            /** Sort Title */
+            sort_title: string;
+            /** Library Id */
+            library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Overview */
+            overview?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Content Rating */
+            content_rating?: string | null;
+            /** Runtime Seconds */
+            runtime_seconds?: number | null;
             /**
              * Added At
              * Format: date-time
              */
             added_at: string;
-            /** Album Artist */
-            album_artist?: string | null;
-            /** Album Id */
-            album_id?: string | null;
-            backdrop?: components["schemas"]["ImageResponse"] | null;
-            /** Content Rating */
-            content_rating?: string | null;
-            /** Episode Count */
-            episode_count?: number | null;
-            /** Episode Number */
-            episode_number?: number | null;
+            /** Match State */
+            match_state: string;
             /**
              * Genres
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
-            /**
-             * Images
-             * @default []
-             */
-            images: components["schemas"]["ImageResponse"][];
-            /** Library Id */
-            library_id?: string | null;
-            /** Library Name */
-            library_name?: string | null;
-            /** Match State */
-            match_state: string;
-            /** Network */
-            network?: string | null;
+            poster?: components["schemas"]["ImageResponse"] | null;
+            backdrop?: components["schemas"]["ImageResponse"] | null;
+            watch_state: components["schemas"]["WatchStateResponse"];
+            /** Series Id */
+            series_id?: string | null;
+            /** Series Title */
+            series_title?: string | null;
+            series_poster?: components["schemas"]["ImageResponse"] | null;
+            /** Season Number */
+            season_number?: number | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /** Episode Count */
+            episode_count?: number | null;
+            /** Volume */
+            volume?: string | null;
+            /** Album Id */
+            album_id?: string | null;
+            /** Album Artist */
+            album_artist?: string | null;
             /** Original Title */
             original_title?: string | null;
-            /** Overview */
-            overview?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Network */
+            network?: string | null;
+            /**
+             * Total Seasons
+             * @default 0
+             */
+            total_seasons: number;
+            /**
+             * Total Episodes
+             * @default 0
+             */
+            total_episodes: number;
+            /**
+             * Seasons
+             * @default []
+             */
+            seasons: components["schemas"]["SeasonSummary"][];
             /**
              * People
              * @default []
              */
             people: components["schemas"]["PersonCreditResponse"][];
-            poster?: components["schemas"]["ImageResponse"] | null;
+            /**
+             * Images
+             * @default []
+             */
+            images: components["schemas"]["ImageResponse"][];
             /**
              * Provider Ids
              * @default {}
@@ -5571,86 +5613,44 @@ export interface components {
             provider_ids: {
                 [key: string]: string;
             };
-            /** Rating */
-            rating?: number | null;
-            /** Runtime Seconds */
-            runtime_seconds?: number | null;
-            /** Season Number */
-            season_number?: number | null;
-            /**
-             * Seasons
-             * @default []
-             */
-            seasons: components["schemas"]["SeasonSummary"][];
-            /** Series Id */
-            series_id?: string | null;
-            series_poster?: components["schemas"]["ImageResponse"] | null;
-            /** Series Title */
-            series_title?: string | null;
-            /** Sort Title */
-            sort_title: string;
-            /** Status */
-            status?: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Total Episodes
-             * @default 0
-             */
-            total_episodes: number;
-            /**
-             * Total Seasons
-             * @default 0
-             */
-            total_seasons: number;
-            /**
-             * Type
-             * @default movie
-             */
-            type: string;
-            /** Volume */
-            volume?: string | null;
-            watch_state: components["schemas"]["WatchStateResponse"];
-            /** Year */
-            year?: number | null;
         };
         /**
          * ServerTranscodeCapabilities
          * @description Aggregated hardware and software transcoding capabilities.
          */
         ServerTranscodeCapabilities: {
+            /** Render Device */
+            render_device: string;
             /**
              * Available
              * @default false
              */
             available: boolean;
-            /** Codecs */
-            codecs?: {
-                [key: string]: components["schemas"]["CodecCapability"];
-            };
-            /** Driver Version */
-            driver_version?: string | null;
-            /** Error */
-            error?: string | null;
             /**
              * Force Software
              * @default false
              */
             force_software: boolean;
-            /**
-             * Probe Incomplete
-             * @default false
-             */
-            probe_incomplete: boolean;
-            /** Render Device */
-            render_device: string;
-            /** Software Encoders */
-            software_encoders?: string[];
+            /** Driver Version */
+            driver_version?: string | null;
+            /** Codecs */
+            codecs?: {
+                [key: string]: components["schemas"]["CodecCapability"];
+            };
             /**
              * Tonemap Vaapi
              * @default false
              */
             tonemap_vaapi: boolean;
+            /** Software Encoders */
+            software_encoders?: string[];
+            /** Error */
+            error?: string | null;
+            /**
+             * Probe Incomplete
+             * @default false
+             */
+            probe_incomplete: boolean;
         };
         /**
          * SessionSeekRequest
@@ -5675,13 +5675,13 @@ export interface components {
         SessionStatsResponse: {
             /** Fps */
             fps?: number | null;
+            /** Speed */
+            speed?: string | null;
             /**
              * Is Paused
              * @default false
              */
             is_paused: boolean;
-            /** Speed */
-            speed?: string | null;
         };
         /** SessionStopRequest */
         SessionStopRequest: {
@@ -5727,16 +5727,16 @@ export interface components {
          * @description A playable external subtitle track.
          */
         SubtitleResponse: {
-            /** Format */
-            format: string;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Format */
+            format: string;
             /** Language */
             language?: string | null;
             /** Language Code */
             language_code?: string | null;
-            /** Name */
-            name: string;
             /** Url */
             url: string;
         };
@@ -5744,20 +5744,22 @@ export interface components {
         TokenPair: {
             /** Access Token */
             access_token: string;
-            /** Expires In */
-            expires_in: number;
-            /** Refresh Expires In */
-            refresh_expires_in: number;
-            /** Refresh Token */
-            refresh_token: string;
             /**
              * Token Type
              * @default bearer
              */
             token_type: string;
+            /** Expires In */
+            expires_in: number;
+            /** Refresh Token */
+            refresh_token: string;
+            /** Refresh Expires In */
+            refresh_expires_in: number;
         };
         /** TrackDetail */
         TrackDetail: {
+            /** Id */
+            id: string;
             /** Album Id */
             album_id?: string | null;
             /** Album Title */
@@ -5766,8 +5768,21 @@ export interface components {
             artist_id?: string | null;
             /** Artist Name */
             artist_name?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Disc Number
+             * @default 1
+             */
+            disc_number: number;
+            /** Track Number */
+            track_number?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
             /** Bitrate */
             bitrate?: number | null;
+            /** Sample Rate */
+            sample_rate?: number | null;
             /** Channels */
             channels?: number | null;
             /** Codec */
@@ -5775,55 +5790,40 @@ export interface components {
             /** Container */
             container?: string | null;
             /**
-             * Disc Number
-             * @default 1
-             */
-            disc_number: number;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /**
              * Genres
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
-            /** Musicbrainz Track Id */
-            musicbrainz_track_id?: string | null;
             poster?: components["schemas"]["ImageResponse"] | null;
-            /** Replaygain Album Gain */
-            replaygain_album_gain?: number | null;
-            /** Replaygain Album Peak */
-            replaygain_album_peak?: number | null;
             /** Replaygain Track Gain */
             replaygain_track_gain?: number | null;
             /** Replaygain Track Peak */
             replaygain_track_peak?: number | null;
-            /** Sample Rate */
-            sample_rate?: number | null;
+            /** Replaygain Album Gain */
+            replaygain_album_gain?: number | null;
+            /** Replaygain Album Peak */
+            replaygain_album_peak?: number | null;
+            /** Musicbrainz Track Id */
+            musicbrainz_track_id?: string | null;
             /** Stream Url */
             stream_url: string;
-            /** Title */
-            title: string;
-            /** Track Number */
-            track_number?: number | null;
             watch_state?: components["schemas"]["WatchStateResponse"] | null;
         };
         /** TrackListResponse */
         TrackListResponse: {
             /** Items */
             items: components["schemas"]["TrackSummary"][];
+            /** Total */
+            total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
-            /** Total */
-            total: number;
         };
         /** TrackLyricsResponse */
         TrackLyricsResponse: {
-            /** Lines */
-            lines: components["schemas"]["LyricLineResponse"][];
+            /** Track Id */
+            track_id: string;
             /**
              * Source
              * @enum {string}
@@ -5831,11 +5831,13 @@ export interface components {
             source: "sidecar" | "embedded";
             /** Synced */
             synced: boolean;
-            /** Track Id */
-            track_id: string;
+            /** Lines */
+            lines: components["schemas"]["LyricLineResponse"][];
         };
         /** TrackSummary */
         TrackSummary: {
+            /** Id */
+            id: string;
             /** Album Id */
             album_id?: string | null;
             /** Album Title */
@@ -5844,8 +5846,21 @@ export interface components {
             artist_id?: string | null;
             /** Artist Name */
             artist_name?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Disc Number
+             * @default 1
+             */
+            disc_number: number;
+            /** Track Number */
+            track_number?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
             /** Bitrate */
             bitrate?: number | null;
+            /** Sample Rate */
+            sample_rate?: number | null;
             /** Channels */
             channels?: number | null;
             /** Codec */
@@ -5853,44 +5868,29 @@ export interface components {
             /** Container */
             container?: string | null;
             /**
-             * Disc Number
-             * @default 1
-             */
-            disc_number: number;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /**
              * Genres
              * @default []
              */
             genres: string[];
-            /** Id */
-            id: string;
             poster?: components["schemas"]["ImageResponse"] | null;
-            /** Replaygain Album Gain */
-            replaygain_album_gain?: number | null;
-            /** Replaygain Album Peak */
-            replaygain_album_peak?: number | null;
             /** Replaygain Track Gain */
             replaygain_track_gain?: number | null;
             /** Replaygain Track Peak */
             replaygain_track_peak?: number | null;
-            /** Sample Rate */
-            sample_rate?: number | null;
+            /** Replaygain Album Gain */
+            replaygain_album_gain?: number | null;
+            /** Replaygain Album Peak */
+            replaygain_album_peak?: number | null;
             /** Stream Url */
             stream_url: string;
-            /** Title */
-            title: string;
-            /** Track Number */
-            track_number?: number | null;
             watch_state?: components["schemas"]["WatchStateResponse"] | null;
         };
         /** TranscodeLogsResponse */
         TranscodeLogsResponse: {
-            /** Lines */
-            lines: string[];
             /** Session Id */
             session_id: string;
+            /** Lines */
+            lines: string[];
         };
         /**
          * TranscodePlan
@@ -5898,16 +5898,48 @@ export interface components {
          */
         TranscodePlan: {
             /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "direct_play" | "remux_hls" | "transcode_hls";
+            /**
+             * Video Action
+             * @enum {string}
+             */
+            video_action: "copy" | "transcode";
+            /** Video Codec */
+            video_codec: string;
+            /**
              * Audio Action
              * @enum {string}
              */
             audio_action: "copy" | "transcode";
-            /** Audio Channels */
-            audio_channels: number;
             /** Audio Codec */
             audio_codec: string;
+            /** Audio Channels */
+            audio_channels: number;
             /** Audio Stream Index */
             audio_stream_index?: number | null;
+            /**
+             * Subtitle Action
+             * @enum {string}
+             */
+            subtitle_action: "none" | "sidecar_vtt" | "burn_in" | "external_ass";
+            /** Subtitle Stream Index */
+            subtitle_stream_index?: number | null;
+            /** Subtitle Sidecar Id */
+            subtitle_sidecar_id?: string | null;
+            /**
+             * Subtitle Is Bitmap
+             * @default false
+             */
+            subtitle_is_bitmap: boolean;
+            /** Target Width */
+            target_width?: number | null;
+            /** Target Height */
+            target_height?: number | null;
+            /** Target Bitrate */
+            target_bitrate?: number | null;
             /**
              * Hwaccel
              * @enum {string}
@@ -5919,124 +5951,92 @@ export interface components {
              */
             hwaccel_decode: boolean;
             /**
-             * Mode
-             * @enum {string}
-             */
-            mode: "direct_play" | "remux_hls" | "transcode_hls";
-            /** Reasons */
-            reasons?: string[];
-            /**
-             * Subtitle Action
-             * @enum {string}
-             */
-            subtitle_action: "none" | "sidecar_vtt" | "burn_in" | "external_ass";
-            /**
-             * Subtitle Is Bitmap
-             * @default false
-             */
-            subtitle_is_bitmap: boolean;
-            /** Subtitle Sidecar Id */
-            subtitle_sidecar_id?: string | null;
-            /** Subtitle Stream Index */
-            subtitle_stream_index?: number | null;
-            /** Target Bitrate */
-            target_bitrate?: number | null;
-            /** Target Height */
-            target_height?: number | null;
-            /** Target Width */
-            target_width?: number | null;
-            /**
-             * Tonemap Hdr
-             * @default false
-             */
-            tonemap_hdr: boolean;
-            /**
              * Vaapi Low Power
              * @default false
              */
             vaapi_low_power: boolean;
             /**
-             * Video Action
-             * @enum {string}
+             * Tonemap Hdr
+             * @default false
              */
-            video_action: "copy" | "transcode";
-            /** Video Codec */
-            video_codec: string;
+            tonemap_hdr: boolean;
+            /** Reasons */
+            reasons?: string[];
         };
         /** TranscodeSessionResponse */
         TranscodeSessionResponse: {
-            /** Cmd */
-            cmd?: string[];
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** Item Id */
+            item_id: string;
+            /** File Id */
+            file_id: string;
+            /** Mode */
+            mode: string;
+            /** Is Hardware */
+            is_hardware: boolean;
+            /** Hwaccel */
+            hwaccel: string;
+            /** Fps */
+            fps?: number | null;
+            /** Speed */
+            speed?: string | null;
+            /** Frame */
+            frame?: number | null;
+            /** Uptime Seconds */
+            uptime_seconds: number;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** File Id */
-            file_id: string;
-            /** Fps */
-            fps?: number | null;
-            /** Frame */
-            frame?: number | null;
-            /** Hwaccel */
-            hwaccel: string;
-            /** Id */
-            id: string;
-            /** Is Hardware */
-            is_hardware: boolean;
-            /** Item Id */
-            item_id: string;
             /**
              * Last Activity At
              * Format: date-time
              */
             last_activity_at: string;
-            /** Mode */
-            mode: string;
-            /** Speed */
-            speed?: string | null;
-            /** Uptime Seconds */
-            uptime_seconds: number;
-            /** User Id */
-            user_id: string;
+            /** Cmd */
+            cmd?: string[];
         };
         /**
          * TranscodeSettingsResponse
          * @description Active runtime transcode and trickplay parameters.
          */
         TranscodeSettingsResponse: {
-            /** Audio Bitrate Kbps */
-            audio_bitrate_kbps: number;
             /** Force Software */
             force_software: boolean;
-            /** Idle Timeout Seconds */
-            idle_timeout_seconds: number;
+            /** Transcode Complex Subtitles */
+            transcode_complex_subtitles: boolean;
             /** Max Hw Sessions */
             max_hw_sessions: number;
             /** Max Sw Sessions */
             max_sw_sessions: number;
+            /** Idle Timeout Seconds */
+            idle_timeout_seconds: number;
             /** Segment Duration Seconds */
             segment_duration_seconds: number;
-            /** Transcode Complex Subtitles */
-            transcode_complex_subtitles: boolean;
-            /** Trickplay Disk Budget Mb */
-            trickplay_disk_budget_mb: number;
+            /** Audio Bitrate Kbps */
+            audio_bitrate_kbps: number;
             /** Trickplay Enabled */
             trickplay_enabled: boolean;
             /** Trickplay Interval Seconds */
             trickplay_interval_seconds: number;
             /** Trickplay Max Frames */
             trickplay_max_frames: number;
+            /** Trickplay Disk Budget Mb */
+            trickplay_disk_budget_mb: number;
         };
         /**
          * TranscodeStopResponse
          * @description Response returned after terminating an active transcode session.
          */
         TranscodeStopResponse: {
-            /** Session Id */
-            session_id: string;
             /** Status */
             status: string;
+            /** Session Id */
+            session_id: string;
         };
         /**
          * TranscodeTarget
@@ -6048,48 +6048,64 @@ export interface components {
          *     produced by this server; its ceilings shape the chosen encoder's output.
          */
         TranscodeTarget: {
-            /** Audio Codecs */
-            audio_codecs?: string[];
             /** Container */
             container?: string | null;
-            /** Max Audio Channels */
-            max_audio_channels?: number | null;
-            /** Max Bitrate */
-            max_bitrate?: number | null;
-            /** Max Height */
-            max_height?: number | null;
-            /** Max Video Level */
-            max_video_level?: number | null;
-            /** Max Width */
-            max_width?: number | null;
             /** Video Codecs */
             video_codecs?: string[];
+            /** Audio Codecs */
+            audio_codecs?: string[];
+            /** Max Width */
+            max_width?: number | null;
+            /** Max Height */
+            max_height?: number | null;
+            /** Max Bitrate */
+            max_bitrate?: number | null;
+            /** Max Video Level */
+            max_video_level?: number | null;
+            /** Max Audio Channels */
+            max_audio_channels?: number | null;
         };
         /**
          * TrickplayInfo
          * @description A ready sprite sheet for hover previews on the seekbar.
          */
         TrickplayInfo: {
-            /** Columns */
-            columns: number;
-            /** Count */
-            count: number;
-            /** Frame Height */
-            frame_height: number;
-            /** Frame Width */
-            frame_width: number;
-            /** Interval Seconds */
-            interval_seconds: number;
-            /** Rows */
-            rows: number;
             /** Url */
             url: string;
+            /** Interval Seconds */
+            interval_seconds: number;
+            /** Columns */
+            columns: number;
+            /** Rows */
+            rows: number;
+            /** Frame Width */
+            frame_width: number;
+            /** Frame Height */
+            frame_height: number;
+            /** Count */
+            count: number;
         };
         /**
          * UnmatchedItemResponse
          * @description An item needing provider matching or with a match error.
          */
         UnmatchedItemResponse: {
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year?: number | null;
+            /** Match State */
+            match_state: string;
+            /** Match Attempts */
+            match_attempts: number;
+            /** Match Error */
+            match_error?: string | null;
             /**
              * Added At
              * Format: date-time
@@ -6097,22 +6113,6 @@ export interface components {
             added_at: string;
             /** File Paths */
             file_paths?: string[];
-            /** Id */
-            id: string;
-            /** Library Id */
-            library_id: string;
-            /** Match Attempts */
-            match_attempts: number;
-            /** Match Error */
-            match_error?: string | null;
-            /** Match State */
-            match_state: string;
-            /** Title */
-            title: string;
-            /** Type */
-            type: string;
-            /** Year */
-            year?: number | null;
         };
         /**
          * UpdateCollectionRequest
@@ -6133,24 +6133,24 @@ export interface components {
          * @description Update runtime general and metadata settings.
          */
         UpdateGeneralSettingsRequest: {
-            /** Listenbrainz Enabled */
-            listenbrainz_enabled?: boolean | null;
-            /** Metadata Match Threshold */
-            metadata_match_threshold?: number | null;
-            /** Music Genre Source */
-            music_genre_source?: ("provider" | "file" | "prefer_file") | null;
             /** Watched Threshold */
             watched_threshold?: number | null;
+            /** Metadata Match Threshold */
+            metadata_match_threshold?: number | null;
+            /** Listenbrainz Enabled */
+            listenbrainz_enabled?: boolean | null;
+            /** Music Genre Source */
+            music_genre_source?: ("provider" | "file" | "prefer_file") | null;
         };
         /**
          * UpdatePlaylistRequest
          * @description Update playlist metadata.
          */
         UpdatePlaylistRequest: {
-            /** Description */
-            description?: string | null;
             /** Name */
             name?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /**
          * UpdatePluginConfigRequest
@@ -6169,48 +6169,72 @@ export interface components {
              * @description Scan interval in hours
              */
             scan_interval_hours?: number | null;
-            /** Scan Mass Delete Threshold */
-            scan_mass_delete_threshold?: number | null;
-            /** Scan Missing Grace Hours */
-            scan_missing_grace_hours?: number | null;
             /** Scan Scheduler Enabled */
             scan_scheduler_enabled?: boolean | null;
             /** Scan Watch Enabled */
             scan_watch_enabled?: boolean | null;
+            /** Scan Missing Grace Hours */
+            scan_missing_grace_hours?: number | null;
+            /** Scan Mass Delete Threshold */
+            scan_mass_delete_threshold?: number | null;
         };
         /**
          * UpdateTranscodeSettingsRequest
          * @description Update runtime transcode and trickplay settings.
          */
         UpdateTranscodeSettingsRequest: {
-            /** Audio Bitrate Kbps */
-            audio_bitrate_kbps?: number | null;
             /** Force Software */
             force_software?: boolean | null;
-            /** Idle Timeout Seconds */
-            idle_timeout_seconds?: number | null;
+            /** Transcode Complex Subtitles */
+            transcode_complex_subtitles?: boolean | null;
             /** Max Hw Sessions */
             max_hw_sessions?: number | null;
             /** Max Sw Sessions */
             max_sw_sessions?: number | null;
-            /** Transcode Complex Subtitles */
-            transcode_complex_subtitles?: boolean | null;
-            /** Trickplay Disk Budget Mb */
-            trickplay_disk_budget_mb?: number | null;
+            /** Idle Timeout Seconds */
+            idle_timeout_seconds?: number | null;
+            /** Audio Bitrate Kbps */
+            audio_bitrate_kbps?: number | null;
             /** Trickplay Enabled */
             trickplay_enabled?: boolean | null;
             /** Trickplay Interval Seconds */
             trickplay_interval_seconds?: number | null;
             /** Trickplay Max Frames */
             trickplay_max_frames?: number | null;
+            /** Trickplay Disk Budget Mb */
+            trickplay_disk_budget_mb?: number | null;
         };
         /** UserCreate */
         UserCreate: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+            /**
+             * Role
+             * @default user
+             * @enum {string}
+             */
+            role: "admin" | "user";
+            /** Max Bitrate */
+            max_bitrate?: number | null;
             /**
              * Allow Transcode
              * @default true
              */
             allow_transcode: boolean;
+            /** Max Rating */
+            max_rating?: string | null;
+            /** Preferred Audio Language */
+            preferred_audio_language?: string | null;
+            /** Preferred Subtitle Language */
+            preferred_subtitle_language?: string | null;
+            /**
+             * Subtitle Mode
+             * @default smart
+             * @enum {string}
+             */
+            subtitle_mode: "always" | "never" | "smart";
             /**
              * Auto Play Next
              * @default prompt
@@ -6219,35 +6243,32 @@ export interface components {
             auto_play_next: "yes" | "no" | "prompt";
             /** Library Ids */
             library_ids?: string[];
+        };
+        /** UserDetail */
+        UserDetail: {
+            /** Id */
+            id: string;
+            /** Username */
+            username: string;
+            /** Role */
+            role: string;
+            /** Disabled */
+            disabled: boolean;
             /** Max Bitrate */
-            max_bitrate?: number | null;
+            max_bitrate: number | null;
+            /** Allow Transcode */
+            allow_transcode: boolean;
             /** Max Rating */
-            max_rating?: string | null;
-            /** Password */
-            password: string;
+            max_rating: string | null;
             /** Preferred Audio Language */
             preferred_audio_language?: string | null;
             /** Preferred Subtitle Language */
             preferred_subtitle_language?: string | null;
             /**
-             * Role
-             * @default user
-             * @enum {string}
-             */
-            role: "admin" | "user";
-            /**
              * Subtitle Mode
              * @default smart
-             * @enum {string}
              */
-            subtitle_mode: "always" | "never" | "smart";
-            /** Username */
-            username: string;
-        };
-        /** UserDetail */
-        UserDetail: {
-            /** Allow Transcode */
-            allow_transcode: boolean;
+            subtitle_mode: string;
             /**
              * Auto Play Next
              * @default prompt
@@ -6258,10 +6279,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Disabled */
-            disabled: boolean;
-            /** Id */
-            id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
             /** Library Ids */
             library_ids: string[];
             /**
@@ -6269,61 +6291,60 @@ export interface components {
              * @default false
              */
             listenbrainz_configured: boolean;
-            /** Max Bitrate */
-            max_bitrate: number | null;
-            /** Max Rating */
-            max_rating: string | null;
+        };
+        /** UserPreferencesResponse */
+        UserPreferencesResponse: {
             /** Preferred Audio Language */
             preferred_audio_language?: string | null;
             /** Preferred Subtitle Language */
             preferred_subtitle_language?: string | null;
-            /** Role */
-            role: string;
             /**
              * Subtitle Mode
              * @default smart
              */
             subtitle_mode: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Username */
-            username: string;
-        };
-        /** UserPreferencesResponse */
-        UserPreferencesResponse: {
             /**
              * Auto Play Next
              * @default prompt
              */
             auto_play_next: string;
-            /** Preferred Audio Language */
-            preferred_audio_language?: string | null;
-            /** Preferred Subtitle Language */
-            preferred_subtitle_language?: string | null;
-            /**
-             * Subtitle Mode
-             * @default smart
-             */
-            subtitle_mode: string;
         };
         /** UserPreferencesUpdate */
         UserPreferencesUpdate: {
-            /** Auto Play Next */
-            auto_play_next?: ("yes" | "no" | "prompt") | null;
             /** Preferred Audio Language */
             preferred_audio_language?: string | null;
             /** Preferred Subtitle Language */
             preferred_subtitle_language?: string | null;
             /** Subtitle Mode */
             subtitle_mode?: ("always" | "never" | "smart") | null;
+            /** Auto Play Next */
+            auto_play_next?: ("yes" | "no" | "prompt") | null;
         };
         /** UserResponse */
         UserResponse: {
+            /** Id */
+            id: string;
+            /** Username */
+            username: string;
+            /** Role */
+            role: string;
+            /** Disabled */
+            disabled: boolean;
+            /** Max Bitrate */
+            max_bitrate: number | null;
             /** Allow Transcode */
             allow_transcode: boolean;
+            /** Max Rating */
+            max_rating: string | null;
+            /** Preferred Audio Language */
+            preferred_audio_language?: string | null;
+            /** Preferred Subtitle Language */
+            preferred_subtitle_language?: string | null;
+            /**
+             * Subtitle Mode
+             * @default smart
+             */
+            subtitle_mode: string;
             /**
              * Auto Play Next
              * @default prompt
@@ -6334,100 +6355,79 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Disabled */
-            disabled: boolean;
-            /** Id */
-            id: string;
-            /** Max Bitrate */
-            max_bitrate: number | null;
-            /** Max Rating */
-            max_rating: string | null;
-            /** Preferred Audio Language */
-            preferred_audio_language?: string | null;
-            /** Preferred Subtitle Language */
-            preferred_subtitle_language?: string | null;
-            /** Role */
-            role: string;
-            /**
-             * Subtitle Mode
-             * @default smart
-             */
-            subtitle_mode: string;
-            /** Username */
-            username: string;
         };
         /** UserUpdate */
         UserUpdate: {
-            /** Allow Transcode */
-            allow_transcode?: boolean | null;
-            /** Auto Play Next */
-            auto_play_next?: ("yes" | "no" | "prompt") | null;
+            /** Username */
+            username?: string | null;
+            /** Role */
+            role?: ("admin" | "user") | null;
             /** Disabled */
             disabled?: boolean | null;
-            /** Library Ids */
-            library_ids?: string[] | null;
             /** Max Bitrate */
             max_bitrate?: number | null;
+            /** Allow Transcode */
+            allow_transcode?: boolean | null;
             /** Max Rating */
             max_rating?: string | null;
             /** Preferred Audio Language */
             preferred_audio_language?: string | null;
             /** Preferred Subtitle Language */
             preferred_subtitle_language?: string | null;
-            /** Role */
-            role?: ("admin" | "user") | null;
             /** Subtitle Mode */
             subtitle_mode?: ("always" | "never" | "smart") | null;
-            /** Username */
-            username?: string | null;
+            /** Auto Play Next */
+            auto_play_next?: ("yes" | "no" | "prompt") | null;
+            /** Library Ids */
+            library_ids?: string[] | null;
         };
         /**
          * VaapiHealth
          * @description Health of the VAAPI render device and driver.
          */
         VaapiHealth: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "not_initialized" | "error";
             /** Detail */
             detail?: string | null;
             /** Device */
             device: string;
             /** Driver */
             driver?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "unavailable" | "not_initialized" | "error";
         };
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /**
          * VersionResponse
          * @description Build and runtime version information.
          */
         VersionResponse: {
-            /** Api Version */
-            api_version: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
             /** Build */
             build?: string | null;
             /** Commit */
             commit?: string | null;
-            /** Name */
-            name: string;
+            /** Api Version */
+            api_version: string;
             /** Python Version */
             python_version: string;
-            /** Version */
-            version: string;
         };
         /**
          * WatchStateResponse
@@ -6435,27 +6435,27 @@ export interface components {
          */
         WatchStateResponse: {
             /**
-             * Favorite
+             * Watched
              * @default false
              */
-            favorite: boolean;
-            /** Last Played At */
-            last_played_at?: string | null;
-            /**
-             * Play Count
-             * @default 0
-             */
-            play_count: number;
+            watched: boolean;
             /**
              * Position Ms
              * @default 0
              */
             position_ms: number;
             /**
-             * Watched
+             * Favorite
              * @default false
              */
-            watched: boolean;
+            favorite: boolean;
+            /**
+             * Play Count
+             * @default 0
+             */
+            play_count: number;
+            /** Last Played At */
+            last_played_at?: string | null;
         };
         /**
          * WatchedRequest
@@ -6477,6 +6477,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    health_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    version_api_v1_version_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionResponse"];
+                };
+            };
+        };
+    };
     about_api_v1_about_get: {
         parameters: {
             query?: never;
@@ -6493,6 +6533,698 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AboutResponse"];
+                };
+            };
+        };
+    };
+    get_setup_status_api_v1_auth_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupStatusResponse"];
+                };
+            };
+        };
+    };
+    setup_api_v1_auth_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Credentials"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Credentials"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_api_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    mint_media_token_api_v1_auth_media_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_libraries_api_v1_libraries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibrarySummary"][];
+                };
+            };
+        };
+    };
+    create_library_api_v1_libraries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_library_api_v1_libraries__library_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibrarySummary"] | components["schemas"]["LibraryDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_library_api_v1_libraries__library_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_library_api_v1_libraries__library_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scan_library_api_v1_libraries__library_id__scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_users_api_v1_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"][];
+                };
+            };
+        };
+    };
+    create_user_api_v1_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_listenbrainz_api_v1_users_me_listenbrainz_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListenBrainzStatus"];
+                };
+            };
+        };
+    };
+    set_my_listenbrainz_api_v1_users_me_listenbrainz_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListenBrainzTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListenBrainzStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_listenbrainz_api_v1_users_me_listenbrainz_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_my_preferences_api_v1_users_me_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPreferencesResponse"];
+                };
+            };
+        };
+    };
+    update_my_preferences_api_v1_users_me_preferences_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserPreferencesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_history_api_v1_users_me_history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_user_api_v1_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_api_v1_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_password_api_v1_users__user_id__password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6529,7 +7261,38 @@ export interface operations {
             };
         };
     };
-    create_database_backup_api_v1_admin_backup_post: {
+    scan_single_library_api_v1_admin_libraries__library_id__scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scan_all_libraries_api_v1_admin_libraries_scan_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -6538,22 +7301,71 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Gzipped tar archive with the database snapshot */
-            200: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/gzip": string;
+                    "application/json": components["schemas"]["JobResponse"][];
                 };
             };
         };
     };
-    browse_filesystem_api_v1_admin_filesystem_get: {
+    refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post: {
         parameters: {
-            query?: {
-                path?: string | null;
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"][];
+                };
+            };
+        };
+    };
+    get_scanner_settings_api_v1_admin_scanner_settings_get: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -6566,96 +7378,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FilesystemBrowseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ScannerSettingsResponse"];
                 };
             };
         };
     };
-    upload_item_image_api_v1_admin_items__item_id__images_post: {
-        parameters: {
-            query?: {
-                kind?: "poster" | "backdrop" | "still" | "thumbnail";
-            };
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditableImage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_editable_metadata_api_v1_admin_items__item_id__metadata_get: {
+    update_scanner_settings_api_v1_admin_scanner_settings_put: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditableMetadataResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_item_metadata_api_v1_admin_items__item_id__metadata_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MetadataUpdateRequest"];
+                "application/json": components["schemas"]["UpdateScannerSettingsRequest"];
             };
         };
         responses: {
@@ -6665,7 +7402,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EditableMetadataResponse"];
+                    "application/json": components["schemas"]["ScannerSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_general_settings_api_v1_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSettingsResponse"];
+                };
+            };
+        };
+    };
+    update_general_settings_api_v1_admin_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGeneralSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_unmatched_items_api_v1_admin_unmatched_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmatchedItemResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_missing_files_api_v1_admin_missing_files_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissingFilePage"];
                 };
             };
             /** @description Validation Error */
@@ -6777,7 +7630,7 @@ export interface operations {
             };
         };
     };
-    refresh_all_libraries_metadata_api_v1_admin_libraries_refresh_metadata_post: {
+    get_admin_system_info_api_v1_admin_system_info_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6787,94 +7640,12 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            202: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobResponse"][];
-                };
-            };
-        };
-    };
-    scan_all_libraries_api_v1_admin_libraries_scan_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"][];
-                };
-            };
-        };
-    };
-    refresh_single_library_metadata_api_v1_admin_libraries__library_id__refresh_metadata_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    scan_single_library_api_v1_admin_libraries__library_id__scan_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["AdminSystemInfoResponse"];
                 };
             };
         };
@@ -6900,391 +7671,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogEntryResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_metadata_editor_items_api_v1_admin_metadata_items_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                parent_id?: string | null;
-                type?: string | null;
-                q?: string | null;
-                match_state?: ("pending" | "matched" | "unmatched") | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MetadataTreeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_missing_files_api_v1_admin_missing_files_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MissingFilePage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    restore_database_backup_api_v1_admin_restore_post: {
-        parameters: {
-            query?: {
-                force?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Gzipped tar archive containing database snapshot and metadata. */
-        requestBody: {
-            content: {
-                "application/gzip": string;
-                "application/octet-stream": string;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminRestoreResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_scanner_settings_api_v1_admin_scanner_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScannerSettingsResponse"];
-                };
-            };
-        };
-    };
-    update_scanner_settings_api_v1_admin_scanner_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateScannerSettingsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScannerSettingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_active_sessions_api_v1_admin_sessions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveSessionResponse"][];
-                };
-            };
-        };
-    };
-    get_general_settings_api_v1_admin_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeneralSettingsResponse"];
-                };
-            };
-        };
-    };
-    update_general_settings_api_v1_admin_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGeneralSettingsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeneralSettingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_admin_system_info_api_v1_admin_system_info_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminSystemInfoResponse"];
-                };
-            };
-        };
-    };
-    get_transcoding_capabilities_api_v1_admin_transcoding_capabilities_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServerTranscodeCapabilities"];
-                };
-            };
-        };
-    };
-    list_transcoding_sessions_api_v1_admin_transcoding_sessions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscodeSessionResponse"][];
-                };
-            };
-        };
-    };
-    stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscodeStopResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_transcoding_session_logs_api_v1_admin_transcoding_sessions__session_id__logs_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscodeLogsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__stop_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscodeStopResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7351,9 +7737,451 @@ export interface operations {
             };
         };
     };
-    list_unmatched_items_api_v1_admin_unmatched_get: {
+    get_transcoding_capabilities_api_v1_admin_transcoding_capabilities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerTranscodeCapabilities"];
+                };
+            };
+        };
+    };
+    list_active_sessions_api_v1_admin_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveSessionResponse"][];
+                };
+            };
+        };
+    };
+    list_transcoding_sessions_api_v1_admin_transcoding_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscodeSessionResponse"][];
+                };
+            };
+        };
+    };
+    stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscodeStopResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_transcoding_session_api_v1_admin_transcoding_sessions__session_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscodeStopResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transcoding_session_logs_api_v1_admin_transcoding_sessions__session_id__logs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscodeLogsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_database_backup_api_v1_admin_backup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gzipped tar archive with the database snapshot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                };
+            };
+        };
+    };
+    restore_database_backup_api_v1_admin_restore_post: {
         parameters: {
             query?: {
+                force?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Gzipped tar archive containing database snapshot and metadata. */
+        requestBody: {
+            content: {
+                "application/gzip": string;
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRestoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    browse_filesystem_api_v1_admin_filesystem_get: {
+        parameters: {
+            query?: {
+                path?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilesystemBrowseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plugins_api_v1_plugins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginSummary"][];
+                };
+            };
+        };
+    };
+    get_plugin_api_v1_plugins__plugin_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plugin_config_api_v1_plugins__plugin_id__config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginConfigResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_plugin_config_api_v1_plugins__plugin_id__config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePluginConfigRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginConfigResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_plugin_api_v1_plugins__plugin_id__enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disable_plugin_api_v1_plugins__plugin_id__disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reload_plugins_api_v1_plugins_reload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginSummary"][];
+                };
+            };
+        };
+    };
+    list_jobs_api_v1_jobs_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "running" | "succeeded" | "failed" | "cancelled") | null;
+                type?: string | null;
                 limit?: number;
             };
             header?: never;
@@ -7368,7 +8196,1484 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnmatchedItemResponse"][];
+                    "application/json": components["schemas"]["JobResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_job_api_v1_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_api_v1_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_job_api_v1_jobs__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    events_api_v1_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+        };
+    };
+    search_metadata_api_v1_metadata_search_get: {
+        parameters: {
+            query: {
+                query: string;
+                year?: number | null;
+                provider?: string | null;
+                item_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResultResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_metadata_url_api_v1_metadata_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveUrlRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResultResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_metadata_providers_api_v1_metadata_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    manual_match_api_v1_items__item_id__match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_metadata_editor_items_api_v1_admin_metadata_items_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                parent_id?: string | null;
+                type?: string | null;
+                q?: string | null;
+                match_state?: ("pending" | "matched" | "unmatched") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataTreeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_editable_metadata_api_v1_admin_items__item_id__metadata_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableMetadataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_metadata_api_v1_admin_items__item_id__metadata_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetadataUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableMetadataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_item_image_api_v1_admin_items__item_id__images_post: {
+        parameters: {
+            query?: {
+                kind?: "poster" | "backdrop" | "still" | "thumbnail";
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableImage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_items_api_v1_libraries__library_id__items_get: {
+        parameters: {
+            query?: {
+                sort?: "title" | "added" | "year" | "rating";
+                order?: ("asc" | "desc") | null;
+                limit?: number;
+                cursor?: string | null;
+                /** @description Numbered pagination: skip this many items (used when no cursor is given) */
+                offset?: number | null;
+                genre?: string | null;
+                year?: number | null;
+                watched?: boolean | null;
+                /** @description Book libraries only: a folder path from /folders. When omitted, all books in the library are returned. */
+                folder?: string | null;
+            };
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_folders_api_v1_libraries__library_id__folders_get: {
+        parameters: {
+            query?: {
+                path?: string | null;
+            };
+            header?: never;
+            path: {
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryFolderPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_api_v1_items__item_id__get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated list of field names to include */
+                fields?: string | null;
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Item detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+            /** @description Item unchanged (ETag matched) */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_external_urls_api_v1_items__item_id__external_urls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalUrlsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_collections_api_v1_collections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionSummary"][];
+                };
+            };
+        };
+    };
+    create_collection_api_v1_collections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_collection_api_v1_collections__collection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_collection_api_v1_collections__collection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_collection_api_v1_collections__collection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_collection_items_api_v1_collections__collection_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCollectionItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_collection_item_api_v1_collections__collection_id__items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_collection_items_api_v1_collections__collection_id__items_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderCollectionItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_playlists_api_v1_playlists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"][];
+                };
+            };
+        };
+    };
+    create_playlist_api_v1_playlists_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlaylistRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_playlist_api_v1_playlists__playlist_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_playlist_api_v1_playlists__playlist_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_playlist_api_v1_playlists__playlist_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlaylistRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_playlist_items_api_v1_playlists__playlist_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPlaylistItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_playlist_item_api_v1_playlists__playlist_id__items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_playlist_items_api_v1_playlists__playlist_id__items_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderPlaylistItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_playlist_items_api_v1_playlists__playlist_id__items_reorder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderPlaylistItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query: {
+                /** @description Search query string */
+                q: string;
+                /** @description Filter by media type */
+                type?: "all" | "movie" | "series" | "episode" | "album" | "track" | "book" | "person";
+                /** @description Maximum results per media category */
+                limit_per_type?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_series_detail_api_v1_series__series_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesDetail"] | components["schemas"]["BookSeriesDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_series_seasons_api_v1_series__series_id__seasons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_season_detail_api_v1_seasons__season_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                season_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_season_episodes_api_v1_seasons__season_id__episodes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                season_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_episode_detail_api_v1_episodes__episode_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                episode_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_series_next_up_api_v1_series__series_id__next_up_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextUpEpisode"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_next_up_api_v1_shows_next_up_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextUpShelf"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_season_watched_api_v1_seasons__season_id__watched_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                season_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchStateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_series_watched_api_v1_series__series_id__watched_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchStateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_artists_api_v1_artists_get: {
+        parameters: {
+            query?: {
+                query?: string | null;
+                sort?: "name" | "added";
+                order?: "asc" | "desc";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtistListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_artist_detail_api_v1_artists__artist_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                artist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtistDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_genres_api_v1_genres_get: {
+        parameters: {
+            query?: {
+                query?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenreListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7450,14 +9755,204 @@ export interface operations {
             };
         };
     };
-    list_artists_api_v1_artists_get: {
+    list_tracks_api_v1_tracks_get: {
+        parameters: {
+            query?: {
+                album_id?: string | null;
+                artist_id?: string | null;
+                genre?: string | null;
+                query?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_track_detail_api_v1_tracks__track_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_track_lyrics_api_v1_tracks__track_id__lyrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackLyricsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    random_music_api_v1_music_random_get: {
+        parameters: {
+            query?: {
+                albums_limit?: number;
+                tracks_limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicRandomResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recently_added_albums_api_v1_music_recently_added_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlbumSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    most_played_music_api_v1_music_most_played_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicMostPlayedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_music_api_v1_music_search_get: {
         parameters: {
             query?: {
                 query?: string | null;
-                sort?: "name" | "added";
-                order?: "asc" | "desc";
+                q?: string | null;
                 limit?: number;
-                offset?: number;
             };
             header?: never;
             path?: never;
@@ -7471,373 +9966,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ArtistListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_artist_detail_api_v1_artists__artist_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                artist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArtistDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_api_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Credentials"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenPair"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    me_api_v1_auth_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-        };
-    };
-    mint_media_token_api_v1_auth_media_tokens_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MediaTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTokenResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    refresh_api_v1_auth_refresh_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenPair"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_setup_status_api_v1_auth_setup_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetupStatusResponse"];
-                };
-            };
-        };
-    };
-    setup_api_v1_auth_setup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Credentials"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenPair"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_authors_api_v1_authors_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                /** @description name, -name, count, -count */
-                sort?: string;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_detail_api_v1_authors__author_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_series_api_v1_book_series_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                /** @description name, -name, count, -count */
-                sort?: string;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookSeriesListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_series_detail_api_v1_book_series__series_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                series_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookSeriesDetail"];
+                    "application/json": components["schemas"]["MusicSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -8100,311 +10229,12 @@ export interface operations {
             };
         };
     };
-    list_collections_api_v1_collections_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionSummary"][];
-                };
-            };
-        };
-    };
-    create_collection_api_v1_collections_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCollectionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_collection_api_v1_collections__collection_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_collection_api_v1_collections__collection_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_collection_api_v1_collections__collection_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCollectionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_collection_items_api_v1_collections__collection_id__items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddCollectionItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reorder_collection_items_api_v1_collections__collection_id__items_order_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderCollectionItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_collection_item_api_v1_collections__collection_id__items__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                collection_id: string;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollectionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_episode_detail_api_v1_episodes__episode_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EpisodeDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    events_api_v1_events_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Server-sent events stream */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-        };
-    };
-    list_genres_api_v1_genres_get: {
+    list_authors_api_v1_authors_get: {
         parameters: {
             query?: {
-                query?: string | null;
+                library_id?: string | null;
+                /** @description name, -name, count, -count */
+                sort?: string;
                 limit?: number;
                 offset?: number;
             };
@@ -8420,7 +10250,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenreListResponse"];
+                    "application/json": components["schemas"]["AuthorListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -8434,9 +10264,46 @@ export interface operations {
             };
         };
     };
-    health_api_v1_health_get: {
+    get_author_detail_api_v1_authors__author_id__get: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                author_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_series_api_v1_series_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                /** @description name, -name, count, -count */
+                sort?: string;
+                limit?: number;
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8449,12 +10316,424 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["BookSeriesListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_init_segment_api_v1_hls__session_id__init_mp4_get: {
+    list_series_api_v1_book_series_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                /** @description name, -name, count, -count */
+                sort?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookSeriesListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_series_detail_api_v1_book_series__series_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookSeriesDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    home_overview_api_v1_home_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    continue_watching_api_v1_home_continue_watching_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeShelf"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    continue_reading_api_v1_home_continue_reading_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookShelf"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recently_added_api_v1_home_recently_added_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeShelf"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    favorites_api_v1_home_favorites_get: {
+        parameters: {
+            query?: {
+                library_id?: string | null;
+                limit?: number;
+                offset?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoritesShelf"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_progress_api_v1_items__item_id__progress_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    playback_info_api_v1_items__item_id__playback_info_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PlaybackInfoRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackInfoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_watched_api_v1_items__item_id__watched_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchStateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_favorite_api_v1_items__item_id__favorite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FavoriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchStateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_image_api_v1_images__image_id__get: {
+        parameters: {
+            query?: {
+                width?: number;
+                format?: "webp" | "jpeg" | "png";
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Artwork image variant */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_file_api_v1_stream__file_id__get: {
         parameters: {
             query?: {
                 /** @description Media access token */
@@ -8462,19 +10741,149 @@ export interface operations {
             };
             header?: never;
             path: {
-                session_id: string;
+                file_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Initialization fMP4 segment */
+            /** @description Full media stream */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "video/mp4": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Partial media stream */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/*": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_audio_track_api_v1_stream_audio__track_id__get: {
+        parameters: {
+            query?: {
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full audio stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/*": string;
+                };
+            };
+            /** @description Partial audio stream */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/*": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_audio_track_transcode_api_v1_stream_audio__track_id__transcode_get: {
+        parameters: {
+            query?: {
+                format?: "opus" | "mp3" | "aac";
+                bitrate?: number;
+                start?: number;
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Transcoded audio stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/ogg": string;
+                    "audio/mpeg": string;
+                    "audio/mp4": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_file_transcode_api_v1_stream__file_id__transcode_get: {
+        parameters: {
+            query?: {
+                format?: "opus" | "mp3" | "aac";
+                bitrate?: number;
+                start?: number;
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Transcoded audio stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/ogg": string;
+                    "audio/mpeg": string;
+                    "audio/mp4": string;
                 };
             };
             /** @description Validation Error */
@@ -8556,116 +10965,6 @@ export interface operations {
             };
         };
     };
-    seek_hls_session_api_v1_hls__session_id__seek_post: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SessionSeekRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionSeekResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_hls_session_stats_api_v1_hls__session_id__stats_get: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionStatsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stop_hls_session_api_v1_hls__session_id__stop_post: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["SessionStopRequest"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionStopResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_subtitle_playlist_api_v1_hls__session_id__subtitles_m3u8_get: {
         parameters: {
             query?: {
@@ -8734,6 +11033,74 @@ export interface operations {
             };
         };
     };
+    get_init_segment_api_v1_hls__session_id__init_mp4_get: {
+        parameters: {
+            query?: {
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Initialization fMP4 segment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_hls_session_stats_api_v1_hls__session_id__stats_get: {
+        parameters: {
+            query?: {
+                /** @description Media access token */
+                token?: string | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionStatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_media_segment_api_v1_hls__session_id___segment_file__get: {
         parameters: {
             query?: {
@@ -8769,190 +11136,31 @@ export interface operations {
             };
         };
     };
-    home_overview_api_v1_home_get: {
+    seek_hls_session_api_v1_hls__session_id__seek_post: {
         parameters: {
             query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeOverview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    continue_reading_api_v1_home_continue_reading_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookShelf"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    continue_watching_api_v1_home_continue_watching_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeShelf"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    favorites_api_v1_home_favorites_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                limit?: number;
-                offset?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FavoritesShelf"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    recently_added_api_v1_home_recently_added_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeShelf"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_image_api_v1_images__image_id__get: {
-        parameters: {
-            query?: {
-                width?: number;
-                format?: "webp" | "jpeg" | "png";
                 /** @description Media access token */
                 token?: string | null;
             };
             header?: never;
             path: {
-                image_id: string;
+                session_id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionSeekRequest"];
+            };
+        };
         responses: {
-            /** @description Artwork image variant */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
+                    "application/json": components["schemas"]["SessionSeekResponse"];
                 };
             };
             /** @description Validation Error */
@@ -8966,160 +11174,21 @@ export interface operations {
             };
         };
     };
-    get_item_api_v1_items__item_id__get: {
+    stop_hls_session_api_v1_hls__session_id__stop_post: {
         parameters: {
             query?: {
-                /** @description Comma-separated list of field names to include */
-                fields?: string | null;
+                /** @description Media access token */
+                token?: string | null;
             };
             header?: never;
             path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Item detail */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemDetail"];
-                };
-            };
-            /** @description Item unchanged (ETag matched) */
-            304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_external_urls_api_v1_items__item_id__external_urls_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExternalUrlsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_favorite_api_v1_items__item_id__favorite_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FavoriteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatchStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    manual_match_api_v1_items__item_id__match_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MatchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    playback_info_api_v1_items__item_id__playback_info_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
+                session_id: string;
             };
             cookie?: never;
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PlaybackInfoRequest"] | null;
+                "application/json": components["schemas"]["SessionStopRequest"] | null;
             };
         };
         responses: {
@@ -9129,534 +11198,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlaybackInfoResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    report_progress_api_v1_items__item_id__progress_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProgressRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProgressResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_watched_api_v1_items__item_id__watched_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WatchedRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatchStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_jobs_api_v1_jobs_get: {
-        parameters: {
-            query?: {
-                status?: ("pending" | "running" | "succeeded" | "failed" | "cancelled") | null;
-                type?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_job_api_v1_jobs_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JobCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_job_api_v1_jobs__job_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_job_api_v1_jobs__job_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_libraries_api_v1_libraries_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibrarySummary"][];
-                };
-            };
-        };
-    };
-    create_library_api_v1_libraries_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LibraryCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_library_api_v1_libraries__library_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibrarySummary"] | components["schemas"]["LibraryDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_library_api_v1_libraries__library_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_library_api_v1_libraries__library_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LibraryUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_library_folders_api_v1_libraries__library_id__folders_get: {
-        parameters: {
-            query?: {
-                path?: string | null;
-            };
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryFolderPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_library_items_api_v1_libraries__library_id__items_get: {
-        parameters: {
-            query?: {
-                sort?: "title" | "added" | "year" | "rating";
-                order?: ("asc" | "desc") | null;
-                limit?: number;
-                cursor?: string | null;
-                /** @description Numbered pagination: skip this many items (used when no cursor is given) */
-                offset?: number | null;
-                genre?: string | null;
-                year?: number | null;
-                watched?: boolean | null;
-                /** @description Book libraries only: a folder path from /folders. When omitted, all books in the library are returned. */
-                folder?: string | null;
-            };
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    scan_library_api_v1_libraries__library_id__scan_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                library_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScanJobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_attachment_api_v1_media__file_id__attachments__attachment_index__get: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                file_id: string;
-                attachment_index: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Extracted media attachment file (font, image, etc.) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": string;
-                    "font/otf": string;
-                    "font/ttf": string;
-                    "font/woff": string;
-                    "font/woff2": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_embedded_subtitle_ass_api_v1_media__file_id__subtitles__stream_index__ass_get: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                file_id: string;
-                stream_index: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Embedded subtitle extracted as ASS/SSA */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/x-ssa": string;
+                    "application/json": components["schemas"]["SessionStopResponse"];
                 };
             };
             /** @description Validation Error */
@@ -9707,1113 +11249,7 @@ export interface operations {
             };
         };
     };
-    list_metadata_providers_api_v1_metadata_providers_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string[];
-                };
-            };
-        };
-    };
-    resolve_metadata_url_api_v1_metadata_resolve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveUrlRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResultResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_metadata_api_v1_metadata_search_get: {
-        parameters: {
-            query: {
-                query: string;
-                year?: number | null;
-                provider?: string | null;
-                item_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResultResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    most_played_music_api_v1_music_most_played_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MusicMostPlayedResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    random_music_api_v1_music_random_get: {
-        parameters: {
-            query?: {
-                albums_limit?: number;
-                tracks_limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MusicRandomResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    recently_added_albums_api_v1_music_recently_added_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AlbumSummary"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_music_api_v1_music_search_get: {
-        parameters: {
-            query?: {
-                query?: string | null;
-                q?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MusicSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_playlists_api_v1_playlists_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistSummary"][];
-                };
-            };
-        };
-    };
-    create_playlist_api_v1_playlists_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePlaylistRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_playlist_api_v1_playlists__playlist_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_playlist_api_v1_playlists__playlist_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_playlist_api_v1_playlists__playlist_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePlaylistRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_playlist_items_api_v1_playlists__playlist_id__items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddPlaylistItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reorder_playlist_items_api_v1_playlists__playlist_id__items_order_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderPlaylistItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reorder_playlist_items_api_v1_playlists__playlist_id__items_reorder_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderPlaylistItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaylistDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_playlist_item_api_v1_playlists__playlist_id__items__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                playlist_id: string;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_plugins_api_v1_plugins_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginSummary"][];
-                };
-            };
-        };
-    };
-    reload_plugins_api_v1_plugins_reload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginSummary"][];
-                };
-            };
-        };
-    };
-    get_plugin_api_v1_plugins__plugin_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plugin_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_plugin_config_api_v1_plugins__plugin_id__config_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plugin_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginConfigResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_plugin_config_api_v1_plugins__plugin_id__config_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plugin_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePluginConfigRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginConfigResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    disable_plugin_api_v1_plugins__plugin_id__disable_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plugin_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    enable_plugin_api_v1_plugins__plugin_id__enable_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plugin_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_api_v1_search_get: {
-        parameters: {
-            query: {
-                /** @description Search query string */
-                q: string;
-                /** @description Filter by media type */
-                type?: "all" | "movie" | "series" | "episode" | "album" | "track" | "book" | "person";
-                /** @description Maximum results per media category */
-                limit_per_type?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_season_detail_api_v1_seasons__season_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                season_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeasonDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_season_episodes_api_v1_seasons__season_id__episodes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                season_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EpisodeSummary"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_season_watched_api_v1_seasons__season_id__watched_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                season_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WatchedRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatchStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_series_api_v1_series_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                /** @description name, -name, count, -count */
-                sort?: string;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookSeriesListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_series_detail_api_v1_series__series_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                series_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeriesDetail"] | components["schemas"]["BookSeriesDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_series_next_up_api_v1_series__series_id__next_up_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                series_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NextUpEpisode"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_series_seasons_api_v1_series__series_id__seasons_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                series_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeasonSummary"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_series_watched_api_v1_series__series_id__watched_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                series_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WatchedRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatchStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_next_up_api_v1_shows_next_up_get: {
-        parameters: {
-            query?: {
-                library_id?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NextUpShelf"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_audio_track_api_v1_stream_audio__track_id__get: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                track_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Full audio stream */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "audio/*": string;
-                };
-            };
-            /** @description Partial audio stream */
-            206: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "audio/*": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_audio_track_transcode_api_v1_stream_audio__track_id__transcode_get: {
-        parameters: {
-            query?: {
-                format?: "opus" | "mp3" | "aac";
-                bitrate?: number;
-                start?: number;
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                track_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Transcoded audio stream */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "audio/mp4": string;
-                    "audio/mpeg": string;
-                    "audio/ogg": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_file_api_v1_stream__file_id__get: {
+    get_embedded_subtitle_ass_api_v1_media__file_id__subtitles__stream_index__ass_get: {
         parameters: {
             query?: {
                 /** @description Media access token */
@@ -10822,94 +11258,13 @@ export interface operations {
             header?: never;
             path: {
                 file_id: string;
+                stream_index: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Full media stream */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "video/*": string;
-                };
-            };
-            /** @description Partial media stream */
-            206: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "video/*": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_file_transcode_api_v1_stream__file_id__transcode_get: {
-        parameters: {
-            query?: {
-                format?: "opus" | "mp3" | "aac";
-                bitrate?: number;
-                start?: number;
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Transcoded audio stream */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "audio/mp4": string;
-                    "audio/mpeg": string;
-                    "audio/ogg": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_subtitle_ass_api_v1_subtitles__subtitle_id__ass_get: {
-        parameters: {
-            query?: {
-                /** @description Media access token */
-                token?: string | null;
-            };
-            header?: never;
-            path: {
-                subtitle_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Raw ASS/SSA subtitle file */
+            /** @description Embedded subtitle extracted as ASS/SSA */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10966,29 +11321,27 @@ export interface operations {
             };
         };
     };
-    list_tracks_api_v1_tracks_get: {
+    get_subtitle_ass_api_v1_subtitles__subtitle_id__ass_get: {
         parameters: {
             query?: {
-                album_id?: string | null;
-                artist_id?: string | null;
-                genre?: string | null;
-                query?: string | null;
-                limit?: number;
-                offset?: number;
+                /** @description Media access token */
+                token?: string | null;
             };
             header?: never;
-            path?: never;
+            path: {
+                subtitle_id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Raw ASS/SSA subtitle file */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TrackListResponse"];
+                    "text/x-ssa": string;
                 };
             };
             /** @description Validation Error */
@@ -11002,55 +11355,32 @@ export interface operations {
             };
         };
     };
-    get_track_detail_api_v1_tracks__track_id__get: {
+    get_attachment_api_v1_media__file_id__attachments__attachment_index__get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Media access token */
+                token?: string | null;
+            };
             header?: never;
             path: {
-                track_id: string;
+                file_id: string;
+                attachment_index: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Extracted media attachment file (font, image, etc.) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TrackDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_track_lyrics_api_v1_tracks__track_id__lyrics_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                track_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TrackLyricsResponse"];
+                    "font/ttf": string;
+                    "font/otf": string;
+                    "font/woff": string;
+                    "font/woff2": string;
+                    "application/octet-stream": string;
                 };
             };
             /** @description Validation Error */
@@ -11095,336 +11425,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_users_api_v1_users_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"][];
-                };
-            };
-        };
-    };
-    create_user_api_v1_users_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_history_api_v1_users_me_history_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_listenbrainz_api_v1_users_me_listenbrainz_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListenBrainzStatus"];
-                };
-            };
-        };
-    };
-    set_my_listenbrainz_api_v1_users_me_listenbrainz_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ListenBrainzTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListenBrainzStatus"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_my_listenbrainz_api_v1_users_me_listenbrainz_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    get_my_preferences_api_v1_users_me_preferences_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPreferencesResponse"];
-                };
-            };
-        };
-    };
-    update_my_preferences_api_v1_users_me_preferences_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserPreferencesUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_user_api_v1_users__user_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_user_api_v1_users__user_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reset_password_api_v1_users__user_id__password_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordReset"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    version_api_v1_version_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VersionResponse"];
                 };
             };
         };

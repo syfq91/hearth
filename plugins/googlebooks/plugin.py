@@ -24,7 +24,7 @@ from app.services.metadata.base import (
 )
 from app.services.metadata.provider_cache import RateLimiter, cache_get, cache_set
 
-logger = logging.getLogger("hearth.plugins.googlebooks")
+logger = logging.getLogger("senjya.plugins.googlebooks")
 
 
 def _retry_after_seconds(response: httpx.Response) -> float | None:

@@ -1,11 +1,11 @@
 {
-  "id": "org.hearth.plugins.googlebooks",
+  "id": "org.senjya.plugins.googlebooks",
   "name": "Google Books",
   "version": "1.0.0",
   "description": "Fetches book metadata, covers, and author details from Google Books.",
-  "author": "Hearth Team",
+  "author": "Senjya Team",
   "category": "Metadata",
-  "min_hearth_version": "1.0.0",
+  "min_senjya_version": "1.0.0",
   "entrypoint": "plugin:GoogleBooksPlugin",
   "capabilities": [
     "metadata.book"

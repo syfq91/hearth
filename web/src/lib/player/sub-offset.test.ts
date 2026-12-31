@@ -20,18 +20,18 @@ function fakeStorage(initial: Record<string, string> = {}) {
 }
 
 test('subtitle offsets use a per-item storage key', () => {
-	assert.strictEqual(subOffsetStorageKey('abc'), 'hearth_sub_offset_abc');
+	assert.strictEqual(subOffsetStorageKey('abc'), 'senjya_sub_offset_abc');
 });
 
 test('stored subtitle offsets are read per item', () => {
-	const storage = fakeStorage({ 'hearth_sub_offset_abc': '1.25' });
+	const storage = fakeStorage({ 'senjya_sub_offset_abc': '1.25' });
 	assert.strictEqual(readStoredSubOffset('abc', storage), 1.25);
 	assert.strictEqual(readStoredSubOffset('other', storage), 0);
 });
 
 test('missing, corrupt, and blocked storage read as zero', () => {
 	assert.strictEqual(readStoredSubOffset('abc', null), 0);
-	assert.strictEqual(readStoredSubOffset('abc', fakeStorage({ 'hearth_sub_offset_abc': 'x' })), 0);
+	assert.strictEqual(readStoredSubOffset('abc', fakeStorage({ 'senjya_sub_offset_abc': 'x' })), 0);
 	const blocked = {
 		getItem: () => {
 			throw new Error('blocked');
@@ -44,13 +44,13 @@ test('subtitle offsets clamp to the sync control range', () => {
 	assert.strictEqual(clampSubOffset(9), 5);
 	assert.strictEqual(clampSubOffset(-9), -5);
 	assert.strictEqual(clampSubOffset(0.12345), 0.123);
-	assert.strictEqual(readStoredSubOffset('abc', fakeStorage({ 'hearth_sub_offset_abc': '99' })), 5);
+	assert.strictEqual(readStoredSubOffset('abc', fakeStorage({ 'senjya_sub_offset_abc': '99' })), 5);
 });
 
 test('writing a subtitle offset persists the clamped value', () => {
 	const storage = fakeStorage();
 	writeStoredSubOffset('abc', 2.5, storage);
-	assert.strictEqual(storage.values.get('hearth_sub_offset_abc'), '2.5');
+	assert.strictEqual(storage.values.get('senjya_sub_offset_abc'), '2.5');
 	writeStoredSubOffset('abc', -7, storage);
-	assert.strictEqual(storage.values.get('hearth_sub_offset_abc'), '-5');
+	assert.strictEqual(storage.values.get('senjya_sub_offset_abc'), '-5');
 });

@@ -10,7 +10,7 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN_PASSWORD, ADMIN_USERNAME, LIBRARIES, MOVIE_TITLE } from './helpers';
 
-test('first-time user sets up Hearth and watches a video', async ({ page, request }) => {
+test('first-time user sets up Senjya and watches a video', async ({ page, request }) => {
 	// A pristine server has no account at all, so a login attempt is a
 	// non-destructive probe (the setup POST would consume the one-shot setup).
 	const probe = await request.post('/api/v1/auth/login', {

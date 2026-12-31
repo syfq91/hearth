@@ -40,7 +40,7 @@ from app.services.scanner.settings import apply_scanner_settings
 from app.services.transcode.capabilities import probe_transcode_capabilities
 from app.services.transcode.session import get_session_manager
 
-logger = logging.getLogger("hearth.main")
+logger = logging.getLogger("senjya.main")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -128,11 +128,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
 
         logger.info(
-            "hearth starting",
+            "senjya starting",
             extra={"env": resolved.env, "version": __version__},
         )
         yield
-        logger.info("hearth stopping")
+        logger.info("senjya stopping")
         if worker_stop is not None:
             worker_stop.set()
             for task in worker_tasks:
@@ -151,7 +151,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await engine.dispose()
 
     application = FastAPI(
-        title="Hearth",
+        title="Senjya",
         description="Self-hosted personal media server",
         version=__version__,
         lifespan=lifespan,

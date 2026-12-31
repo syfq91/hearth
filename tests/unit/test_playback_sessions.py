@@ -21,7 +21,7 @@ def test_parse_user_agent_common_clients() -> None:
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "Chrome/125.0.0.0 Safari/537.36"
     ) == ("Chrome", "Windows")
-    assert parse_user_agent("Hearth-Android/1.0 (Android 14)") == ("Hearth Android", "Android")
+    assert parse_user_agent("Senjya-Android/1.0 (Android 14)") == ("Senjya Android", "Android")
     assert parse_user_agent(None) == ("Web Client", "Unknown Device")
 
 
@@ -60,7 +60,7 @@ def test_registry_upsert_update_remove_and_multi_device() -> None:
         state="paused",
         device_id="dev-b",
         device_name="Android",
-        client_name="Hearth Android",
+        client_name="Senjya Android",
         now=t0 + timedelta(seconds=5),
     )
 

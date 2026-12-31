@@ -27,7 +27,7 @@ from app.services.jobs.handlers import (
 )
 from app.services.notifications.dispatch import enqueue_notification_events_with_sessionmaker
 
-logger = logging.getLogger("hearth.jobs.worker")
+logger = logging.getLogger("senjya.jobs.worker")
 
 
 class JobWorker:

@@ -5,7 +5,7 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"paths": {
-			"@hearth/client": ["../packages/client/src/index.ts"]
+			"@senjya/client": ["../packages/client/src/index.ts"]
 		}
 	},
 	"include": [

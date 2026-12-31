@@ -18,7 +18,7 @@ def settings(tmp_path: Path) -> Settings:
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         transcode_dir=tmp_path / "transcode",
         media_dir=tmp_path / "media",
         render_device=tmp_path / "renderD128",

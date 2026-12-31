@@ -1384,7 +1384,7 @@ def test_unproducible_target_is_reported_without_changing_mode() -> None:
 
 
 def test_default_transcode_targets_remain_h264_aac() -> None:
-    """Clients that send no target list keep Hearth's existing output codecs."""
+    """Clients that send no target list keep Senjya's existing output codecs."""
     probe = _make_probe("mkv", "hevc", "Main", 3840, 2160, 20_000_000, False, "truehd", 8)
     caps = ClientCapabilities(
         containers=["mp4"],

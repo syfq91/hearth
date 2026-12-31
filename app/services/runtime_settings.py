@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.db.models import Setting
 
-logger = logging.getLogger("hearth.runtime_settings")
+logger = logging.getLogger("senjya.runtime_settings")
 
 
 @dataclass(frozen=True)

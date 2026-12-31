@@ -107,10 +107,10 @@ test('a remembered login persists tokens in localStorage', (t) => {
 
 	applyTokenPair(pair('access', 'refresh'));
 
-	assert.equal(local.getItem('hearth.access'), 'access');
-	assert.equal(local.getItem('hearth.refresh'), 'refresh');
-	assert.equal(session.getItem('hearth.access'), null);
-	assert.equal(session.getItem('hearth.refresh'), null);
+	assert.equal(local.getItem('senjya.access'), 'access');
+	assert.equal(local.getItem('senjya.refresh'), 'refresh');
+	assert.equal(session.getItem('senjya.access'), null);
+	assert.equal(session.getItem('senjya.refresh'), null);
 });
 
 test('an unremembered login keeps tokens in sessionStorage only', (t) => {
@@ -121,16 +121,16 @@ test('an unremembered login keeps tokens in sessionStorage only', (t) => {
 	setTokenPersistence(false);
 	applyTokenPair(pair('access', 'refresh'));
 
-	assert.equal(local.getItem('hearth.access'), null);
-	assert.equal(local.getItem('hearth.refresh'), null);
-	assert.equal(session.getItem('hearth.access'), 'access');
-	assert.equal(session.getItem('hearth.refresh'), 'refresh');
+	assert.equal(local.getItem('senjya.access'), null);
+	assert.equal(local.getItem('senjya.refresh'), null);
+	assert.equal(session.getItem('senjya.access'), 'access');
+	assert.equal(session.getItem('senjya.refresh'), 'refresh');
 });
 
 test('hydrateTokens restores session-only storage', (t) => {
 	const { local, session } = setupStorage(t);
-	session.setItem('hearth.access', 'session-access');
-	session.setItem('hearth.refresh', 'session-refresh');
+	session.setItem('senjya.access', 'session-access');
+	session.setItem('senjya.refresh', 'session-refresh');
 
 	hydrateTokens();
 	assert.equal(getAccessToken(), 'session-access');
@@ -138,9 +138,9 @@ test('hydrateTokens restores session-only storage', (t) => {
 
 	applyTokenPair(pair('rotated-access', 'rotated-refresh'));
 
-	assert.equal(session.getItem('hearth.access'), 'rotated-access');
-	assert.equal(session.getItem('hearth.refresh'), 'rotated-refresh');
-	assert.equal(local.getItem('hearth.refresh'), null);
+	assert.equal(session.getItem('senjya.access'), 'rotated-access');
+	assert.equal(session.getItem('senjya.refresh'), 'rotated-refresh');
+	assert.equal(local.getItem('senjya.refresh'), null);
 });
 
 test('sequential GETs reuse the cached response', async (t) => {

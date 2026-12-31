@@ -63,7 +63,7 @@
 </script>
 
 <svelte:head>
-	<title>Genres · Hearth</title>
+	<title>Genres · Senjya</title>
 </svelte:head>
 
 <h1>Genres</h1>

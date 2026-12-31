@@ -1,4 +1,4 @@
-"""Unit tests for Hearth core plugin subsystem."""
+"""Unit tests for Senjya core plugin subsystem."""
 
 from __future__ import annotations
 
@@ -31,15 +31,15 @@ from app.core.plugins import (
 
 def test_manifest_validation_success() -> None:
     data = {
-        "id": "org.hearth.plugins.test",
+        "id": "org.senjya.plugins.test",
         "name": "Test Plugin",
         "version": "1.2.3",
         "entrypoint": "test_mod:TestClass",
         "capabilities": ["metadata.movie", "notification"],
-        "min_hearth_version": "1.0.0",
+        "min_senjya_version": "1.0.0",
     }
     manifest = parse_manifest_data(data)
-    assert manifest.id == "org.hearth.plugins.test"
+    assert manifest.id == "org.senjya.plugins.test"
     assert manifest.name == "Test Plugin"
     assert manifest.version == "1.2.3"
     assert manifest.entrypoint == "test_mod:TestClass"
@@ -112,7 +112,7 @@ async def test_plugin_manager_rejects_symlink_escape(
     (p_dir / "plugin.json").write_text(
         json.dumps(
             {
-                "id": "org.hearth.escape",
+                "id": "org.senjya.escape",
                 "name": "Escape",
                 "version": "1.0.0",
                 "entrypoint": "sample:EscapePlugin",
@@ -126,7 +126,7 @@ async def test_plugin_manager_rejects_symlink_escape(
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
 
-    plugin = manager.get_plugin("org.hearth.escape")
+    plugin = manager.get_plugin("org.senjya.escape")
     assert plugin is not None
     assert plugin.status == PluginStatus.FAILED
     assert "escapes plugin directory" in (plugin.error_message or "")
@@ -232,7 +232,7 @@ def _create_sample_plugin(
     entrypoint: str = "sample:SamplePlugin",
     capabilities: list[str] | None = None,
     config_schema: dict[str, Any] | None = None,
-    min_hearth_version: str = "1.0.0",
+    min_senjya_version: str = "1.0.0",
 ) -> Path:
     p_dir = root / plugin_id.replace(".", "_")
     p_dir.mkdir(parents=True, exist_ok=True)
@@ -242,7 +242,7 @@ def _create_sample_plugin(
         "version": "1.0.0",
         "entrypoint": entrypoint,
         "capabilities": capabilities or ["notification"],
-        "min_hearth_version": min_hearth_version,
+        "min_senjya_version": min_senjya_version,
     }
     if config_schema:
         manifest["config_schema"] = config_schema
@@ -283,8 +283,8 @@ async def test_plugin_manager_lifecycle(
     builtin_dir.mkdir()
     user_dir.mkdir()
 
-    _create_sample_plugin(builtin_dir, "org.hearth.builtin_test", capabilities=["metadata.movie"])
-    _create_sample_plugin(user_dir, "org.hearth.user_test", capabilities=["notification"])
+    _create_sample_plugin(builtin_dir, "org.senjya.builtin_test", capabilities=["metadata.movie"])
+    _create_sample_plugin(user_dir, "org.senjya.user_test", capabilities=["notification"])
 
     settings = Settings(
         plugins_dir=user_dir,
@@ -296,7 +296,7 @@ async def test_plugin_manager_lifecycle(
     plugins = await manager.discover_and_load()
     assert len(plugins) == 2
 
-    builtin_plugin = manager.get_plugin("org.hearth.builtin_test")
+    builtin_plugin = manager.get_plugin("org.senjya.builtin_test")
     assert builtin_plugin is not None
     assert builtin_plugin.status == PluginStatus.ACTIVE
     assert getattr(builtin_plugin, "initialized", False) is True
@@ -304,16 +304,16 @@ async def test_plugin_manager_lifecycle(
     # Check capabilities filter
     movie_plugins = manager.get_plugins_with_capability("metadata.movie")
     assert len(movie_plugins) == 1
-    assert movie_plugins[0].manifest.id == "org.hearth.builtin_test"
+    assert movie_plugins[0].manifest.id == "org.senjya.builtin_test"
 
     # Disable plugin
-    await manager.disable_plugin("org.hearth.builtin_test")
+    await manager.disable_plugin("org.senjya.builtin_test")
     assert builtin_plugin.status == PluginStatus.DISABLED
     assert getattr(builtin_plugin, "disposed", False) is True
     assert len(manager.get_plugins_with_capability("metadata.movie")) == 0
 
     # Re-enable plugin
-    await manager.enable_plugin("org.hearth.builtin_test")
+    await manager.enable_plugin("org.senjya.builtin_test")
     assert builtin_plugin.status == PluginStatus.ACTIVE
 
     # Dispose all
@@ -329,7 +329,7 @@ async def test_plugin_manager_vendoring_support(
 
     p_dir = _create_sample_plugin(
         builtin_dir,
-        "org.hearth.vendor_test",
+        "org.senjya.vendor_test",
         entrypoint="vendor_plugin:VendorPlugin",
         code="""
 import custom_vendor_lib
@@ -356,7 +356,7 @@ class VendorPlugin(BasePlugin[DummyConfig]):
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
 
-    plugin = manager.get_plugin("org.hearth.vendor_test")
+    plugin = manager.get_plugin("org.senjya.vendor_test")
     assert plugin is not None
     assert plugin.status == PluginStatus.ACTIVE
     assert getattr(plugin, "vendor_value", "") == "vendored_ok"
@@ -374,18 +374,18 @@ async def test_plugin_manager_config_required(
         "properties": {"api_key": {"type": "string"}},
         "required": ["api_key"],
     }
-    _create_sample_plugin(builtin_dir, "org.hearth.needs_config", config_schema=schema)
+    _create_sample_plugin(builtin_dir, "org.senjya.needs_config", config_schema=schema)
 
     settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
 
-    plugin = manager.get_plugin("org.hearth.needs_config")
+    plugin = manager.get_plugin("org.senjya.needs_config")
     assert plugin is not None
     assert plugin.status == PluginStatus.CONFIG_REQUIRED
 
     # Now configure it
-    await manager.configure_plugin("org.hearth.needs_config", {"api_key": "valid_key"})
+    await manager.configure_plugin("org.senjya.needs_config", {"api_key": "valid_key"})
     assert plugin.status == PluginStatus.ACTIVE
     assert getattr(plugin, "initialized", False) is True
 
@@ -399,15 +399,15 @@ async def test_plugin_manager_incompatible_version(
 
     _create_sample_plugin(
         builtin_dir,
-        "org.hearth.future_plugin",
-        min_hearth_version="99.0.0",
+        "org.senjya.future_plugin",
+        min_senjya_version="99.0.0",
     )
 
     settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
 
-    plugin = manager.get_plugin("org.hearth.future_plugin")
+    plugin = manager.get_plugin("org.senjya.future_plugin")
     assert plugin is not None
     assert plugin.status == PluginStatus.FAILED
     assert "Incompatible" in (plugin.error_message or "")
@@ -423,7 +423,7 @@ async def test_plugin_manager_fault_isolation(
     # 1. Plugin that raises in initialize()
     _create_sample_plugin(
         builtin_dir,
-        "org.hearth.crashing_plugin",
+        "org.senjya.crashing_plugin",
         entrypoint="crash:CrashPlugin",
         code="""
 from app.core.plugins.base import BasePlugin
@@ -441,12 +441,12 @@ class CrashPlugin(BasePlugin[Dummy]):
     # 2. Plugin with missing class
     _create_sample_plugin(
         builtin_dir,
-        "org.hearth.missing_class",
+        "org.senjya.missing_class",
         entrypoint="sample:NonExistentClass",
     )
 
     # 3. Healthy plugin alongside crashing ones
-    _create_sample_plugin(builtin_dir, "org.hearth.healthy_plugin")
+    _create_sample_plugin(builtin_dir, "org.senjya.healthy_plugin")
 
     settings = Settings(builtin_plugins_dir=builtin_dir, data_dir=tmp_path / "data")
     manager = PluginManager(settings, db_sessionmaker)
@@ -454,17 +454,17 @@ class CrashPlugin(BasePlugin[Dummy]):
     # Should not raise exception
     await manager.discover_and_load()
 
-    crashing = manager.get_plugin("org.hearth.crashing_plugin")
+    crashing = manager.get_plugin("org.senjya.crashing_plugin")
     assert crashing is not None
     assert crashing.status == PluginStatus.FAILED
     assert "Something exploded" in (crashing.error_message or "")
 
-    missing = manager.get_plugin("org.hearth.missing_class")
+    missing = manager.get_plugin("org.senjya.missing_class")
     assert missing is not None
     assert missing.status == PluginStatus.FAILED
     assert "not found" in (missing.error_message or "")
 
-    healthy = manager.get_plugin("org.hearth.healthy_plugin")
+    healthy = manager.get_plugin("org.senjya.healthy_plugin")
     assert healthy is not None
     assert healthy.status == PluginStatus.ACTIVE
 
@@ -475,14 +475,14 @@ async def test_plugin_manager_reload_disposes_and_drops_removed(
 ) -> None:
     user_dir = tmp_path / "user"
     user_dir.mkdir()
-    p_dir = _create_sample_plugin(user_dir, "org.hearth.removable")
+    p_dir = _create_sample_plugin(user_dir, "org.senjya.removable")
 
     settings = Settings(
         plugins_dir=user_dir, builtin_plugins_dir=tmp_path / "none", data_dir=tmp_path / "data"
     )
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
-    first = manager.get_plugin("org.hearth.removable")
+    first = manager.get_plugin("org.senjya.removable")
     assert first is not None
     assert first.status == PluginStatus.ACTIVE
 
@@ -494,7 +494,7 @@ async def test_plugin_manager_reload_disposes_and_drops_removed(
     shutil.rmtree(p_dir)
     reloaded = await manager.discover_and_load()
     assert reloaded == []
-    assert manager.get_plugin("org.hearth.removable") is None
+    assert manager.get_plugin("org.senjya.removable") is None
 
 
 async def test_plugin_manager_configure_validates_and_transitions(
@@ -510,7 +510,7 @@ async def test_plugin_manager_configure_validates_and_transitions(
     }
     _create_sample_plugin(
         builtin_dir,
-        "org.hearth.strict_cfg",
+        "org.senjya.strict_cfg",
         entrypoint="strict_cfg:StrictPlugin",
         config_schema=schema,
         code="""
@@ -533,20 +533,20 @@ class StrictPlugin(BasePlugin[StrictConfig]):
     manager = PluginManager(settings, db_sessionmaker)
     await manager.discover_and_load()
 
-    plugin = manager.get_plugin("org.hearth.strict_cfg")
+    plugin = manager.get_plugin("org.senjya.strict_cfg")
     assert plugin is not None
     assert plugin.status == PluginStatus.CONFIG_REQUIRED
 
     # Invalid config must fail without persisting bad value
-    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": "k", "limit": "not-an-int"})
+    await manager.configure_plugin("org.senjya.strict_cfg", {"api_key": "k", "limit": "not-an-int"})
     assert plugin.status == PluginStatus.FAILED
-    saved = await load_plugin_state(db_sessionmaker, "org.hearth.strict_cfg")
+    saved = await load_plugin_state(db_sessionmaker, "org.senjya.strict_cfg")
     assert saved.config == {}
 
     # Valid config recovers from FAILED to ACTIVE
-    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": "good", "limit": 10})
+    await manager.configure_plugin("org.senjya.strict_cfg", {"api_key": "good", "limit": 10})
     assert plugin.status == PluginStatus.ACTIVE
 
     # Clearing required field transitions to CONFIG_REQUIRED
-    await manager.configure_plugin("org.hearth.strict_cfg", {"api_key": ""})
+    await manager.configure_plugin("org.senjya.strict_cfg", {"api_key": ""})
     assert plugin.status == PluginStatus.CONFIG_REQUIRED

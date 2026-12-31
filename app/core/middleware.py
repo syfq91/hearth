@@ -12,7 +12,7 @@ from app.core.errors import PayloadTooLargeError, ValidationError
 from app.core.logging import reset_request_id, set_request_id
 from app.core.metrics import record_http_request
 
-logger = logging.getLogger("hearth.http")
+logger = logging.getLogger("senjya.http")
 
 _REQUEST_ID_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 

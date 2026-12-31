@@ -11,7 +11,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app import __version__ as HEARTH_VERSION
+from app import __version__ as SENJYA_VERSION
 from app.core.config import Settings
 from app.core.plugins.base import BasePlugin, PluginContext, PluginStatus
 from app.core.plugins.manifest import (
@@ -25,11 +25,11 @@ from app.core.plugins.storage import (
     save_plugin_state,
 )
 
-logger = logging.getLogger("hearth.plugins.manager")
+logger = logging.getLogger("senjya.plugins.manager")
 
 
-def _is_compatible(min_version: str, current_version: str = HEARTH_VERSION) -> bool:
-    """Check if current Hearth version satisfies min_version requirement."""
+def _is_compatible(min_version: str, current_version: str = SENJYA_VERSION) -> bool:
+    """Check if current Senjya version satisfies min_version requirement."""
     try:
         min_parts = [int(p) for p in min_version.split("-")[0].split(".")[:3]]
         cur_parts = [int(p) for p in current_version.split("-")[0].split(".")[:3]]
@@ -129,11 +129,11 @@ class PluginManager:
                 plugin.status = PluginStatus.DISABLED
                 continue
 
-            if not _is_compatible(manifest.min_hearth_version):
+            if not _is_compatible(manifest.min_senjya_version):
                 plugin.status = PluginStatus.FAILED
                 plugin.error_message = (
-                    f"Incompatible with Hearth {HEARTH_VERSION} "
-                    f"(requires >= {manifest.min_hearth_version})"
+                    f"Incompatible with Senjya {SENJYA_VERSION} "
+                    f"(requires >= {manifest.min_senjya_version})"
                 )
                 continue
 
@@ -202,7 +202,7 @@ class PluginManager:
         with contextlib.suppress(OSError):
             plugin_data_dir.mkdir(parents=True, exist_ok=True)
 
-        plugin_logger = logging.getLogger(f"hearth.plugins.{manifest.id}")
+        plugin_logger = logging.getLogger(f"senjya.plugins.{manifest.id}")
         context = PluginContext(
             settings=self.settings,
             sessionmaker=self.sessionmaker,
@@ -243,7 +243,7 @@ class PluginManager:
             )
 
         # 4. Import module dynamically
-        spec_name = f"hearth_plugin_{manifest.id.replace('.', '_')}_{module_name}"
+        spec_name = f"senjya_plugin_{manifest.id.replace('.', '_')}_{module_name}"
         try:
             spec = importlib.util.spec_from_file_location(spec_name, candidate_file)
             if spec is None or spec.loader is None:

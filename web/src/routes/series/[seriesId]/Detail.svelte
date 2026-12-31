@@ -105,7 +105,7 @@
 </script>
 
 <svelte:head>
-	<title>{series.title} · Hearth</title>
+	<title>{series.title} · Senjya</title>
 </svelte:head>
 
 <article class="series">

@@ -98,7 +98,7 @@ class MediaTokenResponse(BaseModel):
 @lru_cache(maxsize=1)
 def _dummy_hash() -> str:
     """A real hash used to equalize timing when the username is unknown."""
-    return hash_password("hearth-timing-equalization-placeholder")
+    return hash_password("senjya-timing-equalization-placeholder")
 
 
 def _issue_pair(

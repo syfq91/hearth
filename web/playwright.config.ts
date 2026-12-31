@@ -1,11 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * The suite runs against a live Hearth container started by scripts/e2e.sh;
- * HEARTH_E2E_BASE_URL points at it. Locally you can also run it against
+ * The suite runs against a live Senjya container started by scripts/e2e.sh;
+ * SENJYA_E2E_BASE_URL points at it. Locally you can also run it against
  * `docker compose up` or any dev server — just export the variable.
  */
-const baseURL = process.env['HEARTH_E2E_BASE_URL'] ?? 'http://127.0.0.1:8734';
+const baseURL = process.env['SENJYA_E2E_BASE_URL'] ?? 'http://127.0.0.1:8734';
 
 export default defineConfig({
 	testDir: './e2e',

@@ -58,12 +58,12 @@ async def test_observability_metrics_endpoint_enabled(
             assert "text/plain" in res.headers["content-type"]
 
             text = res.text
-            assert "hearth_uptime_seconds" in text
-            assert "hearth_process_resident_memory_bytes" in text
-            assert "hearth_system_cpu_count" in text
-            assert "hearth_transcode_sessions_active" in text
-            assert "hearth_database_pool_size" in text
-            assert 'hearth_http_requests_total{method="GET",status="200"}' in text
+            assert "senjya_uptime_seconds" in text
+            assert "senjya_process_resident_memory_bytes" in text
+            assert "senjya_system_cpu_count" in text
+            assert "senjya_transcode_sessions_active" in text
+            assert "senjya_database_pool_size" in text
+            assert 'senjya_http_requests_total{method="GET",status="200"}' in text
 
 
 @pytest.mark.asyncio
@@ -100,7 +100,7 @@ async def test_observability_admin_log_viewer(
     assert user_res.status_code == 403
 
     # 4. Emit targeted log lines into ring buffer
-    test_logger = logging.getLogger("hearth.test.observability")
+    test_logger = logging.getLogger("senjya.test.observability")
     test_logger.addHandler(ring_buffer_handler)
     test_logger.setLevel(logging.INFO)
 

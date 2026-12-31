@@ -25,7 +25,7 @@ from app.db.models import Library, LibraryPath
 from app.services.scanner.jobs import enqueue_scan
 from app.services.scanner.walker import VIDEO_EXTENSIONS
 
-logger = logging.getLogger("hearth.scanner.watcher")
+logger = logging.getLogger("senjya.scanner.watcher")
 
 WATCH_EXTENSIONS = VIDEO_EXTENSIONS | {
     ".nfo",

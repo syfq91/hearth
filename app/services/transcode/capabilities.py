@@ -24,7 +24,7 @@ from app.core.config import Settings
 from app.core.locks import LoopAwareLock
 from app.core.system import run_command
 
-logger = logging.getLogger("hearth.transcode.capabilities")
+logger = logging.getLogger("senjya.transcode.capabilities")
 
 _VAAPI_DRIVER_RE = re.compile(r"Driver version:\s*(.+)")
 _PROFILE_LINE_RE = re.compile(r"\s*(VAProfile\w+)\s*:\s*(VAEntrypoint\w+)")
@@ -61,7 +61,7 @@ _CODEC_ALIASES: dict[str, str] = {
     "ec-3": "eac3",
 }
 
-# Software encoders Hearth can invoke. Only the default subset is guaranteed to
+# Software encoders Senjya can invoke. Only the default subset is guaranteed to
 # exist in the image; the rest are used when a build reports them via
 # ``software_encoders``.
 _SOFTWARE_ENCODER_FOR_CODEC: dict[str, str] = {
@@ -455,7 +455,7 @@ def _schedule_probe_retry(settings: Settings) -> None:
         return
     _retry_task_loop = loop
     _retry_task = loop.create_task(
-        _probe_retry_loop(settings), name="hearth-capability-probe-retry"
+        _probe_retry_loop(settings), name="senjya-capability-probe-retry"
     )
 
 

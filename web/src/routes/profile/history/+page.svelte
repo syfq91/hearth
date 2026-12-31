@@ -53,7 +53,7 @@
 </script>
 
 <svelte:head>
-	<title>History · Hearth</title>
+	<title>History · Senjya</title>
 </svelte:head>
 
 <a class="back" href="/profile">← Profile</a>

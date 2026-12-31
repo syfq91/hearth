@@ -31,7 +31,7 @@ _BITMAP_SUBTITLE_CODECS = frozenset(
     {"hdmv_pgs_subtitle", "dvd_subtitle", "dvdsub", "vobsub", "pgs", "pgssub", "xsub"}
 )
 
-logger = logging.getLogger("hearth.subtitles")
+logger = logging.getLogger("senjya.subtitles")
 
 SUPPORTED_SUFFIXES = frozenset({".srt", ".ass", ".ssa", ".vtt"})
 

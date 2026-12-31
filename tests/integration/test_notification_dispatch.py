@@ -43,7 +43,7 @@ class _FakeNotifierPlugin(NotificationPlugin[_NotifierConfig]):
         if require_webhook:
             schema["required"] = ["webhook_url"]
         manifest = PluginManifest(
-            id="org.hearth.tests.notifier",
+            id="org.senjya.tests.notifier",
             name="Test Notifier",
             version="1.0.0",
             entrypoint="plugin:FakeNotifier",

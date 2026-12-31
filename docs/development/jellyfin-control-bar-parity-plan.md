@@ -25,9 +25,9 @@ shows only the generic time-based trickplay sprite).
 ## 1. Goal
 
 Adopt the highest-value Jellyfin Web control-bar interactions without replacing
-Hearth's Svelte 5 rune controller or its single-node backend. Prove each feature
-against the current code before implementation. Keep Hearth's weaker parts
-simple where Jellyfin's equivalent needs server surface Hearth deliberately does
+Senjya's Svelte 5 rune controller or its single-node backend. Prove each feature
+against the current code before implementation. Keep Senjya's weaker parts
+simple where Jellyfin's equivalent needs server surface Senjya deliberately does
 not have.
 
 **In scope:** chapter navigation, aspect ratio, configurable skip lengths,
@@ -57,7 +57,7 @@ drag scrubbing, Jellyfin `DeviceProfile` condition trees.
 
 ## 3. Current control bar baseline
 
-Hearth's bar is a Svelte 5 component with local `$state` and one
+Senjya's bar is a Svelte 5 component with local `$state` and one
 `PlaybackController`. Media events reach it through `DirectPlayAdapter` or
 `HlsAdapter`. Chrome hides after 2.5 s and persists while paused, loading, in
 error, or with a menu open.
@@ -79,9 +79,9 @@ error, or with a menu open.
 
 ## 4. Jellyfin source map
 
-Line numbers are from the reviewed jellyfin-web and hearth trees on 2026-11-30.
+Line numbers are from the reviewed jellyfin-web and senjya trees on 2026-11-30.
 
-| Feature | Jellyfin source | Hearth gap | Phase |
+| Feature | Jellyfin source | Senjya gap | Phase |
 | --- | --- | --- | --- |
 | Previous/next chapter buttons, PageUp/PageDown | `index.html:40-58`, `index.js:1968-1976`, `:1424-1435`, `playbackmanager.js:3955-3993` | Ticks only | P1 |
 | Chapter bubble images | `index.js:1580-1616`, `:1957-1963` | No images or generator | P5 |
@@ -152,7 +152,7 @@ progress reporting is unchanged.
    entries beside quality/speed. Call `subtitleManager.resize()` on change;
    fullscreen already does this at `:432-456`.
 2. Add `web/src/lib/player/preferences.ts`: a validated `localStorage` helper
-   under `hearth.player_preferences_v1` holding `skip_forward_seconds`,
+   under `senjya.player_preferences_v1` holding `skip_forward_seconds`,
    `skip_back_seconds` and `chrome_hide_ms`. Clamp to 1-120 s and
    1000-10000 ms. Ignore malformed JSON and out-of-range values.
 3. Read the preferences in the skip buttons (`:803-822`), keyboard handler
@@ -215,11 +215,11 @@ approval.
 
 1. Add a lazy `trickplay.generate` job registered in `REGISTRY` using the
    durable job conventions in `AGENTS.md`. Generate frames at a fixed interval
-   into a sprite sheet under `HEARTH_TRANSCODE_DIR/trickplay/{file_id}/`. Use
+   into a sprite sheet under `SENJYA_TRANSCODE_DIR/trickplay/{file_id}/`. Use
    `asyncio.create_subprocess_exec` with an argument list and
    `asyncio.to_thread` for file work.
 2. Key the cache by the file's `partial_hash` plus the interval. Bound
-   concurrency, frame count and disk use with new `HEARTH_TRICKPLAY_*`
+   concurrency, frame count and disk use with new `SENJYA_TRICKPLAY_*`
    settings; document them in `docs/guides/configuration.md` and keep
    `.env.example` consistent.
 3. Serve the sprite through a media-token endpoint that re-checks item scope
@@ -247,10 +247,10 @@ a bounded-load check for job concurrency and disk use.
 | Item | Reason |
 | --- | --- |
 | Cast / remote player target | No discovery or session-control API exists. DLNA/UPnP is a documented non-goal (`docs/archive/plan.md:44`). Chromecast/AirPlay would need a product decision and a new ADR before API work. |
-| Live TV, EPG, recordings, channel controls | Explicit non-goal; library type `tv` means TV shows, not live TV (`app/db/models.py:92-100`). Hearth HLS is VOD by design. |
+| Live TV, EPG, recordings, channel controls | Explicit non-goal; library type `tv` means TV shows, not live TV (`app/db/models.py:92-100`). Senjya HLS is VOD by design. |
 | Secondary subtitles | Backend has one subtitle selector (`playback.py:126-139`). Needs request/response and renderer changes for low likely demand. |
 | Server-side playback preference sync | `localStorage` is the established pattern (ADR 067, ADR 073). Server sync needs a migration, API and generated artifacts. Revisit after Phase 2 proves value. |
-| Drag scrubbing | Hearth uses click-to-seek for TV/D-pad reliability. Jellyfin's mouse drag is not a goal. |
+| Drag scrubbing | Senjya uses click-to-seek for TV/D-pad reliability. Jellyfin's mouse drag is not a goal. |
 | Full Jellyfin `DeviceProfile` trees | Rejected by ADR 069 in favour of typed, snake_case capability ceilings. |
 
 ---

@@ -68,7 +68,7 @@ dmypy.json
 *~
 .DS_Store
 
-# Hearth runtime data and logs
+# Senjya runtime data and logs
 /config/
 /transcode/
 /media/

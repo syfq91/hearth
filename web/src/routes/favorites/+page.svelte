@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Favourites · Hearth</title>
+	<title>Favourites · Senjya</title>
 </svelte:head>
 
 <h1>Favourites</h1>

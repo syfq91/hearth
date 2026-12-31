@@ -21,7 +21,7 @@ from app.core.plugins.storage import load_plugin_state
 from app.db.models import Job
 from app.services.jobs.types import JobContext
 
-logger = logging.getLogger("hearth.scrobbling.dispatch")
+logger = logging.getLogger("senjya.scrobbling.dispatch")
 
 SCROBBLE_PLUGIN_JOB_TYPE = "scrobble.plugin"
 PLUGIN_TASK_JOB_TYPE = "plugin.task"

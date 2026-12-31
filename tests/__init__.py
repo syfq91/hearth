@@ -1,1 +1,1 @@
-"""Hearth test suite."""
+"""Senjya test suite."""

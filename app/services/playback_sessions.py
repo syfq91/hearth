@@ -78,8 +78,8 @@ def parse_user_agent(user_agent: str | None) -> tuple[str, str]:
     ua = user_agent.strip()
     lower = ua.lower()
 
-    if "hearth-android" in lower or "okhttp" in lower:
-        client = "Hearth Android"
+    if "senjya-android" in lower or "okhttp" in lower:
+        client = "Senjya Android"
     elif "edg/" in lower:
         client = "Edge"
     elif "firefox/" in lower:

@@ -1,5 +1,5 @@
 /**
- * Typed fetch layer for the Hearth API.
+ * Typed fetch layer for the Senjya API.
  *
  * - Same-origin `/api/v1` base URL (FastAPI serves the SPA at `/`).
  * - Bearer access token with proactive refresh: a 401 caused by an expired or
@@ -12,8 +12,8 @@
 import type { MediaTokenResponse, TokenPair } from './types';
 
 const BASE = '/api/v1';
-const ACCESS_KEY = 'hearth.access';
-const REFRESH_KEY = 'hearth.refresh';
+const ACCESS_KEY = 'senjya.access';
+const REFRESH_KEY = 'senjya.refresh';
 
 // Short-lived GET cache with single-flight deduplication (§7.17.5).
 const GET_CACHE_TTL_MS = 30_000;

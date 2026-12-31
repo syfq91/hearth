@@ -695,7 +695,7 @@ async def seek_hls_session(
 ) -> SessionSeekResponse:
     """Move an active transcode session to a new media position.
 
-    Hearth publishes a VOD-style media playlist that lists every segment up
+    Senjya publishes a VOD-style media playlist that lists every segment up
     front, so a native HLS client can request a segment far beyond the range
     ffmpeg has produced. Without an explicit seek notification the segment
     handler can only wait and then return a JSON 503, which a native demuxer

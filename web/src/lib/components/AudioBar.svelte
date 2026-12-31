@@ -347,7 +347,7 @@
 	// Load persisted volume on client
 	$effect(() => {
 		if (typeof localStorage !== 'undefined') {
-			const saved = localStorage.getItem('hearth.audio_volume');
+			const saved = localStorage.getItem('senjya.audio_volume');
 			if (saved !== null) {
 				const parsed = Number.parseFloat(saved);
 				if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) {
@@ -368,7 +368,7 @@
 		}
 		const timer = setTimeout(() => {
 			if (typeof localStorage !== 'undefined') {
-				localStorage.setItem('hearth.audio_volume', String(nextVolume));
+				localStorage.setItem('senjya.audio_volume', String(nextVolume));
 			}
 		}, 300);
 		return () => clearTimeout(timer);

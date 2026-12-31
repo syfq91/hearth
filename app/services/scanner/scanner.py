@@ -71,7 +71,7 @@ from app.services.scanner.walker import (
 if TYPE_CHECKING:
     from app.services.metadata.matching import MetadataMatcher
 
-logger = logging.getLogger("hearth.scanner")
+logger = logging.getLogger("senjya.scanner")
 
 ProbeFn = Callable[[Path], Awaitable[ProbeResult]]
 Clock = Callable[[], datetime]

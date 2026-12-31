@@ -47,8 +47,8 @@ def test_access_token_carries_expected_claims_and_ttl(settings: Settings) -> Non
         token,
         b"key" * 16,
         algorithms=["HS256"],
-        issuer="hearth",
-        audience="hearth-api",
+        issuer="senjya",
+        audience="senjya-api",
     )
     assert payload["exp"] - payload["iat"] == 15 * 60
     assert payload["jti"]
@@ -74,7 +74,7 @@ def test_access_token_with_wrong_key_is_rejected(settings: Settings) -> None:
 def test_access_token_with_wrong_audience_or_type_is_rejected(settings: Settings) -> None:
     token, _ = _token(settings)
     payload = jwt.decode(
-        token, b"key" * 16, algorithms=["HS256"], issuer="hearth", audience="hearth-api"
+        token, b"key" * 16, algorithms=["HS256"], issuer="senjya", audience="senjya-api"
     )
 
     wrong_audience = jwt.encode({**payload, "aud": "other"}, b"key" * 16, algorithm="HS256")

@@ -7,7 +7,7 @@
 	let {
 		value,
 		label,
-		appName = 'Hearth'
+		appName = 'Senjya'
 	}: {
 		value: Promise<T>;
 		label: (resolved: T) => string;

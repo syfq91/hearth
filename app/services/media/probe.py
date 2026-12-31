@@ -136,7 +136,7 @@ class ProbeChapter(BaseModel):
 
 
 class ProbeResult(BaseModel):
-    """The subset of ffprobe output Hearth needs."""
+    """The subset of ffprobe output Senjya needs."""
 
     container: str
     duration_seconds: float | None = None

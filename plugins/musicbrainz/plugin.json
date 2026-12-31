@@ -1,11 +1,11 @@
 {
-  "id": "org.hearth.plugins.musicbrainz",
+  "id": "org.senjya.plugins.musicbrainz",
   "name": "MusicBrainz",
   "version": "1.0.0",
   "description": "Fetches artist and release group metadata from MusicBrainz and Cover Art Archive.",
-  "author": "Hearth Team",
+  "author": "Senjya Team",
   "category": "Metadata",
-  "min_hearth_version": "1.0.0",
+  "min_senjya_version": "1.0.0",
   "entrypoint": "plugin:MusicBrainzPlugin",
   "capabilities": [
     "metadata.music"

@@ -16,7 +16,7 @@ from app.services.metadata.matching import MetadataMatcher
 from app.services.notifications.dispatch import enqueue_notification_events
 from app.services.scanner.scanner import LibraryScanner, ScanCancelled
 
-logger = logging.getLogger("hearth.scanner.jobs")
+logger = logging.getLogger("senjya.scanner.jobs")
 
 SCAN_JOB_TYPE = "scan.library"
 REFRESH_METADATA_JOB_TYPE = "metadata.refresh"

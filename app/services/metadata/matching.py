@@ -74,7 +74,7 @@ from app.services.scanner.walker import (
     find_series_artwork,
 )
 
-logger = logging.getLogger("hearth.metadata.matching")
+logger = logging.getLogger("senjya.metadata.matching")
 
 # Bounded fan-out for matching: providers are I/O-bound, but SQLite has one
 # writer, so keep the number of concurrent item writes modest.

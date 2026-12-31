@@ -165,7 +165,7 @@
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `hearth-logs-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+		a.download = `senjya-logs-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
 		a.click();
 		URL.revokeObjectURL(url);
 	}
@@ -218,7 +218,7 @@
 </script>
 
 <svelte:head>
-	<title>Server Logs · Admin · Hearth</title>
+	<title>Server Logs · Admin · Senjya</title>
 </svelte:head>
 
 <div class="logs-header">

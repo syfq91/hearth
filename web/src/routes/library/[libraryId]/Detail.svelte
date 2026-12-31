@@ -215,7 +215,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.library.name} · Hearth</title>
+	<title>{data.library.name} · Senjya</title>
 </svelte:head>
 
 <div class="title-row">

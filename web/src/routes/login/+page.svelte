@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-	<title>Sign in · Hearth</title>
+	<title>Sign in · Senjya</title>
 </svelte:head>
 
 <div class="auth-wrap">

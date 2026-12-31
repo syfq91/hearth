@@ -614,7 +614,7 @@
 </script>
 
 <svelte:head>
-	<title>Metadata editor · Hearth</title>
+	<title>Metadata editor · Senjya</title>
 </svelte:head>
 
 <div class="editor-page">
@@ -821,7 +821,7 @@
 					</div>
 					<div class="artwork-controls">
 						<h3>Artwork</h3>
-						<p class="muted small">Upload JPEG, PNG, or WebP (max 20 MB). Stored in Hearth's cache.</p>
+						<p class="muted small">Upload JPEG, PNG, or WebP (max 20 MB). Stored in Senjya's cache.</p>
 						<div class="upload-row">
 							<select aria-label="Artwork kind" bind:value={uploadKind} disabled={uploading}>
 								<option value="poster">Poster / Cover</option>

@@ -145,7 +145,7 @@ async def health(settings: SettingsDep) -> HealthResponse:
 async def version(settings: SettingsDep) -> VersionResponse:
     """Report the application version and API generation."""
     return VersionResponse(
-        name="hearth",
+        name="senjya",
         version=__version__,
         build=settings.build,
         commit=settings.commit,
@@ -158,7 +158,7 @@ async def version(settings: SettingsDep) -> VersionResponse:
 async def about() -> AboutResponse:
     """Report application identity and required third-party notices."""
     return AboutResponse(
-        name="Hearth",
+        name="Senjya",
         version=__version__,
         description="A self-hosted personal media server.",
         attributions=[

@@ -98,7 +98,7 @@
 </script>
 
 <svelte:head>
-	<title>Search · Hearth</title>
+	<title>Search · Senjya</title>
 </svelte:head>
 
 <h1>Search</h1>

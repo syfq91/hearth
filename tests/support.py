@@ -36,7 +36,7 @@ def make_metadata_plugin(
     """
     name = plugin_cls.name
     manifest = PluginManifest(
-        id=f"org.hearth.plugins.{name}",
+        id=f"org.senjya.plugins.{name}",
         name=name,
         version="1.0.0",
         entrypoint=f"plugin:{plugin_cls.__name__}",
@@ -45,7 +45,7 @@ def make_metadata_plugin(
     context = PluginContext(
         settings=settings,
         sessionmaker=sessionmaker,  # type: ignore[arg-type]
-        logger=logging.getLogger(f"hearth.test.{name}"),
+        logger=logging.getLogger(f"senjya.test.{name}"),
         data_dir=Path(settings.data_dir),
         plugin_dir=Path("plugins") / name,
     )

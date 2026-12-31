@@ -587,8 +587,8 @@ test('hover preview appears once the trickplay sprite is generated', async ({
 	request
 }) => {
 	test.skip(
-		process.env['HEARTH_TRICKPLAY_ENABLED'] !== '1',
-		'requires HEARTH_TRICKPLAY_ENABLED=1'
+		process.env['SENJYA_TRICKPLAY_ENABLED'] !== '1',
+		'requires SENJYA_TRICKPLAY_ENABLED=1'
 	);
 	const pair = await seedServer(request);
 	await signIn(page, pair);

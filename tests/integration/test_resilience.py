@@ -39,7 +39,7 @@ def resilience_settings(tmp_path: Path) -> Settings:
         env="testing",
         log_level="WARNING",
         data_dir=tmp_path,
-        db_path=tmp_path / "hearth.db",
+        db_path=tmp_path / "senjya.db",
         transcode_dir=transcode_dir,
         media_dir=media_dir,
         secret_key="test-secret-key",

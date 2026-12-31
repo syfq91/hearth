@@ -21,7 +21,7 @@ from app.db.base import utcnow
 from app.db.models import Job
 from app.services.jobs.types import JobContext
 
-logger = logging.getLogger("hearth.notifications.dispatch")
+logger = logging.getLogger("senjya.notifications.dispatch")
 
 NOTIFY_PLUGIN_JOB_TYPE = "notify.plugin"
 NON_DURABLE_EVENT_TYPES = frozenset({"playback.progress"})

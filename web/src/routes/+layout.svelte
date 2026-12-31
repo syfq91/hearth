@@ -252,14 +252,14 @@
 <svelte:head>
 	<link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
 	<link rel="icon" type="image/png" href="/icons/icon-192.png" />
-	<title>Hearth</title>
+	<title>Senjya</title>
 </svelte:head>
 
 <div class="app" class:fullscreen-app={isFullscreenMedia}>
 	{#if !isFullscreenMedia}
 		<a class="skip-link" href="#main">Skip to content</a>
 		<header class="topbar" class:compact={header.compact} bind:this={topbarRef}>
-			<a class="brand" href="/">Hearth</a>
+			<a class="brand" href="/">Senjya</a>
 			<nav aria-label="Primary" bind:this={navRef}>
 				{#if header.combined}
 					{#each groupedLibraries as group (group.type)}

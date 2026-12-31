@@ -21,7 +21,7 @@ from app.services.metadata.base import (
 )
 from app.services.scanner.walker import find_sidecar_subtitles
 
-logger = logging.getLogger("hearth.metadata.local")
+logger = logging.getLogger("senjya.metadata.local")
 
 _IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 _POSTER_NAMES = ("poster", "folder", "cover")
@@ -29,7 +29,7 @@ _BACKDROP_NAMES = ("fanart", "backdrop", "background")
 
 
 def local_nfo_paths(path: Path) -> list[Path]:
-    """Return existing NFO sidecars Hearth reads for a media path.
+    """Return existing NFO sidecars Senjya reads for a media path.
 
     Ordered by lookup preference: a matching-stem NFO wins, then the generic
     movie/episode names, then the folder name. Kept separate from parsing so
@@ -286,7 +286,7 @@ class LocalProvider(MetadataProvider):
             )
 
         # NFO references can be local paths; remote thumbnails are ignored so a
-        # malicious NFO cannot make Hearth fetch an arbitrary URL.
+        # malicious NFO cannot make Senjya fetch an arbitrary URL.
         for element in root.iter():
             tag = _tag(element)
             text = (element.text or "").strip()

@@ -23,7 +23,7 @@ from app.services.metadata.base import (
     SearchResult,
 )
 
-logger = logging.getLogger("hearth.plugins.musicbrainz.client")
+logger = logging.getLogger("senjya.plugins.musicbrainz.client")
 
 MUSICBRAINZ_SITE_URL = "https://musicbrainz.org"
 

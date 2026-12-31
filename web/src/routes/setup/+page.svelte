@@ -28,7 +28,7 @@
 			await goto('/');
 		} catch (err) {
 			if (err instanceof ApiError && err.code === 'setup_complete') {
-				error = 'Hearth is already set up — sign in instead.';
+				error = 'Senjya is already set up — sign in instead.';
 			} else {
 				error =
 					err instanceof ApiError
@@ -42,12 +42,12 @@
 </script>
 
 <svelte:head>
-	<title>First-run setup · Hearth</title>
+	<title>First-run setup · Senjya</title>
 </svelte:head>
 
 <div class="auth-wrap">
 	<section class="card" aria-labelledby="setup-title">
-		<h1 id="setup-title">Set up Hearth</h1>
+		<h1 id="setup-title">Set up Senjya</h1>
 		<p class="muted">Create the first administrator account.</p>
 		<form onsubmit={submit}>
 			<label>

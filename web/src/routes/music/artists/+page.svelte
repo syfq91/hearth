@@ -63,7 +63,7 @@
 </script>
 
 <svelte:head>
-	<title>Artists · Hearth</title>
+	<title>Artists · Senjya</title>
 </svelte:head>
 
 <h1>Artists</h1>

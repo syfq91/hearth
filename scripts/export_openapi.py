@@ -27,7 +27,7 @@ def render_schema() -> str:
         env="testing",
         log_level="WARNING",
         data_dir=ROOT / ".openapi-tmp",
-        db_path=ROOT / ".openapi-tmp" / "hearth.db",
+        db_path=ROOT / ".openapi-tmp" / "senjya.db",
         secret_key="openapi-export-only",
     )
     schema = create_app(settings).openapi()

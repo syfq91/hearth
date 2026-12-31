@@ -1,27 +1,27 @@
-# Caddyfile for Hearth
-# Replace hearth.example.com with your public domain
+# Caddyfile for Senjya
+# Replace senjya.example.com with your public domain
 
-hearth.example.com {
+senjya.example.com {
     encode gzip zstd
 
     # Disable proxy buffering for Server-Sent Events (SSE)
     @events path /api/v1/events*
     handle @events {
-        reverse_proxy hearth:8000 {
+        reverse_proxy senjya:8000 {
             flush_interval -1
         }
     }
 
     # Standard API and web frontend reverse proxy
     handle {
-        reverse_proxy hearth:8000 {
+        reverse_proxy senjya:8000 {
             header_up X-Forwarded-Proto {scheme}
             header_up X-Forwarded-For {remote_host}
         }
     }
 
     request_body {
-        # Match HEARTH_MAX_REQUEST_BODY_BYTES (default 52428800 / 50 MiB) or raise the app setting.
+        # Match SENJYA_MAX_REQUEST_BODY_BYTES (default 52428800 / 50 MiB) or raise the app setting.
         max_size 500MB
     }
 }

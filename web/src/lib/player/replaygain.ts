@@ -1,7 +1,7 @@
 /**
  * Client-side ReplayGain for the music player.
  *
- * Hearth direct-plays the original audio bytes, so the browser reproduces
+ * Senjya direct-plays the original audio bytes, so the browser reproduces
  * whatever loudness the master was encoded with. ReplayGain tags already travel
  * from the scanner to the web client on every TrackSummary, but nothing used
  * them. This module turns those tags into a linear gain and applies it to the
@@ -21,7 +21,7 @@
  */
 
 /** localStorage key for the opt-in ReplayGain preference. */
-export const REPLAY_GAIN_STORAGE_KEY = 'hearth.replay_gain';
+export const REPLAY_GAIN_STORAGE_KEY = 'senjya.replay_gain';
 
 /** Read the stored preference. Absent, blocked, or unknown values mean off. */
 export function readReplayGainPreference(

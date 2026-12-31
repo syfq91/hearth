@@ -1,4 +1,4 @@
-"""Hearth plugin system core models and interfaces."""
+"""Senjya plugin system core models and interfaces."""
 
 from app.core.plugins.base import (
     ApiAdapterPlugin,

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.db.models import Setting
 from app.services.metadata.base import MetadataProvider
 
-logger = logging.getLogger("hearth.metadata.registry")
+logger = logging.getLogger("senjya.metadata.registry")
 
 LIBRARY_PROVIDERS_KEY_PREFIX = "library."
 LIBRARY_PROVIDERS_KEY_SUFFIX = ".metadata_providers"

@@ -1,12 +1,12 @@
 # Hardware Transcoding Guide (VAAPI)
 
-Hearth supports hardware-accelerated video decoding, scaling, tonemapping, and encoding via **VA-API** (Video Acceleration API) on Linux hosts. This document explains how to identify your GPU, configure Docker container permissions, verify functionality, and troubleshoot common issues.
+Senjya supports hardware-accelerated video decoding, scaling, tonemapping, and encoding via **VA-API** (Video Acceleration API) on Linux hosts. This document explains how to identify your GPU, configure Docker container permissions, verify functionality, and troubleshoot common issues.
 
 ---
 
 ## 1. Requirements & Supported Hardware
 
-Hearth's container image includes:
+Senjya's container image includes:
 - `libva2` and standard VA-API runtime libraries
 - `intel-media-va-driver-non-free` (Intel iHD driver for Gen 8+ GPUs; x86 images only — the package is best-effort on amd64/i386 and absent on arm64)
 - Modern `ffmpeg` compiled with `--enable-vaapi` (Debian 13 ships FFmpeg 7.1.5)
@@ -97,7 +97,7 @@ Transcoding runs purely in software (`libx264 veryfast`).
 Verify VA-API acceleration inside the running container:
 
 ```bash
-docker compose exec hearth vainfo
+docker compose exec senjya vainfo
 ```
 
 ### Expected Intel Output
@@ -121,7 +121,7 @@ Key indicators:
 - `VAEntrypointVLD`: Hardware decoding supported for that codec profile.
 - `VAEntrypointEncSlice`: Hardware encoding supported (e.g. H.264 encode).
 
-### Verify via Hearth API
+### Verify via Senjya API
 
 Query the server's transcode capability probe endpoint:
 ```bash
@@ -163,7 +163,7 @@ Returns (`ServerTranscodeCapabilities`):
 
 ### 4. HDR to SDR Tonemapping Artifacts or Crash
 - **Cause**: VAAPI tonemap filter requires OpenCL or driver support (`tonemap_vaapi`).
-- **Solution**: Hearth's decision engine automatically falls back to software transcoding if hardware filter initialization fails. Check active session logs at `GET /api/v1/admin/transcoding/sessions/{id}/logs`.
+- **Solution**: Senjya's decision engine automatically falls back to software transcoding if hardware filter initialization fails. Check active session logs at `GET /api/v1/admin/transcoding/sessions/{id}/logs`.
 
 ### 5. `TranscodeCapacityExceededError` (HTTP 503)
 - **Cause**: Free disk space in `/transcode` dropped below 50 MB, or active session limits reached.

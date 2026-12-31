@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from app.core.plugins.manager import PluginManager
     from app.services.images.pipeline import ImagePipeline
 
-_bearer = HTTPBearer(auto_error=False, description="Hearth access token")
+_bearer = HTTPBearer(auto_error=False, description="Senjya access token")
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -87,7 +87,7 @@ def client_ip(request: Request, settings: Settings) -> str:
     """Return the caller IP, honoring proxy headers only when configured.
 
     ``X-Forwarded-For`` is trivially spoofable, so it is ignored by default.
-    Deployments behind a reverse proxy can set ``HEARTH_TRUST_PROXY_HEADERS``.
+    Deployments behind a reverse proxy can set ``SENJYA_TRUST_PROXY_HEADERS``.
     """
     if settings.trust_proxy_headers:
         forwarded = request.headers.get("x-forwarded-for", "")
