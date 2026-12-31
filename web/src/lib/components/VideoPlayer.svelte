@@ -2057,7 +2057,7 @@
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--on-media);
-		background: rgba(14, 17, 22, 0.9);
+		background: var(--overlay-menu-bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.8rem;

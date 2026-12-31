@@ -879,16 +879,16 @@
 	}
 
 	.log-row {
-		border-bottom: 1px solid color-mix(in srgb, var(--on-media) 5%, transparent);
+		border-bottom: 1px solid var(--hairline);
 		transition: background 0.1s ease;
 	}
 
 	.log-row:hover {
-		background: color-mix(in srgb, var(--on-media) 2%, transparent);
+		background: color-mix(in srgb, var(--text) 3%, transparent);
 	}
 
 	.log-row.expanded {
-		background: color-mix(in srgb, var(--on-media) 3%, transparent);
+		background: color-mix(in srgb, var(--text) 5%, transparent);
 	}
 
 	.log-row.lvl-error {
@@ -1035,7 +1035,7 @@
 
 	.extra-item {
 		font-size: 0.75rem;
-		background: color-mix(in srgb, var(--on-media) 6%, transparent);
+		background: color-mix(in srgb, var(--text) 6%, transparent);
 		padding: 0.05rem 0.35rem;
 		border-radius: 3px;
 		color: var(--text-muted);

@@ -861,7 +861,7 @@
 	.segment.active {
 		background: var(--accent);
 		border-color: var(--accent);
-		color: var(--on-media);
+		color: var(--on-accent);
 	}
 
 	.segment.theme.light {

@@ -185,6 +185,13 @@
 		cursor: default;
 	}
 
+	@media (pointer: coarse) {
+		.scroll-btn {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
+
 	.row {
 		display: grid;
 		grid-auto-flow: column;

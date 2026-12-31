@@ -9,6 +9,7 @@
 	import { playerUi, closeLyrics } from '../player/ui.svelte';
 	import { activeLyricIndex } from '../player/lyrics';
 
+	let overlay = $state<HTMLDivElement | null>(null);
 	let closeButton = $state<HTMLButtonElement | null>(null);
 	let lyricsList = $state<HTMLDivElement | null>(null);
 	let previousFocus: HTMLElement | null = null;
@@ -40,16 +41,40 @@
 	});
 
 	function handleKeydown(event: KeyboardEvent): void {
-		if (!playerUi.lyricsOpen || event.key !== 'Escape') return;
-		event.preventDefault();
-		closeLyrics();
+		if (!playerUi.lyricsOpen) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeLyrics();
+			return;
+		}
+		if (event.key !== 'Tab' || !overlay) return;
+		const focusable = overlay.querySelectorAll<HTMLElement>(
+			'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+		);
+		if (focusable.length === 0) return;
+		const first = focusable[0];
+		const last = focusable[focusable.length - 1];
+		const active = document.activeElement;
+		if (event.shiftKey && (active === first || !overlay.contains(active))) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && (active === last || !overlay.contains(active))) {
+			event.preventDefault();
+			first.focus();
+		}
 	}
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
 
 {#if playerUi.lyricsOpen && player.track}
-	<div class="lyrics-view" role="dialog" aria-label="Lyrics">
+	<div
+		class="lyrics-view"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Lyrics"
+		bind:this={overlay}
+	>
 		<header class="topbar">
 			<button
 				type="button"

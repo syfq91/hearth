@@ -170,7 +170,7 @@
 			<section class="hero" aria-label="Currently playing">
 				<div class="art" aria-hidden="true">
 					{#if playerUi.artworkSrc}
-						<img src={playerUi.artworkSrc} alt="" />
+						<img src={playerUi.artworkSrc} alt="" width="300" height="300" decoding="async" />
 					{:else}
 						<Music size={64} />
 					{/if}
@@ -368,7 +368,7 @@
 								>
 									<span class="thumb" aria-hidden="true">
 										{#if queueArtwork[track.id]}
-											<img src={queueArtwork[track.id]} alt="" />
+											<img src={queueArtwork[track.id]} alt="" width="36" height="36" loading="lazy" decoding="async" />
 										{:else}
 											<Music size={14} />
 										{/if}
