@@ -172,6 +172,8 @@ def test_media_token_is_tamper_evident(settings: Settings) -> None:
         verify_media_token(encoded, key=b"media" * 8)
     with pytest.raises(UnauthorizedError):
         verify_media_token("not-a-token", key=b"media" * 8)
+    with pytest.raises(UnauthorizedError):
+        verify_media_token(f"{encoded}.é", key=b"media" * 8)
 
 
 def test_media_token_expires(settings: Settings) -> None:

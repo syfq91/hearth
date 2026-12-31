@@ -174,7 +174,7 @@ def verify_media_token(
     try:
         encoded, signature = token.split(".", 1)
         expected = _b64url_encode(hmac.new(key, encoded.encode("ascii"), hashlib.sha256).digest())
-        if not hmac.compare_digest(signature, expected):
+        if not hmac.compare_digest(signature.encode("ascii"), expected.encode("ascii")):
             raise UnauthorizedError("Invalid media token", code="invalid_media_token")
         payload = json.loads(_b64url_decode(encoded))
     except (ValueError, UnicodeDecodeError, binascii.Error) as exc:
