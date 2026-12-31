@@ -48,7 +48,7 @@
 		</button>
 	</div>
 
-	<div class="preview" aria-hidden="true">
+	<div class="preview" data-theme-scope="dark" aria-hidden="true">
 		<span
 			class="preview-cue"
 			style:font-size={previewVars.fontSize}
@@ -249,7 +249,7 @@
 	}
 
 	.preview {
-		background: linear-gradient(135deg, #1b2230 0%, #0d1117 100%);
+		background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		padding: 0.85rem 0.75rem;
