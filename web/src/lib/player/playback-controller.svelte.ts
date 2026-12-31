@@ -8,6 +8,7 @@ import {
 	suppressVideoCodec
 } from '../capabilities.ts';
 import { resolveAutoSubtitle } from '../languages.ts';
+import { logger } from '../logger.ts';
 import { sendStopBeacon } from '../video-resilience.ts';
 import { attachmentFontUrls } from '../video-subtitles.ts';
 import { DirectPlayAdapter } from './direct-adapter.ts';
@@ -447,8 +448,9 @@ export class PlaybackController {
 				normalizeVideoCodec(codec) !== 'h264' &&
 				suppressVideoCodec(codec)
 			) {
-				console.warn(
-					`[PlaybackController] ${codec} could not be decoded; retrying with a transcode`
+				logger.warn(
+					'PlaybackController',
+					`${codec} could not be decoded; retrying with a transcode`
 				);
 				void this.startPlayback();
 				return;
@@ -473,7 +475,7 @@ export class PlaybackController {
 	}
 
 	private handleSubtitleCrash(error: unknown): void {
-		console.warn('[PlaybackController] Subtitle engine crashed, recovering:', error);
+		logger.warn('PlaybackController', 'Subtitle engine crashed, recovering:', error);
 
 		if (this.subtitleChoice.startsWith('emb:')) {
 			const index = Number.parseInt(this.subtitleChoice.slice('emb:'.length), 10);

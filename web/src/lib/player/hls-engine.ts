@@ -11,6 +11,7 @@
 
 import Hls, { type Level, type ErrorData, Events, ErrorTypes } from 'hls.js';
 import { createHlsRetryLoaderClass } from '../video-resilience.ts';
+import { logger } from '../logger.ts';
 
 export interface HlsQualityLevel {
 	index: number;
@@ -118,7 +119,7 @@ export class HlsEngine {
 
 		if (options.debug) {
 			const log = (event: string, detail: Record<string, unknown>) =>
-				console.debug('[senjya:hls]', event, detail);
+				logger.debug('senjya:hls', event, detail);
 			this.hls.on(Events.MANIFEST_PARSED, () =>
 				log('manifestParsed', { startPosition: options.startPositionSeconds })
 			);
@@ -176,29 +177,31 @@ export class HlsEngine {
 					case ErrorTypes.NETWORK_ERROR:
 						if (this.networkRecoveryAttempts < this.MAX_RECOVERY_ATTEMPTS) {
 							this.networkRecoveryAttempts++;
-							console.warn(
-								`[HlsEngine] Fatal network error, recovering (attempt ${this.networkRecoveryAttempts})...`
+							logger.warn(
+								'HlsEngine',
+								`Fatal network error, recovering (attempt ${this.networkRecoveryAttempts})...`
 							);
 							this.hls?.startLoad();
 						} else {
-							console.error('[HlsEngine] Fatal network error recovery failed');
+							logger.error('HlsEngine', 'Fatal network error recovery failed');
 							options.onError?.(data);
 						}
 						break;
 					case ErrorTypes.MEDIA_ERROR:
 						if (this.mediaRecoveryAttempts < this.MAX_RECOVERY_ATTEMPTS) {
 							this.mediaRecoveryAttempts++;
-							console.warn(
-								`[HlsEngine] Fatal media error, recovering (attempt ${this.mediaRecoveryAttempts})...`
+							logger.warn(
+								'HlsEngine',
+								`Fatal media error, recovering (attempt ${this.mediaRecoveryAttempts})...`
 							);
 							this.hls?.recoverMediaError();
 						} else {
-							console.error('[HlsEngine] Fatal media error recovery failed');
+							logger.error('HlsEngine', 'Fatal media error recovery failed');
 							options.onError?.(data);
 						}
 						break;
 					default:
-						console.error('[HlsEngine] Fatal unrecoverable HLS error:', data.details);
+						logger.error('HlsEngine', 'Fatal unrecoverable HLS error:', data.details);
 						this.destroy();
 						options.onError?.(data);
 						break;

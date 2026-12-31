@@ -10,6 +10,7 @@
  */
 
 import type JASSUB from 'jassub';
+import { logger } from '../logger.ts';
 import { toAss } from '../video-subtitles.ts';
 
 /**
@@ -385,7 +386,7 @@ export class SubtitleManager {
 					throw error;
 				}
 			} catch (err) {
-				console.error('[SubtitleManager] Failed to initialize JASSUB:', err);
+				logger.error('SubtitleManager', 'Failed to initialize JASSUB:', err);
 				if (generation === this.loadGeneration) {
 					await this.detach();
 					this.onCrash?.(err);
@@ -416,7 +417,7 @@ export class SubtitleManager {
 			el.track.mode = 'showing';
 			this.activeTrackElement = el;
 		} catch (err) {
-			console.error('[SubtitleManager] Failed to mount native text track:', err);
+			logger.error('SubtitleManager', 'Failed to mount native text track:', err);
 		} finally {
 			if (generation === this.loadGeneration) this.isLoading = false;
 		}
