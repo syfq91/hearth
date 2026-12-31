@@ -406,6 +406,12 @@ async def probe_transcode_capabilities(
     """
     global _cached_capabilities
 
+    if _cached_capabilities is not None and not force_refresh:
+        cached = _cached_capabilities
+        if cached.probe_incomplete:
+            _schedule_probe_retry(settings)
+        return cached
+
     async with _cache_lock:
         if _cached_capabilities is not None and not force_refresh:
             cached = _cached_capabilities

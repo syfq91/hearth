@@ -418,3 +418,56 @@ async def test_stale_retry_task_from_closed_loop_does_not_block(tmp_path: Path) 
     assert refreshed.can_vaapi_encode("h264") is True
 
     reset_transcode_capabilities_cache()
+
+
+@pytest.mark.asyncio
+async def test_cached_capabilities_do_not_block_on_force_refresh_lock(tmp_path: Path) -> None:
+    """Callers reading cached capabilities must not stall behind a force_refresh probe."""
+    import asyncio
+
+    reset_transcode_capabilities_cache()
+    fake_dev = tmp_path / "renderD128"
+    fake_dev.touch()
+    settings = Settings(
+        render_device=fake_dev,
+        transcode_capability_probe_retries=0,
+    )
+
+    refresh_started = asyncio.Event()
+    release_refresh = asyncio.Event()
+    calls = 0
+
+    async def mock_run(cmd: list[str], timeout: float = 5.0) -> CommandOutcome:
+        nonlocal calls
+        if cmd[0] == settings.vainfo_binary:
+            calls += 1
+            if calls == 1:
+                return CommandOutcome("timeout", -1, "", "")
+            refresh_started.set()
+            await release_refresh.wait()
+            return CommandOutcome("ok", 0, SAMPLE_INTEL_VAINFO, "")
+        if "-filters" in cmd:
+            return CommandOutcome("ok", 0, "tonemap_vaapi", "")
+        return CommandOutcome("ok", 0, "", "")
+
+    with patch(
+        "app.services.transcode.capabilities.run_command",
+        new=AsyncMock(side_effect=mock_run),
+    ):
+        initial = await probe_transcode_capabilities(settings)
+        assert initial.probe_incomplete is True
+
+        refresh_task = asyncio.create_task(
+            probe_transcode_capabilities(settings, force_refresh=True)
+        )
+        await asyncio.wait_for(refresh_started.wait(), timeout=2.0)
+
+        # Must return the cached result immediately without blocking on _cache_lock.
+        cached = await asyncio.wait_for(probe_transcode_capabilities(settings), timeout=0.5)
+        assert cached is initial
+
+        release_refresh.set()
+        refreshed = await asyncio.wait_for(refresh_task, timeout=2.0)
+        assert refreshed.available is True
+
+    reset_transcode_capabilities_cache()
