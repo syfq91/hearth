@@ -371,8 +371,11 @@
 						{#if userMenuOpen}
 							<div class="dropdown-menu" role="menu">
 								<div class="user-dropdown-header">
-									<span class="user-dropdown-name">{session.user.username}</span>
-									<span class="user-dropdown-role">{session.user.role}</span>
+									<img class="user-avatar" src="/placeholders/avatar.svg" alt="" width="32" height="32" aria-hidden="true" />
+									<div class="user-dropdown-meta">
+										<span class="user-dropdown-name">{session.user.username}</span>
+										<span class="user-dropdown-role">{session.user.role}</span>
+									</div>
 								</div>
 
 								<div class="dropdown-divider"></div>
@@ -676,8 +679,23 @@
 
 	.user-dropdown-header {
 		display: flex;
-		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
 		padding: 0.4rem 0.65rem 0.3rem;
+	}
+
+	.user-avatar {
+		width: 2rem;
+		height: 2rem;
+		border-radius: var(--radius-full);
+		flex-shrink: 0;
+		object-fit: cover;
+	}
+
+	.user-dropdown-meta {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 
 	.user-dropdown-name {
