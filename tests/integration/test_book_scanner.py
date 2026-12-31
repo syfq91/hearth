@@ -621,3 +621,65 @@ async def test_refresh_comic_overwrites_fields_from_updated_comicinfo_sidecar(
         assert item.book.publisher == "DC Comics"
         assert item.book.page_count == 32
         assert item.book.author is not None and item.book.author.name == "Alan Moore"
+
+
+@pytest.mark.asyncio
+async def test_scan_same_series_name_in_two_book_libraries_stays_separate(
+    db_settings: Settings,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """Scanning identical series names across two book libraries creates distinct BookSeries."""
+    from app.db.models import BookSeries
+
+    novels_root = db_settings.media_dir / "novels_lib"
+    manga_root = db_settings.media_dir / "manga_lib"
+    novels_root.mkdir(parents=True)
+    manga_root.mkdir(parents=True)
+
+    _create_epub(
+        novels_root / "Vol 1.epub",
+        title="Volume 1",
+        author="Author One",
+        series="Shared Title",
+        series_index=1.0,
+        isbn=None,
+    )
+    _create_cbz(
+        manga_root / "Vol 1.cbz",
+        title="Volume 1",
+        series="Shared Title",
+        number="1",
+        writer="Author One",
+    )
+
+    async with db_sessionmaker() as session:
+        novels_lib = Library(id="lib-novels", name="Novels", type="book")
+        novels_lib.paths.append(
+            LibraryPath(id="lp-novels", library_id="lib-novels", path=str(novels_root))
+        )
+        manga_lib = Library(id="lib-manga", name="Manga", type="book")
+        manga_lib.paths.append(
+            LibraryPath(id="lp-manga", library_id="lib-manga", path=str(manga_root))
+        )
+        session.add_all([novels_lib, manga_lib])
+        await session.commit()
+
+    img_pipeline = ImagePipeline(settings=db_settings, sessionmaker=db_sessionmaker)
+    matcher = MetadataMatcher(db_settings, db_sessionmaker, providers=[], artwork=img_pipeline)
+    scanner = LibraryScanner(db_settings, db_sessionmaker, matcher=matcher)
+
+    await scanner.scan_library("lib-novels")
+    await scanner.scan_library("lib-manga")
+
+    async with db_sessionmaker() as session:
+        series_rows = list(
+            await session.scalars(select(BookSeries).where(BookSeries.name == "Shared Title"))
+        )
+        assert len(series_rows) == 2
+        assert {s.library_id for s in series_rows} == {"lib-novels", "lib-manga"}
+
+        items = list(await session.scalars(select(MediaItem).where(MediaItem.type == "book")))
+        by_lib = {it.library_id: it for it in items}
+        assert by_lib["lib-novels"].book is not None
+        assert by_lib["lib-manga"].book is not None
+        assert by_lib["lib-novels"].book.series_id != by_lib["lib-manga"].book.series_id

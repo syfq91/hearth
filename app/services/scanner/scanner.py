@@ -699,7 +699,11 @@ class LibraryScanner:
                 author_index = {normalize_title(row.name): row.id for row in author_rows}
 
                 b_series_rows = (
-                    await session.execute(select(BookSeries.id, BookSeries.name))
+                    await session.execute(
+                        select(BookSeries.id, BookSeries.name).where(
+                            BookSeries.library_id == library_id
+                        )
+                    )
                 ).all()
                 b_series_index = {normalize_title(row.name): row.id for row in b_series_rows}
 
@@ -1437,7 +1441,11 @@ class LibraryScanner:
                         b_series_id = book_series_index.get(norm_series)
                         if b_series_id is None:
                             b_series_id = new_id()
-                            series_obj = BookSeries(id=b_series_id, name=tag_data.series)
+                            series_obj = BookSeries(
+                                id=b_series_id,
+                                library_id=library_id,
+                                name=tag_data.series,
+                            )
                             session.add(series_obj)
                             book_series_index[norm_series] = b_series_id
 

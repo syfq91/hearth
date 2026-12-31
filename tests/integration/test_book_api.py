@@ -93,9 +93,10 @@ async def test_books_api_endpoints_and_search(
         lp_id = f"lp-{uuid.uuid4().hex[:8]}"
         lib.paths.append(LibraryPath(id=lp_id, library_id=lib_id, path=str(media_dir)))
         session.add(lib)
+        await session.flush()
 
         author = Author(id=author_id, name="Frank Herbert", sort_name="Herbert, Frank")
-        series = BookSeries(id=series_id, name="Dune Chronicles")
+        series = BookSeries(id=series_id, library_id=lib_id, name="Dune Chronicles")
         session.add_all([author, series])
 
         item = MediaItem(
@@ -203,8 +204,9 @@ async def test_authors_and_series_endpoints(
     async with db_sessionmaker() as session:
         lib = Library(id=lib_id, name="Comics", type="book")
         session.add(lib)
+        await session.flush()
         author = Author(id=author_id, name="Alan Moore", sort_name="Moore, Alan")
-        series = BookSeries(id=series_id, name="Watchmen")
+        series = BookSeries(id=series_id, library_id=lib_id, name="Watchmen")
         session.add_all([author, series])
 
         item = MediaItem(

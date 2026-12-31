@@ -563,8 +563,11 @@ async def test_book_models_and_relationships(db_session: AsyncSession) -> None:
     user = User(username="reader", password_hash="hash")
     library = Library(name="Books", type="book")
     author = Author(name="Frank Herbert", sort_name="Herbert, Frank")
-    series = BookSeries(name="Dune")
-    db_session.add_all([user, library, author, series])
+    db_session.add_all([user, library, author])
+    await db_session.flush()
+
+    series = BookSeries(library_id=library.id, name="Dune")
+    db_session.add(series)
     await db_session.flush()
 
     book_item = MediaItem(

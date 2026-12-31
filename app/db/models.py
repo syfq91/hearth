@@ -740,11 +740,14 @@ class Author(Base):
 
 
 class BookSeries(Base):
-    """A book series or collection grouping multiple books in order."""
+    """A book series or collection grouping multiple books in one library."""
 
     __tablename__ = "book_series"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    library_id: Mapped[str] = mapped_column(
+        ForeignKey("libraries.id", ondelete="CASCADE"), index=True
+    )
     name: Mapped[str] = mapped_column(String(255), index=True)
 
     books: Mapped[list["Book"]] = relationship(back_populates="series")

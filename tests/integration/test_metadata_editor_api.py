@@ -250,11 +250,48 @@ async def test_metadata_editor_patch_movie_book_and_audit(
 
     async with db_sessionmaker() as session:
         assert await session.scalar(select(Author).where(Author.name == "Frank Herbert"))
-        assert await session.scalar(select(BookSeries).where(BookSeries.name == "Dune Chronicles"))
+        created_series = await session.scalar(
+            select(BookSeries).where(BookSeries.name == "Dune Chronicles")
+        )
+        assert created_series is not None
         audits = list(
             await session.scalars(select(AuditLog).where(AuditLog.action == "item.metadata.update"))
         )
         assert len(audits) == 2
+
+        # A second book library with the same series name must not reuse the first row
+        other_lib = Library(name="Manga", type="book")
+        session.add(other_lib)
+        await session.flush()
+        other_item = MediaItem(
+            library_id=other_lib.id,
+            type="book",
+            title="Dune Manga Vol 1",
+            sort_title="dune manga vol 1",
+        )
+        session.add(other_item)
+        await session.flush()
+        session.add(Book(item_id=other_item.id))
+        await session.commit()
+        other_lib_id = other_lib.id
+        other_item_id = other_item.id
+        first_series_id = created_series.id
+
+    other_resp = await api_client.patch(
+        f"/api/v1/admin/items/{other_item_id}/metadata",
+        json={"series_name": "dune chronicles"},
+        headers=headers,
+    )
+    assert other_resp.status_code == 200
+
+    async with db_sessionmaker() as session:
+        other_book = await session.get(Book, other_item_id)
+        assert other_book is not None
+        assert other_book.series_id is not None
+        assert other_book.series_id != first_series_id
+        other_series = await session.get(BookSeries, other_book.series_id)
+        assert other_series is not None
+        assert other_series.library_id == other_lib_id
 
 
 async def test_metadata_editor_upload_image(

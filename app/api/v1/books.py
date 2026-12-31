@@ -1026,7 +1026,7 @@ async def get_series_detail(
 ) -> BookSeriesDetail:
     """Get a series with its books ordered by series_index."""
     series = await session.get(BookSeries, series_id)
-    if series is None:
+    if series is None or not await user_can_access_library(session, user, series.library_id):
         raise NotFoundError("Series not found", code="series_not_found")
 
     book_q = (

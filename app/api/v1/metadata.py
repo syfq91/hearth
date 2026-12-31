@@ -806,10 +806,13 @@ async def update_item_metadata(
                 item.book.series_id = None
             else:
                 book_series = await session.scalar(
-                    select(BookSeries).where(func.lower(BookSeries.name) == sname.lower())
+                    select(BookSeries).where(
+                        BookSeries.library_id == item.library_id,
+                        func.lower(BookSeries.name) == sname.lower(),
+                    )
                 )
                 if book_series is None:
-                    book_series = BookSeries(name=sname)
+                    book_series = BookSeries(library_id=item.library_id, name=sname)
                     session.add(book_series)
                     await session.flush()
                 item.book.series_id = book_series.id
