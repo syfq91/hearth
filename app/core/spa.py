@@ -6,16 +6,47 @@ production; client-side routes (``/login``, ``/watch/<id>`` …) fall back to
 ``index.html`` while unknown API paths keep the unified JSON error envelope.
 """
 
+import re
 from collections.abc import Sequence
+from html import escape
 from pathlib import Path
 
 from starlette.exceptions import HTTPException
-from starlette.responses import Response
+from starlette.responses import HTMLResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 _WEB_DIST = Path("web") / "dist"
 _INDEX = "index.html"
+_SAFE_HOST_RE = re.compile(r"^[A-Za-z0-9._:\[\]-]{1,255}$")
+_SAFE_SCHEMES = frozenset({"http", "https"})
+
+
+def _header_value(scope: Scope, name: bytes) -> str | None:
+    for key, value in scope.get("headers", ()):
+        if key.lower() == name:
+            return value.decode("latin-1").strip()
+    return None
+
+
+def _inject_og_image(html: str, scope: Scope) -> str:
+    if "</head>" not in html or 'property="og:image"' in html:
+        return html
+    raw_host = _header_value(scope, b"x-forwarded-host") or _header_value(scope, b"host")
+    if not raw_host:
+        return html
+    host = raw_host.split(",", 1)[0].strip()
+    if not _SAFE_HOST_RE.fullmatch(host):
+        return html
+    raw_proto = _header_value(scope, b"x-forwarded-proto")
+    scheme = (raw_proto.split(",", 1)[0].strip().lower() if raw_proto else "") or scope.get(
+        "scheme", "http"
+    )
+    if scheme not in _SAFE_SCHEMES:
+        return html
+    url = escape(f"{scheme}://{host}/social-preview.png", quote=True)
+    tag = f'<meta property="og:image" content="{url}" />'
+    return html.replace("</head>", f"{tag}</head>", 1)
 
 
 def find_web_dist(roots: Sequence[Path] | None = None) -> Path | None:
@@ -55,9 +86,16 @@ class SpaStaticFiles(StaticFiles):
     SPA shell.
     """
 
+    def _index_response(self, scope: Scope) -> Response:
+        assert self.directory is not None
+        html = (Path(self.directory) / _INDEX).read_text(encoding="utf-8")
+        return HTMLResponse(_inject_og_image(html, scope))
+
     async def get_response(self, path: str, scope: Scope) -> Response:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404)
+        if path in ("", ".", _INDEX) and scope["method"] in ("GET", "HEAD"):
+            return self._index_response(scope)
         try:
             return await super().get_response(path, scope)
         except HTTPException as exc:
@@ -68,5 +106,5 @@ class SpaStaticFiles(StaticFiles):
                 and scope["method"] in ("GET", "HEAD")
                 and _is_client_route(path)
             ):
-                return await super().get_response(_INDEX, scope)
+                return self._index_response(scope)
             raise

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Dusk brand system (`senjya-design`) in the web client: dark (default) and light themes with `System / Dark / Light` selector under **Profile → Appearance** (`localStorage`), no-flash bootstrap in `app.html`, self-hosted Outfit (400/500/600) webfonts with SIL OFL 1.1 license, `Logo.svelte` lockups (header, login, setup), updated root-level favicons/PWA/social icons, and placeholder/empty-state SVGs.
+- Dynamic `og:image` meta tag injection in `SpaStaticFiles` (`app/core/spa.py`) pointing to `{scheme}://{host}/social-preview.png` using validated `X-Forwarded-Proto`/`X-Forwarded-Host` (falling back to request `scheme`/`Host`).
 - Optional `codec` and `container` fields on `TrackSummary` and `codec` on `TrackDetail` so clients can detect unsupported audio codecs before starting playback.
 - Filtering and pagination on `GET /api/v1/home/favorites` (`FavoritesShelf` with optional `library_id`, `offset`, and `cursor`, plus `total` and `next_cursor`), and optional `library_name` on `ItemSummary`.
 - Optional `HEARTH_BUILD` and `HEARTH_COMMIT` settings exposed on `/api/v1/health` (`build`) and `/api/v1/version` (`build`, `commit`).

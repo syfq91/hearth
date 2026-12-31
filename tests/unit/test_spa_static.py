@@ -137,6 +137,32 @@ def test_routes_registered_after_create_app_still_win(
     assert root.text == INDEX_HTML
 
 
+def test_injects_og_image_from_request_origin(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    root.mkdir()
+    (root / "index.html").write_text(
+        "<!doctype html><html><head><title>Senjya</title></head><body></body></html>",
+        encoding="utf-8",
+    )
+    app = FastAPI()
+    app.mount("/", SpaStaticFiles(directory=root, html=True), name="web")
+    tc = TestClient(app)
+
+    res = tc.get(
+        "/login",
+        headers={"x-forwarded-proto": "https", "x-forwarded-host": "media.example.com"},
+    )
+    assert res.status_code == 200
+    assert (
+        '<meta property="og:image" content="https://media.example.com/social-preview.png" />'
+        in res.text
+    )
+
+    bad = tc.get("/", headers={"host": 'evil"><script>alert(1)</script>'})
+    assert bad.status_code == 200
+    assert "og:image" not in bad.text
+
+
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     """Settings isolated to a temporary directory (no DB file)."""
