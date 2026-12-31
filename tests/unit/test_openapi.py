@@ -65,3 +65,39 @@ def test_openapi_documents_all_phase_one_routes() -> None:
         "/api/v1/admin/audit",
     ):
         assert path in paths
+
+
+def test_all_byte_count_fields_have_int64_format() -> None:
+    """Every ``*_bytes`` integer field must advertise ``format: int64``."""
+    schema = json.loads(render_schema())
+    missing: list[str] = []
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            props = node.get("properties")
+            if isinstance(props, dict):
+                for name, prop_schema in props.items():
+                    if (
+                        isinstance(name, str)
+                        and name.endswith("_bytes")
+                        and isinstance(prop_schema, dict)
+                    ):
+                        if prop_schema.get("type") == "integer":
+                            if prop_schema.get("format") != "int64":
+                                missing.append(f"{path}.{name}")
+                        elif isinstance(prop_schema.get("anyOf"), list):
+                            for branch in prop_schema["anyOf"]:
+                                if (
+                                    isinstance(branch, dict)
+                                    and branch.get("type") == "integer"
+                                    and branch.get("format") != "int64"
+                                ):
+                                    missing.append(f"{path}.{name}")
+            for key, value in node.items():
+                walk(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for idx, item in enumerate(node):
+                walk(item, f"{path}[{idx}]")
+
+    walk(schema, "$")
+    assert missing == [], f"*_bytes fields missing format=int64: {missing}"

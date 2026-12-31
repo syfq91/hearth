@@ -9,6 +9,7 @@ from typing import cast
 
 from fastapi import Depends, FastAPI, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import HTTPConnection
 from starlette.staticfiles import StaticFiles
@@ -204,6 +205,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     application.include_router(api_v1_router)
+    _install_custom_openapi(application)
 
     @application.get("/metrics", response_class=Response, include_in_schema=False)
     async def metrics_endpoint() -> Response:
@@ -271,6 +273,55 @@ def _testplayer_directory() -> Path | None:
         if (candidate / "index.html").is_file():
             return candidate
     return None
+
+
+def _mark_byte_fields_int64(node: object) -> None:
+    """Recursively add ``format: int64`` to every ``*_bytes`` integer schema.
+
+    FastAPI/Pydantic emit plain ``{"type": "integer"}`` for Python ``int``,
+    which generated Kotlin/Java clients map to 32-bit integers that overflow
+    past 2 GiB.
+    """
+    if isinstance(node, dict):
+        props = node.get("properties")
+        if isinstance(props, dict):
+            for name, prop_schema in props.items():
+                if isinstance(name, str) and name.endswith("_bytes"):
+                    _apply_int64_format(prop_schema)
+        for value in node.values():
+            _mark_byte_fields_int64(value)
+    elif isinstance(node, list):
+        for item in node:
+            _mark_byte_fields_int64(item)
+
+
+def _apply_int64_format(schema: object) -> None:
+    if not isinstance(schema, dict):
+        return
+    if schema.get("type") == "integer":
+        schema.setdefault("format", "int64")
+    any_of = schema.get("anyOf")
+    if isinstance(any_of, list):
+        for branch in any_of:
+            if isinstance(branch, dict) and branch.get("type") == "integer":
+                branch.setdefault("format", "int64")
+
+
+def _install_custom_openapi(application: FastAPI) -> None:
+    def custom_openapi() -> dict[str, object]:
+        if application.openapi_schema:
+            return application.openapi_schema
+        schema = get_openapi(
+            title=application.title,
+            version=application.version,
+            description=application.description,
+            routes=application.routes,
+        )
+        _mark_byte_fields_int64(schema)
+        application.openapi_schema = schema
+        return schema
+
+    application.openapi = custom_openapi  # type: ignore[method-assign]
 
 
 app = create_app()
