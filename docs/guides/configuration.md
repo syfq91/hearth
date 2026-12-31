@@ -28,6 +28,8 @@ documents every `HEARTH_*` setting, grouped from everyday to advanced.
 | `HEARTH_HOST` / `HEARTH_PORT` | `0.0.0.0` / `8000` | API bind address (container port; Compose publishes it as `HEARTH_HTTP_PORT`, see below) |
 | `HEARTH_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) |
 | `HEARTH_METRICS_ENABLED` | `false` | Serve Prometheus text at `GET /metrics` (no auth; keep it off proxied/public surfaces) |
+| `HEARTH_BUILD` | unset | Optional build or pre-release identifier exposed on `/api/v1/health` and `/api/v1/version` |
+| `HEARTH_COMMIT` | unset | Optional source commit SHA exposed on `/api/v1/version` |
 | `HEARTH_DATA_DIR` | `/config` | Persistent application data (secret, plugins). The database follows `HEARTH_DB_PATH` instead — set both to relocate everything |
 | `HEARTH_IMAGE_CACHE_DIR` | `/data/cache/images` | Cached artwork originals and variants |
 | `HEARTH_COMIC_CACHE_DIR` | `/data/cache/comics` | Extracted and resized comic pages |

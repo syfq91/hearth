@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Optional `codec` and `container` fields on `TrackSummary` and `codec` on `TrackDetail` so clients can detect unsupported audio codecs before starting playback.
+- Filtering and pagination on `GET /api/v1/home/favorites` (`FavoritesShelf` with optional `library_id`, `offset`, and `cursor`, plus `total` and `next_cursor`), and optional `library_name` on `ItemSummary`.
+- Optional `HEARTH_BUILD` and `HEARTH_COMMIT` settings exposed on `/api/v1/health` (`build`) and `/api/v1/version` (`build`, `commit`).
+- Optional `language_code` field (normalized BCP-47 / ISO 639-1, e.g. `eng` → `en`) on `SubtitleResponse` and `ProbeStream` alongside existing `language`.
+- Derived optional `locator_type`, `page`, and `total_pages` fields on `BookProgressResponse` parsed from existing `page:N`, `epubcfi(...)`, Readium JSON, and JSON `page` locators.
 - Album cover art `poster` field on `TrackSummary`, `TrackDetail`, and `GenreSummary` across music and playlist endpoints (eager-loaded from the parent album with no N+1 queries; windowed representative album poster for `GET /api/v1/genres`).
 - URL search-parameter syncing for library browse filters, sort, order, folder, and page number via `replaceState` so browser refresh and back navigation preserve view state without re-running route loads.
 - Reading direction support from `ComicInfo.xml` `<Manga>` tags (embedded in CBZ archives and sidecar XML files): stored on books (`reading_direction`, `"ltr"` or `"rtl"` via migration `0017_book_reading_direction`), returned on `GET /api/v1/books/{id}`, and used to initialize the comic reader direction.
@@ -20,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `safeExternalUrl` helper (`web/src/lib/url.ts`) restricting untrusted external `href` bindings to `http:`/`https:` schemes.
 
 ### Changed
+- `GET /api/v1/libraries/{library_id}/items` now returns all books across subfolders when `folder` is omitted (passing `folder=` or `folder=.` still scopes to the library root); updated the web library view to pass `.` when viewing the root folder.
+- `sort` and `order` query parameters on `/api/v1/albums`, `/api/v1/artists`, and `/api/v1/libraries/{library_id}/items` now accept case-insensitive values while keeping lowercase canonical OpenAPI enums.
 - Book cards across Home (**Continue reading**), `/books`, and library grids (`MediaCard`) now display `series.name` (falling back to `title`) as the card title and `volume → author → year` as the subtitle via a shared `book-card.ts` helper (`ItemSummary` now populates `series_id` and `series_title` for `book` items).
 - Book and comic metadata refreshes now overwrite existing fields (`title`, `overview`, `rating`, `content_rating`, `year`, `isbn`, `publisher`, `published_date`, `language`, `page_count`, `reading_direction`, `volume`, `issue_count`, `comic_pages`, and `author`) whenever the refreshed sidecar or provider supplies a non-empty value, matching movie and series behavior (omitted or blank fields keep their existing values).
 - Unified `1.5rem` `<h1>` page headings and muted subtitles across all `/admin/*` tabs, standardized detail page `<h1>` sizes to `1.8rem`, and adopted `<Banner>` across admin pages and `Pagination` on **Admin → Missing**.
@@ -28,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `scripts/verify.sh` to match CI's `pip-audit` ignore flag with temp-file cleanup, `scripts/e2e.sh` to discover Playwright specs dynamically, `docker/Dockerfile` to stop shipping developer `tools/`, `.dockerignore` to exclude local artifacts, and `.github/workflows/release.yml` to publish `latest` on releases with generated release notes.
 
 ### Fixed
+- Emitted `format: "int64"` on all `*_bytes` integer fields (including nullable `anyOf` variants) in the generated OpenAPI schema so typed clients do not truncate sizes past 2 GiB.
+- Detected book container formats (`pdf`, `cbr`, `epub`, `cbz`) from file magic bytes during scan and metadata reading, falling back to the file extension when unrecognized.
 - Restored visible `:focus-visible` outlines on the video element and seekbar in `VideoPlayer`, added `aria-label="Library path"` to manual path inputs in **Admin → Libraries**, surfaced inline errors when poster favorite/watched toggles fail (with 44px coarse-pointer buttons), added actionable copy and a **Try again** button on the error page, and updated Home with a shelf-shaped loading skeleton, `role="alert"` error banner with **Retry**, linked album titles, `scroll-snap-align` on reading and album shelves, and `requestAnimationFrame`-coalesced scroll listeners.
 - Removed fixed `contain-intrinsic-size: 200px 300px` and `content-visibility: auto` from individual `.row li` items on home shelves (`Shelf.svelte`, `+page.svelte`), keeping `content-visibility: auto` on off-screen `.shelf` containers only.
 - Fixed overlapping **Save settings** button in **Admin → Overview** → General & Metadata.
