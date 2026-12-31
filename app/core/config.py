@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     port: int = 8000
     log_level: str = "INFO"
     metrics_enabled: bool = False
+    # Optional build/pre-release metadata injected at container build time.
+    build: str | None = None
+    commit: str | None = None
 
     # Filesystem directories
     data_dir: Path = Path("/config")

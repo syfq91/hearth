@@ -79,6 +79,7 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok", "degraded"]
     version: str
+    build: str | None = None
     database: ComponentHealth
     ffmpeg: FFmpegHealth
     vaapi: VaapiHealth
@@ -89,6 +90,8 @@ class VersionResponse(BaseModel):
 
     name: str
     version: str
+    build: str | None = None
+    commit: str | None = None
     api_version: str
     python_version: str
 
@@ -131,6 +134,7 @@ async def health(settings: SettingsDep) -> HealthResponse:
     return HealthResponse(
         status="ok" if healthy else "degraded",
         version=__version__,
+        build=settings.build,
         database=database,
         ffmpeg=ffmpeg,
         vaapi=vaapi,
@@ -138,11 +142,13 @@ async def health(settings: SettingsDep) -> HealthResponse:
 
 
 @router.get("/version")
-async def version() -> VersionResponse:
+async def version(settings: SettingsDep) -> VersionResponse:
     """Report the application version and API generation."""
     return VersionResponse(
         name="hearth",
         version=__version__,
+        build=settings.build,
+        commit=settings.commit,
         api_version="v1",
         python_version=platform.python_version(),
     )
