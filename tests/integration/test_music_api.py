@@ -448,6 +448,26 @@ async def test_artists_api(
     assert artist["country"] == "GB"
     assert len(artist["albums"]) == 1
     assert artist["albums"][0]["title"] == "OK Computer"
+
+    # Case-insensitive sort/order on albums and artists
+    res = await api_client.get("/api/v1/albums?sort=TITLE&order=DESC", headers=_bearer(admin))
+    assert res.status_code == 200, res.text
+    res = await api_client.get("/api/v1/artists?sort=NAME&order=DESC", headers=_bearer(admin))
+    assert res.status_code == 200, res.text
+
+    # Track detail and summary expose codec and container
+    res = await api_client.get(f"/api/v1/tracks/{ids['tr5_id']}", headers=_bearer(admin))
+    assert res.status_code == 200, res.text
+    track_detail = res.json()
+    assert track_detail["container"] == "mp3"
+    assert track_detail["codec"] == "mp3"
+
+    res = await api_client.get(f"/api/v1/albums/{ids['alb3_id']}", headers=_bearer(admin))
+    assert res.status_code == 200, res.text
+    tracks = [t for disc in res.json()["discs"] for t in disc["tracks"]]
+    tr5_summary = next(t for t in tracks if t["id"] == ids["tr5_id"])
+    assert tr5_summary["container"] == "mp3"
+    assert tr5_summary["codec"] == "mp3"
     assert len(artist["top_tracks"]) >= 2
 
 

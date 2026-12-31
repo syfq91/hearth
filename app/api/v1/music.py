@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, BeforeValidator
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, lazyload, selectinload
@@ -65,6 +65,17 @@ MAX_LIMIT = 200
 # ------------------------------------------------------------- response models
 
 
+def _normalize_enum_query(value: object) -> object:
+    return value.strip().lower() if isinstance(value, str) else value
+
+
+ArtistSortKey = Annotated[Literal["name", "added"], BeforeValidator(_normalize_enum_query)]
+AlbumSortKey = Annotated[
+    Literal["title", "release_date", "added"], BeforeValidator(_normalize_enum_query)
+]
+SortOrder = Annotated[Literal["asc", "desc"], BeforeValidator(_normalize_enum_query)]
+
+
 class ArtistSummary(BaseModel):
     id: str
     name: str
@@ -90,6 +101,8 @@ class TrackSummary(BaseModel):
     bitrate: int | None = None
     sample_rate: int | None = None
     channels: int | None = None
+    codec: str | None = None
+    container: str | None = None
     genres: list[str] = []
     poster: ImageResponse | None = None
     replaygain_track_gain: float | None = None
@@ -167,6 +180,7 @@ class TrackDetail(BaseModel):
     bitrate: int | None = None
     sample_rate: int | None = None
     channels: int | None = None
+    codec: str | None = None
     container: str | None = None
     genres: list[str] = []
     poster: ImageResponse | None = None
@@ -277,6 +291,25 @@ def _track_load_options() -> tuple[Any, ...]:
     )
 
 
+def _track_codec(track: Track | None) -> str | None:
+    """Return the audio codec from scanner/probe metadata, falling back to container."""
+    if track is None or track.file is None:
+        return None
+    streams_json = track.file.streams_json
+    if isinstance(streams_json, dict):
+        codec_name = streams_json.get("codec_name")
+        if isinstance(codec_name, str) and codec_name.strip():
+            return codec_name.strip()
+        streams = streams_json.get("streams")
+        if isinstance(streams, list):
+            for stream in streams:
+                if isinstance(stream, dict) and stream.get("codec_type") == "audio":
+                    name = stream.get("codec_name")
+                    if isinstance(name, str) and name.strip():
+                        return name.strip()
+    return track.file.container
+
+
 def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackSummary:
     tr = track_item.track
     album_item = tr.album.item if tr and tr.album and tr.album.item else None
@@ -297,6 +330,8 @@ def _track_summary(track_item: MediaItem, state: UserItemState | None) -> TrackS
         bitrate=tr.bitrate if tr else None,
         sample_rate=tr.sample_rate if tr else None,
         channels=tr.channels if tr else None,
+        codec=_track_codec(tr),
+        container=tr.file.container if tr and tr.file else None,
         genres=_track_genres(track_item),
         poster=_primary_image(album_item, "poster") if album_item else None,
         replaygain_track_gain=tr.replaygain_track_gain if tr else None,
@@ -316,8 +351,8 @@ async def list_artists(
     user: RequireUser,
     session: SessionDep,
     query: Annotated[str | None, Query(max_length=255)] = None,
-    sort: Annotated[Literal["name", "added"], Query()] = "name",
-    order: Annotated[Literal["asc", "desc"], Query()] = "asc",
+    sort: Annotated[ArtistSortKey, Query()] = "name",
+    order: Annotated[SortOrder, Query()] = "asc",
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> ArtistListResponse:
@@ -586,8 +621,8 @@ async def list_albums(
     artist_id: Annotated[str | None, Query(max_length=36)] = None,
     genre: Annotated[str | None, Query(max_length=64)] = None,
     query: Annotated[str | None, Query(max_length=255)] = None,
-    sort: Annotated[Literal["title", "release_date", "added"], Query()] = "title",
-    order: Annotated[Literal["asc", "desc"], Query()] = "asc",
+    sort: Annotated[AlbumSortKey, Query()] = "title",
+    order: Annotated[SortOrder, Query()] = "asc",
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> AlbumListResponse:
@@ -861,6 +896,7 @@ async def get_track_detail(
         bitrate=tr.bitrate,
         sample_rate=tr.sample_rate,
         channels=tr.channels,
+        codec=_track_codec(tr),
         container=container,
         genres=_track_genres(item),
         poster=_primary_image(album_item, "poster") if album_item else None,
