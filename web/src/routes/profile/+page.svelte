@@ -5,6 +5,7 @@
 	import { COMMON_LANGUAGES } from '../../lib/languages';
 	import { safeExternalUrl } from '../../lib/url';
 	import { loadReplayGain, playerUi, setReplayGain } from '../../lib/player/ui.svelte';
+	import { setThemePreference, themeState, type ThemePreference } from '../../lib/theme.svelte';
 
 	let user = $derived(session.user);
 
@@ -561,6 +562,25 @@
 		</label>
 	</section>
 
+	<section class="card" aria-labelledby="appearance-heading">
+		<h2 id="appearance-heading">Appearance</h2>
+		<div class="row">
+			<label class="grow">
+				<span>Theme</span>
+				<select
+					value={themeState.preference}
+					onchange={(e) =>
+						setThemePreference((e.currentTarget as HTMLSelectElement).value as ThemePreference)}
+				>
+					<option value="system">System</option>
+					<option value="dark">Dark</option>
+					<option value="light">Light</option>
+				</select>
+			</label>
+		</div>
+		<p class="hint">Stored in this browser. Defaults to System (falling back to Dark).</p>
+	</section>
+
 	<section class="card" aria-labelledby="password-heading">
 		<h2 id="password-heading">Change password</h2>
 		<form class="stack" onsubmit={changePassword}>
@@ -810,8 +830,8 @@
 		padding: 0.15rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
-		background: var(--surface-2);
-		color: var(--muted);
+		background: var(--surface-raised);
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		font-weight: 600;
 		vertical-align: middle;
@@ -856,7 +876,7 @@
 	}
 
 	dt {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	dd {
@@ -903,7 +923,7 @@
 	}
 
 	.toggle small {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		line-height: 1.4;
 	}
@@ -918,13 +938,13 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	input,
 	select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		padding: 0.5rem 0.6rem;
 		color: var(--text);
@@ -932,7 +952,7 @@
 
 	button[type='submit'] {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border: 0;
 		border-radius: var(--radius);
@@ -951,7 +971,7 @@
 	}
 
 	.ghost {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.55rem 1rem;
@@ -981,7 +1001,7 @@
 	}
 
 	.hint {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 

@@ -39,7 +39,7 @@
 			decoding="async"
 		/>
 	{:else}
-		<div class="placeholder" aria-hidden="true"></div>
+		<img class="placeholder" src="/placeholders/poster.svg" alt="" aria-hidden="true" />
 	{/if}
 </div>
 
@@ -49,7 +49,7 @@
 		width: 100%;
 		border-radius: var(--radius);
 		overflow: hidden;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.cover img {
@@ -61,6 +61,6 @@
 	.placeholder {
 		width: 100%;
 		height: 100%;
-		background: linear-gradient(135deg, var(--surface-2), var(--surface));
+		background: linear-gradient(135deg, var(--surface-raised), var(--surface));
 	}
 </style>

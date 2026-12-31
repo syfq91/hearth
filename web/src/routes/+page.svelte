@@ -306,6 +306,7 @@
 
 	{#if home.recentAlbums.length === 0 && home.continueWatching.items.length === 0 && home.continueReading.items.length === 0 && home.nextUp.items.length === 0 && home.recentLibraries.length === 0 && !home.error}
 		<div class="empty-state">
+			<img src="/states/empty-library.svg" alt="" width="180" aria-hidden="true" />
 			<p>Nothing here yet.</p>
 			<p class="muted">Add a library from the admin area to get started.</p>
 			<a class="button" href="/admin/libraries">Set up libraries</a>
@@ -333,8 +334,8 @@
 	.retry-btn {
 		padding: 0.3rem 0.75rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--border-control);
-		background: var(--surface-2);
+		border: 1px solid var(--border-strong);
+		background: var(--surface-raised);
 		color: var(--text);
 		cursor: pointer;
 		font-size: 0.85rem;
@@ -352,7 +353,7 @@
 		width: 10rem;
 		height: 1.25rem;
 		border-radius: var(--radius-xs);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		margin-bottom: 0.75rem;
 	}
 
@@ -360,7 +361,7 @@
 		width: 100%;
 		aspect-ratio: 2 / 3;
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.skeleton-line {
@@ -368,7 +369,7 @@
 		height: 0.9rem;
 		margin-top: 0.4rem;
 		border-radius: var(--radius-xs);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.shelf {
@@ -417,7 +418,7 @@
 		height: 1.85rem;
 		padding: 0;
 		border-radius: var(--radius);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		color: var(--text);
 		cursor: pointer;
@@ -429,9 +430,9 @@
 	}
 
 	.scroll-btn:hover:not(:disabled) {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
-		border-color: var(--border-control);
+		border-color: var(--border-strong);
 	}
 
 	.scroll-btn:disabled {
@@ -480,7 +481,7 @@
 		position: absolute;
 		top: 0.4rem;
 		right: 0.4rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
 		border: 1px solid var(--border);
 		font-size: 0.75rem;
@@ -498,7 +499,7 @@
 
 	.checkmark-badge {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border-color: var(--accent);
 		width: 1.35rem;
 		height: 1.35rem;
@@ -544,14 +545,14 @@
 	}
 
 	.text-link:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 		border-radius: var(--radius-xs);
 	}
 
 	.subtitle {
 		font-size: 0.8rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -561,7 +562,7 @@
 	.empty-state {
 		text-align: center;
 		padding: 3rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.button {
@@ -569,7 +570,7 @@
 		margin-top: 1rem;
 		padding: 0.5rem 1rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border-radius: var(--radius);
 		text-decoration: none;
 		font-weight: 500;

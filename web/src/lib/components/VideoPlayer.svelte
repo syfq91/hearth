@@ -754,6 +754,7 @@
 
 <div
 	class="player media-chrome-host"
+	data-theme-scope="dark"
 	data-chrome-hidden={!chromeVisible}
 	bind:this={containerEl}
 >
@@ -1576,7 +1577,7 @@
 	}
 
 	video:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: -3px;
 	}
 
@@ -1691,7 +1692,7 @@
 	}
 
 	.seekbar-container:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 		border-radius: var(--radius-xs);
 	}
@@ -1810,7 +1811,7 @@
 	}
 
 	.chapter-marker:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -1879,7 +1880,7 @@
 	}
 
 	.icon-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -1989,7 +1990,7 @@
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.menu-item {
@@ -2016,7 +2017,7 @@
 
 	.menu-item-detail {
 		margin-left: 0.5rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		font-weight: 400;
 	}
@@ -2074,7 +2075,7 @@
 	.mode-badge-close {
 		background: transparent;
 		border: none;
-		color: var(--muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 0.15rem;
 		border-radius: var(--radius-xs);
@@ -2089,11 +2090,11 @@
 
 	.mode-badge-close:hover {
 		color: var(--on-media);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.mode-badge-close:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -2116,7 +2117,7 @@
 	}
 
 	.stats-label {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.stats-value {
@@ -2146,7 +2147,7 @@
 		left: 50%;
 		transform: translate(-50%, -50%);
 		z-index: 25;
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 1.1rem;
 		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		padding: 0.75rem 1.5rem;
@@ -2180,11 +2181,11 @@
 	.skip-segment-btn:hover {
 		background: color-mix(in srgb, var(--accent) 92%, transparent);
 		border-color: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 	}
 
 	.skip-segment-btn:focus-visible {
-		outline: 3px solid var(--focus-ring);
+		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
 

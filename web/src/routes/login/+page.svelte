@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { login, session } from '../../lib/auth.svelte';
 	import { ApiError } from '../../lib/api/client';
+	import Logo from '../../lib/components/Logo.svelte';
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
 
@@ -40,6 +41,9 @@
 
 <div class="auth-wrap">
 	<section class="card" aria-labelledby="login-title">
+		<div class="logo-wrap">
+			<Logo variant="stacked" size={64} />
+		</div>
 		<h1 id="login-title">Sign in</h1>
 		{#if session.status === 'authenticated'}
 			<p>You are already signed in.</p>
@@ -99,6 +103,12 @@
 		width: min(24rem, 100%);
 	}
 
+	.logo-wrap {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 1.25rem;
+	}
+
 	form {
 		display: flex;
 		flex-direction: column;
@@ -110,7 +120,7 @@
 		flex-direction: column;
 		gap: 0.3rem;
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	label.remember {
@@ -128,7 +138,7 @@
 
 	input:not([type='checkbox']) {
 		background: var(--bg);
-		border: 1px solid var(--border-control);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.7rem;
 		color: var(--text);
@@ -136,7 +146,7 @@
 
 	.primary {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border: 0;
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
@@ -155,7 +165,7 @@
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 </style>

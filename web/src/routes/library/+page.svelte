@@ -60,6 +60,7 @@
 {:else if libraries === null}
 	<p class="empty" role="status">Loading libraries…</p>
 {:else if libraries.length === 0}
+	<img src="/states/empty-library.svg" alt="" width="180" aria-hidden="true" />
 	<p class="empty">No libraries yet. Create one in the admin area.</p>
 	<a class="button" href="/admin/libraries">Set up libraries</a>
 {:else}
@@ -102,7 +103,7 @@
 
 	.library:hover {
 		text-decoration: none;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.icon-wrap {
@@ -118,7 +119,7 @@
 	}
 
 	.kind {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 	}
 
@@ -128,17 +129,17 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.empty {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.button {
 		display: inline-block;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		border-radius: var(--radius);
 		padding: 0.6rem 1.2rem;

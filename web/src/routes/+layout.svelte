@@ -1,5 +1,8 @@
 <script lang="ts">
+	import '../lib/styles/fonts.css';
 	import '../app.css';
+	import { initTheme } from '../lib/theme.svelte';
+	import Logo from '../lib/components/Logo.svelte';
 	import { logout, session } from '../lib/auth.svelte';
 	import type { LibrarySummary } from '../lib/api/types';
 	import { initialHeaderLayout, nextHeaderLayout } from '../lib/header-layout';
@@ -28,6 +31,8 @@
 
 	let userLibraries = $state<LibrarySummary[]>([]);
 	let hasFavorites = $state(false);
+
+	$effect(() => initTheme());
 
 	$effect(() => {
 		const pending = data.nav;
@@ -250,8 +255,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-	<link rel="icon" type="image/png" href="/icons/icon-192.png" />
 	<title>Senjya</title>
 </svelte:head>
 
@@ -259,7 +262,9 @@
 	{#if !isFullscreenMedia}
 		<a class="skip-link" href="#main">Skip to content</a>
 		<header class="topbar" class:compact={header.compact} bind:this={topbarRef}>
-			<a class="brand" href="/">Senjya</a>
+			<a class="brand" href="/" aria-label="Senjya">
+				<Logo variant="horizontal" size={28} />
+			</a>
 			<nav aria-label="Primary" bind:this={navRef}>
 				{#if header.combined}
 					{#each groupedLibraries as group (group.type)}
@@ -465,16 +470,15 @@
 
 	.brand {
 		flex-shrink: 0;
-		font-weight: 700;
-		font-size: 1.15rem;
-		letter-spacing: 0.02em;
-		color: var(--accent);
+		display: inline-flex;
+		align-items: center;
 		text-decoration: none;
 		margin-right: 0.5rem;
 	}
 
 	.brand:hover {
-		filter: brightness(1.1);
+		text-decoration: none;
+		filter: brightness(1.06);
 	}
 
 	.spacer {
@@ -488,7 +492,7 @@
 		left: 0.75rem;
 		top: -4rem;
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		font-weight: 600;
 		padding: 0.5rem 1.1rem;
 		border-radius: var(--radius);
@@ -513,7 +517,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		padding: 0.25rem 0.35rem;
 		text-decoration: none;
 		font-weight: 500;
@@ -531,6 +535,8 @@
 
 	nav a[aria-current='page'] {
 		color: var(--text);
+		background: var(--surface-raised);
+		box-shadow: inset 0 -2px 0 var(--accent);
 		font-weight: 600;
 	}
 
@@ -545,7 +551,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		background: transparent;
 		border: 1px solid transparent;
 		padding: 0.25rem 0.45rem;
@@ -563,19 +569,21 @@
 	.nav-dropdown-btn:hover,
 	.nav-dropdown-btn[aria-expanded='true'] {
 		color: var(--text);
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border-color: var(--border);
 	}
 
 	.nav-dropdown-btn.active {
 		color: var(--text);
+		background: var(--surface-raised);
+		box-shadow: inset 0 -2px 0 var(--accent);
 		font-weight: 600;
 	}
 
 	.chevron {
 		display: inline-flex;
 		align-items: center;
-		color: var(--muted);
+		color: var(--text-muted);
 		opacity: 0.7;
 	}
 
@@ -620,7 +628,7 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: var(--radius);
-		color: var(--muted);
+		color: var(--text-muted);
 		background: transparent;
 		border: 1px solid transparent;
 		cursor: pointer;
@@ -633,13 +641,13 @@
 
 	.icon-btn:hover,
 	.icon-btn[aria-expanded='true'] {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--text);
 		border-color: var(--border);
 	}
 
 	.icon-btn[aria-current='page'] {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		color: var(--accent);
 		border-color: var(--border);
 	}
@@ -680,7 +688,7 @@
 
 	.user-dropdown-role {
 		font-size: 0.75rem;
-		color: var(--muted);
+		color: var(--text-muted);
 		text-transform: capitalize;
 	}
 
@@ -702,7 +710,7 @@
 	}
 
 	.dropdown-item:hover {
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.dropdown-item[aria-current='page'] {

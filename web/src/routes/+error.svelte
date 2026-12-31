@@ -83,6 +83,7 @@
 </svelte:head>
 
 <div class="error-container">
+	<img src="/states/offline.svg" alt="" width="180" aria-hidden="true" />
 	<h1>{page.status}</h1>
 	<p class="message">
 		{page.error?.message ||
@@ -114,7 +115,7 @@
 	}
 
 	.message {
-		color: var(--muted);
+		color: var(--text-muted);
 		max-width: 500px;
 		line-height: 1.5;
 	}
@@ -129,7 +130,7 @@
 	.home-link,
 	.library-link {
 		padding: 0.5rem 1.25rem;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		color: var(--text);
@@ -139,7 +140,7 @@
 
 	.retry-btn {
 		background: var(--accent);
-		color: var(--accent-contrast);
+		color: var(--on-accent);
 		border-color: var(--accent);
 		font-weight: 600;
 	}

@@ -140,7 +140,10 @@
 {:else if loading}
 	<p class="muted" role="status">Searching…</p>
 {:else if results && results.total === 0}
-	<p class="muted">No results for “{data.q}”.</p>
+	<div class="empty-state">
+		<img src="/states/no-results.svg" alt="" width="180" aria-hidden="true" />
+		<p class="muted">No results for “{data.q}”.</p>
+	</div>
 {:else if results}
 	<p class="count" role="status">{results.total} results</p>
 
@@ -179,21 +182,21 @@
 
 	.search input {
 		flex: 1;
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.75rem;
 	}
 
 	.search select {
-		background: var(--surface-2);
-		border: 1px solid var(--border-control);
+		background: var(--surface-raised);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.6rem;
 	}
 
 	.count {
-		color: var(--muted);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin-bottom: 1rem;
 	}
@@ -223,7 +226,7 @@
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.banner {
@@ -232,10 +235,10 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 
 	.muted {
-		color: var(--muted);
+		color: var(--text-muted);
 	}
 </style>

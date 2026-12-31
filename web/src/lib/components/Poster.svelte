@@ -19,6 +19,13 @@
 	let src = $state<string | null>(null);
 	let loaded = $state(false);
 
+	const isWide = $derived.by(() => {
+		const parts = aspect.split('/').map((s) => parseFloat(s.trim()));
+		return parts.length === 2 && parts[0] > 0 && parts[1] > 0 && parts[0] / parts[1] >= 1.2;
+	});
+
+	const placeholderSrc = $derived(isWide ? '/placeholders/thumbnail.svg' : '/placeholders/poster.svg');
+
 	const dimensions = $derived.by(() => {
 		let ratio = 2 / 3;
 		if (image?.width && image?.height && image.width > 0 && image.height > 0) {
@@ -76,7 +83,7 @@
 				aria-hidden="true"
 			></canvas>
 		{:else}
-			<div class="placeholder" aria-hidden="true"></div>
+			<img class="placeholder" src={placeholderSrc} alt="" aria-hidden="true" />
 		{/if}
 	{/if}
 
@@ -100,7 +107,7 @@
 		width: 100%;
 		border-radius: var(--radius);
 		overflow: hidden;
-		background: var(--surface-2);
+		background: var(--surface-raised);
 	}
 
 	.placeholder-canvas,
@@ -117,7 +124,7 @@
 	}
 
 	.placeholder {
-		background: linear-gradient(135deg, var(--surface-2), var(--surface));
+		background: linear-gradient(135deg, var(--surface-raised), var(--surface));
 	}
 
 	.poster img {
