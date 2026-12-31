@@ -142,7 +142,6 @@ async def test_match_pending_applies_metadata_and_is_idempotent(
 
     stats = await matcher.match_pending()
 
-    assert stats.attempted == 1
     assert stats.matched == 1
     assert stats.provider_calls == 3
     assert len(artwork.calls) == 1
@@ -168,7 +167,7 @@ async def test_match_pending_applies_metadata_and_is_idempotent(
 
     # A second pass must not call the provider for an already matched item.
     second = await matcher.match_pending()
-    assert second.attempted == 0
+    assert second.results == []
     assert second.provider_calls == 0
     assert len(artwork.calls) == 1
 
@@ -194,7 +193,7 @@ async def test_provider_failure_leaves_item_pending_with_backoff(
         assert item.next_match_at > datetime.now(UTC)
 
     # The retry is far enough in the future that an immediate rescan is quiet.
-    assert (await matcher.match_pending()).attempted == 0
+    assert (await matcher.match_pending()).results == []
 
 
 async def test_no_candidates_is_unmatched(

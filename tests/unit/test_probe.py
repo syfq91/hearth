@@ -79,7 +79,7 @@ def test_parse_payload_maps_format_and_streams() -> None:
     assert len(result.streams) == 4
     assert [stream.index for stream in result.video_streams] == [0, 3]
     assert len(result.audio_streams) == 1
-    assert len(result.subtitle_streams) == 1
+    assert len([stream for stream in result.streams if stream.codec_type == "subtitle"]) == 1
 
 
 def test_parse_payload_captures_container_start_time() -> None:
@@ -122,7 +122,7 @@ def test_parse_payload_detects_hdr_and_audio_details() -> None:
     assert audio.sample_rate == 48000
     assert audio.language == "eng"
 
-    subtitle = result.subtitle_streams[0]
+    subtitle = next(stream for stream in result.streams if stream.codec_type == "subtitle")
     assert subtitle.is_forced is True
     assert subtitle.is_default is False
     assert subtitle.language == "spa"

@@ -194,7 +194,7 @@ async def test_provider_failure_is_retried_once_the_backoff_expires(
         assert item.next_match_at > datetime.now(UTC)
 
     # Nothing is attempted while the backoff is still running.
-    assert (await matcher.match_pending()).attempted == 0
+    assert (await matcher.match_pending()).results == []
     assert provider.search_calls == 1
 
     # When the retry time arrives, the item is attempted again and can succeed.

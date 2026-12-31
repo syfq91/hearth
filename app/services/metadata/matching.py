@@ -105,7 +105,6 @@ class MatchResult:
 class MatchStats:
     """Aggregate counters for a batch of match attempts."""
 
-    attempted: int = 0
     matched: int = 0
     unmatched: int = 0
     pending: int = 0
@@ -280,7 +279,6 @@ class MetadataMatcher:
             if result is None:
                 continue
             stats.results.append(result)
-            stats.attempted += 1
             if result.state == "matched":
                 stats.matched += 1
                 stats.images_stored += result.images

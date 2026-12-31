@@ -187,11 +187,6 @@ class ProbeResult(BaseModel):
         return [stream for stream in self.streams if stream.codec_type == "audio"]
 
     @property
-    def subtitle_streams(self) -> list[ProbeStream]:
-        """Subtitle streams in file order."""
-        return [stream for stream in self.streams if stream.codec_type == "subtitle"]
-
-    @property
     def primary_video(self) -> ProbeStream | None:
         """The first video stream, which is the one playback defaults to."""
         videos = self.video_streams

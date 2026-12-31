@@ -1,15 +1,20 @@
 """Tests for the async database foundation and migration pipeline."""
 
 import time
+import uuid
 from pathlib import Path
 
 import pytest
 from sqlalchemy import text
 
 from app.core.config import Settings
-from app.core.ids import uuid7, uuid7_timestamp_ms
+from app.core.ids import uuid7
 from app.db.migrate import run_migrations_async
 from app.db.session import build_engine, build_sessionmaker
+
+
+def _uuid7_timestamp_ms(value: str) -> int:
+    return uuid.UUID(value).int >> 80
 
 
 @pytest.fixture
@@ -32,7 +37,7 @@ def test_uuid7_has_version_variant_and_timestamp() -> None:
     assert len(value) == 36
     assert value[14] == "7"
     assert value[19] in "89ab"
-    assert uuid7_timestamp_ms(value) > 0
+    assert _uuid7_timestamp_ms(value) > 0
 
 
 def test_uuid7_sorts_by_creation_time() -> None:
@@ -40,7 +45,7 @@ def test_uuid7_sorts_by_creation_time() -> None:
     time.sleep(0.002)
     second = uuid7()
 
-    assert uuid7_timestamp_ms(first) < uuid7_timestamp_ms(second)
+    assert _uuid7_timestamp_ms(first) < _uuid7_timestamp_ms(second)
     assert first < second
 
 

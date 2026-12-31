@@ -98,7 +98,6 @@ class TranscodeSession:
         self.is_stopped = False
         self.has_fallen_back = False
         self.has_fallen_back_to_transcode = False
-        self.remux_failed = False
 
         self.process: asyncio.subprocess.Process | None = None
         self._monitor_task: asyncio.Task[None] | None = None
@@ -686,7 +685,6 @@ class TranscodeSession:
     async def _fallback_remux_to_transcode(self) -> None:
         """Switch a broken stream-copy session to software HLS transcoding."""
         self.has_fallen_back_to_transcode = True
-        self.remux_failed = True
         self.plan.mode = "transcode_hls"
         self.plan.video_action = "transcode"
         self.plan.video_codec = "libx264"

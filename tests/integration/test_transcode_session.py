@@ -504,7 +504,6 @@ async def test_remux_zero_video_falls_back_to_software_transcode(tmp_path: Path)
                 break
             await asyncio.sleep(0.025)
 
-        assert session.remux_failed is True
         assert session.has_fallen_back_to_transcode is True
         assert session.plan.mode == "transcode_hls"
         assert session.plan.video_action == "transcode"
@@ -550,7 +549,7 @@ async def test_remux_normal_video_does_not_fall_back(tmp_path: Path) -> None:
         await asyncio.sleep(0.05)
 
         assert session.has_fallen_back_to_transcode is False
-        assert session.remux_failed is False
+
         assert session.plan.mode == "remux_hls"
         assert mock_exec.call_count == 1
 
@@ -585,7 +584,7 @@ async def test_remux_audio_only_source_does_not_fall_back(tmp_path: Path) -> Non
         await asyncio.sleep(0.05)
 
         assert session.has_fallen_back_to_transcode is False
-        assert session.remux_failed is False
+
         assert mock_exec.call_count == 1
 
         await manager.stop_all()

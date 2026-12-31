@@ -21,11 +21,6 @@ def uuid7() -> str:
     return str(uuid.UUID(int=value))
 
 
-def uuid7_timestamp_ms(value: str) -> int:
-    """Return the millisecond timestamp embedded in a UUIDv7 string."""
-    return uuid.UUID(value).int >> 80
-
-
 def new_id() -> str:
     """Default column callable for primary keys."""
     return uuid7()
