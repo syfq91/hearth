@@ -177,14 +177,14 @@
 				</a>
 				<button
 					type="button"
-					class="ghost"
+					class="ghost icon"
 					onclick={toggleSeriesWatched}
 					disabled={togglingSeriesWatched}
 					aria-pressed={seriesWatched}
+					aria-label={seriesWatched ? 'Mark all episodes as unwatched' : 'Mark all episodes as watched'}
 					title={seriesWatched ? 'Mark all episodes as unwatched' : 'Mark all episodes as watched'}
 				>
 					<Check size={16} color={seriesWatched ? 'var(--accent)' : 'currentColor'} />
-					<span>{seriesWatched ? 'Mark unwatched' : 'Mark watched'}</span>
 				</button>
 				<FixMatchDialog itemId={series.id} title={series.title} year={series.year} />
 			</div>
@@ -342,6 +342,12 @@
 	.ghost:disabled {
 		opacity: 0.6;
 		cursor: default;
+	}
+
+	.ghost.icon {
+		justify-content: center;
+		padding: 0.6rem;
+		min-width: 2.5rem;
 	}
 
 	.play {

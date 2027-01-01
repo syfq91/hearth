@@ -126,8 +126,7 @@
 		title="Fix match"
 		aria-label="Fix match"
 	>
-		<Search size={15} />
-		<span>Fix match</span>
+		<Search size={16} />
 	</button>
 
 	<dialog
@@ -245,15 +244,14 @@
 	.trigger {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		justify-content: center;
+		min-width: 2.5rem;
 		background: var(--surface-raised);
 		color: var(--text);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		padding: 0.55rem 0.9rem;
+		padding: 0.6rem;
 		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 500;
 		cursor: pointer;
 	}
 
