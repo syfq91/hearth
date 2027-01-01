@@ -1504,38 +1504,23 @@
 			</div>
 			<span class="mode-line">{videoStreamDetail()}</span>
 			<span class="mode-line">{audioStreamDetail()}</span>
-			{#if info.mode === 'transcode_hls'}
-				<span class="mode-line">
-					{#if transcodeStats?.is_paused}
-						Transcode: paused
-					{:else if transcodeStats?.fps != null}
-						Transcode: {transcodeStats.fps.toFixed(1)} fps{#if transcodeStats.speed}
-							({transcodeStats.speed})
-						{/if}
-					{:else}
-						Transcode: starting…
-					{/if}
-				</span>
-			{/if}
 			<div class="stats-panel" role="status" aria-label="Stream statistics">
 				<span class="stats-label">Bitrate</span>
 				<span class="stats-value">{formatBitrate(streamBitrate)}</span>
-				{#if streamStats && streamStats.levelBitrate > 0}
-					<span class="stats-label">Rendition</span>
-					<span class="stats-value">{formatBitrate(streamStats.levelBitrate)}</span>
-				{/if}
 				{#if streamStats && streamStats.bandwidthEstimate > 0}
-					<span class="stats-label">Bandwidth</span>
+					<span class="stats-label">Network</span>
 					<span class="stats-value">{formatBitrate(streamStats.bandwidthEstimate)}</span>
 				{/if}
-				{#if streamStats && streamStats.measuredBitrate > 0}
-					<span class="stats-label">Segment</span>
-					<span class="stats-value">{formatBitrate(streamStats.measuredBitrate)}</span>
-				{/if}
-				{#if transcodeStats?.fps != null}
-					<span class="stats-label">Encoder</span>
+				{#if info.mode === 'transcode_hls'}
+					<span class="stats-label">Transcode</span>
 					<span class="stats-value">
-						{transcodeStats.fps.toFixed(1)} fps{#if transcodeStats.speed} {transcodeStats.speed}{/if}
+						{#if transcodeStats?.is_paused}
+							paused
+						{:else if transcodeStats?.fps != null}
+							{transcodeStats.fps.toFixed(1)} fps{#if transcodeStats.speed} ({transcodeStats.speed}){/if}
+						{:else}
+							starting…
+						{/if}
 					</span>
 				{/if}
 			</div>
