@@ -2,7 +2,7 @@
 	import Poster from '../../../lib/components/Poster.svelte';
 	import PosterOverlay from '../../../lib/components/PosterOverlay.svelte';
 	import FixMatchDialog from '../../../lib/components/FixMatchDialog.svelte';
-	import { api } from '../../../lib/api/client';
+	import { api, clearApiCache } from '../../../lib/api/client';
 	import type { EpisodeDetail, NextUpEpisode } from '../../../lib/api/types';
 	import type { PageProps } from './$types';
 	import { Star, Play, Check, RotateCcw } from '@lucide/svelte';
@@ -19,10 +19,17 @@
 	let nextUp = $state<NextUpEpisode | null>(null);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
+	let seriesWatchedOverride = $state<boolean | null>(null);
+	let togglingSeriesWatched = $state(false);
+	let actionError = $state<string | null>(null);
+
+	const seriesWatched = $derived(seriesWatchedOverride ?? series.watch_state?.watched ?? false);
 
 	$effect(() => {
 		const sId = series.id;
 		let cancelled = false;
+		seriesWatchedOverride = null;
+		actionError = null;
 		void api
 			.get<NextUpEpisode>(`/series/${sId}/next-up`)
 			.then((res) => {
@@ -35,6 +42,37 @@
 			cancelled = true;
 		};
 	});
+
+	async function toggleSeriesWatched(): Promise<void> {
+		if (togglingSeriesWatched) return;
+		const sId = series.id;
+		const next = !seriesWatched;
+		togglingSeriesWatched = true;
+		actionError = null;
+		try {
+			await api.post(`/series/${sId}/watched`, { body: { watched: next } });
+			clearApiCache();
+			seriesWatchedOverride = next;
+			const nextOverrides: Record<string, boolean> = {};
+			for (const ep of episodes) {
+				nextOverrides[ep.id] = next;
+			}
+			watchedOverrides = nextOverrides;
+			if (next) {
+				nextUp = null;
+			} else {
+				try {
+					nextUp = await api.get<NextUpEpisode>(`/series/${sId}/next-up`, { cache: false });
+				} catch {
+					nextUp = null;
+				}
+			}
+		} catch (e: unknown) {
+			actionError = e instanceof Error ? e.message : String(e);
+		} finally {
+			togglingSeriesWatched = false;
+		}
+	}
 
 	const playTarget = $derived.by(() => {
 		if (nextUp) {
@@ -137,8 +175,22 @@
 						<Play size={16} /> <span>Play {playTarget.sub ? `(${playTarget.sub})` : ''}</span>
 					{/if}
 				</a>
+				<button
+					type="button"
+					class="ghost"
+					onclick={toggleSeriesWatched}
+					disabled={togglingSeriesWatched}
+					aria-pressed={seriesWatched}
+					title={seriesWatched ? 'Mark all episodes as unwatched' : 'Mark all episodes as watched'}
+				>
+					<Check size={16} color={seriesWatched ? 'var(--accent)' : 'currentColor'} />
+					<span>{seriesWatched ? 'Mark unwatched' : 'Mark watched'}</span>
+				</button>
 				<FixMatchDialog itemId={series.id} title={series.title} year={series.year} />
 			</div>
+			{#if actionError}
+				<p class="banner action-error" role="alert">{actionError}</p>
+			{/if}
 			{#if series.genres.length > 0}
 				<p class="genres">{series.genres.join(' · ')}</p>
 			{/if}
@@ -260,7 +312,36 @@
 	}
 
 	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
 		margin-bottom: 1rem;
+	}
+
+	.action-error {
+		margin: 0 0 1rem;
+	}
+
+	.ghost {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		background: var(--surface-raised);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.6rem 1.1rem;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.ghost:hover:not(:disabled) {
+		background: var(--surface);
+	}
+
+	.ghost:disabled {
+		opacity: 0.6;
+		cursor: default;
 	}
 
 	.play {
