@@ -267,7 +267,6 @@
 </svelte:head>
 
 <header class="page-head">
-	<h1>Overview</h1>
 	<p class="page-subtitle">System status, general settings, active playback sessions, and background jobs.</p>
 </header>
 
@@ -527,11 +526,6 @@
 <style>
 	.page-head {
 		margin-bottom: 1.25rem;
-	}
-
-	.page-head h1 {
-		font-size: 1.5rem;
-		margin: 0 0 0.25rem;
 	}
 
 	.page-subtitle {

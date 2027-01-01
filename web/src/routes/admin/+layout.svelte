@@ -68,6 +68,10 @@
 
 <style>
 	.tabs {
+		position: sticky;
+		top: 60px;
+		z-index: 9;
+		background: var(--bg);
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem;

@@ -223,7 +223,6 @@
 
 <div class="logs-header">
 	<div>
-		<h1>Server Logs</h1>
 		<p class="muted">
 			Real-time in-memory server logs across scanner, transcode, jobs, and HTTP requests.
 		</p>
@@ -562,11 +561,6 @@
 		justify-content: space-between;
 		gap: 1rem;
 		margin-bottom: 1.25rem;
-	}
-
-	.logs-header h1 {
-		font-size: 1.5rem;
-		margin: 0 0 0.25rem;
 	}
 
 	.header-actions {

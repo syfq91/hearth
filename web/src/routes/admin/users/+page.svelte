@@ -134,7 +134,6 @@
 </svelte:head>
 
 <header class="page-head">
-	<h1>Users</h1>
 	<p class="page-subtitle">Create accounts, manage roles, library access, and playback limits.</p>
 </header>
 
@@ -351,11 +350,6 @@
 <style>
 	.page-head {
 		margin-bottom: 1.25rem;
-	}
-
-	.page-head h1 {
-		font-size: 1.5rem;
-		margin: 0 0 0.25rem;
 	}
 
 	.page-subtitle {

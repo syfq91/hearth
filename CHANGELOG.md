@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Modernized scanner, watcher, hashing, and book archive path handling to `pathlib`, and removed unused internal counters/helpers.
 
 ### Fixed
+- Kept the admin section tab bar sticky beneath the top bar while scrolling, and removed duplicate page headings from admin views since each section is already named in the tab bar.
 - Rejected media tokens with non-ASCII signatures as `401` (`invalid_media_token`) instead of raising an uncaught `TypeError` and returning `500`.
 - Sanitized plugin configuration and initialization errors exposed through the plugin API and logs. Pydantic validation summaries omit submitted values, and secret config values are redacted from reported errors.
 

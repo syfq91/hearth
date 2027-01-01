@@ -620,7 +620,6 @@
 <div class="editor-page">
 	<header class="page-head">
 		<div>
-			<h1>Metadata editor</h1>
 			<p class="subtitle">Edit database metadata, fix online matches, and upload custom artwork.</p>
 		</div>
 	</header>
@@ -1165,11 +1164,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-	}
-
-	.page-head h1 {
-		margin: 0;
-		font-size: 1.5rem;
 	}
 
 	.subtitle {

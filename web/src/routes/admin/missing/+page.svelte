@@ -62,7 +62,6 @@
 	<title>Missing media · Admin · Senjya</title>
 </svelte:head>
 
-<h1>Missing media</h1>
 <p class="intro">
 	Files that were removed from disk and soft-deleted by the scanner. They stay in the catalog until
 	the grace period passes and a later scan removes them.
@@ -115,11 +114,6 @@
 	.intro {
 		color: var(--text-muted);
 		margin: 0 0 1.25rem;
-	}
-
-	h1 {
-		font-size: 1.5rem;
-		margin: 0 0 0.25rem;
 	}
 
 	.table-wrap {
