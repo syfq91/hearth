@@ -538,8 +538,6 @@
 
 	nav a[aria-current='page'] {
 		color: var(--text);
-		background: var(--surface-raised);
-		box-shadow: inset 0 -2px 0 var(--accent);
 		font-weight: 600;
 	}
 
@@ -578,8 +576,6 @@
 
 	.nav-dropdown-btn.active {
 		color: var(--text);
-		background: var(--surface-raised);
-		box-shadow: inset 0 -2px 0 var(--accent);
 		font-weight: 600;
 	}
 
