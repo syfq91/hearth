@@ -9,75 +9,78 @@
 :root,
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bg: #140f2a;
-	--surface: #1e1740;
-	--surface-raised: #2a2155;
-	--border: #3a2f6b;
-	--border-strong: #756aae;
-	--text: #fff1e0;
-	--text-muted: #bdb3d9;
-	--accent: #ff8a65;
-	--on-accent: #140f2a;
-	--focus: #ffd166;
-	--success: #6fd6a8;
-	--success-bg: #17694a;
-	--warning: #ffd166;
-	--danger: #ff7a8a;
+	--bg: #2a2430;
+	--surface: #342d3b;
+	--surface-hover: #403748;
+	--surface-raised: var(--surface-hover);
+	--border: #4f4559;
+	--border-strong: #95889f;
+	--text: #fff4ea;
+	--text-muted: #cdbfd3;
+	--accent: #ffb3a7;
+	--on-accent: #2a2430;
+	--focus: #ffe0a3;
+	--success: #8fddb8;
+	--success-bg: #1f6e50;
+	--warning: #ffe0a3;
+	--danger: #ff9caa;
 	--info: #7cc4ff;
-	--rating: #ffd166;
+	--rating: #ffe0a3;
 	--on-media: #ffffff;
-	--overlay-bg: rgba(20, 15, 42, 0.85);
-	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
-	--hairline: rgba(255, 241, 224, 0.1);
+	--overlay-bg: rgba(42, 36, 48, 0.85);
+	--overlay-menu-bg: rgba(42, 36, 48, 0.96);
+	--hairline: rgba(255, 244, 234, 0.1);
 }
 
 :root[data-theme='light'] {
 	color-scheme: light;
-	--bg: #fff4e6;
+	--bg: #fff8f1;
 	--surface: #ffffff;
-	--surface-raised: #ffe8cc;
-	--border: #e8d5bc;
-	--border-strong: #93806a;
-	--text: #2e1f66;
-	--text-muted: #655a86;
-	--accent: #b8353f;
+	--surface-hover: #f6eaf0;
+	--surface-raised: var(--surface-hover);
+	--border: #eadde2;
+	--border-strong: #8f7f8e;
+	--text: #5b4668;
+	--text-muted: #6e5c78;
+	--accent: #7a5e86;
 	--on-accent: #ffffff;
-	--focus: #2e1f66;
-	--success: #17694a;
-	--success-bg: #17694a;
+	--focus: #5b4668;
+	--success: #1f6e50;
+	--success-bg: #1f6e50;
 	--warning: #805300;
-	--danger: #a51d3a;
+	--danger: #a52a45;
 	--info: #1d4ed8;
 	--rating: #805300;
 	--on-media: #ffffff;
-	--overlay-bg: rgba(20, 15, 42, 0.85);
-	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
-	--hairline: rgba(46, 31, 102, 0.1);
+	--overlay-bg: rgba(42, 36, 48, 0.85);
+	--overlay-menu-bg: rgba(42, 36, 48, 0.96);
+	--hairline: rgba(91, 70, 104, 0.1);
 }
 
 /* Player stays dark in both themes per DESIGN.md. */
 [data-theme-scope='dark'] {
 	color-scheme: dark;
-	--bg: #140f2a;
-	--surface: #1e1740;
-	--surface-raised: #2a2155;
-	--border: #3a2f6b;
-	--border-strong: #756aae;
-	--text: #fff1e0;
-	--text-muted: #bdb3d9;
-	--accent: #ff8a65;
-	--on-accent: #140f2a;
-	--focus: #ffd166;
-	--success: #6fd6a8;
-	--success-bg: #17694a;
-	--warning: #ffd166;
-	--danger: #ff7a8a;
+	--bg: #2a2430;
+	--surface: #342d3b;
+	--surface-hover: #403748;
+	--surface-raised: var(--surface-hover);
+	--border: #4f4559;
+	--border-strong: #95889f;
+	--text: #fff4ea;
+	--text-muted: #cdbfd3;
+	--accent: #ffb3a7;
+	--on-accent: #2a2430;
+	--focus: #ffe0a3;
+	--success: #8fddb8;
+	--success-bg: #1f6e50;
+	--warning: #ffe0a3;
+	--danger: #ff9caa;
 	--info: #7cc4ff;
-	--rating: #ffd166;
+	--rating: #ffe0a3;
 	--on-media: #ffffff;
-	--overlay-bg: rgba(20, 15, 42, 0.85);
-	--overlay-menu-bg: rgba(20, 15, 42, 0.96);
-	--hairline: rgba(255, 241, 224, 0.1);
+	--overlay-bg: rgba(42, 36, 48, 0.85);
+	--overlay-menu-bg: rgba(42, 36, 48, 0.96);
+	--hairline: rgba(255, 244, 234, 0.1);
 }
 
 html {
