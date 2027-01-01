@@ -333,7 +333,8 @@ async def get_media_playlist(
 
         lines = []
         inserted_prefix = False
-        for line in raw_lines:
+        for raw_line in raw_lines:
+            line = raw_line
             if line.startswith("#EXT-X-MEDIA-SEQUENCE:") and media_seq > 0:
                 lines.append("#EXT-X-MEDIA-SEQUENCE:0")
                 continue
@@ -632,7 +633,9 @@ async def get_media_segment(
 
     session.increment_request()
     try:
-        segment_index = int(segment_file.split(".")[0].split("_")[1]) if "_" in segment_file else 0
+        segment_index = (
+            int(segment_file.split(".", 1)[0].split("_", 1)[1]) if "_" in segment_file else 0
+        )
 
         if session.duration_seconds > 0 and session.plan.video_action != "copy":
             total_segments = session.segment_count(session.duration_seconds)
