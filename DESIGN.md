@@ -43,7 +43,7 @@ Theme setting: **System / Dark / Light**, default System (stored in `localStorag
 - **Primary button:** `--accent` fill, `--on-accent` text. One per view.
 - **Secondary button:** transparent, `--border-strong` outline, `--text`.
 - **Media card:** 2:3 poster (16:9 for episodes), title below, muted metadata, 4 px accent progress bar.
-- **Navigation:** topbar on desktop, responsive compact nav on phones. Active item uses `--surface-raised` plus an accent indicator.
+- **Navigation:** topbar on desktop, responsive compact nav on phones. Active item uses `--text` colour and weight 600 only, with no fill or underline.
 - **Player:** always dark (`data-theme-scope="dark"`), in both themes. Controls sit on a dark scrim.
 - **Focus:** 2 px `--focus` outline with 2 px offset. Never remove it.
 - **Motion:** 150 to 200 ms ease-out; respect `prefers-reduced-motion`.

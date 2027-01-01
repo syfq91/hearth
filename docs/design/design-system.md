@@ -232,8 +232,8 @@ All typography and spatial metrics use `rem` units, so raising the root font siz
 ### Navigation & Topbar
 * **Sticky Topbar (`+layout.svelte`):**
   - Docked to top: `position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border);`
-  - Brand logo: Ember accent color (`#ff8a3d`), `font-weight: 700; font-size: 1.15rem;`
-  - Navigation links: Inline flex with Lucide icons (`16px`), muted text defaulting to `#9aa7b4`, transitioning to `#e6edf3` on hover and `font-weight: 600` on active route (`aria-current="page"`).
+  - Brand logo: horizontal `Logo` lockup (see `DESIGN.md`).
+  - Navigation links: Inline flex with Lucide icons (`16px`), `--text-muted` by default, transitioning to `--text` on hover and `--text` with `font-weight: 600` on the active route (`aria-current="page"`); active items use no fill or underline. Multi-library groups collapse into dropdown buttons with the same active treatment.
   - User Dropdown: Trigger button with avatar icon and chevron, popping an elevated container (`box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25)`).
 
 ### Inputs & Forms
