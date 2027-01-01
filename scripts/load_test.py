@@ -306,7 +306,7 @@ async def run_transcode_user(
     headers = {"Authorization": f"Bearer {token}"}
     session_id: str | None = None
 
-    user_num = int(user_id.split("_")[-1]) if "_" in user_id else 0
+    user_num = int(user_id.rsplit("_", 1)[-1]) if "_" in user_id else 0
     await asyncio.sleep(user_num * 0.1)
 
     try:
@@ -369,8 +369,8 @@ async def run_transcode_user(
                 lines = res_media.text.splitlines()
                 # Find segments
                 candidates: list[str] = []
-                for line in lines:
-                    line = line.strip()
+                for raw_line in lines:
+                    line = raw_line.strip()
                     seg_rel: str | None = None
                     if line.startswith("#EXT-X-MAP:"):
                         m = re.search(r'URI="([^"]+)"', line)
@@ -428,7 +428,7 @@ async def run_direct_play_user(
     chunk_size = 524288  # 512 KB chunks
     offset = 0
     step = 0
-    user_num = int(user_id.split("_")[-1]) if "_" in user_id else 0
+    user_num = int(user_id.rsplit("_", 1)[-1]) if "_" in user_id else 0
     await asyncio.sleep(user_num * 0.15)
     last_progress_time = time.time()
     progress_interval = 7.0 + (user_num * 1.2)
@@ -533,7 +533,7 @@ async def run_browsing_user(
     ]
 
     # Stagger user starts and entry points across the catalog
-    user_num = int(user_id.split("_")[-1]) if "_" in user_id else 0
+    user_num = int(user_id.rsplit("_", 1)[-1]) if "_" in user_id else 0
     step = user_num
     await asyncio.sleep((user_num % 6) * 0.1)
 
