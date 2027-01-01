@@ -122,6 +122,7 @@ Standard HTML `<video>`, `<audio>`, and `<img>` tags cannot include custom `Auth
   - `<video src="/api/v1/stream/file-123?token=MEDIA_TOKEN">`
   - `<img src="/api/v1/images/img-456?token=MEDIA_TOKEN&width=400">`
   - `/api/v1/hls/session-789/master.m3u8?token=MEDIA_TOKEN`
+- Malformed tokens, including non-ASCII signatures, return `401 Unauthorized` with error code `invalid_media_token`.
 
 ### 2.5 Immediate Revocation and Role Enforcement
 - Disabling a user in admin controls (`PATCH /api/v1/users/{id}`) revokes their access tokens immediately.

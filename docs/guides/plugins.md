@@ -336,6 +336,7 @@ When `PluginManager` discovers the plugin, `<plugin_dir>/vendor` is automaticall
 Properties in `config_schema` annotated with `"secret": true` are treated as sensitive credentials (API keys, passwords, tokens).
 - When clients fetch `/api/v1/plugins/{id}/config`, secrets are masked to their last four characters (e.g. `…abcd`; values of four characters or fewer become `****`).
 - When updating via `PUT /api/v1/plugins/{id}/config`, submitting the unchanged masked value preserves the existing secret. Submitting an empty string `""` clears the secret.
+- Configuration and initialization failures exposed in plugin status and logs are sanitized: validation summaries omit submitted values, and secret configuration values are redacted before errors are stored or logged.
 
 ### 6.2 Per-Library Provider Priorities
 Operators can customize metadata provider priority on a per-library basis. While `LocalProvider` always parses local NFO/OPF files first, the ordering of remote online plugins can be customized per library (e.g., Manga libraries prioritizing AniList over Google Books). There is no admin endpoint for this yet; the order is read from the `settings` table at key `library.<library_id>.metadata_providers` as a JSON list of provider names (e.g. `["googlebooks", "openlibrary"]`), with unlisted providers keeping registration order. Deleting the row restores the default order.
@@ -354,7 +355,7 @@ Operators can customize metadata provider priority on a per-library basis. While
 | `PUT` | `/api/v1/plugins/{plugin_id}/config` | Save updated configuration; triggers runtime reconfiguration. |
 | `POST`| `/api/v1/plugins/{plugin_id}/enable` | Enable plugin and register active capabilities. |
 | `POST`| `/api/v1/plugins/{plugin_id}/disable` | Disable plugin and unregister capabilities. |
-| `POST`| `/api/v1/plugins/reload` | Rescan plugin directories from disk and load newly discovered plugins (does not prune removed plugins or mount new adapter routers; restart for those). |
+| `POST`| `/api/v1/plugins/reload` | Rescan plugin directories from disk, dispose removed plugins, and load newly discovered plugins (does not mount new adapter routers; restart for those). |
 
 ### 7.2 Web UI
 

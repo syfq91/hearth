@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Migrated the web client to Svelte 5 declaration tags, class expressions, and attachment actions, clearing all `npm run check` warnings; player diagnostics now route through a shared scoped logger.
+- Modernized scanner, watcher, hashing, and book archive path handling to `pathlib`, and removed unused internal counters/helpers.
+
 ### Fixed
 - Rejected media tokens with non-ASCII signatures as `401` (`invalid_media_token`) instead of raising an uncaught `TypeError` and returning `500`.
 - Sanitized plugin configuration and initialization errors exposed through the plugin API and logs. Pydantic validation summaries omit submitted values, and secret config values are redacted from reported errors.
