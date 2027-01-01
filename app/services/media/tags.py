@@ -18,7 +18,7 @@ from mutagen.mp4 import MP4Cover, MP4Tags
 
 _DISC_DIR_PATTERN = re.compile(r"^(?:cd|disc|disk)\s*(\d+)$", re.IGNORECASE)
 _TRACK_FILE_PATTERN = re.compile(
-    r"^(?:(?P<disc>\d+)[-._])?(?P<track>\d{1,3})[\s._-]+(?:(?P<artist>[^–—-]+)\s*[-–—]\s*)?(?P<title>.+)$"
+    r"^(?:(?P<disc>\d+)[-._])?(?P<track>\d{1,3})[\s._-]+(?:(?P<artist>[^\u2013\u2014-]+)\s*[-\u2013\u2014]\s*)?(?P<title>.+)$"
 )
 _GAIN_PATTERN = re.compile(r"[-+]?[0-9]*\.?[0-9]+")
 _YEAR_PATTERN = re.compile(r"(\d{4})")
