@@ -278,7 +278,7 @@ class JobWorker:
         return True
 
     async def drain(self) -> None:
-        """Process every currently due job sequentially (tests and CLI drain)."""
+        """Process every currently due job sequentially (test and one-shot helper)."""
         await self.requeue_running()
         while await self.process_one():
             pass

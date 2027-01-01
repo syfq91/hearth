@@ -35,7 +35,7 @@ _PROBE_REGISTRY_LOCK = LoopAwareLock()
 
 
 def reset_health_probe_cache() -> None:
-    """Clear cached probe results (tests and app reloads call this explicitly)."""
+    """Clear cached probe results (test seam for isolated health checks)."""
     _PROBE_CACHE.clear()
     _PROBE_LOCKS.clear()
 
