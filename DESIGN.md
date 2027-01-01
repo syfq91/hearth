@@ -1,6 +1,6 @@
 # Senjya design system
 
-Senjya comes from *senja*, Malay for dusk. The look is a sunset: indigo sky, a warm sun and a calm horizon. Dark is the default theme because media is mostly watched in the dark.
+Senjya comes from *senja*, Malay for dusk. The look is a dusty-mauve sunset: muted plum sky, a warm peach sun and a calm horizon. Dark is the default theme because media is mostly watched in the dark.
 
 ## Colour tokens
 
@@ -8,21 +8,21 @@ Components use these tokens only, never raw hex values.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` | `#140F2A` | `#FFF4E6` | Page background |
-| `--surface` | `#1E1740` | `#FFFFFF` | Cards, sidebar, menus |
-| `--surface-raised` | `#2A2155` | `#FFE8CC` | Hover, selected row |
-| `--border` | `#3A2F6B` | `#E8D5BC` | Decorative dividers |
-| `--border-strong` | `#756AAE` | `#93806A` | Input and control outlines |
-| `--text` | `#FFF1E0` | `#2E1F66` | Main text |
-| `--text-muted` | `#BDB3D9` | `#655A86` | Metadata, captions |
-| `--accent` | `#FF8A65` | `#B8353F` | Primary buttons, links, progress |
-| `--on-accent` | `#140F2A` | `#FFFFFF` | Text on accent |
-| `--focus` | `#FFD166` | `#2E1F66` | Focus ring |
-| `--success` | `#6FD6A8` | `#17694A` | Online, done |
-| `--warning` | `#FFD166` | `#805300` | Transcoding, attention |
-| `--danger` | `#FF7A8A` | `#A51D3A` | Errors, delete |
+| `--bg` | `#2A2430` | `#FFF8F1` | Page background |
+| `--surface` | `#342D3B` | `#FFFFFF` | Cards, sidebar, menus |
+| `--surface-raised` | `#403748` | `#F6EAF0` | Hover, selected row (`--surface-hover`) |
+| `--border` | `#4F4559` | `#EADDE2` | Decorative dividers |
+| `--border-strong` | `#95889F` | `#8F7F8E` | Input and control outlines |
+| `--text` | `#FFF4EA` | `#5B4668` | Main text |
+| `--text-muted` | `#CDBFD3` | `#6E5C78` | Metadata, captions |
+| `--accent` | `#FFB3A7` | `#7A5E86` | Primary buttons, links, progress |
+| `--on-accent` | `#2A2430` | `#FFFFFF` | Text on accent |
+| `--focus` | `#FFE0A3` | `#5B4668` | Focus ring |
+| `--success` | `#8FDDB8` | `#1F6E50` | Online, done |
+| `--warning` | `#FFE0A3` | `#805300` | Transcoding, attention |
+| `--danger` | `#FF9CAA` | `#A52A45` | Errors, delete |
 
-Brand-only colours (logo and artwork): sky `#2E1F66` to `#8A2F6B`, sun `#FFD166` to `#FF5A5F`.
+Brand-only colours (logo and artwork): sky `#8E7299`, sun `#FFE0A3`, horizon `#FFB3A7`.
 
 Theme setting: **System / Dark / Light**, default System (stored in `localStorage` under `senjya:theme`). `data-theme` is set on `<html>` before first paint in `web/src/app.html` to avoid a flash; falls back to dark.
 

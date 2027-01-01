@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Updated the web dusk palette to dusty-mauve tokens, switched `Logo.svelte` to the flat sunset mark, and retinted theme-color defaults, manifest colours, favicons, app icons, social preview, and placeholder/empty-state SVGs.
 - Migrated the web client to Svelte 5 declaration tags, class expressions, and attachment actions, clearing all `npm run check` warnings; player diagnostics now route through a shared scoped logger.
 - Modernized scanner, watcher, hashing, and book archive path handling to `pathlib`, and removed unused internal counters/helpers.
 
 ### Fixed
+- Overrode `oxc-parser` to `^0.165.1` in `web/package.json` to avoid a `SIGILL` crash when running `knip`.
 - Restored text-only active styling for topbar library tabs by removing the raised background and inset accent underline.
 - Kept the admin section tab bar sticky beneath the top bar while scrolling, and removed duplicate page headings from admin views since each section is already named in the tab bar.
 - Rejected media tokens with non-ASCII signatures as `401` (`invalid_media_token`) instead of raising an uncaught `TypeError` and returning `500`.
