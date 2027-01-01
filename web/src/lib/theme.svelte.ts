@@ -9,8 +9,8 @@ import {
 export type { ResolvedTheme, ThemePreference };
 
 const THEME_COLOR: Record<ResolvedTheme, string> = {
-	dark: '#140F2A',
-	light: '#FFF4E6'
+	dark: '#2A2430',
+	light: '#FFF8F1'
 };
 
 function readStored(): ThemePreference {
