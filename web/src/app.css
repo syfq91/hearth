@@ -89,6 +89,7 @@ html {
 	--radius: 12px;
 	--radius-lg: 20px;
 	--radius-full: 999px;
+	--player-bg: #000;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 	--gap: 1rem;
 	font-family: Outfit, system-ui, sans-serif;

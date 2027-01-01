@@ -1548,7 +1548,7 @@
 		position: relative;
 		width: 100%;
 		height: 100vh;
-		background: #000;
+		background: var(--player-bg);
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
@@ -1560,7 +1560,7 @@
 		height: 100%;
 		flex: 1;
 		min-height: 0;
-		background: #000;
+		background: var(--player-bg);
 		overflow: hidden;
 		position: relative;
 		margin: 0;
@@ -1572,20 +1572,20 @@
 	video {
 		width: 100%;
 		height: 100%;
-		background-color: #000;
+		background-color: var(--player-bg);
 		border-radius: 0;
 	}
 
 	video:focus-visible {
-		outline: 3px solid var(--focus);
-		outline-offset: -3px;
+		outline: 2px solid var(--focus);
+		outline-offset: -2px;
 	}
 
 	video::cue {
 		font-size: var(--sub-font-size, 100%);
 		color: var(--sub-color, var(--on-media));
-		background-color: var(--sub-bg, rgba(0, 0, 0, 0.75));
-		text-shadow: var(--sub-text-shadow, 0 2px 4px rgba(0, 0, 0, 0.9));
+		background-color: var(--sub-bg, color-mix(in srgb, var(--player-bg) 75%, transparent));
+		text-shadow: var(--sub-text-shadow, 0 2px 4px color-mix(in srgb, var(--player-bg) 90%, transparent));
 		font-family: var(--sub-font-family, system-ui, -apple-system, sans-serif);
 	}
 
@@ -1609,15 +1609,14 @@
 		filter: opacity(1);
 	}
 
-	/* Chrome positioning, fade and hidden state come from the shared stylesheet;
-	   the video player uses pill backgrounds on controls/text instead of a gradient. */
+	/* Chrome positioning, dark gradient scrim, fade and hidden state come from
+	   the shared chrome.css stylesheet. */
 	.top-overlay {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 1rem 1.5rem;
-		background: none;
+		padding: 1rem 1.5rem 2rem;
 	}
 
 	.top-left {
@@ -1634,8 +1633,8 @@
 		justify-content: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: 50%;
-		background: var(--overlay-bg);
+		border-radius: var(--radius-full);
+		background: transparent;
 		border: none;
 		color: var(--on-media);
 		cursor: pointer;
@@ -1653,13 +1652,11 @@
 	}
 
 	.player-title {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--on-media);
 		margin: 0;
-		padding: 0.4rem 0.9rem;
-		border-radius: 9999px;
-		background: var(--overlay-bg);
+		padding: 0.25rem 0;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -1669,8 +1666,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.5rem 1.5rem 1rem;
-		background: none;
+		padding: 2.5rem 1.5rem 1rem;
 	}
 
 	.seek-row {
@@ -1692,7 +1688,7 @@
 	}
 
 	.seekbar-container:focus-visible {
-		outline: 3px solid var(--focus);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 		border-radius: var(--radius-xs);
 	}
@@ -1736,10 +1732,10 @@
 		top: 50%;
 		width: 13px;
 		height: 13px;
-		border-radius: 50%;
+		border-radius: var(--radius-full);
 		background: var(--on-media);
 		transform: translate(-50%, -50%) scale(0);
-		box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+		box-shadow: 0 0 6px color-mix(in srgb, var(--player-bg) 60%, transparent);
 		pointer-events: none;
 		transition: transform 0.15s ease;
 	}
@@ -1759,7 +1755,7 @@
 		border-radius: var(--radius-xs);
 		padding: 0.2rem 0.45rem;
 		font-size: 0.75rem;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		color: var(--on-media);
 		pointer-events: none;
 		white-space: nowrap;
@@ -1771,7 +1767,7 @@
 
 	.hover-chapter {
 		font-family: inherit;
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		color: color-mix(in srgb, var(--on-media) 70%, transparent);
 		max-width: 14rem;
 		overflow: hidden;
@@ -1788,7 +1784,7 @@
 		background-repeat: no-repeat;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		box-shadow: 0 4px 16px rgb(0 0 0 / 55%);
+		box-shadow: 0 4px 16px color-mix(in srgb, var(--player-bg) 55%, transparent);
 	}
 
 	.chapter-marker {
@@ -1811,7 +1807,7 @@
 	}
 
 	.chapter-marker:focus-visible {
-		outline: 3px solid var(--focus);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -1840,8 +1836,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.15rem;
-		background: var(--overlay-bg);
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		padding: 0.2rem 0.35rem;
 	}
 
@@ -1853,7 +1848,7 @@
 		border: none;
 		color: var(--on-media);
 		padding: 0.42rem;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		cursor: pointer;
 		transition:
 			background 0.15s ease,
@@ -1880,7 +1875,7 @@
 	}
 
 	.icon-btn:focus-visible {
-		outline: 3px solid var(--focus);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -1888,7 +1883,7 @@
 		width: 2.5rem;
 		height: 2.5rem;
 		padding: 0;
-		background: var(--overlay-bg);
+		background: transparent;
 	}
 
 	.play-btn:hover {
@@ -1897,12 +1892,11 @@
 
 	.end-time {
 		flex: 0 0 auto;
-		font-size: 0.8rem;
-		font-family: ui-monospace, monospace;
+		font-size: 0.875rem;
+		font-family: var(--font-mono);
 		color: var(--on-media);
-		background: var(--overlay-bg);
-		padding: 0.35rem 0.75rem;
-		border-radius: 9999px;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius-full);
 		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 		text-align: center;
@@ -1912,8 +1906,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
-		background: var(--overlay-bg);
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		padding: 0.2rem;
 		transition: padding-right 0.18s ease;
 	}
@@ -1949,12 +1942,11 @@
 
 	.time-current,
 	.time-remaining {
-		font-size: 0.825rem;
-		font-family: ui-monospace, monospace;
+		font-size: 0.875rem;
+		font-family: var(--font-mono);
 		color: var(--on-media);
-		background: var(--overlay-bg);
-		padding: 0.2rem 0.6rem;
-		border-radius: 9999px;
+		padding: 0.2rem 0.4rem;
+		border-radius: var(--radius-full);
 		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 	}
@@ -1980,13 +1972,13 @@
 		background: var(--overlay-menu-bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--player-bg) 55%, transparent);
 		backdrop-filter: blur(10px);
 	}
 
 	.menu-heading {
 		padding: 0.3rem 0.6rem 0.2rem;
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
@@ -1999,7 +1991,7 @@
 		border-radius: var(--radius-sm);
 		padding: 0.45rem 0.6rem;
 		color: var(--text);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		text-align: left;
 		cursor: pointer;
 	}
@@ -2032,7 +2024,7 @@
 		margin-left: -1.75rem;
 		border: 3px solid color-mix(in srgb, var(--on-media) 20%, transparent);
 		border-top-color: var(--accent);
-		border-radius: 50%;
+		border-radius: var(--radius-full);
 		animation: spin 0.8s linear infinite;
 		pointer-events: none;
 		z-index: 5;
@@ -2052,8 +2044,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
-		font-size: 0.825rem;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.875rem;
+		font-family: var(--font-mono);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--on-media);
@@ -2061,7 +2053,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 0.55rem 0.8rem;
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+		box-shadow: 0 4px 16px color-mix(in srgb, var(--player-bg) 50%, transparent);
 		pointer-events: auto;
 	}
 
@@ -2094,7 +2086,7 @@
 	}
 
 	.mode-badge-close:focus-visible {
-		outline: 3px solid var(--focus);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -2138,7 +2130,7 @@
 		padding: 1rem 1.5rem;
 		color: var(--text);
 		max-width: min(90vw, 30rem);
-		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+		box-shadow: 0 8px 30px color-mix(in srgb, var(--player-bg) 50%, transparent);
 	}
 
 	.status {
@@ -2148,7 +2140,7 @@
 		transform: translate(-50%, -50%);
 		z-index: 25;
 		color: var(--text-muted);
-		font-size: 1.1rem;
+		font-size: 1rem;
 		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		padding: 0.75rem 1.5rem;
 		border-radius: var(--radius);
@@ -2164,14 +2156,14 @@
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0.55rem 1rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		border: 1px solid color-mix(in srgb, var(--on-media) 25%, transparent);
 		background: color-mix(in srgb, var(--bg) 92%, transparent);
 		color: var(--text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		cursor: pointer;
-		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+		box-shadow: 0 6px 20px color-mix(in srgb, var(--player-bg) 45%, transparent);
 		transition:
 			background-color 140ms ease,
 			border-color 140ms ease,
@@ -2185,7 +2177,7 @@
 	}
 
 	.skip-segment-btn:focus-visible {
-		outline: 3px solid var(--focus);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
@@ -2199,7 +2191,7 @@
 			right: 1rem;
 			bottom: 5.75rem;
 			padding: 0.45rem 0.85rem;
-			font-size: 0.85rem;
+			font-size: 0.875rem;
 		}
 	}
 </style>

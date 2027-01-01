@@ -128,7 +128,7 @@
 	<title>{data.item.title} · Senjya</title>
 </svelte:head>
 
-<div class="watch">
+<div class="watch" data-theme-scope="dark">
 	<VideoPlayer
 		itemId={data.item.id}
 		startAtMs={data.startAtMs}
@@ -162,7 +162,7 @@
 		height: 100%;
 		display: flex;
 		flex-direction: column;
-		background: #000;
+		background: var(--player-bg);
 		overflow: hidden;
 	}
 
@@ -175,7 +175,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 1rem 1.25rem;
-		box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+		box-shadow: 0 12px 32px color-mix(in srgb, var(--player-bg) 45%, transparent);
 		/* Above the shared player chrome (z-index 40) so its buttons are clickable. */
 		z-index: 50;
 	}
@@ -190,13 +190,13 @@
 
 	.upnext h2 {
 		margin: 0;
-		font-size: 1.1rem;
+		font-size: 1rem;
 	}
 
 	.label {
 		margin: 0.25rem 0 0;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.actions {
