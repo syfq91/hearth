@@ -39,5 +39,8 @@
 		"hls.js": "^1.7.4",
 		"jassub": "^2.5.26",
 		"pdfjs-dist": "^6.4.299"
+	},
+	"overrides": {
+		"oxc-parser": "^0.165.1"
 	}
 }
