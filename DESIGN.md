@@ -22,7 +22,7 @@ Components use these tokens only, never raw hex values.
 | `--warning` | `#FFE0A3` | `#805300` | Transcoding, attention |
 | `--danger` | `#FF9CAA` | `#A52A45` | Errors, delete |
 
-Brand-only colours (logo and artwork): sky `#8E7299`, sun `#FFE0A3`, horizon `#FFB3A7`.
+Brand-only colours (logo and artwork): sky `#8E7299`, sun `#FFE0A3`, horizon `#FFB3A7`. Video player letterbox/backdrop token: `--player-bg` (`#000`).
 
 Theme setting: **System / Dark / Light**, default System (stored in `localStorage` under `senjya:theme`). `data-theme` is set on `<html>` before first paint in `web/src/app.html` to avoid a flash; falls back to dark.
 

@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added an icon-only mark watched / unwatched toggle button on the series detail page backed by `POST /api/v1/series/{series_id}/watched`, updating displayed episodes and `next-up` immediately.
+
 ### Changed
+- Made the `Fix match` trigger button icon-only to match the other detail action buttons.
+- Simplified the video player stats popup by removing redundant `Rendition`, `Segment`, and duplicate `Transcode` lines, renaming `Bandwidth` to `Network`, and moving the `Transcode` row into the stats grid.
+- Updated the video player and watch page to align with `DESIGN.md`: added `data-theme-scope="dark"` to the watch wrapper so the Up Next card stays dark in Light mode, re-enabled the shared `chrome.css` gradient scrim, added the `--player-bg` token in place of raw `#000`/`rgba(...)` values, standardized 2 px `--focus` outlines, `--radius-full`, `--font-mono`, and font sizes.
 - Updated the web dusk palette to dusty-mauve tokens, switched `Logo.svelte` to the flat sunset mark, and retinted theme-color defaults, manifest colours, favicons, app icons, social preview, and placeholder/empty-state SVGs.
 - Migrated the web client to Svelte 5 declaration tags, class expressions, and attachment actions, clearing all `npm run check` warnings; player diagnostics now route through a shared scoped logger.
 - Modernized scanner, watcher, hashing, and book archive path handling to `pathlib`, and removed unused internal counters/helpers.
