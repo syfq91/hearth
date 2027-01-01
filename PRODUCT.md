@@ -68,7 +68,7 @@ A complete local media server distributed as one Docker image: FastAPI API, back
 - **Name:** Senjya.
 - **Tagline:** "Your media, your server."
 - **Voice:** plain, direct, second-person, household-oriented; benefits and concrete steps over jargon (as in `README.md`).
-- **Existing assets:** app icons and PWA manifest in `web/static/icons/` and `web/static/manifest.webmanifest`; incumbent visual tokens and reference mockups are documented in `docs/design/design-system.md` and `docs/design/*.html`.
+- **Existing assets:** app icons and PWA manifest in `web/static/` and `web/static/manifest.webmanifest`; normative visual tokens live in `DESIGN.md`, and static reference mockups live in `docs/design/*.html` (pre-dusk design doc archived in `docs/archive/design-system.md`).
 - **Attribution:** third-party notices (TMDB and others) in `docs/attribution.md`.
 
 ## Evidence on Hand
@@ -77,7 +77,7 @@ A complete local media server distributed as one Docker image: FastAPI API, back
 - `AGENTS.md` — product design target, architecture constraints, environment defaults.
 - `docs/guides/` — configuration, hardware transcoding, backup and upgrade, reverse proxy, troubleshooting, plugins.
 - `docs/development/` — architecture, API reference, endpoint index, frontend decision, reader integration, generated artifacts.
-- `docs/design/design-system.md` and `docs/design/*.html` — incumbent token documentation and static reference mockups for login, setup, home, library, and admin.
+- `DESIGN.md` and `docs/design/*.html` — normative design tokens and static reference mockups for login, setup, home, library, and admin (pre-dusk doc archived in `docs/archive/design-system.md`).
 - `docs/decisions/decisions.md` — architecture decision records with index.
 - `docs/assets/` — images referenced by documentation.
 - `CHANGELOG.md` — released and unreleased behavior changes.

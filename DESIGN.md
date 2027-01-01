@@ -35,6 +35,8 @@ Theme setting: **System / Dark / Light**, default System (stored in `localStorag
 ## Spacing and shape
 
 - Spacing: 4, 8, 12, 16, 24, 32, 48 px.
+- Layout: max content width `1400px` centered; padding `0.75rem` on compact viewports (<720px) and `1.25rem` on desktop.
+- Shelves & grids: horizontal scroll-snap shelves use `clamp(140px, 18vw, 200px)` columns with `1rem` gaps; detail views split `minmax(280px, 440px) 1fr` (items) or `minmax(180px, 260px) 1fr` (series, music, books), collapsing to one column below 720px.
 - Radius: 8 px controls (`--radius-sm`), 12 px cards (`--radius`), 20 px dialogs (`--radius-lg`), full for pills (`--radius-full`).
 - Touch targets: at least 44 px on coarse pointers.
 
@@ -42,9 +44,9 @@ Theme setting: **System / Dark / Light**, default System (stored in `localStorag
 
 - **Primary button:** `--accent` fill, `--on-accent` text. One per view.
 - **Secondary button:** transparent, `--border-strong` outline, `--text`.
-- **Media card:** 2:3 poster (16:9 for episodes), title below, muted metadata, 4 px accent progress bar.
+- **Media card:** 2:3 poster (16:9 for episodes, 1:1 for music albums), title below, muted metadata, 4 px accent progress bar.
 - **Navigation:** topbar on desktop, responsive compact nav on phones. Active item uses `--text` colour and weight 600 only, with no fill or underline.
-- **Player:** always dark (`data-theme-scope="dark"`), in both themes. Controls sit on a dark scrim.
+- **Player & readers:** video player stays dark (`data-theme-scope="dark"`) in both themes with controls on a dark scrim. Persistent bottom audio dock (`AudioBar`) uses tabular timestamps. EPUB/PDF/comic readers are full-bleed with minimal floating chrome.
 - **Focus:** 2 px `--focus` outline with 2 px offset. Never remove it.
 - **Motion:** 150 to 200 ms ease-out; respect `prefers-reduced-motion`.
 

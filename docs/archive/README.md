@@ -14,6 +14,7 @@ For current guidance, start at the [documentation index](../README.md).
 | [Video Playback and Transcoding Plan](video-playback-transcoding.md) | HLS playback/transcoding work plan |
 | [Video Player Improvement Plan](video-player-improvement-plan.md) | Web player and ASS subtitle improvements |
 | [Release Checklist](release-checklist.md) | 1.0.0 release acceptance checklist |
+| [Design System (pre-dusk)](design-system.md) | Superseded obsidian/ember design tokens and Stitch prompts |
 
 Historical audits live in [`audits/`](audits/). They are frozen snapshots, not
 open work items. Verify any finding against current source before acting.
@@ -30,5 +31,5 @@ Current documentation lives in:
 - [`guides/`](../guides/) — operator guides
 - [`development/`](../development/) — architecture, API, and contributor docs
 - [`reference/`](../reference/) — background playback and transcoding references
-- [`design/`](../design/) — design system and mockups
+- [`design/`](../design/) — static reference mockups
 - [`decisions/`](../decisions/) — architecture decision records

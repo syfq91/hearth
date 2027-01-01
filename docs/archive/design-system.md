@@ -140,10 +140,7 @@ elevation:
 
 # Design System: Senjya
 
-> Normative tokens live in [`DESIGN.md`](../../DESIGN.md) at the repository root.
-> This document keeps the long-form rationale, component styling catalogue, and
-> Stitch generation prompts; if the two disagree on a token value, `DESIGN.md`
-> wins and this file should be corrected.
+> **Archived (frozen).** This document describes the earlier pre-dusk Hearth/obsidian dark-only palette and Stitch prompts. Current normative design tokens and rules live in [`DESIGN.md`](../../DESIGN.md) at the repository root.
 
 ## 1. Visual Theme & Atmosphere
 
