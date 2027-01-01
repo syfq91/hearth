@@ -665,6 +665,8 @@ test('stream info keeps the mode badge and shows a compact stats panel', async (
 	const stats = page.getByRole('status', { name: 'Stream statistics' });
 	await expect(stats).toBeVisible();
 	await expect(stats).toContainText('Bitrate');
-	await expect(stats).toContainText('Rendition', { timeout: 10_000 });
-	await expect(stats).toContainText('Bandwidth', { timeout: 10_000 });
+	await expect(stats).toContainText('Network', { timeout: 10_000 });
+	await expect(stats).toContainText('Transcode', { timeout: 10_000 });
+	await expect(stats).not.toContainText('Rendition');
+	await expect(stats).not.toContainText('Segment');
 });
