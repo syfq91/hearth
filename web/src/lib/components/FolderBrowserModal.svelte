@@ -217,7 +217,7 @@
 	}
 
 	.modal-header h3 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin: 0;
 	}
 
@@ -225,7 +225,7 @@
 		background: transparent;
 		border: 0;
 		color: var(--text-muted);
-		font-size: 1.1rem;
+		font-size: 1rem;
 		cursor: pointer;
 		padding: 0.2rem 0.4rem;
 		border-radius: var(--radius-xs);
@@ -251,7 +251,7 @@
 		border-radius: var(--radius);
 		color: var(--text);
 		padding: 0.25rem 0.65rem;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		cursor: pointer;
 		flex-shrink: 0;
 	}
@@ -271,7 +271,7 @@
 		flex-wrap: wrap;
 		gap: 0.25rem;
 		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		overflow-x: auto;
 	}
 
@@ -314,7 +314,7 @@
 		height: 100%;
 		padding: 2rem;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		gap: 0.75rem;
 	}
 
@@ -418,7 +418,7 @@
 
 	.path-code {
 		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		background: var(--surface-raised);
 		padding: 0.2rem 0.45rem;
 		border-radius: var(--radius-xs);

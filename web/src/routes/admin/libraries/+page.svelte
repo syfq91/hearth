@@ -706,7 +706,7 @@
 
 	.page-subtitle {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -731,7 +731,7 @@
 	}
 
 	.card h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -746,7 +746,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -767,7 +767,7 @@
 	}
 
 	.paths-label {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -790,7 +790,7 @@
 
 	.no-paths-box p {
 		margin: 0;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.browse-btn-highlight {
@@ -801,7 +801,7 @@
 		padding: 0.45rem 1rem;
 		font-weight: 600;
 		cursor: pointer;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.browse-btn-highlight:hover {
@@ -826,7 +826,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		font-family: var(--font-mono);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.path-text {
@@ -842,7 +842,7 @@
 		cursor: pointer;
 		padding: 0.15rem 0.4rem;
 		border-radius: var(--radius-xs);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.remove-path-btn:hover {
@@ -862,7 +862,7 @@
 	}
 
 	.text-btn {
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 	}
 
@@ -875,7 +875,7 @@
 	.manual-input-row input {
 		flex: 1;
 		font-family: var(--font-mono);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	button[type='submit'] {
@@ -934,7 +934,7 @@
 	}
 
 	.edit-header h3 {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		margin: 0;
 	}
 
@@ -965,7 +965,7 @@
 
 	.paths {
 		color: var(--text-muted);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		margin: 0.25rem 0 0;
 		font-family: var(--font-mono);
 	}
@@ -1027,13 +1027,13 @@
 
 	.ok {
 		color: var(--success);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin-top: 0.75rem;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin-top: 0.75rem;
 	}
 </style>

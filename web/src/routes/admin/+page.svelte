@@ -530,7 +530,7 @@
 
 	.page-subtitle {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -543,7 +543,7 @@
 	}
 
 	.card h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -578,7 +578,7 @@
 		margin: 0;
 		display: grid;
 		gap: 0.4rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.chip {
@@ -604,7 +604,7 @@
 	.settings-grid label {
 		display: grid;
 		gap: 0.3rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		min-width: 0;
 	}
 
@@ -697,7 +697,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		padding: 0.35rem 0.65rem;
 	}
 
@@ -712,7 +712,7 @@
 	}
 
 	.subhead {
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
@@ -750,7 +750,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.25rem;
-		font-size: 0.92rem;
+		font-size: 0.875rem;
 	}
 
 	.job-card-actions {
@@ -760,14 +760,14 @@
 	}
 
 	.job-pct {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.cancel-btn {
 		padding: 0.2rem 0.55rem;
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 	}
 
 	.job-progress-track {
@@ -790,7 +790,7 @@
 	}
 
 	.job-card-meta {
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem;
@@ -813,7 +813,7 @@
 
 	.job-error {
 		margin-top: 0.2rem;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--danger);
 		overflow-wrap: anywhere;
 	}

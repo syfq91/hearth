@@ -222,7 +222,7 @@
 	}
 
 	.heading {
-		font-size: 1.1rem;
+		font-size: 1rem;
 		margin: 0;
 	}
 
@@ -361,7 +361,7 @@
 
 	.title {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		overflow: hidden;
 		text-overflow: ellipsis;

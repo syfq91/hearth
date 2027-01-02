@@ -842,7 +842,7 @@
 	}
 
 	.card h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -948,7 +948,7 @@
 
 	.toggle small {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		line-height: 1.4;
 	}
 
@@ -961,7 +961,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -1020,18 +1020,18 @@
 	}
 
 	.simkl-settings h3 {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		margin: 0;
 	}
 
 	.hint {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.pin {
 		font-family: var(--font-mono);
-		font-size: 1.6rem;
+		font-size: 1.5rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		margin: 0.5rem 0;
@@ -1039,11 +1039,11 @@
 
 	.ok {
 		color: var(--success);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 </style>

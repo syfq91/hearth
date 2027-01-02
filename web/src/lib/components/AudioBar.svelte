@@ -814,7 +814,7 @@
 
 	.sub {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

@@ -94,7 +94,7 @@
 <style>
 	.back {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		text-decoration: none;
 	}
 
@@ -104,7 +104,7 @@
 
 	.hint {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.empty {
@@ -124,13 +124,13 @@
 	}
 
 	.group-header h2 {
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 		margin: 0;
 	}
 
 	.group-count {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.grid {
@@ -144,7 +144,7 @@
 
 	.activity {
 		color: var(--text-muted);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		line-height: 1.35;
 		margin: 0.35rem 0 0;
 	}
@@ -165,6 +165,6 @@
 
 	.error {
 		color: var(--danger);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 </style>

@@ -512,7 +512,7 @@
 		flex-wrap: nowrap;
 		align-items: center;
 		gap: 0.6rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		min-width: 0;
 	}
 
@@ -557,7 +557,7 @@
 		border: 1px solid transparent;
 		padding: 0.25rem 0.45rem;
 		border-radius: var(--radius);
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 500;
 		cursor: pointer;
 		white-space: nowrap;
@@ -696,7 +696,7 @@
 
 	.user-dropdown-name {
 		font-weight: 600;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text);
 	}
 
@@ -712,7 +712,7 @@
 		gap: 0.6rem;
 		width: 100%;
 		padding: 0.5rem 0.65rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text);
 		background: transparent;
 		border: none;
@@ -775,7 +775,7 @@
 
 		nav {
 			gap: 0.4rem;
-			font-size: 0.9rem;
+			font-size: 0.875rem;
 		}
 
 		main {
@@ -792,7 +792,7 @@
 
 		nav {
 			gap: 0.25rem;
-			font-size: 0.85rem;
+			font-size: 0.875rem;
 		}
 
 		.nav-dropdown-btn span,

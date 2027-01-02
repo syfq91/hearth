@@ -198,7 +198,7 @@
 	}
 
 	.title {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0;
 		overflow: hidden;
@@ -208,7 +208,7 @@
 
 	.artist {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;

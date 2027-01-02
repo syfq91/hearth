@@ -385,12 +385,12 @@
 	}
 
 	.modal-header h3 {
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 		margin: 0;
 	}
 
 	.plugin-desc {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin: 0.25rem 0 0;
 	}
@@ -423,7 +423,7 @@
 		gap: 0.5rem;
 		padding: 2.5rem 1rem;
 		color: var(--text-muted);
-		font-size: 0.95rem;
+		font-size: 1rem;
 	}
 
 	.status-msg.err {
@@ -451,11 +451,11 @@
 
 	.field-title {
 		font-weight: 500;
-		font-size: 0.95rem;
+		font-size: 1rem;
 	}
 
 	.field-desc {
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin: 0 0 0.25rem;
 	}
@@ -503,7 +503,7 @@
 		border-radius: var(--radius);
 		padding: 0.5rem 0.75rem;
 		color: var(--text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		width: 100%;
 	}
 
@@ -555,7 +555,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		color: var(--danger);
 		cursor: pointer;
 		white-space: nowrap;
@@ -590,7 +590,7 @@
 		padding: 0.45rem 1rem;
 		cursor: pointer;
 		color: var(--text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.ghost-btn:hover:not(:disabled) {
@@ -605,7 +605,7 @@
 		padding: 0.45rem 1.2rem;
 		font-weight: 600;
 		cursor: pointer;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.primary-btn:hover:not(:disabled) {
@@ -623,13 +623,13 @@
 		align-items: center;
 		gap: 0.35rem;
 		color: var(--success);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
 	.err-inline {
 		color: var(--danger);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 </style>

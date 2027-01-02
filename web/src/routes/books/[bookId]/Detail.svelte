@@ -108,13 +108,13 @@
 	}
 
 	.crumbs {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
 	.info h1 {
-		font-size: 1.8rem;
+		font-size: 2rem;
 		margin-bottom: 0.25rem;
 	}
 
@@ -125,13 +125,13 @@
 
 	.series {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 0.5rem;
 	}
 
 	.meta {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 1rem;
 	}
 
@@ -155,7 +155,7 @@
 
 	.progress-label {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0.35rem 0 0;
 	}
 

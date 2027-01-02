@@ -247,14 +247,14 @@
 
 	.header-text p {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.reload-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		padding: 0.45rem 0.85rem;
 	}
 
@@ -317,7 +317,7 @@
 	}
 
 	.title-wrap h3 {
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 		margin: 0;
 	}
 
@@ -325,7 +325,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.35rem;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		margin-top: 0.2rem;
 	}
@@ -338,7 +338,7 @@
 	}
 
 	.chip {
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		padding: 0.1rem 0.45rem;
 		border-radius: var(--radius-full);
 		border: 1px solid var(--border);
@@ -394,7 +394,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--danger);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
 		border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
@@ -407,12 +407,12 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.4rem;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 	}
 
 	.caps-label {
 		color: var(--text-muted);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 	}
 
 	.caps-list {
@@ -455,7 +455,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		padding: 0.35rem 0.75rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		border-radius: var(--radius);
 		cursor: pointer;
 		font-weight: 500;
@@ -501,7 +501,7 @@
 		padding: 0.35rem 0.75rem;
 		cursor: pointer;
 		color: var(--text);
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;

@@ -146,7 +146,7 @@
 	}
 
 	.title {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0;
 		overflow: hidden;
@@ -156,7 +156,7 @@
 
 	.author {
 		color: var(--text-muted);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;

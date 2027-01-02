@@ -26,7 +26,7 @@
 		border-left: 3px solid var(--danger);
 		border-radius: var(--radius);
 		padding: 0.6rem 1rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text);
 		margin-bottom: 1rem;
 	}

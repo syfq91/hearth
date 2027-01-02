@@ -253,7 +253,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		padding: 0.85rem 0.75rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		text-align: center;
 		min-height: 3.4rem;
 		display: flex;
@@ -320,7 +320,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		color: var(--text);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		padding: 0.3rem 0.55rem;
 		cursor: pointer;
 		transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -365,7 +365,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		color: var(--text-muted);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		padding: 0.35rem 0.65rem;
 		cursor: pointer;
 	}

@@ -387,7 +387,7 @@
 		display: flex;
 		gap: 0.5rem;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.title-row {
@@ -406,7 +406,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		color: var(--text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		padding: 0.45rem 0.85rem;
 		cursor: pointer;
@@ -438,7 +438,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -466,7 +466,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -558,7 +558,7 @@
 	}
 
 	.folder-name {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0;
 		line-height: 1.3;
@@ -570,7 +570,7 @@
 
 	.folder-count {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

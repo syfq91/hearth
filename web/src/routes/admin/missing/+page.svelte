@@ -113,7 +113,7 @@
 <style>
 	.intro {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 1.25rem;
 	}
 
@@ -127,7 +127,7 @@
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	th,
@@ -158,7 +158,7 @@
 	}
 
 	code {
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}

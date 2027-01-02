@@ -395,7 +395,7 @@
 		border-radius: calc(var(--radius) - 2px);
 		color: var(--text);
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		text-align: left;
 		white-space: nowrap;
 		cursor: pointer;

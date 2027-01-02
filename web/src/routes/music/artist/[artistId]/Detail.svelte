@@ -122,7 +122,7 @@
 	}
 
 	.crumbs {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
@@ -132,7 +132,7 @@
 	}
 
 	.info h1 {
-		font-size: 1.8rem;
+		font-size: 2rem;
 		margin: 0 0 0.25rem;
 	}
 
@@ -143,7 +143,7 @@
 
 	.meta {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 0.75rem;
 	}
 
@@ -158,7 +158,7 @@
 	}
 
 	section h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin: 0 0 0.75rem;
 	}
 
@@ -216,7 +216,7 @@
 
 	.album {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -224,7 +224,7 @@
 
 	.duration {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -238,7 +238,7 @@
 	}
 
 	.album-title {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		margin: 0.4rem 0 0;
 		overflow: hidden;
@@ -248,7 +248,7 @@
 
 	.album-year {
 		color: var(--text-muted);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		margin: 0.15rem 0 0;
 	}
 

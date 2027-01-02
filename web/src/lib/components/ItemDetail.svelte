@@ -363,7 +363,7 @@
 	}
 
 	.info h1 {
-		font-size: 1.8rem;
+		font-size: 2rem;
 		margin: 0 0 0.25rem;
 	}
 
@@ -377,7 +377,7 @@
 	}
 
 	.subtitle {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0 0 0.4rem;
 	}
@@ -402,7 +402,7 @@
 		flex-wrap: wrap;
 		gap: 0.5rem 1rem;
 		margin: 0 0 1rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.external-links a {
@@ -470,7 +470,7 @@
 		display: grid;
 		gap: 0.35rem;
 		margin: 0 0 1.25rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 	}
 
 	.media-row {
@@ -501,7 +501,7 @@
 
 	.genres {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.overview {
@@ -520,7 +520,7 @@
 		margin: 0;
 		display: grid;
 		gap: 0.25rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.muted {

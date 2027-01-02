@@ -221,13 +221,13 @@
 	}
 
 	.crumbs {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
 	.info h1 {
-		font-size: 1.8rem;
+		font-size: 2rem;
 		margin-bottom: 0.25rem;
 	}
 
@@ -238,7 +238,7 @@
 
 	.meta {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 1rem;
 	}
 
@@ -348,7 +348,7 @@
 
 	.duration {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -408,7 +408,7 @@
 		border-radius: calc(var(--radius) - 2px);
 		color: var(--text);
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		text-align: left;
 		cursor: pointer;
 	}

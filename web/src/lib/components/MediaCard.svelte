@@ -366,7 +366,7 @@
 	}
 
 	.title {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0;
 		overflow: hidden;
@@ -375,7 +375,7 @@
 	}
 
 	.subtitle {
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		margin: 0;
 		overflow: hidden;

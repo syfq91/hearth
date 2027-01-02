@@ -114,13 +114,13 @@
 	}
 
 	.name {
-		font-size: 1.1rem;
+		font-size: 1rem;
 		font-weight: 600;
 	}
 
 	.kind {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.banner {

@@ -120,7 +120,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.3rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -159,6 +159,6 @@
 
 	.muted {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 </style>

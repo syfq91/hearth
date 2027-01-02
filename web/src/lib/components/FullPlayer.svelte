@@ -559,7 +559,7 @@
 
 	.time {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
 		min-width: 3.5rem;
 		text-align: center;
@@ -756,7 +756,7 @@
 	.track-artist,
 	.track-duration {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		white-space: nowrap;
 	}
 

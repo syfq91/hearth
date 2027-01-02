@@ -299,7 +299,7 @@
 
 	.head h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 	}
 
 	.icon-btn {
@@ -321,7 +321,7 @@
 
 	.intro {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0 0 0.9rem;
 	}
 
@@ -340,7 +340,7 @@
 		border-radius: var(--radius);
 		padding: 0.45rem 0.65rem;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.search-form input {
@@ -359,7 +359,7 @@
 		border-radius: var(--radius);
 		padding: 0.45rem 0.9rem;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		cursor: pointer;
 		white-space: nowrap;
@@ -411,13 +411,13 @@
 
 	.source-link {
 		color: var(--accent);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		white-space: nowrap;
 	}
 
 	.provider {
 		color: var(--text-muted);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		margin: 0.15rem 0 0;
 		font-family: var(--font-mono);
 	}
@@ -429,7 +429,7 @@
 		border-radius: var(--radius);
 		padding: 0.45rem 0.85rem;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
@@ -442,18 +442,18 @@
 
 	.muted {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.ok {
 		color: var(--accent);
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 		margin: 0.4rem 0;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 		margin: 0.4rem 0;
 	}
 </style>

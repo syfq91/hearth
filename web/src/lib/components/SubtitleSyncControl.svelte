@@ -163,14 +163,14 @@
 
 	.description {
 		margin: 0;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
 	.current-value {
 		text-align: center;
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 		font-weight: 700;
 		font-family: var(--font-mono);
 		color: var(--accent);
@@ -229,7 +229,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		color: var(--text);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		padding: 0.35rem 0.5rem;
 		cursor: pointer;
 		transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;

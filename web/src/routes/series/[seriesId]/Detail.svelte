@@ -291,7 +291,7 @@
 	}
 
 	.info h1 {
-		font-size: 1.8rem;
+		font-size: 2rem;
 	}
 
 	.meta {
@@ -368,7 +368,7 @@
 
 	.genres {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.overview {
@@ -377,7 +377,7 @@
 	}
 
 	.episodes h2 {
-		font-size: 1.1rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -387,7 +387,7 @@
 		gap: 0.5rem;
 		margin-bottom: 1rem;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.season-picker select {
@@ -444,7 +444,7 @@
 
 	.episode-meta {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0 0 0.5rem;
 	}
 
@@ -457,7 +457,7 @@
 	}
 
 	.episode-overview {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		margin: 0;
 		max-width: 70ch;

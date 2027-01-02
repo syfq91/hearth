@@ -262,7 +262,7 @@
 
 	.intro {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -308,7 +308,7 @@
 	}
 
 	.files code {
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}
@@ -393,7 +393,7 @@
 
 	.provider {
 		color: var(--text-muted);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		margin: 0;
 		font-family: var(--font-mono);
 	}

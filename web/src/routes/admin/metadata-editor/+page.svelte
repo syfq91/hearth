@@ -1169,7 +1169,7 @@
 	.subtitle {
 		margin: 0;
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.workspace {
@@ -1210,7 +1210,7 @@
 		border-radius: var(--radius);
 		padding: 0.4rem 0.6rem;
 		font: inherit;
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 	}
 
 	.meta-form input:user-invalid,
@@ -1255,7 +1255,7 @@
 		border-radius: var(--radius);
 		padding: 0.4rem 0.75rem;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -1318,7 +1318,7 @@
 		padding: 0.35rem 0.4rem;
 		cursor: pointer;
 		font: inherit;
-		font-size: 0.86rem;
+		font-size: 0.875rem;
 	}
 
 	.node-title {
@@ -1336,7 +1336,7 @@
 
 	.node-year {
 		color: var(--text-muted);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 	}
 
 	.state-dot {
@@ -1354,7 +1354,7 @@
 
 	.tree-muted {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0.25rem 0;
 	}
 
@@ -1381,7 +1381,7 @@
 
 	.editor-title-row h2 {
 		margin: 0;
-		font-size: 1.2rem;
+		font-size: 1.25rem;
 	}
 
 	.editor-tools {
@@ -1411,7 +1411,7 @@
 	}
 
 	.files code {
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		overflow-wrap: anywhere;
 	}
@@ -1461,7 +1461,7 @@
 
 	.artwork-controls h3 {
 		margin: 0 0 0.2rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 	}
 
 	.upload-row {
@@ -1479,7 +1479,7 @@
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius);
 		padding: 0.4rem 0.75rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		cursor: pointer;
 	}
 
@@ -1518,7 +1518,7 @@
 	}
 
 	legend {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--text-muted);
 		padding: 0 0.35rem;
@@ -1540,7 +1540,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -1565,7 +1565,7 @@
 		border-radius: var(--radius);
 		padding: 0.5rem 1.1rem;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -1586,19 +1586,19 @@
 	}
 
 	.small {
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		margin: 0.2rem 0 0;
 	}
 
 	.ok {
 		color: var(--accent);
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 </style>

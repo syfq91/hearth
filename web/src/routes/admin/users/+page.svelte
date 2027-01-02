@@ -354,7 +354,7 @@
 
 	.page-subtitle {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -367,7 +367,7 @@
 	}
 
 	.card h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -388,7 +388,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -418,7 +418,7 @@
 	}
 
 	.libraries-fieldset legend {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		padding: 0 0.35rem;
 	}
@@ -481,11 +481,11 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.35rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.lib-label {
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		margin-right: 0.2rem;
 	}
 
@@ -541,12 +541,12 @@
 
 	.ok {
 		color: var(--accent);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.muted {

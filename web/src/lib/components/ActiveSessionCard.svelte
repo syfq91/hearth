@@ -189,7 +189,7 @@
 	}
 
 	.device-name {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		line-height: 1.2;
 	}
@@ -231,7 +231,7 @@
 	}
 
 	.media-subtitle {
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		color: color-mix(in srgb, var(--on-media) 80%, transparent);
 		white-space: nowrap;
 		overflow: hidden;
@@ -239,7 +239,7 @@
 	}
 
 	.media-title {
-		font-size: 0.98rem;
+		font-size: 1rem;
 		font-weight: 600;
 		line-height: 1.25;
 		white-space: nowrap;
@@ -272,7 +272,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		padding: 0.65rem 0.9rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 	}
 
 	.user-and-method {

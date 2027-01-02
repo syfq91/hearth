@@ -706,7 +706,7 @@
 	}
 
 	.crumbs {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--on-media);
 		margin: 0;
@@ -768,7 +768,7 @@
 		border-radius: calc(var(--radius) * 0.6);
 		text-align: left;
 		color: var(--text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.popover-item {
@@ -799,7 +799,7 @@
 	}
 
 	.setting-label {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -839,7 +839,7 @@
 	.stepper-value {
 		min-width: 2.5ch;
 		text-align: center;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -850,7 +850,7 @@
 		border: 1px solid var(--border);
 		border-radius: calc(var(--radius) * 0.6);
 		color: var(--text-muted);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		cursor: pointer;
 	}
 
@@ -910,7 +910,7 @@
 
 	.bookmark-page {
 		flex-shrink: 0;
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 	}

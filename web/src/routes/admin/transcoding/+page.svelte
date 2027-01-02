@@ -205,7 +205,7 @@
 
 	.page-subtitle {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -218,7 +218,7 @@
 	}
 
 	.card h2 {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
@@ -251,7 +251,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
@@ -324,17 +324,17 @@
 
 	.muted {
 		color: var(--text-muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		margin: 0.25rem 0 0;
 	}
 
 	.ok {
 		color: var(--success);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.err {
 		color: var(--danger);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 </style>

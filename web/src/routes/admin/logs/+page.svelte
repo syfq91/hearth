@@ -564,7 +564,7 @@
 	}
 
 	.logs-header p {
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin: 0;
 	}
 
@@ -604,7 +604,7 @@
 		border-radius: var(--radius);
 		padding: 0.4rem 0.8rem;
 		color: var(--text);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		cursor: pointer;
 		transition: background 0.15s, border-color 0.15s;
 	}
@@ -648,7 +648,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-full);
 		padding: 0.35rem 0.85rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
@@ -722,7 +722,7 @@
 		border-radius: var(--radius-sm);
 		padding: 0.35rem 1.8rem 0.35rem 2rem;
 		color: var(--text);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.search-box input:focus {
@@ -756,7 +756,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.select-label select {
@@ -765,7 +765,7 @@
 		border-radius: var(--radius-sm);
 		padding: 0.3rem 0.55rem;
 		color: var(--text);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 
 	.select-label select:focus {
@@ -776,7 +776,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 	}
 
 	.link-button {
@@ -785,7 +785,7 @@
 		padding: 0;
 		color: var(--text-muted);
 		cursor: pointer;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		text-decoration: underline;
 	}
 
@@ -805,7 +805,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		margin-bottom: 0.75rem;
 		padding: 0 0.25rem;
 	}
@@ -909,7 +909,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding-right: 0.5rem;
-		font-size: 0.82rem;
+		font-size: 0.875rem;
 		line-height: 1.4;
 	}
 
@@ -943,7 +943,7 @@
 		gap: 0.35rem;
 		color: var(--text-muted);
 		flex-shrink: 0;
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		white-space: nowrap;
 	}
 
@@ -1085,7 +1085,7 @@
 		padding: 0.75rem 1rem 1rem 2.2rem;
 		border-top: 1px dashed var(--hairline);
 		background: rgba(0, 0, 0, 0.2);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.6rem;
@@ -1110,7 +1110,7 @@
 
 	.detail-val {
 		color: var(--text);
-		font-size: 0.78rem;
+		font-size: 0.75rem;
 	}
 
 	.mono {
@@ -1149,7 +1149,7 @@
 		border: 1px solid var(--hairline);
 		border-radius: var(--radius-sm);
 		color: var(--text);
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		line-height: 1.45;
 		overflow-x: auto;
 		white-space: pre-wrap;
@@ -1173,7 +1173,7 @@
 		padding: 0.6rem 1rem;
 		color: var(--danger);
 		margin-bottom: 1rem;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 	}
 
 	.muted {

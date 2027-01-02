@@ -234,7 +234,7 @@
 		white-space: pre-line;
 		text-align: center;
 		line-height: 1.9;
-		font-size: 1.15rem;
+		font-size: 1.25rem;
 		margin: 0;
 	}
 

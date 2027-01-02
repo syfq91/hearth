@@ -200,7 +200,7 @@
 
 	.count {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		margin-bottom: 1rem;
 	}
 
@@ -209,7 +209,7 @@
 	}
 
 	.group h2 {
-		font-size: 1.1rem;
+		font-size: 1rem;
 		margin-bottom: 0.75rem;
 	}
 
