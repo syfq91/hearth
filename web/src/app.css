@@ -90,6 +90,13 @@ html {
 	--radius-lg: 20px;
 	--radius-full: 999px;
 	--player-bg: #000;
+	--reader-paper: #fff;
+	--reader-light-bg: #ffffff;
+	--reader-light-text: #1a1a1a;
+	--reader-sepia-bg: #f5ecd7;
+	--reader-sepia-text: #4a3b2c;
+	--reader-dark-bg: #181a1b;
+	--reader-dark-text: #e6e6e6;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 	--gap: 1rem;
 	font-family: Outfit, system-ui, sans-serif;

@@ -223,7 +223,7 @@
 	}
 
 	.pages :global(canvas) {
-		background: #fff;
+		background: var(--reader-paper);
 		border-radius: var(--radius);
 		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 	}

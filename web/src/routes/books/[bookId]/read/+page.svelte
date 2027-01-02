@@ -865,18 +865,18 @@
 	}
 
 	.segment.theme.light {
-		background: #ffffff;
-		color: #1a1a1a;
+		background: var(--reader-light-bg);
+		color: var(--reader-light-text);
 	}
 
 	.segment.theme.sepia {
-		background: #f5ecd7;
-		color: #4a3b2c;
+		background: var(--reader-sepia-bg);
+		color: var(--reader-sepia-text);
 	}
 
 	.segment.theme.dark {
-		background: #181a1b;
-		color: #e6e6e6;
+		background: var(--reader-dark-bg);
+		color: var(--reader-dark-text);
 	}
 
 	.reader-viewport {

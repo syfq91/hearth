@@ -471,7 +471,7 @@
 		height: 100%;
 		max-width: 100%;
 		object-fit: contain;
-		background: #000;
+		background: var(--player-bg);
 		border-radius: var(--radius);
 	}
 
