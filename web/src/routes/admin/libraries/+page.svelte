@@ -825,7 +825,7 @@
 		background: var(--surface-raised);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		font-size: 0.85rem;
 	}
 
@@ -874,7 +874,7 @@
 
 	.manual-input-row input {
 		flex: 1;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		font-size: 0.85rem;
 	}
 
@@ -967,7 +967,7 @@
 		color: var(--text-muted);
 		font-size: 0.8rem;
 		margin: 0.25rem 0 0;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 	}
 
 	.chip {

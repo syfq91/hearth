@@ -172,7 +172,7 @@
 		text-align: center;
 		font-size: 1.15rem;
 		font-weight: 700;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-family: var(--font-mono);
 		color: var(--accent);
 		background: color-mix(in srgb, var(--accent) 10%, transparent);
 		border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
@@ -195,7 +195,7 @@
 	.limit {
 		font-size: 0.75rem;
 		color: var(--text-muted);
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 	}
 
 	.steppers-grid {

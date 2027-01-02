@@ -395,7 +395,7 @@
 		color: var(--text-muted);
 		font-size: 0.78rem;
 		margin: 0;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 	}
 
 	.ghost,

@@ -270,7 +270,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.25rem;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		font-size: 0.8rem;
 		overflow-x: auto;
 	}
@@ -417,7 +417,7 @@
 	}
 
 	.path-code {
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		font-size: 0.8rem;
 		background: var(--surface-raised);
 		padding: 0.2rem 0.45rem;

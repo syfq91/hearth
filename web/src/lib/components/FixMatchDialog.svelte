@@ -419,7 +419,7 @@
 		color: var(--text-muted);
 		font-size: 0.78rem;
 		margin: 0.15rem 0 0;
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 	}
 
 	.apply {

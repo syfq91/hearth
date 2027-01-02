@@ -1030,7 +1030,7 @@
 	}
 
 	.pin {
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono);
 		font-size: 1.6rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
