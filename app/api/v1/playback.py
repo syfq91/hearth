@@ -1182,7 +1182,7 @@ async def _trickplay_response(
             frame_height=int(raw["frame_height"]),
             count=int(raw["count"]),
         )
-    except (OSError, ValueError, TypeError, KeyError):
+    except OSError, ValueError, TypeError, KeyError:
         return None
 
 

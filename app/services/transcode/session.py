@@ -305,7 +305,7 @@ class TranscodeSession:
                 },
             )
             return True
-        except (ProcessLookupError, OSError):
+        except ProcessLookupError, OSError:
             return False
 
     def resume(self) -> bool:
@@ -334,7 +334,7 @@ class TranscodeSession:
                 },
             )
             return True
-        except (ProcessLookupError, OSError):
+        except ProcessLookupError, OSError:
             self.is_paused = False
             return False
 

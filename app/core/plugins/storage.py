@@ -84,7 +84,7 @@ async def load_plugin_state(
 
         try:
             data = json.loads(row.value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return PersistedPluginState(enabled=True, config={})
 
         if not isinstance(data, dict):
@@ -112,7 +112,7 @@ async def load_all_plugins_state(
             plugin_id = row.key[len(prefix) :]
             try:
                 data = json.loads(row.value)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
 
             if isinstance(data, dict):
@@ -143,7 +143,7 @@ async def save_plugin_state(
                 parsed = json.loads(row.value)
                 if isinstance(parsed, dict):
                     current_data = parsed
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
 
         if enabled is not None:

@@ -20,6 +20,7 @@ Numbers 052 and 059 were never assigned.
 - [ADR 035: Developer Test Player Delivery and Scope](#adr-035-developer-test-player-delivery-and-scope)
 - [ADR 070: Move Container Base Image to Debian 13 (Trixie)](#adr-070-move-container-base-image-to-debian-13-trixie)
 - [ADR 086: Persistent Data Volume for Regenerable Caches](#adr-086-persistent-data-volume-for-regenerable-caches)
+- [ADR 088: Drop Python 3.12 and Upgrade to Python 3.14](#adr-088-drop-python-312-and-upgrade-to-python-314)
 
 ### Identity and access
 
@@ -1394,3 +1395,18 @@ Check these before proposing a change in the affected area.
   - Keep legacy CSS token aliases: rejected to avoid carrying a second naming layer (consistent with ADR 068).
   - Persist theme preference in the database: deferred; browser-local `localStorage` requires no migration or API change and matches per-device display expectations.
   - Keep system fonts only: rejected so the wordmark and UI match the brand pack consistently across platforms.
+
+## ADR 088: Drop Python 3.12 and Upgrade to Python 3.14
+
+- **Date:** 2027-01-02
+- **Status:** Accepted
+- **Context:** Senjya previously targeted Python 3.12 (`requires-python = ">=3.12"`, `python:3.12-slim-trixie` in Docker, Python 3.12 in CI). All production dependencies already resolve cleanly under Python 3.14, and local development had already drifted onto Python 3.14.3 because there was no `.python-version` file pinning the interpreter.
+- **Decision:**
+  - Require Python 3.14 (`requires-python = ">=3.14"`) in `pyproject.toml`, set Ruff `target-version = "py314"` and mypy `python_version = "3.14"`, and drop Python 3.12/3.13 support.
+  - Add `.python-version` set to `3.14` so local `uv` environments stay aligned with CI and Docker.
+  - Switch both Docker stages in `docker/Dockerfile` to `python:3.14-slim-trixie` (preserving the Debian 13 Trixie base with FFmpeg 7.1.x and Intel non-free VA-API drivers from ADR 070).
+  - Update GitHub Actions CI (`quality` and `container` jobs) to use Python 3.14.
+  - Keep `app/core/ids.py`'s RFC 9562 UUIDv7 implementation unchanged in this PR; migrating to stdlib `uuid.uuid7` can be done in a focused follow-up.
+- **Alternatives Considered:**
+  - Support a matrix of Python 3.12–3.14: rejected to keep CI and container maintenance minimal for a single-node self-hosted server shipped primarily as a Docker image.
+  - Upgrade to Python 3.13 instead: rejected because Python 3.14 is already in active use locally, keeps the same Debian Trixie container base, and unlocks PEP 649/PEP 758 syntax and stdlib `uuid.uuid7`.

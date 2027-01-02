@@ -717,7 +717,7 @@ def _decode_cursor(cursor: str, *, sort: str, direction: SortOrder) -> tuple[Any
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
         payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
-    except (ValueError, UnicodeDecodeError, binascii.Error):
+    except ValueError, UnicodeDecodeError, binascii.Error:
         raise ValidationError("Invalid cursor", code="invalid_cursor") from None
     if not isinstance(payload, dict) or payload.get("s") != sort or payload.get("d") != direction:
         raise ValidationError("Cursor does not match the requested sort", code="invalid_cursor")

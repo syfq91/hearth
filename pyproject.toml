@@ -3,7 +3,7 @@ name = "senjya"
 version = "1.2.0"
 description = "Self-hosted personal media server"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.115.0",
     "starlette>=1.9.0",
@@ -48,7 +48,7 @@ build-backend = "hatchling.build"
 packages = ["app", "plugins"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py314"
 line-length = 100
 extend-exclude = [".agents"]
 
@@ -74,7 +74,7 @@ ignore = []
 "scripts/load_test.py" = ["BLE001", "ASYNC240"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

@@ -233,7 +233,7 @@ themselves never create or migrate it.
 - Hardware-dependent tests are marked `@pytest.mark.vaapi`
   (`tests/integration/test_phase7_acceptance.py`).
 - CI runs ruff (lint and format), strict mypy, pytest and a wheel build on
-  Python 3.12; a web job (type check, unit tests, static build); a container
+  Python 3.14; a web job (type check, unit tests, static build); a container
   job that builds the image, asserts the CPU-only health contract and
   non-root identity, and round-trips backup/restore through `tests/e2e/`; and
   a Playwright job against a fresh container.

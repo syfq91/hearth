@@ -751,7 +751,7 @@ def detect_book_format(path: Path) -> str:
                     if not PurePosixPath(n).name.startswith(".")
                 ):
                     return "cbz"
-        except (zipfile.BadZipFile, OSError):
+        except zipfile.BadZipFile, OSError:
             return fallback
 
     return fallback

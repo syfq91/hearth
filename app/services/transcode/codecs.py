@@ -62,7 +62,7 @@ def _parse_h264_level(level: int | float | str | None) -> int | None:
             if level < 10:
                 return level * 10
             return level
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
     return None
 
@@ -82,7 +82,7 @@ def _parse_hevc_level(level: int | float | str | None) -> int | None:
             return round(level * 30)
         if isinstance(level, int):
             return level
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
     return None
 
@@ -179,7 +179,7 @@ def video_codec_string(
         if bit_depth is not None:
             try:
                 depth = int(bit_depth)
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 depth = 8
 
         return f"av01.{prof}.{level_idx:02d}{t}.{depth:02d}"

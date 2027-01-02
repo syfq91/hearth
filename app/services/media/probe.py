@@ -218,7 +218,7 @@ def _as_int(value: object) -> int | None:
         return None
     try:
         return int(str(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -227,7 +227,7 @@ def _as_float(value: object) -> float | None:
         return None
     try:
         return float(str(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -361,7 +361,7 @@ async def probe_media(
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
-    except (FileNotFoundError, PermissionError, NotADirectoryError):
+    except FileNotFoundError, PermissionError, NotADirectoryError:
         raise ProbeError(str(target), f"{ffprobe_binary} is not installed") from None
 
     try:

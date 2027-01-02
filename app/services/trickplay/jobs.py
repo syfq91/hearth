@@ -194,7 +194,7 @@ async def trickplay_generate_job(context: JobContext) -> dict[str, Any]:
                 _, stderr = await asyncio.wait_for(
                     process.communicate(), timeout=_GENERATION_TIMEOUT_SECONDS
                 )
-            except (TimeoutError, asyncio.CancelledError):
+            except TimeoutError, asyncio.CancelledError:
                 process.kill()
                 await process.wait()
                 raise

@@ -80,7 +80,7 @@ def _get_pool(max_workers: int) -> ProcessPoolExecutor | None:
             if _POOL is None and not _POOL_DISABLED:
                 try:
                     _POOL = ProcessPoolExecutor(max_workers=max(1, max_workers))
-                except (OSError, ValueError):  # pragma: no cover - platform dependent
+                except OSError, ValueError:  # pragma: no cover - platform dependent
                     _POOL_DISABLED = True
                     logger.warning("process pool unavailable; using threads for image work")
     return _POOL
@@ -454,7 +454,7 @@ class ImagePipeline:
             if not is_file or size_bytes > self.settings.image_max_download_bytes:
                 return None
             resolved = await asyncio.to_thread(path.resolve, strict=True)
-        except (OSError, RuntimeError):
+        except OSError, RuntimeError:
             return None
         if _ext_from_path(str(resolved)) is None:
             return None

@@ -170,7 +170,7 @@ async def apply_runtime_settings(settings: Settings, session: AsyncSession) -> N
             continue
         try:
             decoded = json.loads(row.value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             logger.warning("invalid runtime setting JSON", extra={"key": row.key})
             continue
         coerced = _coerce_value(spec, decoded)
