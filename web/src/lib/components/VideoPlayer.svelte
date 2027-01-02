@@ -2150,9 +2150,9 @@
 		cursor: pointer;
 		box-shadow: 0 6px 20px color-mix(in srgb, var(--player-bg) 45%, transparent);
 		transition:
-			background-color 140ms ease,
-			border-color 140ms ease,
-			transform 140ms ease;
+			background-color 150ms ease-out,
+			border-color 150ms ease-out,
+			transform 150ms ease-out;
 	}
 
 	.skip-segment-btn:hover {

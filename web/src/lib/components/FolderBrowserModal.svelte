@@ -339,7 +339,7 @@
 		padding: 0.25rem 0.5rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
-		transition: background 0.1s ease;
+		transition: background 0.15s ease-out;
 	}
 
 	.folder-row:hover {

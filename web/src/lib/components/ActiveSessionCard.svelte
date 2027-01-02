@@ -263,7 +263,7 @@
 	.progress-fill {
 		height: 100%;
 		background: var(--accent);
-		transition: width 0.3s ease;
+		transition: width 0.2s ease-out;
 	}
 
 	.footer {

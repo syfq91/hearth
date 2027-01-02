@@ -925,7 +925,7 @@
 		background: var(--accent);
 		cursor: pointer;
 		border: none;
-		transition: transform 0.1s ease;
+		transition: transform 0.15s ease-out;
 	}
 
 	.volume-slider::-moz-range-thumb {

@@ -133,7 +133,7 @@
 		height: 100%;
 		object-fit: cover;
 		opacity: 0;
-		transition: opacity 0.25s ease-in-out;
+		transition: opacity 0.2s ease-out;
 	}
 
 	.poster img.loaded {

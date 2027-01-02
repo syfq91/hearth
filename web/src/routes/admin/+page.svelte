@@ -782,7 +782,7 @@
 		height: 100%;
 		background: var(--accent);
 		border-radius: var(--radius-full);
-		transition: width 0.3s ease;
+		transition: width 0.2s ease-out;
 	}
 
 	.job-progress-fill.is-pending {

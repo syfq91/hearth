@@ -874,7 +874,7 @@
 
 	.log-row {
 		border-bottom: 1px solid var(--hairline);
-		transition: background 0.1s ease;
+		transition: background 0.15s ease-out;
 	}
 
 	.log-row:hover {
