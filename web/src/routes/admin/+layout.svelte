@@ -76,6 +76,8 @@
 		flex-wrap: wrap;
 		gap: 0.25rem;
 		border-bottom: 1px solid var(--border);
+		margin-top: -1.25rem;
+		padding-top: 1.25rem;
 		margin-bottom: 1.5rem;
 	}
 
@@ -106,6 +108,8 @@
 			overflow-x: auto;
 			-webkit-overflow-scrolling: touch;
 			scrollbar-width: thin;
+			margin-top: -0.75rem;
+			padding-top: 0.75rem;
 		}
 
 		.tabs a {
