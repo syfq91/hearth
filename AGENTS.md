@@ -169,7 +169,10 @@ Local setup, command list, and generated-artifact workflow:
   `docs/decisions/decisions.md` using the existing format: title, Date, Status,
   Context, Decision, Alternatives Considered, with the next sequential number.
   Add a line to the ADR index at the top of that file.
-- Record notable changes in `CHANGELOG.md` (Keep a Changelog, SemVer).
+- Record notable changes in `CHANGELOG.md` (Keep a Changelog, SemVer). Keep the
+  unreleased heading formatted as `## [Unreleased] - <next-version>` and update
+  `<next-version>` against the last released tag based on the unreleased changes
+  (patch for fixes/style, minor for new features, major for breaking changes).
 - `docs/development/frontend-decision.md` records the SvelteKit choice; do not
   reopen it without an explicit product decision.
 
