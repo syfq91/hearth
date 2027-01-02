@@ -403,7 +403,7 @@
 		padding: 0;
 		background: rgba(0, 0, 0, 0.45);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		color: var(--on-media);
 		cursor: pointer;
 		opacity: 0.75;

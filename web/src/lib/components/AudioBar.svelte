@@ -902,7 +902,7 @@
 		appearance: none;
 		width: 5.5rem;
 		height: 0.35rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: linear-gradient(
 			to right,
 			var(--accent) var(--volume-progress, 0%),

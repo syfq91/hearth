@@ -570,7 +570,7 @@
 		appearance: none;
 		-webkit-appearance: none;
 		height: 0.35rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		outline: none;
 		cursor: pointer;
 		margin: 0;

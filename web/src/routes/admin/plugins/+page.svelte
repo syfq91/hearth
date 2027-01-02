@@ -340,7 +340,7 @@
 	.chip {
 		font-size: 0.7rem;
 		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		border: 1px solid var(--border);
 		background: var(--surface-raised);
 		color: var(--text-muted);
@@ -352,7 +352,7 @@
 	.status-badge {
 		font-size: 0.75rem;
 		padding: 0.15rem 0.55rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		font-weight: 600;
 		text-transform: capitalize;
 		border: 1px solid transparent;

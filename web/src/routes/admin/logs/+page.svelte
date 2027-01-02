@@ -646,7 +646,7 @@
 		gap: 0.4rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		padding: 0.35rem 0.85rem;
 		font-size: 0.85rem;
 		color: var(--text-muted);
@@ -673,7 +673,7 @@
 		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 0.05rem 0.4rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		line-height: 1.2;
 	}
 
@@ -824,7 +824,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 0.1rem 0.5rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 	}
 
 	.chip-err {

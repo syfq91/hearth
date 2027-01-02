@@ -272,7 +272,7 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: rgba(0, 0, 0, 0.55);
 		color: var(--on-media);
 		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -315,7 +315,7 @@
 		width: 1.85rem;
 		height: 1.85rem;
 		padding: 0;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		border: 1px solid color-mix(in srgb, var(--on-media) 40%, transparent);
 		background: rgba(0, 0, 0, 0.55);
 		color: var(--on-media);

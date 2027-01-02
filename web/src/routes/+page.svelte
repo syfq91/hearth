@@ -490,7 +490,7 @@
 		height: 1.35rem;
 		line-height: 1.35rem;
 		padding: 0 0.35rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;

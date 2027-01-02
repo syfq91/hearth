@@ -468,7 +468,7 @@
 	.badge {
 		font-size: 0.75rem;
 		padding: 0.1rem 0.5rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		border: 1px solid var(--border);
 		background: var(--surface-raised);
 		color: var(--text-muted);

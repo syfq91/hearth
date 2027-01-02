@@ -711,7 +711,7 @@
 		color: var(--on-media);
 		margin: 0;
 		padding: 0.4rem 0.9rem;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		background: var(--overlay-bg);
 		backdrop-filter: blur(8px);
 		white-space: nowrap;

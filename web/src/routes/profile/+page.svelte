@@ -853,7 +853,7 @@
 		margin-left: 0.5rem;
 		padding: 0.15rem 0.5rem;
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--surface-raised);
 		color: var(--text-muted);
 		font-size: 0.75rem;

@@ -206,7 +206,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 0.15rem 0.5rem;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: color-mix(in srgb, var(--success) 22%, transparent);
 		border: 1px solid color-mix(in srgb, var(--success) 50%, transparent);
 		color: var(--success);
@@ -291,7 +291,7 @@
 		font-size: 0.75rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		padding: 0.05rem 0.45rem;
 	}
 

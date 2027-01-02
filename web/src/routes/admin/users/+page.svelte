@@ -493,7 +493,7 @@
 		font-size: 0.75rem;
 		background: var(--surface-raised);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		padding: 0.1rem 0.5rem;
 	}
 

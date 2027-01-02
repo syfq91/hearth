@@ -585,7 +585,7 @@
 		font-size: 0.75rem;
 		background: var(--surface-raised);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		padding: 0 0.5rem;
 		margin-left: 0.35rem;
 	}
@@ -773,7 +773,7 @@
 	.job-progress-track {
 		height: 6px;
 		background: var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		overflow: hidden;
 		width: 100%;
 	}
@@ -781,7 +781,7 @@
 	.job-progress-fill {
 		height: 100%;
 		background: var(--accent);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		transition: width 0.3s ease;
 	}
 
