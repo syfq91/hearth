@@ -813,10 +813,11 @@ class MetadataMatcher:
                     details.episode_number if details.episode_number is not None else episode_number
                 )
                 item.episode.air_date = details.air_date or item.episode.air_date
-            await self._apply_credits(session, snapshot.id, details.credits)
+            person_profiles = await self._apply_credits(session, snapshot.id, details.credits)
             await session.commit()
 
         stored = await self._store_images(snapshot.id, provider_name, details.images)
+        await self._store_person_images(provider_name, person_profiles)
         return MatchResult(
             item_id=snapshot.id,
             state="matched",
@@ -1054,7 +1055,7 @@ class MetadataMatcher:
                 movie.tagline = metadata.tagline
 
             await self._apply_genres(session, item.id, metadata.genres)
-            await self._apply_credits(session, item.id, metadata.credits)
+            person_profiles = await self._apply_credits(session, item.id, metadata.credits)
 
             if metadata.sidecar_subtitles:
                 files = await session.scalars(
@@ -1069,6 +1070,7 @@ class MetadataMatcher:
             await session.commit()
 
         images_stored = await self._store_images(snapshot.id, provider_name, images)
+        await self._store_person_images(provider_name, person_profiles)
         logger.info(
             "matched item",
             extra={
@@ -1288,7 +1290,7 @@ class MetadataMatcher:
                     item.series.network = series_meta.network
 
             await self._apply_genres(session, item.id, series_meta.genres)
-            await self._apply_credits(session, item.id, series_meta.credits)
+            person_profiles = await self._apply_credits(session, item.id, series_meta.credits)
 
             # Match seasons and episodes using pre-fetched season payloads.
             seasons = list(
@@ -1351,7 +1353,11 @@ class MetadataMatcher:
                                 ep_item.match_error = None
                                 ep.air_date = ep_meta.air_date
                                 if ep_meta.credits:
-                                    await self._apply_credits(session, ep_item.id, ep_meta.credits)
+                                    person_profiles.extend(
+                                        await self._apply_credits(
+                                            session, ep_item.id, ep_meta.credits
+                                        )
+                                    )
                                 if ep_meta.images:
                                     child_images.append((ep_item.id, ep_meta.images))
                             else:
@@ -1431,8 +1437,10 @@ class MetadataMatcher:
                                     ep_item.match_error = None
                                     ep.air_date = ep_meta.air_date
                                     if ep_meta.credits:
-                                        await self._apply_credits(
-                                            session, ep_item.id, ep_meta.credits
+                                        person_profiles.extend(
+                                            await self._apply_credits(
+                                                session, ep_item.id, ep_meta.credits
+                                            )
                                         )
                                     if ep_meta.images:
                                         child_images.append((ep_item.id, ep_meta.images))
@@ -1442,6 +1450,7 @@ class MetadataMatcher:
         images_stored = await self._store_images(snapshot.id, provider_name, images)
         for child_item_id, child_img_list in child_images:
             images_stored += await self._store_images(child_item_id, provider_name, child_img_list)
+        await self._store_person_images(provider_name, person_profiles)
         return MatchResult(
             item_id=snapshot.id,
             state="matched",
@@ -1898,10 +1907,10 @@ class MetadataMatcher:
 
     async def _apply_credits(
         self, session: AsyncSession, item_id: str, credits: Sequence[PersonCredit]
-    ) -> None:
+    ) -> list[tuple[str, str]]:
         await session.execute(delete(ItemPerson).where(ItemPerson.item_id == item_id))
         if not credits:
-            return
+            return []
 
         people = list(await session.scalars(select(Person)))
         by_tmdb = {person.tmdb_id: person for person in people if person.tmdb_id}
@@ -1925,7 +1934,12 @@ class MetadataMatcher:
         # People must exist before the credit rows that reference them.
         await session.flush()
         seen: set[tuple[str, str]] = set()
+        profiles: list[tuple[str, str]] = []
+        seen_profiles: set[str] = set()
         for person, credit in resolved:
+            if credit.profile_url and person.id not in seen_profiles:
+                seen_profiles.add(person.id)
+                profiles.append((person.id, credit.profile_url))
             key = (person.id, credit.role)
             if key in seen:
                 continue
@@ -1939,6 +1953,32 @@ class MetadataMatcher:
                     ordering=credit.ordering,
                 )
             )
+        return profiles
+
+    async def _store_person_images(
+        self, provider_name: str, person_profiles: Sequence[tuple[str, str]]
+    ) -> int:
+        store_fn = getattr(self.artwork, "store_for_person", None)
+        if store_fn is None or not person_profiles:
+            return 0
+        stored = 0
+        seen: set[str] = set()
+        for person_id, profile_url in person_profiles:
+            if person_id in seen or not profile_url:
+                continue
+            seen.add(person_id)
+            try:
+                stored += await store_fn(
+                    person_id,
+                    provider_name,
+                    [ProviderImage(kind="profile", source_url=profile_url, is_primary=True)],
+                )
+            except Exception:  # noqa: BLE001 - avatar storage is best-effort per person
+                logger.warning(
+                    "person image storage failed",
+                    extra={"person_id": person_id, "provider": provider_name},
+                )
+        return stored
 
     async def _store_images(
         self, item_id: str, provider_name: str, images: Sequence[ProviderImage]

@@ -7,7 +7,14 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import bindparam, select, text
 
-from app.api.v1.items import ItemSummary, card_load_options, item_summary, watch_states
+from app.api.v1.items import (
+    ImageResponse,
+    ItemSummary,
+    card_load_options,
+    item_summary,
+    person_profile_images,
+    watch_states,
+)
 from app.core.deps import RequireUser
 from app.db.models import (
     ItemPerson,
@@ -32,6 +39,7 @@ class SearchPersonResult(BaseModel):
 
     id: str
     name: str
+    image: ImageResponse | None = None
 
 
 class SearchResponse(BaseModel):
@@ -203,7 +211,11 @@ async def search(
 
         person_query = person_query.order_by(Person.name.asc()).limit(limit_per_type)
         person_rows = (await session.execute(person_query)).fetchall()
-        people = [SearchPersonResult(id=r[0], name=r[1]) for r in person_rows]
+        person_images = await person_profile_images(session, [r[0] for r in person_rows])
+        people = [
+            SearchPersonResult(id=r[0], name=r[1], image=person_images.get(r[0]))
+            for r in person_rows
+        ]
 
     total = (
         len(movies)

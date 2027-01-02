@@ -613,9 +613,15 @@ pagination, send `offset` instead of a cursor — the response includes `total`,
 the number of matching items, so a client can compute page count as
 `ceil(total / limit)`. `offset` is ignored when a `cursor` is supplied.
 
-`GET /items/{id}` returns metadata, credits, versions, and artwork. Artwork is
-served by `GET /api/v1/images/{image_id}`, which accepts a media token in
-`?token=` so it can be used directly in `<img>` tags.
+`GET /items/{id}` returns metadata, credits, versions, and artwork. Credits
+(`PersonCreditResponse`, also used on `SeriesDetail.people` and mirrored on
+`SearchPersonResult`) include an optional `image` (`ImageResponse | null`,
+`kind: "profile"`) and person `id` when available. Artwork—including cached
+person profile headshots—is served by `GET /api/v1/images/{image_id}`, which
+accepts a media token in `?token=` so it can be used directly in `<img>` tags.
+Profile images require access to at least one visible item linked to that
+person (and match the scoped `item_id` when using an item media token),
+returning `404` otherwise.
 
 Without a TMDB API key configured under **Admin → Plugins**, movie and TV items
 stay `pending` and are retried with backoff. Local `.nfo` files and sidecar

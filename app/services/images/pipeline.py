@@ -318,6 +318,102 @@ class ImagePipeline:
             blurhash=blurhash_value,
         )
 
+    async def store_for_person(self, person_id: str, provider_name: str, images: Any) -> int:
+        """Store provider profile artwork for a person, skipping cached origins."""
+        candidates = list(images or [])
+        if not candidates:
+            return 0
+
+        known, stale_by_origin = await self._known_origins_for(person_id=person_id)
+        stored = 0
+        for provider_image in candidates:
+            origin = provider_image.source_url
+            if not origin or origin in known:
+                continue
+            try:
+                result = await self.store_person_image(person_id, provider_name, provider_image)
+            except Exception:  # noqa: BLE001 - avatar caching is best-effort; failure is logged
+                logger.warning(
+                    "failed to store person artwork",
+                    extra={"person_id": person_id, "provider": provider_name},
+                )
+                continue
+            if result is None:
+                continue
+            stale_ids = stale_by_origin.pop(origin, [])
+            if stale_ids:
+                async with self.sessionmaker() as session:
+                    await session.execute(delete(ImageModel).where(ImageModel.id.in_(stale_ids)))
+                    await session.commit()
+            known.add(origin)
+            stored += 1
+        return stored
+
+    async def store_person_image(
+        self, person_id: str, provider_name: str, provider_image: ProviderImage
+    ) -> StoredImage | None:
+        """Download remote or embedded profile artwork for a person."""
+        image_id = new_id()
+        destination: Path
+        if provider_image.data:
+            ext = _CONTENT_TYPE_EXT.get(provider_image.mime_type or "image/jpeg", "jpg")
+            destination = self._original_person_path(person_id, image_id, ext)
+            await asyncio.to_thread(_write_bytes, destination, provider_image.data)
+        elif provider_image.source_url:
+            payload = await self._download(provider_image.source_url)
+            if payload is None:
+                return None
+            data, extension = payload
+            destination = self._original_person_path(person_id, image_id, extension)
+            await asyncio.to_thread(_write_bytes, destination, data)
+        else:
+            return None
+
+        try:
+            width, height, blurhash_value, _ = await asyncio.to_thread(
+                _inspect_image,
+                str(destination),
+                self.settings.image_blurhash_components,
+            )
+        except Exception:
+            await asyncio.to_thread(destination.unlink, True)
+            raise
+
+        kind = _sanitize_kind(provider_image.kind or "profile")
+        origin = provider_image.source_url or f"embedded:person:{person_id}"
+        async with self.sessionmaker() as session:
+            if provider_image.is_primary:
+                await session.execute(
+                    update(ImageModel)
+                    .where(ImageModel.person_id == person_id, ImageModel.kind == kind)
+                    .values(is_primary=False)
+                )
+            session.add(
+                ImageModel(
+                    id=image_id,
+                    item_id=None,
+                    person_id=person_id,
+                    kind=kind,
+                    provider=provider_name,
+                    source_url=origin,
+                    local_path=str(destination),
+                    width=width,
+                    height=height,
+                    blurhash=blurhash_value,
+                    is_primary=provider_image.is_primary,
+                )
+            )
+            await session.commit()
+
+        return StoredImage(
+            id=image_id,
+            kind=kind,
+            local_path=str(destination),
+            width=width,
+            height=height,
+            blurhash=blurhash_value,
+        )
+
     # ------------------------------------------------------------- variants
 
     def variant_path(self, image_id: str, *, width: int, image_format: str) -> Path:
@@ -377,11 +473,21 @@ class ImagePipeline:
     # -------------------------------------------------------------- internals
 
     async def _known_origins(self, item_id: str) -> tuple[set[str], dict[str, list[str]]]:
+        return await self._known_origins_for(item_id=item_id)
+
+    async def _known_origins_for(
+        self, *, item_id: str | None = None, person_id: str | None = None
+    ) -> tuple[set[str], dict[str, list[str]]]:
+        condition = (
+            ImageModel.person_id == person_id
+            if person_id is not None
+            else ImageModel.item_id == item_id
+        )
         async with self.sessionmaker() as session:
             rows = (
                 await session.execute(
                     select(ImageModel.id, ImageModel.source_url, ImageModel.local_path).where(
-                        ImageModel.item_id == item_id,
+                        condition,
                         ImageModel.source_url.is_not(None),
                     )
                 )
@@ -403,6 +509,9 @@ class ImagePipeline:
 
     def _original_path(self, item_id: str, image_id: str, extension: str) -> Path:
         return self.images_dir / "originals" / item_id / f"{image_id}.{extension}"
+
+    def _original_person_path(self, person_id: str, image_id: str, extension: str) -> Path:
+        return self.images_dir / "originals" / "people" / person_id / f"{image_id}.{extension}"
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:

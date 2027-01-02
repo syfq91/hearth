@@ -53,6 +53,7 @@ class PersonCredit:
     character: str | None = None
     ordering: int = 0
     provider_id: str | None = None
+    profile_url: str | None = None
 
 
 @dataclass(frozen=True)

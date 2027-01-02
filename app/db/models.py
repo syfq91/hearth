@@ -527,14 +527,20 @@ class MediaFile(TimestampMixin, Base):
 
 
 class Image(Base):
-    """A cached artwork original associated with an item."""
+    """A cached artwork original associated with an item or a person."""
 
     __tablename__ = "images"
-    __table_args__ = (Index("ix_images_item_kind", "item_id", "kind"),)
+    __table_args__ = (
+        Index("ix_images_item_kind", "item_id", "kind"),
+        Index("ix_images_person_kind", "person_id", "kind"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
-    item_id: Mapped[str] = mapped_column(
-        ForeignKey("media_items.id", ondelete="CASCADE"), index=True
+    item_id: Mapped[str | None] = mapped_column(
+        ForeignKey("media_items.id", ondelete="CASCADE"), nullable=True, index=True, default=None
+    )
+    person_id: Mapped[str | None] = mapped_column(
+        ForeignKey("people.id", ondelete="CASCADE"), nullable=True, index=True, default=None
     )
     kind: Mapped[str] = mapped_column(String(16))
     provider: Mapped[str | None] = mapped_column(String(32), default=None)
@@ -546,7 +552,8 @@ class Image(Base):
     is_primary: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    item: Mapped[MediaItem] = relationship(back_populates="images")
+    item: Mapped[MediaItem | None] = relationship(back_populates="images")
+    person: Mapped[Person | None] = relationship(back_populates="images")
 
 
 class Genre(Base):
@@ -579,6 +586,10 @@ class Person(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(255), index=True)
     tmdb_id: Mapped[str | None] = mapped_column(String(32), unique=True, default=None)
+
+    images: Mapped[list[Image]] = relationship(
+        back_populates="person", cascade="all, delete-orphan"
+    )
 
 
 class ItemPerson(Base):

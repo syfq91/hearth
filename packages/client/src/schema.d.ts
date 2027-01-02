@@ -4872,6 +4872,9 @@ export interface components {
         PersonCreditResponse: {
             /** Character */
             character?: string | null;
+            /** Id */
+            id?: string | null;
+            image?: components["schemas"]["ImageResponse"] | null;
             /** Name */
             name: string;
             /**
@@ -5369,6 +5372,7 @@ export interface components {
         SearchPersonResult: {
             /** Id */
             id: string;
+            image?: components["schemas"]["ImageResponse"] | null;
             /** Name */
             name: string;
         };

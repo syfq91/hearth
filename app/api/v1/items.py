@@ -5,6 +5,7 @@ import binascii
 import hashlib
 import json
 import logging
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -106,10 +107,12 @@ class WatchStateResponse(BaseModel):
 class PersonCreditResponse(BaseModel):
     """One cast or crew credit."""
 
+    id: str | None = None
     name: str
     role: str
     character: str | None = None
     ordering: int = 0
+    image: ImageResponse | None = None
 
 
 class SubtitleResponse(BaseModel):
@@ -986,16 +989,50 @@ def item_summary(
     )
 
 
-async def _people(session: AsyncSession, item_id: str) -> list[PersonCreditResponse]:
-    rows = await session.execute(
-        select(Person.name, ItemPerson.role, ItemPerson.character, ItemPerson.ordering)
-        .join(ItemPerson, ItemPerson.person_id == Person.id)
-        .where(ItemPerson.item_id == item_id)
-        .order_by(ItemPerson.role, ItemPerson.ordering, Person.name)
+async def person_profile_images(
+    session: AsyncSession, person_ids: Sequence[str]
+) -> dict[str, ImageResponse]:
+    """Batch-load primary profile images for the given person IDs."""
+    if not person_ids:
+        return {}
+    rows = await session.scalars(
+        select(ImageModel)
+        .where(ImageModel.person_id.in_(person_ids), ImageModel.kind == "profile")
+        .order_by(ImageModel.is_primary.desc(), ImageModel.id)
     )
+    by_person: dict[str, ImageResponse] = {}
+    for img in rows.all():
+        if img.person_id is not None and img.person_id not in by_person:
+            by_person[img.person_id] = _image_response(img)
+    return by_person
+
+
+async def _people(session: AsyncSession, item_id: str) -> list[PersonCreditResponse]:
+    rows = (
+        await session.execute(
+            select(
+                Person.id,
+                Person.name,
+                ItemPerson.role,
+                ItemPerson.character,
+                ItemPerson.ordering,
+            )
+            .join(ItemPerson, ItemPerson.person_id == Person.id)
+            .where(ItemPerson.item_id == item_id)
+            .order_by(ItemPerson.role, ItemPerson.ordering, Person.name)
+        )
+    ).all()
+    images = await person_profile_images(session, [row[0] for row in rows])
     return [
-        PersonCreditResponse(name=name, role=role, character=character, ordering=ordering)
-        for name, role, character, ordering in rows.all()
+        PersonCreditResponse(
+            id=person_id,
+            name=name,
+            role=role,
+            character=character,
+            ordering=ordering,
+            image=images.get(person_id),
+        )
+        for person_id, name, role, character, ordering in rows
     ]
 
 

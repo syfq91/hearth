@@ -158,6 +158,7 @@ class TMDBClient:
                     character=cast.get("character") or None,
                     ordering=ordering,
                     provider_id=str(cast["id"]) if cast.get("id") is not None else None,
+                    profile_url=self._image_url(cast.get("profile_path"), "w185"),
                 )
             )
         for crew in credits_payload.get("crew") or []:
@@ -172,6 +173,7 @@ class TMDBClient:
                         role=role,
                         ordering=len(credits),
                         provider_id=str(crew["id"]) if crew.get("id") is not None else None,
+                        profile_url=self._image_url(crew.get("profile_path"), "w185"),
                     )
                 )
 
@@ -315,6 +317,7 @@ class TMDBClient:
                     character=cast.get("character") or None,
                     ordering=ordering,
                     provider_id=str(cast["id"]) if cast.get("id") is not None else None,
+                    profile_url=self._image_url(cast.get("profile_path"), "w185"),
                 )
             )
 
@@ -330,6 +333,7 @@ class TMDBClient:
                         role=role,
                         ordering=len(credits),
                         provider_id=str(crew["id"]) if crew.get("id") is not None else None,
+                        profile_url=self._image_url(crew.get("profile_path"), "w185"),
                     )
                 )
 
@@ -341,6 +345,7 @@ class TMDBClient:
                         role="creator",
                         ordering=len(credits),
                         provider_id=str(creator["id"]) if creator.get("id") is not None else None,
+                        profile_url=self._image_url(creator.get("profile_path"), "w185"),
                     )
                 )
 
@@ -449,6 +454,7 @@ class TMDBClient:
                         character=cast.get("character") or None,
                         ordering=ordering,
                         provider_id=str(cast["id"]) if cast.get("id") is not None else None,
+                        profile_url=self._image_url(cast.get("profile_path"), "w185"),
                     )
                 )
             for crew in ep.get("crew") or []:
@@ -463,6 +469,7 @@ class TMDBClient:
                             role=role,
                             ordering=len(ep_credits),
                             provider_id=str(crew["id"]) if crew.get("id") is not None else None,
+                            profile_url=self._image_url(crew.get("profile_path"), "w185"),
                         )
                     )
 
@@ -543,6 +550,7 @@ class TMDBClient:
                     character=cast.get("character") or None,
                     ordering=ordering,
                     provider_id=str(cast["id"]) if cast.get("id") is not None else None,
+                    profile_url=self._image_url(cast.get("profile_path"), "w185"),
                 )
             )
         for crew in payload.get("crew") or []:
@@ -557,6 +565,7 @@ class TMDBClient:
                         role=role,
                         ordering=len(ep_credits),
                         provider_id=str(crew["id"]) if crew.get("id") is not None else None,
+                        profile_url=self._image_url(crew.get("profile_path"), "w185"),
                     )
                 )
 

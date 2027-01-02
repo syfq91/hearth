@@ -60,7 +60,7 @@ async def test_migrations_apply_and_are_idempotent(settings: Settings) -> None:
     finally:
         await engine.dispose()
 
-    assert version == "0019_scope_book_series_by_library"
+    assert version == "0020_person_profile_images"
     assert settings.db_path.exists()
 
 
