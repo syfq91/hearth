@@ -1167,7 +1167,7 @@
 	}
 
 	.subtitle {
-		margin: 0.2rem 0 0;
+		margin: 0;
 		color: var(--text-muted);
 		font-size: 0.9rem;
 	}

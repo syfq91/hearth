@@ -262,7 +262,8 @@
 
 	.intro {
 		color: var(--text-muted);
-		margin-bottom: 1.25rem;
+		font-size: 0.9rem;
+		margin: 0;
 	}
 
 	.list {

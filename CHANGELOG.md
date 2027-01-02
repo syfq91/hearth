@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Normalized admin section description text under the tab bar to `0.9rem` with consistent margins across all admin tabs (Unmatched, Missing, Logs, Metadata editor, and Plugins).
 - Eliminated the slight vertical jump on the admin tab bar when scrolling by offsetting `main`'s top padding so the tab bar stays flush beneath the sticky top bar.
 
 ## [1.2.0] - 2027-01-01

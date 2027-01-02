@@ -113,6 +113,7 @@
 <style>
 	.intro {
 		color: var(--text-muted);
+		font-size: 0.9rem;
 		margin: 0 0 1.25rem;
 	}
 

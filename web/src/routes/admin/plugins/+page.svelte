@@ -246,7 +246,7 @@
 	}
 
 	.header-text p {
-		margin: 0.25rem 0 0;
+		margin: 0;
 		font-size: 0.9rem;
 	}
 

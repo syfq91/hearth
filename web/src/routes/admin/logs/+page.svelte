@@ -563,6 +563,11 @@
 		margin-bottom: 1.25rem;
 	}
 
+	.logs-header p {
+		font-size: 0.9rem;
+		margin: 0;
+	}
+
 	.header-actions {
 		display: flex;
 		flex-wrap: wrap;
