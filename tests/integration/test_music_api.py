@@ -602,24 +602,132 @@ async def test_genres_api(
     db_sessionmaker: async_sessionmaker[AsyncSession],
 ) -> None:
     admin = await _setup(api_client)
-    await _seed_music_data(db_settings, db_sessionmaker)
+    lib_id, ids = await _seed_music_data(db_settings, db_sessionmaker)
 
+    # Genres attached only to albums inherit their tracks into track_count
+    # and match list_tracks(genre=...).
     res = await api_client.get("/api/v1/genres", headers=_bearer(admin))
     assert res.status_code == 200, res.text
     data = res.json()
     assert data["total"] == 2
-    assert [g["name"] for g in data["items"]] == ["Electronic", "Rock"]
-    assert all(g["album_count"] == 1 for g in data["items"])
-    assert all(g["track_count"] == 0 for g in data["items"])
+    by_name = {g["name"]: g for g in data["items"]}
+    assert list(by_name) == ["Electronic", "Rock"]
+    assert by_name["Electronic"]["album_count"] == 1
+    assert by_name["Electronic"]["track_count"] == 1  # tr3 from Discovery
+    assert by_name["Rock"]["album_count"] == 1
+    assert by_name["Rock"]["track_count"] == 2  # tr1, tr2 from OK Computer
+
+    res = await api_client.get("/api/v1/tracks?genre=Rock", headers=_bearer(admin))
+    assert res.status_code == 200
+    assert res.json()["total"] == by_name["Rock"]["track_count"]
+    assert {t["id"] for t in res.json()["items"]} == {ids["tr1_id"], ids["tr2_id"]}
+
+    # Direct track genre (Indie on tr4) and duplicate track+album genre (Rock on tr1)
+    # are each counted once.
+    async with db_sessionmaker() as session:
+        session.add(Genre(id="genre_indie", name="Indie"))
+        await session.flush()
+        session.add(ItemGenre(item_id=ids["tr4_id"], genre_id="genre_indie"))
+        session.add(ItemGenre(item_id=ids["tr1_id"], genre_id="genre_rock"))
+        await session.commit()
+
+    res = await api_client.get("/api/v1/genres", headers=_bearer(admin))
+    assert res.status_code == 200, res.text
+    by_name = {g["name"]: g for g in res.json()["items"]}
+    assert list(by_name) == ["Electronic", "Indie", "Rock"]
+    assert by_name["Indie"]["album_count"] == 0
+    assert by_name["Indie"]["track_count"] == 1
+    assert by_name["Rock"]["album_count"] == 1
+    assert by_name["Rock"]["track_count"] == 2  # tr1 not double-counted
+
+    res = await api_client.get("/api/v1/tracks?genre=Indie", headers=_bearer(admin))
+    assert res.status_code == 200
+    assert res.json()["total"] == 1
+    assert [t["id"] for t in res.json()["items"]] == [ids["tr4_id"]]
 
     # Search filter
     res = await api_client.get("/api/v1/genres?query=rock", headers=_bearer(admin))
     assert res.status_code == 200
     assert [g["name"] for g in res.json()["items"]] == ["Rock"]
 
+    # Library access restrictions are respected: add a second library with a
+    # Rock album and track and verify a user granted only lib_id does not see it.
+    lib2_id = f"lib_{uuid.uuid4().hex[:8]}"
+    lib2_root = db_settings.media_dir / f"music_{uuid.uuid4().hex[:8]}"
+    lib2_root.mkdir(parents=True, exist_ok=True)
+    lib2_track_path = lib2_root / "01 Extra.flac"
+    lib2_track_path.write_bytes(b"extra flac")
+    async with db_sessionmaker() as session:
+        session.add(Library(id=lib2_id, name="Other Music", type="music"))
+        session.add(
+            LibraryPath(id=f"lp_{uuid.uuid4().hex[:8]}", library_id=lib2_id, path=str(lib2_root))
+        )
+        alb2_id = f"alb_{uuid.uuid4().hex[:8]}"
+        tr2_id = f"tr_{uuid.uuid4().hex[:8]}"
+        f2_id = f"f_{uuid.uuid4().hex[:8]}"
+        session.add(
+            MediaItem(
+                id=alb2_id,
+                library_id=lib2_id,
+                type="album",
+                title="Other Album",
+                sort_title=sort_title("Other Album"),
+                added_at=NOW,
+                updated_at=NOW,
+            )
+        )
+        session.add(Album(item_id=alb2_id))
+        await session.flush()
+        session.add(ItemGenre(item_id=alb2_id, genre_id="genre_rock"))
+        session.add(
+            MediaItem(
+                id=tr2_id,
+                library_id=lib2_id,
+                type="track",
+                title="Other Track",
+                sort_title=sort_title("Other Track"),
+                added_at=NOW,
+                updated_at=NOW,
+            )
+        )
+        session.add(
+            MediaFile(
+                id=f2_id,
+                item_id=tr2_id,
+                path=str(lib2_track_path),
+                container="flac",
+                size_bytes=512,
+                mtime=1.0,
+                partial_hash=uuid.uuid4().hex * 2,
+                duration_seconds=180.0,
+            )
+        )
+        session.add(Track(item_id=tr2_id, album_id=alb2_id, file_id=f2_id, duration_seconds=180.0))
+        await session.commit()
+
+    res = await api_client.get("/api/v1/genres", headers=_bearer(admin))
+    assert res.status_code == 200
+    admin_by_name = {g["name"]: g for g in res.json()["items"]}
+    assert admin_by_name["Rock"]["album_count"] == 2
+    assert admin_by_name["Rock"]["track_count"] == 3
+
+    lib1_user = await _add_user(api_client, admin, "lib1only", [lib_id])
+    res = await api_client.get("/api/v1/genres", headers=_bearer(lib1_user))
+    assert res.status_code == 200
+    user_by_name = {g["name"]: g for g in res.json()["items"]}
+    assert user_by_name["Rock"]["album_count"] == 1
+    assert user_by_name["Rock"]["track_count"] == 2
+    assert user_by_name["Electronic"]["track_count"] == 1
+    assert user_by_name["Indie"]["track_count"] == 1
+
+    res = await api_client.get("/api/v1/tracks?genre=Rock", headers=_bearer(lib1_user))
+    assert res.status_code == 200
+    assert res.json()["total"] == 2
+    assert {t["id"] for t in res.json()["items"]} == {ids["tr1_id"], ids["tr2_id"]}
+
     # Genres from libraries the user cannot access are not listed.
-    user = await _add_user(api_client, admin, "nogrant", [])
-    res = await api_client.get("/api/v1/genres", headers=_bearer(user))
+    nogrant_user = await _add_user(api_client, admin, "nogrant", [])
+    res = await api_client.get("/api/v1/genres", headers=_bearer(nogrant_user))
     assert res.status_code == 200
     assert res.json()["total"] == 0
 

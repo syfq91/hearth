@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, BeforeValidator
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, func, or_, select, union
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, lazyload, selectinload
 
@@ -540,9 +540,9 @@ async def list_genres(
     """List genres with album and track counts from the user's libraries."""
     base = (
         select(
+            Genre.id,
             Genre.name,
             func.sum(case((MediaItem.type == "album", 1), else_=0)).label("album_count"),
-            func.sum(case((MediaItem.type == "track", 1), else_=0)).label("track_count"),
         )
         .join(ItemGenre, ItemGenre.genre_id == Genre.id)
         .join(MediaItem, MediaItem.id == ItemGenre.item_id)
@@ -561,9 +561,30 @@ async def list_genres(
         await session.execute(base.order_by(Genre.name.asc()).offset(offset).limit(limit))
     ).all()
 
+    track_counts: dict[str, int] = {}
     genre_posters: dict[str, ImageResponse] = {}
     if rows:
-        genre_names = [name for name, _, _ in rows]
+        genre_ids = [genre_id for genre_id, _, _ in rows]
+        direct_tracks = (
+            select(ItemGenre.genre_id.label("genre_id"), MediaItem.id.label("track_id"))
+            .join(MediaItem, MediaItem.id == ItemGenre.item_id)
+            .where(ItemGenre.genre_id.in_(genre_ids), MediaItem.type == "track")
+        )
+        direct_tracks = restrict_to_accessible_libraries(direct_tracks, user)
+
+        album_tracks = (
+            select(ItemGenre.genre_id.label("genre_id"), MediaItem.id.label("track_id"))
+            .join(Track, Track.album_id == ItemGenre.item_id)
+            .join(MediaItem, MediaItem.id == Track.item_id)
+            .where(ItemGenre.genre_id.in_(genre_ids), MediaItem.type == "track")
+        )
+        album_tracks = restrict_to_accessible_libraries(album_tracks, user)
+
+        track_genres = union(direct_tracks, album_tracks).subquery()
+        tr_count_q = select(track_genres.c.genre_id, func.count()).group_by(track_genres.c.genre_id)
+        track_counts = {g_id: int(cnt) for g_id, cnt in (await session.execute(tr_count_q)).all()}
+
+        genre_names = [name for _, name, _ in rows]
         ranked_subq = (
             select(
                 Genre.name.label("genre_name"),
@@ -603,10 +624,10 @@ async def list_genres(
         GenreSummary(
             name=name,
             album_count=int(album_count or 0),
-            track_count=int(track_count or 0),
+            track_count=track_counts.get(genre_id, 0),
             poster=genre_posters.get(name),
         )
-        for name, album_count, track_count in rows
+        for genre_id, name, album_count in rows
     ]
     return GenreListResponse(items=items, total=total, limit=limit, offset=offset)
 
