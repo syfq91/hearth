@@ -31,9 +31,14 @@
 
 	.tabs a {
 		color: var(--text-muted);
-		padding: 0.4rem 0.9rem;
+		padding: 0.5rem 0.9rem;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
+	}
+
+	.tabs a:hover {
+		color: var(--text);
+		text-decoration: none;
 	}
 
 	.tabs a[aria-current='page'] {
