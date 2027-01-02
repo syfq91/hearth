@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Aligned web UI styles with `DESIGN.md`: replaced raw `999px` radii with `--radius-full`, raw monospace stacks with `--font-mono`, tokenized reader Light/Sepia/Dark and PDF paper colors in `app.css` (and used `--player-bg` in `ComicReader`), aligned `MusicTabs` hover and padding with admin tabs, normalized transition durations to 150–200 ms, and snapped font sizes strictly to the `0.75 / 0.875 / 1 / 1.25 / 1.5 / 2 rem` scale.
+
 ### Fixed
 - Normalized admin section description text under the tab bar to `0.9rem` with consistent margins across all admin tabs (Unmatched, Missing, Logs, Metadata editor, and Plugins).
 - Eliminated the slight vertical jump on the admin tab bar when scrolling by offsetting `main`'s top padding so the tab bar stays flush beneath the sticky top bar.
