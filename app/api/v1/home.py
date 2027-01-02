@@ -352,7 +352,7 @@ def _decode_favorites_cursor(cursor: str) -> tuple[datetime, str]:
         payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
         updated_at = datetime.fromisoformat(str(payload["u"]))
         item_id = payload["id"]
-    except (ValueError, KeyError, TypeError, UnicodeDecodeError, binascii.Error):
+    except ValueError, KeyError, TypeError, UnicodeDecodeError, binascii.Error:
         raise ValidationError("Invalid cursor", code="invalid_cursor") from None
     if not isinstance(item_id, str) or not item_id:
         raise ValidationError("Invalid cursor", code="invalid_cursor")

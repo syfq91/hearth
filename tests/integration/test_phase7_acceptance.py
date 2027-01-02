@@ -338,7 +338,7 @@ async def test_criterion_4_seeking_idle_reaper_and_zero_orphans(
             idx = int(p.stem.split("_")[1])
             if idx > latest_seg:
                 latest_seg = idx
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             pass
     target_seg = max(latest_seg + 2, 2)
     seek_offset = session.segment_start(target_seg)

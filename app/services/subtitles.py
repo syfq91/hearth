@@ -63,7 +63,7 @@ def decode_subtitle_id(value: str) -> SubtitleRef | None:
     try:
         padded = value + "=" * (-len(value) % 4)
         payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
-    except (ValueError, UnicodeError, binascii.Error):
+    except ValueError, UnicodeError, binascii.Error:
         return None
     if not isinstance(payload, dict):
         return None
@@ -324,7 +324,7 @@ class EmbeddedSubtitleTrack:
     formats: tuple[str, ...]
 
 
-def text_subtitle_tracks(streams: Sequence["ProbeStream"]) -> list[EmbeddedSubtitleTrack]:
+def text_subtitle_tracks(streams: Sequence[ProbeStream]) -> list[EmbeddedSubtitleTrack]:
     """Describe the non-bitmap subtitle streams the server can cache as text."""
     tracks: list[EmbeddedSubtitleTrack] = []
     ordinal = 0

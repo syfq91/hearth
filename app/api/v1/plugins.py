@@ -83,7 +83,7 @@ def _is_builtin_plugin(plugin_manager: PluginManagerDep, plugin_id: str) -> bool
     if plugin_path and plugin_manager.settings.user_plugins_dir:
         try:
             return not plugin_path.is_relative_to(plugin_manager.settings.user_plugins_dir)
-        except (ValueError, OSError):
+        except ValueError, OSError:
             return True
     return True
 

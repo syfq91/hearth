@@ -185,7 +185,7 @@ class LibraryScanner:
         clock: Clock = utcnow,
         parser: Parser = parse_movie_path,
         hash_file: Callable[[Path], str] = partial_hash,
-        matcher: "MetadataMatcher | None" = None,
+        matcher: MetadataMatcher | None = None,
     ) -> None:
         self.settings = settings
         self.sessionmaker = sessionmaker

@@ -3,7 +3,7 @@
 # --- Builder: resolve the locked environment with uv -------------------------
 FROM ghcr.io/astral-sh/uv:0.10.7 AS uv
 
-FROM python:3.12-slim-trixie AS builder
+FROM python:3.14-slim-trixie AS builder
 
 COPY --from=uv /uv /uvx /bin/
 
@@ -40,7 +40,7 @@ COPY web ./web
 RUN cd web && npm run build
 
 # --- Runtime: Debian 13 with ffmpeg and VAAPI drivers ------------------------
-FROM python:3.12-slim-trixie AS runtime
+FROM python:3.14-slim-trixie AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

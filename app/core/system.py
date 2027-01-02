@@ -71,7 +71,7 @@ async def run_command(command: list[str], timeout: float) -> CommandOutcome:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
-    except (FileNotFoundError, PermissionError, NotADirectoryError):
+    except FileNotFoundError, PermissionError, NotADirectoryError:
         return CommandOutcome("missing", -1, "", "")
 
     try:

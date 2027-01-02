@@ -55,7 +55,7 @@ async def load_library_provider_order(
             data = json.loads(row.value)
             if isinstance(data, list) and all(isinstance(x, str) for x in data):
                 return data
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
         return None
 
@@ -174,5 +174,5 @@ class MetadataRegistry:
                     data = json.loads(row.value)
                     if isinstance(data, list) and all(isinstance(x, str) for x in data):
                         self._cached_library_orders[lib_id] = data
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     pass

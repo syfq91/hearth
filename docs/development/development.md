@@ -7,7 +7,7 @@ see [agent-recipes.md](agent-recipes.md); for the runtime design,
 
 ## Prerequisites
 
-- Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.10+
+- Python 3.14 and [uv](https://docs.astral.sh/uv/) 0.10+
 - Node.js 22.6+ and npm (only for the web client; unit tests use Node's
   TypeScript stripping)
 - `ffmpeg` and `ffprobe` on `PATH` (the integration suite probes real media)
@@ -178,7 +178,7 @@ and is not part of production workflows (ADR 035).
 `.github/workflows/ci.yml` runs:
 
 - ruff lint and format, strict mypy, the committed OpenAPI check, pytest, and
-  a wheel build on Python 3.12;
+  a wheel build on Python 3.14;
 - Svelte type checks, web unit tests (`npm run test:unit`), and a static SPA build;
 - a Docker build with a health-contract smoke test, non-root user check, and a
   backup/restore round-trip;

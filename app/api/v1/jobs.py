@@ -45,7 +45,7 @@ class JobResponse(BaseModel):
     finished_at: datetime | None
 
     @classmethod
-    def from_row(cls, job: Job) -> "JobResponse":
+    def from_row(cls, job: Job) -> JobResponse:
         return cls(
             id=job.id,
             type=job.type,

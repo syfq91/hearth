@@ -27,7 +27,7 @@ One node, a handful of concurrent streams, no external infrastructure services
 outbound HTTP integrations inside the app. Do not add a separate frontend
 server or horizontal-scaling assumptions.
 
-Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 async, SQLite (WAL),
+Stack: Python 3.14, FastAPI, Pydantic v2, SQLAlchemy 2 async, SQLite (WAL),
 Alembic, Typer; ffmpeg/ffprobe, VA-API, HLS fMP4, direct byte ranges; SvelteKit 3
 with Svelte 5 runes, strict TypeScript, static SPA served by FastAPI; uv, ruff,
 strict mypy, pytest, Playwright.

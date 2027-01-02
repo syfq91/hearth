@@ -71,7 +71,7 @@ def _is_compatible(min_version: str, current_version: str = SENJYA_VERSION) -> b
         min_parts = [int(p) for p in min_version.split("-", 1)[0].split(".", 2)]
         cur_parts = [int(p) for p in current_version.split("-", 1)[0].split(".", 2)]
         return cur_parts >= min_parts
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return False
 
 

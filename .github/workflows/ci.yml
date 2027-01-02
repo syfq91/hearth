@@ -21,11 +21,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install uv and Python 3.12
+      - name: Install uv and Python 3.14
         uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.10.7"
-          python-version: "3.12"
+          python-version: "3.14"
           enable-cache: true
           # Fetch uv from the Astral mirror instead of GitHub Releases,
           # which intermittently returns 504. v10 also runs on Node 24,
@@ -182,11 +182,11 @@ jobs:
           test "$(docker exec senjya-ci id -u)" = "1000"
           test "$(docker exec senjya-ci id -g)" = "1000"
 
-      - name: Install uv and Python 3.12
+      - name: Install uv and Python 3.14
         uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.10.7"
-          python-version: "3.12"
+          python-version: "3.14"
           enable-cache: true
           # Fetch uv from the Astral mirror instead of GitHub Releases,
           # which intermittently returns 504. v10 also runs on Node 24,

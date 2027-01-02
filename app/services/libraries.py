@@ -32,7 +32,7 @@ def validate_library_paths(settings: Settings, raw_paths: list[str]) -> list[str
 
         try:
             resolved = candidate.resolve(strict=True)
-        except (OSError, RuntimeError):
+        except OSError, RuntimeError:
             raise ValidationError(
                 f"Library path does not exist: {raw}",
                 code="invalid_library_path",
@@ -100,13 +100,13 @@ def path_is_within_roots(path: Path | str, roots: Sequence[str]) -> bool:
     """
     try:
         resolved = Path(path).resolve(strict=True)
-    except (OSError, RuntimeError):
+    except OSError, RuntimeError:
         return False
 
     for root in roots:
         try:
             resolved_root = Path(root).resolve(strict=True)
-        except (OSError, RuntimeError):
+        except OSError, RuntimeError:
             continue
         if resolved.is_relative_to(resolved_root):
             return True

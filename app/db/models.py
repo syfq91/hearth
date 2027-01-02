@@ -53,16 +53,16 @@ class User(TimestampMixin, Base):
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
 
-    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
+    refresh_tokens: Mapped[list[RefreshToken]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    library_access: Mapped[list["LibraryAccess"]] = relationship(
+    library_access: Mapped[list[LibraryAccess]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    playlists: Mapped[list["Playlist"]] = relationship(
+    playlists: Mapped[list[Playlist]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    book_progress: Mapped[list["BookProgress"]] = relationship(
+    book_progress: Mapped[list[BookProgress]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
@@ -86,7 +86,7 @@ class RefreshToken(Base):
     user_agent: Mapped[str | None] = mapped_column(String(255), default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    user: Mapped["User"] = relationship(back_populates="refresh_tokens")
+    user: Mapped[User] = relationship(back_populates="refresh_tokens")
 
 
 class Library(TimestampMixin, Base):
@@ -103,10 +103,10 @@ class Library(TimestampMixin, Base):
     # migration; the status is a short machine-readable state.
     last_scan_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
 
-    paths: Mapped[list["LibraryPath"]] = relationship(
+    paths: Mapped[list[LibraryPath]] = relationship(
         back_populates="library", cascade="all, delete-orphan", lazy="selectin"
     )
-    access: Mapped[list["LibraryAccess"]] = relationship(
+    access: Mapped[list[LibraryAccess]] = relationship(
         back_populates="library", cascade="all, delete-orphan", lazy="selectin"
     )
 
@@ -124,7 +124,7 @@ class LibraryPath(Base):
     path: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    library: Mapped["Library"] = relationship(back_populates="paths")
+    library: Mapped[Library] = relationship(back_populates="paths")
 
 
 class LibraryAccess(Base):
@@ -140,8 +140,8 @@ class LibraryAccess(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    library: Mapped["Library"] = relationship(back_populates="access")
-    user: Mapped["User"] = relationship(back_populates="library_access")
+    library: Mapped[Library] = relationship(back_populates="access")
+    user: Mapped[User] = relationship(back_populates="library_access")
 
 
 class Setting(Base):
@@ -245,59 +245,59 @@ class MediaItem(TimestampMixin, Base):
     matched_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
     provider_ids: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
-    movie: Mapped["Movie | None"] = relationship(
+    movie: Mapped[Movie | None] = relationship(
         back_populates="item", cascade="all, delete-orphan", uselist=False, lazy="selectin"
     )
-    series: Mapped["Series | None"] = relationship(
+    series: Mapped[Series | None] = relationship(
         back_populates="item", cascade="all, delete-orphan", uselist=False, lazy="selectin"
     )
-    season: Mapped["Season | None"] = relationship(
+    season: Mapped[Season | None] = relationship(
         back_populates="item", cascade="all, delete-orphan", uselist=False, lazy="selectin"
     )
-    episode: Mapped["Episode | None"] = relationship(
+    episode: Mapped[Episode | None] = relationship(
         back_populates="item", cascade="all, delete-orphan", uselist=False, lazy="selectin"
     )
-    artist: Mapped["Artist | None"] = relationship(
+    artist: Mapped[Artist | None] = relationship(
         back_populates="item",
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
         lazy="selectin",
     )
-    album: Mapped["Album | None"] = relationship(
+    album: Mapped[Album | None] = relationship(
         back_populates="item",
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
         lazy="selectin",
     )
-    track: Mapped["Track | None"] = relationship(
+    track: Mapped[Track | None] = relationship(
         back_populates="item",
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
         lazy="selectin",
     )
-    book: Mapped["Book | None"] = relationship(
+    book: Mapped[Book | None] = relationship(
         back_populates="item",
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
         lazy="selectin",
     )
-    book_progress: Mapped[list["BookProgress"]] = relationship(
+    book_progress: Mapped[list[BookProgress]] = relationship(
         back_populates="item", cascade="all, delete-orphan"
     )
-    files: Mapped[list["MediaFile"]] = relationship(
+    files: Mapped[list[MediaFile]] = relationship(
         back_populates="item", cascade="all, delete-orphan", lazy="selectin"
     )
-    images: Mapped[list["Image"]] = relationship(
+    images: Mapped[list[Image]] = relationship(
         back_populates="item", cascade="all, delete-orphan", lazy="selectin"
     )
-    genres: Mapped[list["Genre"]] = relationship(
+    genres: Mapped[list[Genre]] = relationship(
         secondary="item_genres", lazy="selectin", viewonly=True
     )
-    user_states: Mapped[list["UserItemState"]] = relationship(
+    user_states: Mapped[list[UserItemState]] = relationship(
         back_populates="item", cascade="all, delete-orphan"
     )
 
@@ -316,7 +316,7 @@ class Movie(Base):
     tagline: Mapped[str | None] = mapped_column(String(512), default=None)
     release_date: Mapped[str | None] = mapped_column(String(10), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="movie")
+    item: Mapped[MediaItem] = relationship(back_populates="movie")
 
 
 class Series(Base):
@@ -332,11 +332,11 @@ class Series(Base):
     first_air_date: Mapped[str | None] = mapped_column(String(10), default=None)
     network: Mapped[str | None] = mapped_column(String(128), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="series", lazy="selectin")
-    seasons: Mapped[list["Season"]] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="series", lazy="selectin")
+    seasons: Mapped[list[Season]] = relationship(
         back_populates="series", cascade="all, delete-orphan", lazy="selectin"
     )
-    episodes: Mapped[list["Episode"]] = relationship(
+    episodes: Mapped[list[Episode]] = relationship(
         back_populates="series", cascade="all, delete-orphan", lazy="selectin"
     )
 
@@ -358,9 +358,9 @@ class Season(Base):
     season_number: Mapped[int] = mapped_column(Integer, index=True)
     air_date: Mapped[str | None] = mapped_column(String(10), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="season", lazy="selectin")
-    series: Mapped["Series"] = relationship(back_populates="seasons", lazy="selectin")
-    episodes: Mapped[list["Episode"]] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="season", lazy="selectin")
+    series: Mapped[Series] = relationship(back_populates="seasons", lazy="selectin")
+    episodes: Mapped[list[Episode]] = relationship(
         back_populates="season", cascade="all, delete-orphan", lazy="selectin"
     )
 
@@ -390,10 +390,10 @@ class Episode(Base):
         ForeignKey("media_files.id", ondelete="SET NULL"), index=True, default=None
     )
 
-    item: Mapped["MediaItem"] = relationship(back_populates="episode", lazy="selectin")
-    series: Mapped["Series"] = relationship(back_populates="episodes", lazy="selectin")
-    season: Mapped["Season | None"] = relationship(back_populates="episodes", lazy="selectin")
-    file: Mapped["MediaFile | None"] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="episode", lazy="selectin")
+    series: Mapped[Series] = relationship(back_populates="episodes", lazy="selectin")
+    season: Mapped[Season | None] = relationship(back_populates="episodes", lazy="selectin")
+    file: Mapped[MediaFile | None] = relationship(
         foreign_keys=[file_id], back_populates="episodes", lazy="selectin"
     )
 
@@ -411,14 +411,14 @@ class Artist(Base):
     country: Mapped[str | None] = mapped_column(String(64), default=None)
     disambiguation: Mapped[str | None] = mapped_column(String(255), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="artist", lazy="joined")
-    albums: Mapped[list["Album"]] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="artist", lazy="joined")
+    albums: Mapped[list[Album]] = relationship(
         back_populates="artist",
         cascade="all, delete-orphan",
         passive_deletes=True,
         lazy="selectin",
     )
-    tracks: Mapped[list["Track"]] = relationship(back_populates="artist", lazy="selectin")
+    tracks: Mapped[list[Track]] = relationship(back_populates="artist", lazy="selectin")
 
 
 class Album(Base):
@@ -441,9 +441,9 @@ class Album(Base):
     total_discs: Mapped[int | None] = mapped_column(Integer, default=1)
     total_tracks: Mapped[int | None] = mapped_column(Integer, default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="album", lazy="joined")
-    artist: Mapped["Artist | None"] = relationship(back_populates="albums", lazy="joined")
-    tracks: Mapped[list["Track"]] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="album", lazy="joined")
+    artist: Mapped[Artist | None] = relationship(back_populates="albums", lazy="joined")
+    tracks: Mapped[list[Track]] = relationship(
         back_populates="album",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -486,10 +486,10 @@ class Track(Base):
     musicbrainz_artist_id: Mapped[str | None] = mapped_column(String(36), default=None)
     musicbrainz_album_id: Mapped[str | None] = mapped_column(String(36), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="track", lazy="joined")
-    album: Mapped["Album | None"] = relationship(back_populates="tracks", lazy="joined")
-    artist: Mapped["Artist | None"] = relationship(back_populates="tracks", lazy="joined")
-    file: Mapped["MediaFile | None"] = relationship(
+    item: Mapped[MediaItem] = relationship(back_populates="track", lazy="joined")
+    album: Mapped[Album | None] = relationship(back_populates="tracks", lazy="joined")
+    artist: Mapped[Artist | None] = relationship(back_populates="tracks", lazy="joined")
+    file: Mapped[MediaFile | None] = relationship(
         foreign_keys=[file_id], back_populates="tracks", lazy="joined"
     )
 
@@ -521,9 +521,9 @@ class MediaFile(TimestampMixin, Base):
     version_label: Mapped[str | None] = mapped_column(String(64), default=None)
     missing_since: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="files")
-    episodes: Mapped[list["Episode"]] = relationship(back_populates="file", lazy="selectin")
-    tracks: Mapped[list["Track"]] = relationship(back_populates="file", lazy="selectin")
+    item: Mapped[MediaItem] = relationship(back_populates="files")
+    episodes: Mapped[list[Episode]] = relationship(back_populates="file", lazy="selectin")
+    tracks: Mapped[list[Track]] = relationship(back_populates="file", lazy="selectin")
 
 
 class Image(Base):
@@ -546,7 +546,7 @@ class Image(Base):
     is_primary: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="images")
+    item: Mapped[MediaItem] = relationship(back_populates="images")
 
 
 class Genre(Base):
@@ -635,7 +635,7 @@ class UserItemState(Base):
     last_played_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="user_states")
+    item: Mapped[MediaItem] = relationship(back_populates="user_states")
 
 
 class Collection(TimestampMixin, Base):
@@ -650,7 +650,7 @@ class Collection(TimestampMixin, Base):
     poster_path: Mapped[str | None] = mapped_column(String(512), default=None)
     tmdb_id: Mapped[int | None] = mapped_column(Integer, unique=True, default=None)
 
-    items: Mapped[list["CollectionItem"]] = relationship(
+    items: Mapped[list[CollectionItem]] = relationship(
         back_populates="collection",
         cascade="all, delete-orphan",
         order_by="CollectionItem.position",
@@ -681,8 +681,8 @@ class CollectionItem(Base):
     position: Mapped[int] = mapped_column(Integer, default=0)
     added_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    collection: Mapped["Collection"] = relationship(back_populates="items", lazy="joined")
-    item: Mapped["MediaItem"] = relationship(lazy="joined")
+    collection: Mapped[Collection] = relationship(back_populates="items", lazy="joined")
+    item: Mapped[MediaItem] = relationship(lazy="joined")
 
 
 class Playlist(TimestampMixin, Base):
@@ -695,8 +695,8 @@ class Playlist(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(255))
     description: Mapped[str | None] = mapped_column(Text, default=None)
 
-    user: Mapped["User"] = relationship(back_populates="playlists", lazy="joined")
-    items: Mapped[list["PlaylistItem"]] = relationship(
+    user: Mapped[User] = relationship(back_populates="playlists", lazy="joined")
+    items: Mapped[list[PlaylistItem]] = relationship(
         back_populates="playlist",
         cascade="all, delete-orphan",
         order_by="PlaylistItem.position",
@@ -723,8 +723,8 @@ class PlaylistItem(Base):
     position: Mapped[int] = mapped_column(Integer)
     added_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    playlist: Mapped["Playlist"] = relationship(back_populates="items", lazy="joined")
-    item: Mapped["MediaItem"] = relationship(lazy="joined")
+    playlist: Mapped[Playlist] = relationship(back_populates="items", lazy="joined")
+    item: Mapped[MediaItem] = relationship(lazy="joined")
 
 
 class Author(Base):
@@ -736,7 +736,7 @@ class Author(Base):
     name: Mapped[str] = mapped_column(String(255), index=True)
     sort_name: Mapped[str | None] = mapped_column(String(255), default=None, index=True)
 
-    books: Mapped[list["Book"]] = relationship(back_populates="author")
+    books: Mapped[list[Book]] = relationship(back_populates="author")
 
 
 class BookSeries(Base):
@@ -750,7 +750,7 @@ class BookSeries(Base):
     )
     name: Mapped[str] = mapped_column(String(255), index=True)
 
-    books: Mapped[list["Book"]] = relationship(back_populates="series")
+    books: Mapped[list[Book]] = relationship(back_populates="series")
 
 
 class Book(Base):
@@ -778,9 +778,9 @@ class Book(Base):
     issue_count: Mapped[int | None] = mapped_column(Integer, default=None)
     comic_pages: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
 
-    item: Mapped["MediaItem"] = relationship(back_populates="book", lazy="joined")
-    author: Mapped["Author | None"] = relationship(back_populates="books", lazy="joined")
-    series: Mapped["BookSeries | None"] = relationship(back_populates="books", lazy="joined")
+    item: Mapped[MediaItem] = relationship(back_populates="book", lazy="joined")
+    author: Mapped[Author | None] = relationship(back_populates="books", lazy="joined")
+    series: Mapped[BookSeries | None] = relationship(back_populates="books", lazy="joined")
 
 
 class BookProgress(Base):
@@ -804,5 +804,5 @@ class BookProgress(Base):
     completed: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
 
-    user: Mapped["User"] = relationship(back_populates="book_progress", lazy="joined")
-    item: Mapped["MediaItem"] = relationship(back_populates="book_progress", lazy="joined")
+    user: Mapped[User] = relationship(back_populates="book_progress", lazy="joined")
+    item: Mapped[MediaItem] = relationship(back_populates="book_progress", lazy="joined")

@@ -59,7 +59,7 @@ class AuditEntry(BaseModel):
     created_at: datetime
 
     @classmethod
-    def from_row(cls, row: AuditLog) -> "AuditEntry":
+    def from_row(cls, row: AuditLog) -> AuditEntry:
         return cls(
             id=row.id,
             actor_id=row.actor_id,
@@ -1164,7 +1164,7 @@ def _scan_filesystem_dir(media_root: Path, raw_path: str | None) -> FilesystemBr
                         if not child.name.startswith(".") and child.is_dir():
                             has_children = True
                             break
-                except (OSError, PermissionError):
+                except OSError, PermissionError:
                     pass
 
                 entries.append(
@@ -1174,7 +1174,7 @@ def _scan_filesystem_dir(media_root: Path, raw_path: str | None) -> FilesystemBr
                         has_children=has_children,
                     )
                 )
-            except (OSError, PermissionError):
+            except OSError, PermissionError:
                 continue
     except (OSError, PermissionError) as exc:
         logger.warning(
