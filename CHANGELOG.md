@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [Unreleased] - 1.2.1
 
 ### Changed
 - Aligned web UI styles with `DESIGN.md`: replaced raw `999px` radii with `--radius-full`, raw monospace stacks with `--font-mono`, tokenized reader Light/Sepia/Dark and PDF paper colors in `app.css` (and used `--player-bg` in `ComicReader`), aligned `MusicTabs` hover and padding with admin tabs, normalized transition durations to 150–200 ms, and snapped font sizes strictly to the `0.75 / 0.875 / 1 / 1.25 / 1.5 / 2 rem` scale.
