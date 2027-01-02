@@ -414,6 +414,8 @@ async def list_library_folders(
             )
         )
         for img in image_rows.scalars().all():
+            if img.item_id is None:
+                continue
             if img.item_id not in posters_by_item or img.is_primary:
                 posters_by_item[img.item_id] = _image_response(img)
 
